@@ -17,6 +17,7 @@ sh tests/corpo.sh & b=$!
 sh tests/banco.sh & n=$!
 node tests/financas.js & z=$!
 node tests/cartao.js & y=$!
+node tests/tesouro.js & x=$!
 for t in marmita vivaz corre evolui; do node tests/$t.js || exit 1; done & m=$!
 for t in quadros prosa avisos; do node tests/$t.js || exit 1; done & q=$!
 node tests/novo.js
@@ -37,6 +38,7 @@ wait $q
 wait $n
 wait $z
 wait $y
+wait $x
 ./build-apk.sh "$1" "$2" "$3"
 git add -A
 git commit -qm "$4"

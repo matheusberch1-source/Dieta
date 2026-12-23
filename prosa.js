@@ -77,12 +77,14 @@ function cenaDe(f=weekFacts()){
   if(f.sono)o.push({a:f.sono>=7?"sorrisao":"olha",g:hTxt(f.sono).replace(" h","<i>h</i>"),n:"de sono por noite",c:"--blue",v:D.map(d=>xt().sleep[d.k]||0),x:dif(f.sono,a.sono," h",1),fala:f.sono>=7?"Dormiu bem, treina bem.":"Dormir mais ajuda o músculo a crescer."});
   o.push({a:"professor",g:"🎯",n:s.focus,c:"--brand",fala:s.at(-1)[1].split(". ").slice(1).join(". ")});o.L=L;o.focus=s.focus;return o;
 }
-weekBox=function(){
-  const c=cenaDe(),o=fullLayer("semana_","Resumo da semana"),pal=el("div","palco"),mundo=el("div","mundo"),st=stage("macaco",false),p=st.querySelector(".pet").puppet,t=el("p","fala"),dots=el("div","pontos"),g=el("div","grid2");let i=0,anda=0;p.quiet=1;st.classList.add("ator");
+weekBox=function(){const c=cenaDe();emCena(c,"semana_","Resumo da semana",()=>{saveXt(x=>{x.foco={d:todayK(),t:c.focus};x.resumo=weekKey()});toast("Foco da semana: "+c.focus)})};
+/* cenas em sequência: cada uma tem um número grande, barras e a fala dele */
+function emCena(c,id,titulo,fim){
+  const o=fullLayer(id,titulo),pal=el("div","palco"),mundo=el("div","mundo"),st=stage("macaco",false),p=st.querySelector(".pet").puppet,t=el("p","fala"),dots=el("div","pontos"),g=el("div","grid2");let i=0,anda=0;p.quiet=1;st.classList.add("ator");
   for(const q of c){const mx=Math.max(1e-6,...q.v||[0],...q.meta||[0]);mundo.append(el("div","cena",`<b class="num" style="--c:var(${q.c})">${q.g}</b><span>${esc(q.n)}</span>${q.v?`<div class="cols" style="--c:var(${q.c})">${q.v.map((v,j)=>`<i class="${q.meta&&v<q.meta[j]*.9?"fraco":""}"><u style="height:${(v/mx*100).toFixed(0)}%"></u><s>${c.L[j]}</s></i>`).join("")}</div>`:""}${q.x?`<small>${q.x}</small>`:""}`))}
   pal.append(mundo,st);o.append(pal,t,dots,g);wear();
   const chega=()=>{const q=c[i];mundo.children[i].classList.add("aqui");t.textContent=q.fala;self.Android?.hush?.();speakOut(q.fala,p);p.play(ZECA.some(z=>z.id===q.a)?q.a:"oi")};
-  const vai=d=>{const n=++anda;dots.innerHTML=c.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("");mundo.style.transform=`translateX(${-i*100}%)`;g.replaceChildren(button("Voltar",()=>i?(i--,vai(-1)):closeLayer(o)),button(i===c.length-1?"Combinado!":"Próximo",()=>{if(i<c.length-1){i++;return vai(1)}saveXt(x=>{x.foco={d:todayK(),t:c.focus};x.resumo=weekKey()});closeLayer(o);sfx("levelUp");toast("Foco da semana: "+c.focus)},"primary"));
+  const vai=d=>{const n=++anda;dots.innerHTML=c.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("");mundo.style.transform=`translateX(${-i*100}%)`;g.replaceChildren(button("Voltar",()=>i?(i--,vai(-1)):closeLayer(o)),button(i===c.length-1?"Combinado!":"Próximo",()=>{if(i<c.length-1){i++;return vai(1)}closeLayer(o);sfx("levelUp");fim?.()},"primary"));
     if(!d||calm())return chega();p.now&&p.finish();p.lado=d>0?-1:1;p.postura("empe");p.passo=0;t.textContent="";const t0=performance.now();const f=x=>{if(n!==anda||!o.isConnected)return;const u=Math.min(1,(x-t0)/900);p.passo=-u*2.4;if(u<1)return requestAnimationFrame(f);p.passo=null;p.lado=1;p.postura(["sentado","cintura","empe","cruzado"][i%4]);chega()};requestAnimationFrame(f)};vai(0);
 };
 

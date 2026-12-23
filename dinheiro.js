@@ -123,7 +123,7 @@ async function sincroniza(){
       it.leu=Date.now();
     }catch(e){it.erro=e?.st===404?"id":e?.st===401||e?.st===403?"chave":e?.st===0?"rede":"serv";erros.push(it.erro);if(it.erro==="chave"||it.erro==="rede")break}
   }
-  casaPares();if(erros.length<fin.itens.length){fin.ultima=Date.now();const h=(fin.hist||[]).filter(x=>x.d!==todayK());fin.hist=[...h,{d:todayK(),i:cent(investidos().filter(i=>i.moeda==="BRL").reduce((s,i)=>s+i.v,0)),s:saldoTotal()}].slice(-400)}
+  casaPares();if(erros.length<fin.itens.length){self.depoisDeLer?.();fin.ultima=Date.now();const h=(fin.hist||[]).filter(x=>x.d!==todayK());fin.hist=[...h,{d:todayK(),i:cent(investidos().filter(i=>i.moeda==="BRL").reduce((s,i)=>s+i.v,0)),s:saldoTotal()}].slice(-400)}
   finGuarda()}finally{lendo=false;self.finMuda?.()}
   return erros[0]||"ok";
 }
