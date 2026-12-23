@@ -69,7 +69,7 @@ public class Alarms extends BroadcastReceiver {
 
     public void onReceive(Context c, Intent i) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Creatina.resume(c); Wake.resume(c); Body.resume(c); return; }
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Creatina.resume(c); Wake.resume(c); Body.resume(c); RunService.offer(c); return; }
         Body.resume(c); // se o sistema tiver fechado o contador, volta aqui
         if ("tomei".equals(i.getAction())) { answered(c, i.getStringExtra("id"), i.getLongExtra("mostrou", 0)); took(c, i.getStringExtra("id")); nm.cancel(i.getIntExtra("nota", 0)); return; }
         if ("bebi".equals(i.getAction())) { answered(c, i.getStringExtra("id"), i.getLongExtra("mostrou", 0)); Widget.drink(c, 250); nm.cancel(i.getIntExtra("nota", 0)); return; }
@@ -80,6 +80,8 @@ public class Alarms extends BroadcastReceiver {
         JSONObject s = all.optJSONObject(n);
         if (s == null || !due(c, s)) return;
         String id = s.optString("id");
+        if ("depois".equals(i.getAction()) && !id.equals(i.getStringExtra("id"))) return; // a lista mudou enquanto ele esperava
+        if (Calma.hold(c, s, i, n)) return;
         if (id.equals("manha")) { // com o contador ligado, espera a pessoa acordar de verdade
             if (Widget.today().equals(prefs(c).getString("manha", "")) || Tela.showing()) return;
             Night g = Body.on(c) ? Body.tonight() : null;

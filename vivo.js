@@ -7,7 +7,7 @@ const tabNow=()=>TABS.findIndex(t=>!$("v-"+t[0]).hidden);
   const clear=()=>{for(const[t]of TABS){const v=$("v-"+t);v.style.transform=v.style.transition=v.style.position=v.style.left=v.style.right=v.style.top="";v.classList.remove("desliza")}document.documentElement.classList.remove("arrasta")};
   addEventListener("touchstart",e=>{
     if(s?.lock||e.touches.length>1){if(s&&!s.done)finish(0);return}s=null;if($("dlg").open||document.querySelector("body>.jogao,#studio,#party,#tour,#zen"))return;
-    if(!e.target.closest("main")||e.target.closest("input,textarea,select,.stage,.pega,.desl,input[type=range],svg[data-drag]")||scrolls(e.target))return;s={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now(),i:tabNow(),dx:0,lock:false};
+    if(!e.target.closest("main")||e.target.closest("input,textarea,select,.stage,.pega,.desl,input[type=range],svg[data-drag],.lchart svg")||scrolls(e.target))return;s={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now(),i:tabNow(),dx:0,lock:false};
   },{passive:true});
   addEventListener("touchmove",e=>{
     if(!s||s.done)return;const x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-s.x,dy=y-s.y;

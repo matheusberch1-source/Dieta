@@ -50,7 +50,7 @@ public class Zeca {
             .setStyle(new Notification.DecoratedCustomViewStyle()).setCustomContentView(v)
             .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000));
         // com imagens próprias, uma cópia só: o Android usa a mesma nas duas alturas e o aviso fica leve
-        if (set && queue != null) { act(b, "✅ Feita", tap(c, 73, "serie", 2)); act(b, "😌 Fácil", tap(c, 74, "serie", 1)); act(b, "🥵 Difícil", tap(c, 75, "serie", 3)); }
+        if (set && queue != null) answers(c, b);
         else if (set) act(b, "✅ Série feita", tap(c, 71, "serie", 0));
         if (down) { act(b, "Pular descanso", tap(c, 72, "pula", 0)); act(b, "+30 s", tap(c, 76, "mais", 0)); }
         if (training && queue != null) b.setCustomBigContentView(big(c, title, text, base, down, run));
@@ -80,11 +80,19 @@ public class Zeca {
         try {
             JSONObject o = new JSONObject(json);
             title = o.optString("t"); text = o.optString("x"); start = o.optLong("s", System.currentTimeMillis());
+            Calma.mark(c, "treinoAt", true);
             training = true; pause = o.optInt("r"); left = o.optInt("n", 1); queue = o.optJSONArray("l"); at = 0; total = Math.max(left, o.optInt("q", left));
             int wait = Rest.left(); // descansando: a contagem continua na frente
             if (wait > 0 && left > 0) rest(c, wait); else work(c);
-        } catch (JSONException e) { training = false; nm(c).cancel(WORKOUT); }
+            Widget.refresh(c);
+        } catch (JSONException e) { training = false; Calma.mark(c, "treinoAt", false); nm(c).cancel(WORKOUT); Widget.refresh(c); }
     }
+
+    /** exercício e série de agora */
+    static String now(boolean set) { return set ? text : title; }
+    static boolean sets() { return training && queue != null && left > 0; }
+    /** os mesmos botões no aviso de fim do descanso, que é o que chega no relógio */
+    static void answers(Context c, Notification.Builder b) { act(b, "✅ Feita", tap(c, 73, "serie", 2)); act(b, "😌 Fácil", tap(c, 74, "serie", 1)); act(b, "🥵 Difícil", tap(c, 75, "serie", 3)); }
 
     static void work(Context c) {
         if (training) nm(c).notify(WORKOUT, build(c, title, text, SystemClock.elapsedRealtime() - (System.currentTimeMillis() - start), false, true, left > 0));

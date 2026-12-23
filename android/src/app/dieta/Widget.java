@@ -37,6 +37,20 @@ public class Widget extends AppWidgetProvider {
         refresh(c);
     }
 
+    /** a frase do momento; velha = o que mostrar enquanto a página ainda não mandou o dia */
+    static String now(Context c, String old) {
+        if (!old.isEmpty()) return old;
+        SharedPreferences s = prefs(c);
+        boolean fresh = today().equals(s.getString("wd", ""));
+        JSONObject o;
+        try { o = new JSONObject(s.getString("wDia", "{}")); } catch (JSONException e) { o = new JSONObject(); }
+        JSONArray week = o.optJSONArray("sem");
+        Calendar t = Calendar.getInstance();
+        int steps = Math.max(Body.today(c), fresh ? s.getInt("wPassos", 0) : 0);
+        return Vez.de(t.get(Calendar.HOUR_OF_DAY) * 60 + t.get(Calendar.MINUTE), RunService.running() ? "corrida" : Zeca.sets() ? Zeca.now(false) : "", week == null ? "" : week.optString(t.get(Calendar.DAY_OF_WEEK) - 1), fresh && o.optBoolean("feito"),
+            fresh ? o.optInt("k") : 0, o.optInt("gk", 2000), fresh ? o.optInt("p") : 0, o.optInt("gp", 120), waterToday(c), o.optInt("gw", 2500), steps, s.getInt("passosMeta", 8000));
+    }
+
     private static JSONObject water(Context c) {
         try { return new JSONObject(prefs(c).getString("water", "{}")); } catch (JSONException e) { return new JSONObject(); }
     }
@@ -71,11 +85,12 @@ public class Widget extends AppWidgetProvider {
         int saved = s.getInt("ml", -1), ml = (current ? Math.max(0, saved) : 0) + water(c).optInt(today());
         String line = current ? s.getString("w2", "") : "";
         if (saved >= 0 || ml > 0) line += (line.isEmpty() ? "" : " · ") + ml + " ml";
+        String numbers = current ? s.getString("w1", "") : "";
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setImageViewBitmap(R.id.monkey, Look.mood(c));
-        v.setTextViewText(R.id.streak, "🔥 " + s.getInt("mkDays", 0));
-        v.setTextViewText(R.id.line1, current ? s.getString("w1", "") : "Toque para registrar");
-        v.setTextViewText(R.id.line2, line.isEmpty() ? "Nada hoje" : line);
+        v.setViewVisibility(R.id.streak, 8); // o foguinho foi para a linha de baixo
+        v.setTextViewText(R.id.line1, now(c, s.getString("wDia", "").isEmpty() ? current ? numbers : "Toque para registrar" : ""));
+        v.setTextViewText(R.id.line2, line.isEmpty() ? "🔥 " + s.getInt("mkDays", 0) + " · nada hoje" : "🔥 " + s.getInt("mkDays", 0) + " · " + numbers.replaceFirst(" / .*", " kcal") + " · " + line.replaceFirst(" / \\d+ g prot", " g"));
         v.setTextViewText(R.id.wPill, Creatina.taken(c) ? "💊 ✓" : "💊");
         v.setContentDescription(R.id.wPill, Creatina.taken(c) ? "Creatina tomada" : "Já tomei a creatina");
         v.setOnClickPendingIntent(R.id.info, PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000));

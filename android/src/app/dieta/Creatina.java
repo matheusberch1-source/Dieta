@@ -78,6 +78,7 @@ public class Creatina extends BroadcastReceiver {
         prefs(c).edit().putBoolean("creTest", false).apply();
         if (!test && !on(c)) return;
         if (!test && taken(c)) { schedule(c); return; }
+        if (!test && Calma.moving(c)) { at(c, System.currentTimeMillis() + REPEAT); return; } // treinando ou correndo: espera
         ring(c);
         if (on(c) && !taken(c)) at(c, System.currentTimeMillis() + REPEAT); else schedule(c);
     }

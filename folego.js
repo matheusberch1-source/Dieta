@@ -97,6 +97,9 @@ const sessFol=sessionView;sessionView=function(box,s){
 };
 const iniciaFol=startSession;startSession=function(n,i){filaAberta=false;return iniciaFol(n,i)};
 
+/* na esteira os lembretes também esperam */
+const corridaCalma=corrida;corrida=box=>{corridaCalma(box);self.Android?.calma?.(!!tread()&&!tread().paused)};
+
 /* ---- resumo falado da corrida ---- */
 const falaTempo=ms=>{const m=Math.round(ms/6e4),h=Math.floor(m/60);return`${h?`${h} hora${h>1?"s":""} e `:""}${m%60} minuto${m%60===1?"":"s"}`},falaRitmo=s=>`${Math.floor(s/60)} e ${String(Math.round(s)%60).padStart(2,"0")}`;
 function falaCorrida(r,ant){

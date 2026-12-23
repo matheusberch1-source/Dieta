@@ -149,7 +149,7 @@ live=s=>{
 };
 self.takeSets=()=>{
   if(!self.Android?.sets||!ready)return;let r;try{r=JSON.parse(Android.sets())}catch{return}const s=session();if(!s||!(r.n>0))return;
-  let e,q,n=Math.min(r.n,40),f=0;const notas=String(r.e||"").padStart(n,"0").slice(-n);for(;f<n&&(e=curEx(s));f++){q=e.sets.find(q=>!q.ok);q.ok=true;delete e.ver;s.cur=s.ex.indexOf(e);const ef=+notas[f]||0;if(ef){q.e=ef;ajustaProxima(e,q)}recordeAgora(s,e,q)}if(!f)return;mem.set("sessao",s);
+  let e,q,n=Math.min(r.n,40),f=0;const notas=String(r.e||"").padStart(n,"0").slice(-n);for(;f<n&&(e=curEx(s));f++){q=e.sets.find(q=>!q.ok);q.ok=true;if(n===1&&r.at)q.t=r.at;delete e.ver;s.cur=s.ex.indexOf(e);const ef=+notas[f]||0;if(ef){q.e=ef;ajustaProxima(e,q)}recordeAgora(s,e,q)}if(!f)return;mem.set("sessao",s);
   const p=restFor(s.ex[s.cur],q),passou=(Date.now()-r.at)/1000;if(passou<3)startRest(p);else if(passou<p){restFull=p;restEnd=r.at+p*1000}renderTreino();liveKey="";live(s);
 };
 self.maisDescanso=n=>{if(restEnd>Date.now()){restEnd+=n*1000;restFull+=n}renderTreino()};

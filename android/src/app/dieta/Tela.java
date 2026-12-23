@@ -340,7 +340,14 @@ public class Tela extends Activity {
                 }});
             }
             @JavascriptInterface public void runPause(boolean p) { RunService.pause(p); }
-            @JavascriptInterface public void runStop() { stopService(new Intent(Tela.this, RunService.class)); }
+            @JavascriptInterface public String runSaved() { return RunService.saved(Tela.this); }
+            @JavascriptInterface public void runForget() { RunService.forget(Tela.this); }
+            @JavascriptInterface public void runResume() {
+                runOnUiThread(new Runnable() { public void run() { RunService.again(); if (ask("android.permission.ACCESS_FINE_LOCATION", 13)) startRun(); }});
+            }
+            /** na esteira os lembretes também esperam */
+            @JavascriptInterface public void calma(boolean on) { Calma.mark(Tela.this, "esteiraAt", on); }
+            @JavascriptInterface public void runStop() { RunService.forget(Tela.this); stopService(new Intent(Tela.this, RunService.class)); }
             @JavascriptInterface public void keepOn(final boolean on) {
                 runOnUiThread(new Runnable() { public void run() {
                     if (on) getWindow().addFlags(128); else getWindow().clearFlags(128);

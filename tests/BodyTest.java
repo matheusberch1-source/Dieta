@@ -102,6 +102,13 @@ public class BodyTest {
         ok(Arrays.toString(Junta.com(1, ids, tt, v)).equals("[2]"), "almoço leva a água de 25 min depois, e o treino fica na hora dele");
         ok(Arrays.toString(Junta.com(5, ids, tt, v)).equals("[4]") && Junta.com(4, ids, tt, v).length == 0 && Junta.com(3, ids, tt, v).length == 0, "quem toca primeiro leva o outro");
         v[2] = false; ok(Junta.com(1, ids, tt, v).length == 0 && Junta.com(0, ids, tt, v).length == 0, "o que já foi feito não entra");
+        // widget: a frase do momento
+        ok(Vez.de(900, "corrida", "Peito", false, 0, 2000, 0, 150, 0, 2500, 0, 8000).contains("corrida") && Vez.de(900, "Supino", "Peito", false, 0, 2000, 0, 150, 0, 2500, 0, 8000).equals("💪 Agora: Supino"), "correndo ou treinando, o widget mostra isso primeiro");
+        ok(Vez.de(420, "", "Peito", false, 0, 2000, 0, 150, 0, 2500, 0, 8000).equals("☀️ Hoje tem Peito"), "de manhã, o treino do dia");
+        ok(Vez.de(900, "", "", false, 900, 2000, 60, 150, 250, 2500, 0, 8000).equals("💧 Beba água: faltam 2.250 ml"), "água atrasada");
+        ok(Vez.de(900, "", "Peito", false, 900, 2000, 60, 150, 1500, 2500, 0, 8000).equals("🍽️ Cabem 1.100 kcal") && Vez.de(1000, "", "Peito", false, 900, 2000, 60, 150, 1500, 2500, 0, 8000).equals("💪 Hoje tem Peito"), "à tarde, a comida e depois o treino");
+        ok(Vez.de(1170, "", "Peito", true, 1300, 2000, 90, 150, 2300, 2500, 7000, 8000).equals("🍽️ Na janta: 60 g de proteína") && Vez.de(1200, "", "", false, 1950, 2000, 150, 150, 2400, 2500, 7000, 8000).equals("👟 Faltam 1.000 passos"), "à noite, a janta e os passos");
+        ok(Vez.de(1380, "", "", false, 1950, 2000, 150, 150, 2400, 2500, 7000, 8000).equals("😴 Hora de descansar") && Vez.linhas(140) == 2 && Vez.linhas(180) == 3 && Vez.linhas(0) == 4, "tarde, descanso; e o widget menor mostra menos linhas");
         if (bad > 0) System.exit(1);
     }
 

@@ -130,7 +130,7 @@ function confere(forca){
   if(Solto.casa||!d)return vai(escolhe());
   if(d.lat||d.fora){if(now-Solto.desde>3500){Solto.desde=now;const q=poleiros()[0];if(q)return vai(q,"entra");if(d.fora||custo(tapados(),ocupa(Solto.x,Solto.y-scrollY,d.s,"espia",1,d.giro))>LIVRE*2)vai(espia(),"entra")}return}
   const r=d.el?.offsetParent&&d.el.getBoundingClientRect();if(!r||r.top<40||r.top>navTopo()-12)return self.alcanca?.()||vai(escolhe());
-  const tapa=()=>custo(tapados(),ocupa(r.left+r.width*d.f,r.top+2,d.s,d.pose,d.lado))>LIVRE*2;
+  const tapa=()=>custo(tapados(),ocupa(r.left+r.width*d.f,r.top+2,d.s,d.pose,p?.lado??d.lado))>LIVRE*2;
   if(Math.abs(r.top+2+scrollY-Solto.y)>2){if(tapa())return vai(escolhe());const y0=Solto.y,y=r.top+2+scrollY;d.y=y;return anda(180,u=>{Solto.y=y0+(y-y0)*u})}
   if(now-Solto.desde>(CORPOS[d.pose]?.como==="pendura"?700:2500)){Solto.desde=now;if(!eating&&tapa())return vai(escolhe())}
   if(p&&!eating&&!p.now&&p.pose0!==d.pose){p.postura(d.pose);zona()}

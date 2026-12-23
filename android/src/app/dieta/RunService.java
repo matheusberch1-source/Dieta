@@ -29,7 +29,57 @@ public class RunService extends Service implements LocationListener, android.har
     static synchronized void back(double m) { nextBack = Math.max(0, m); }
     private static long[] ghost = new long[0]; // tempo do seu melhor em cada km
     private final Handler clock = new Handler(Looper.getMainLooper());
-    private final Runnable tick = new Runnable() { public void run() { guide(); rhythm(); if (++ticks % 5 == 0) live(); clock.postDelayed(this, 1000); }};
+    private final Runnable tick = new Runnable() { public void run() { guide(); rhythm(); if (++ticks % 5 == 0) live(); if (ticks % 15 == 0) new Thread(new Runnable() { public void run() { if (on) keep(getApplicationContext()); }}).start(); clock.postDelayed(this, 1000); }};
+
+    // ---------- a corrida fica guardada a cada 15 s: se o celular fechar o app ou desligar, dá para continuar ----------
+    private static final Object DISK = new Object();
+    private static final int OFFER = 16;
+    private static boolean again, ended;
+    private static android.util.AtomicFile file(android.content.Context c) { return new android.util.AtomicFile(new java.io.File(c.getFilesDir(), "corrida.json")); }
+    static synchronized void again() { again = true; }
+
+    private static synchronized String snapshot() {
+        try {
+            return new JSONObject().put("ms", elapsed()).put("m", meters).put("points", points).put("splits", splits).put("kmStart", kmStart).put("sobe", climb.up).put("desce", climb.down)
+                .put("plan", plan).put("back", back).put("backSaid", backSaid).put("passos", cad == null ? 0 : cad.total).put("fim", System.currentTimeMillis()).toString();
+        } catch (JSONException e) { return ""; }
+    }
+    private static void keep(android.content.Context c) {
+        synchronized (DISK) {
+            if (ended) return; // já terminou: não volta a guardar
+            String s = snapshot();
+            if (s.isEmpty()) return;
+            android.util.AtomicFile f = file(c);
+            java.io.FileOutputStream o = null;
+            try { o = f.startWrite(); o.write(s.getBytes("UTF-8")); f.finishWrite(o); } catch (java.io.IOException e) { if (o != null) f.failWrite(o); }
+        }
+    }
+    static void forget(android.content.Context c) {
+        synchronized (DISK) { ended = true; file(c).delete(); }
+        ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).cancel(OFFER);
+    }
+    private static JSONObject kept(android.content.Context c) {
+        synchronized (DISK) {
+            try {
+                JSONObject o = new JSONObject(new String(file(c).readFully(), "UTF-8"));
+                long d = System.currentTimeMillis() - o.optLong("fim");
+                if (d < 12 * 3600000L && o.optDouble("m") >= 50) return o;
+                file(c).delete();
+            } catch (Exception e) { /* nada guardado */ }
+            return null;
+        }
+    }
+    static String saved(android.content.Context c) { if (on) return ""; JSONObject o = kept(c); return o == null ? "" : o.toString(); }
+
+    /** o celular reiniciou ou fechou o app no meio: avisa, e a pessoa decide */
+    static void offer(android.content.Context c) {
+        JSONObject o = on ? null : kept(c);
+        if (o == null) return;
+        String km = String.format(new Locale("pt", "BR"), "%.2f km", o.optDouble("m") / 1000);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, Alarms.channel(c, false)) : new Notification.Builder(c);
+        ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).notify(OFFER, b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.face(c, "nt_passos")).setAutoCancel(true)
+            .setContentTitle("Sua corrida está guardada").setContentText(km + ". Toque para continuar ou salvar.").setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000)).build());
+    }
 
     static synchronized void plan(String json) {
         try { nextPlan = new JSONArray(json); } catch (JSONException e) { nextPlan = new JSONArray(); }
@@ -158,7 +208,13 @@ public class RunService extends Service implements LocationListener, android.har
     public IBinder onBind(Intent i) { return null; }
 
     public int onStartCommand(Intent i, int flags, int id) {
-        if (on) return START_NOT_STICKY;
+        if (i == null) { offer(this); stopSelf(); return START_NOT_STICKY; } // o Android fechou no meio e chamou de volta
+        if (on) return START_STICKY;
+        boolean more;
+        synchronized (RunService.class) { more = again; again = false; }
+        JSONObject old = more ? kept(this) : null;
+        synchronized (DISK) { ended = false; }
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(OFFER);
         try {
             startForeground(2, Zeca.build(this, "0,00 km", "Procurando o GPS…", SystemClock.elapsedRealtime(), false, true));
             ((LocationManager) getSystemService(LOCATION_SERVICE)).requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, this);
@@ -171,16 +227,24 @@ public class RunService extends Service implements LocationListener, android.har
             points = new JSONArray(); splits = new JSONArray();
             plan = nextPlan; nextPlan = new JSONArray(); phase = -1; warned = -1;
             back = nextBack; nextBack = 0; backSaid = 0;
+            if (old != null) { // continua a que estava guardada; o caminho no meio não conta
+                activeMs = old.optLong("ms"); meters = old.optDouble("m"); kmStart = old.optLong("kmStart"); movedAt = since;
+                if (old.optJSONArray("points") != null) points = old.optJSONArray("points");
+                if (old.optJSONArray("splits") != null) splits = old.optJSONArray("splits");
+                if (old.optJSONArray("plan") != null) plan = old.optJSONArray("plan");
+                back = old.optDouble("back", 0); backSaid = old.optInt("backSaid");
+                if (plan.length() > 0) phase = where()[0];
+            }
         }
         android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
         android.hardware.Sensor p = sm.getDefaultSensor(android.hardware.Sensor.TYPE_PRESSURE);
-        synchronized (RunService.class) { air = p != null; climb = new Climb(air ? 2 : 6); altitude = Double.NaN; }
+        synchronized (RunService.class) { air = p != null; climb = new Climb(air ? 2 : 6); altitude = Double.NaN; if (old != null) { climb.up = old.optDouble("sobe", 0); climb.down = old.optDouble("desce", 0); } }
         if (p != null) sm.registerListener(this, p, 1000000);
         android.hardware.Sensor foot = Body.allowed(this) ? sm.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_DETECTOR) : null;
-        synchronized (RunService.class) { cad = foot == null ? null : new Cadence(); }
+        synchronized (RunService.class) { cad = foot == null ? null : new Cadence(); if (cad != null && old != null) cad.total = old.optInt("passos"); }
         if (foot != null) sm.registerListener(this, foot, android.hardware.SensorManager.SENSOR_DELAY_FASTEST);
         clock.post(tick);
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
 
     public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
@@ -230,6 +294,7 @@ public class RunService extends Service implements LocationListener, android.har
 
     public void onDestroy() {
         clock.removeCallbacks(tick);
+        if (on) keep(this); // fechada sem a pessoa finalizar
         ((android.hardware.SensorManager) getSystemService(SENSOR_SERVICE)).unregisterListener(this);
         ((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(this);
         if (lock != null && lock.isHeld()) lock.release();

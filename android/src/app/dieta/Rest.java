@@ -48,6 +48,8 @@ public class Rest extends BroadcastReceiver {
             int e = Math.max(0, Math.min(3, i.getIntExtra("foi", 0)));
             p.edit().putInt("series", p.getInt("series", 0) + 1).putString("seriesE", p.getString("seriesE", "") + e).putLong("seriesAt", System.currentTimeMillis()).commit();
             int pause = Zeca.pause;
+            Calma.mark(c, "treinoAt", true);
+            ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(7);
             Zeca.done(); // já mostra a próxima, mesmo se a página estiver dormindo
             if (!Tela.js("self.takeSets&&takeSets()")) start(c, pause);
             return;
@@ -59,8 +61,9 @@ public class Rest extends BroadcastReceiver {
         }
         if ("pula".equals(i.getAction())) { start(c, 0); Zeca.work(c); Tela.js("self.skipRest&&skipRest()"); return; }
         Zeca.work(c);
-        Notification.Builder b = build(c, "descanso_fim", "Fim do descanso", 4).setContentTitle("Descanso acabou 💪").setContentText("Próxima série!").setAutoCancel(true);
-        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(60000);
+        Notification.Builder b = build(c, "descanso_fim", "Fim do descanso", 4).setContentTitle("Descanso acabou 💪").setContentText(Zeca.sets() ? Zeca.now(false) + " · " + Zeca.now(true) : "Próxima série!").setAutoCancel(true);
+        if (Zeca.sets()) Zeca.answers(c, b); // no relógio, dá para marcar a série daqui
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(Zeca.sets() ? 180000 : 60000);
         ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(7, b.build());
     }
 }

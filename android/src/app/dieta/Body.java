@@ -76,6 +76,14 @@ public class Body extends Service implements SensorEventListener {
         while (uses.size() > 0 && (uses.get(0)[1] < old || uses.size() > 1500)) uses.remove(0);
     }
 
+    /** última vez que o celular foi usado ou se mexeu com a pessoa; 0 = não sei */
+    static synchronized long lastUse() {
+        if (onSince > 0 && unlocked) return System.currentTimeMillis();
+        long t = 0;
+        for (long[] u : uses) t = Math.max(t, u[1]);
+        return t;
+    }
+
     /** a noite que terminou hoje, se já deu para saber */
     static synchronized Night tonight() {
         Calendar n = Calendar.getInstance();
