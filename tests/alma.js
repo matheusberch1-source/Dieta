@@ -61,7 +61,7 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   const niver = await d.evaluate(() => { saveXt(x => { x.niver = todayK().slice(5) }); return party_()?.id }); ok(niver === 'niver', 'aniversário vem primeiro', niver);
 
   /* álbum */
-  await treinos(d, 60); await d.evaluate(() => { show('hist') }); await d.waitForTimeout(900); await d.click('#evoBox .albB'); await d.waitForTimeout(600);
+  await treinos(d, 60); await d.evaluate(() => { show('hist'); mostra_.hist = true; enxugaTudo() }); await d.waitForTimeout(900); await d.click('#evoBox .albB'); await d.waitForTimeout(600);
   const alb = await d.evaluate(() => ({ f: [...document.querySelectorAll('.foto')].map(q => q.textContent), l: albumDe().map(q => q.d || q.falta), d: datasNossas().length })); const ds = alb.l.filter(q => typeof q === 'string'); ok(alb.f.length === 8 && ds.length >= 4 && ds.every((q, i) => !i || ds[i - 1] <= q) && /faltam/.test(alb.f[7]) && alb.d > 3, 'álbum com a data de cada fase', alb);
   if (pasta) { await d.screenshot({ path: pasta + '/album.png' }); await d.evaluate(() => { $('album_').scrollTop = 9999 }); await d.waitForTimeout(200); await d.screenshot({ path: pasta + '/album2.png' }) }
   await d.close();

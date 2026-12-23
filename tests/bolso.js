@@ -12,9 +12,9 @@ let fails = 0; const ok = (c, n, x) => { console.log((c ? 'ok    ' : 'FALHA ') +
   let r;
   // tela limpa
   r = await e(() => ({t: [...$('finBox').children].map(c => c.tagName + (c.open ? '+' : '')), duo: [...document.querySelectorAll('.duoF button')].map(x => x.innerText.replace(/\s+/g, ' ')), fim: document.querySelector('.fimF')?.textContent, aberto: [...document.querySelectorAll('#v-fin details')].filter(d => d.open).length, alt: $('finBox').offsetHeight}));
-  ok(r.duo.length === 2 && /^Faturas R\$ .*fecha/.test(r.duo[0]) && /^Guardado R\$/.test(r.duo[1]) && r.aberto === 0, 'no topo: posso gastar, fatura e guardado, com o resto dobrado', r);
+  ok(r.duo.length === 3 && /^Nas contas R\$/.test(r.duo[0]) && /^Faturas R\$ .*fecha/.test(r.duo[1]) && /^Guardado R\$/.test(r.duo[2]) && r.aberto === 0, 'no topo: posso gastar, contas, fatura e guardado, com o resto dobrado', r);
   ok(/^Seguindo assim, (o mês fecha com|vão faltar) R\$/.test(r.fim), 'diz como o mês deve fechar', r.fim); await foto('fin', 1);
-  await e(() => document.querySelector('.duoF button').click()); await run(700); r = await e(() => document.querySelector('[data-d=cartoes]').open && !!document.querySelector('[data-d=cartoes] .cartaoF')?.offsetHeight); ok(r, 'toque na fatura abre os cartões');
+  await e(() => document.querySelectorAll('.duoF button')[1].click()); await run(700); r = await e(() => document.querySelector('[data-d=cartoes]').open && !!document.querySelector('[data-d=cartoes] .cartaoF')?.offsetHeight); ok(r, 'toque na fatura abre os cartões');
   await e(() => finDesenha()); r = await e(() => document.querySelector('[data-d=cartoes]').open); ok(r, 'o que você abriu continua aberto');
   // posso comprar?
   r = await e(() => ['posso comprar um tênis de 300?', 'Posso comprar uma TV em 10x de 250', 'posso gastar 80 no mercado?', 'dá pra comprar um celular por 1.500 em 5 vezes', 'posso comprar pizza?', 'posso comer pizza?', 'quanto gastei hoje', 'posso gastar quanto hoje', 'vale a pena comprar uma bicicleta que custa 2 mil?'].map(t => { const c = leCompra(t); return c && [c.n, c.v, c.x]; }));

@@ -66,9 +66,10 @@ function abreF(id){const d=$("v-fin").querySelector(`[data-d=${id}]`)||$(id)?.cl
 function fimFrase(){const f=fimMes();if(!f)return"";const d=diasNoMes(mesDe(todayK()));return f.sobra>=0?`Seguindo assim, o mês fecha com ${R$(f.sobra)} sobrando${fin.guardar?`, além dos ${R$(fin.guardar,1)} guardados`:""}.`:`Seguindo assim, vão faltar ${R$(-f.sobra)} até o dia ${d}.`}
 const hojeBolso=cardHoje;cardHoje=function(){
   const c=hojeBolso(),fr=fimFrase(),g=cartoes(),guard=cent(investidos().filter(i=>i.moeda==="BRL").reduce((s,i)=>s+i.v,0));if(fr){const p=el("p","fimF",fr);p.classList.toggle("falta",fimMes().sobra<0);c.querySelector(".link")?.before(p)}
-  const d=el("div","duoF"),T=(t,v,x,f)=>{const b=button(`<small>${t}</small><b>${v}</b><small>${x}</small>`,f);d.append(b)};
+  const d=el("div","duoF"),guardVelho=fin.inv.some(i=>i.cofre&&velhoDe(i)),T=(t,v,x,f)=>{const b=button(`<small>${t}</small><b>${v}</b><small>${x}</small>`,f);d.append(b)};
+  const cc=fin.contas.filter(c=>c.tipo==="conta"&&c.moeda==="BRL");if(cc.length)T("Nas contas",R$(saldoTotal(),1),diaDosValores(cc),()=>abreF("finBancos"));
   if(g.length){const v=g.filter(x=>x.sabe),px=g.filter(x=>x.fecha).sort((a,b)=>a.fecha<b.fecha?-1:1)[0];T(g.length>1?"Faturas":"Fatura",v.length?R$(cent(v.reduce((s,x)=>s+x.v,0)),1):"—",px?`fecha ${quandoF(px.fecha,px.est)}`:"toque para ver",()=>abreF("cartoes"))}
-  if(guard>0)T("Guardado",R$(guard,1),"ver onde está",()=>abreF("finInv"));if(d.children.length)c.append(d);return c;
+  if(guard>0)T("Guardado",R$(guard,1),guardVelho?diaDosValores(fin.inv.filter(i=>i.cofre)):"ver onde está",()=>abreF("finInv"));if(d.children.length)c.append(d);return c;
 };
 const cartoesBolso=cardCartoes;cardCartoes=function(){return emDobra("cartoes","💳 Cartões de crédito",cartoesBolso())};
 const tiposBolso=cardTipos;cardTipos=function(){return emDobra("tipos","🧭 Para onde foi",tiposBolso())};

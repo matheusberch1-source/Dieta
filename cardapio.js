@@ -329,6 +329,18 @@ function monta(raw,food,p,q,u,g,f,certo,inteira){
   w=Math.max(1,Math.min(3000,Math.round(w)));
   return{it:{...scale(food,w),n:food[0].replace(/,?\s*\((?=.{12}).*$/,"").replace(/, [cs]\/ sal$/,"")},certo:certo&&w<2500,por,p};
 }
+/* a voz não põe vírgula: "arroz feijão batata e frango" vira uma comida por vez */
+const LIGA_=/^(?:de|da|do|das|dos|com|sem|ao|a|na|no|em|tipo|sabor)$/,QTD_=/^(?:\d+(?:\.\d+)?(?:g|ml|kg|l)?|gramas?|g|ml|kg|colher(?:es)?|conchas?|fatias?|pedacos?|unidades?|copos?|xicaras?|escumadeiras?|porcao|porcoes|files?|pratos?|sopa|cheias?)$/;
+/* "temaki salmão", "pastel queijo": o segundo é o recheio */
+const LEVA_=/^(?:temakis?|sushis?|sashimis?|uramakis?|hossomakis?|niguiris?|pizzas?|esfihas?|esfirras?|pastel|pasteis|sanduiches?|lanches?|tapiocas?|omeletes?|crepes?|crepiocas?|tortas?|empadas?|empadinhas?|salgados?|wraps?|sopas?|risotos?|lasanhas?|caldos?|nhoques?|sorvetes?|sucos?|vitaminas?|chas?|bolos?|escondidinhos?|panquecas?|estrogonofes?|recheados?)$/;
+function separa(q,ix){
+  const w=q.trim().split(/\s+/).filter(Boolean),tem=a=>ix.m.has(semDe(chave(a.join(" "))));if(w.length<2||w.some(x=>x[0]==="@")||tem(w))return q;
+  const s=[];let i=0,n=0;while(i<w.length){
+    let j=i;if(!s.length||!LIGA_.test(w[i-1]))while(j<w.length-1&&(QTD_.test(w[j])||NUMS[w[j]]!=null||j>i&&w[j]==="de"))j++;
+    let m=0;if(!(i&&(LIGA_.test(w[i-1])||j===i&&LEVA_.test(w[i-1])))&&w[j][0]!=="#"&&!LIGA_.test(w[j]))for(let k=Math.min(w.length,j+5);k>j;k--)if(!LIGA_.test(w[k-1])&&!w.slice(j,k).some(x=>x[0]==="#")&&tem(w.slice(j,k))){m=k;break}
+    if(!m&&w[j][0]==="#"&&!(i&&LIGA_.test(w[i-1])))m=j+1;
+    if(m){s.push(w.slice(i,m));n++;i=m}else{s.length?s.at(-1).push(w[i]):s.push([w[i]]);i++}}
+  return n<2&&!(n&&s.length>1&&umItem(s[0].join(" ")).certo)?q:s.map(x=>x.join(" ")).join(" , ")}
 /* a frase inteira: separa refeições, protege "café com leite" e corta o resto */
 const HORA=[[/\b(?:no|pro|de|do|meu)?\s*cafe da manha\b(?:\s+(?:eu\s+)?(?:comi|tomei|foi))?|\bde manha(?: cedo)?\b/g,"cafe"],[/\b(?:no|pro|do|meu)\s+almoco\b|\balmocei\b|^almoco\b|\balmoco\s*[:,-]/g,"almoco"],[/\b(?:no|pro|do|meu)\s+(?:lanche|cafe) da tarde\b|\blanche da tarde\b|\bcafe da tarde\b|\ba tarde\b|\bno lanche\b|\blanchei\b/g,"lanche"],[/\b(?:no|na|pra|pro|do|da|meu|minha)\s+(?:jantar|janta|ceia)\b|\bjantei\b|\ba noite\b|^jantar?\b|\bjantar?\s*[:,-]/g,"janta"]];
 function entende(texto){
@@ -338,6 +350,7 @@ function entende(texto){
   if(/\bpizza/.test(t))t=t.replace(/[\s,]+(meia|metade) (?!pizza)/g," , $1 ");
   const ix=indice(),guard=[];
   for(const a of ix.junto){const words=a.split(" "),re=new RegExp("\\b"+words.map(w=>w==="com"||w==="e"?w:w+"(?:s|es)?").join("\\s+(?:(?:grande|media|pequena|inteira|gigante|broto)\\s+)?")+"\\b","g");t=t.replace(re,m=>{guard.push(m);return`#${guard.length-1}#`})}
+  t=t.replace(/\be?strogono(?:ff?e?|v)\b/g,"estrogonofe").split(/(,| e | mais )/).map((q,i)=>i%2?q:separa(q,ix)).join("");
   let meal=null;const out=[],miss=[];let certo=true;
   const partes=t.split(/(\s*,\s*|\.\s+|\s+(?:e|mais|com|junto com|acompanhad[oa] de|tambem|depois)\s+)/);let antes=null;
   for(let n=0;n<partes.length;n+=2){let s=partes[n];const liga=(partes[n-1]||"").trim();

@@ -2,7 +2,7 @@
 const apk37=()=>!!self.Android?.said;
 
 /* ---- Hoje num olhar: em cima só o que importa agora; o resto abre em um toque ---- */
-const AGORA=["treinoHoje","jantaBox","salBox","restoBox","feastBox","resumoBox","compBox"],SEMPRE=["tourBox","calmBox","streak","cartaBox_","reg","file","queueBox","meters","water","cre","maisOlhar"];
+const AGORA=["treinoHoje","salBox","restoBox","feastBox","resumoBox","compBox"],SEMPRE=["tourBox","calmBox","streak","cartaBox_","temBox","reg","file","queueBox","meters","water","cre","maisOlhar"];
 let olharAberto=false,jantaTudo=false;
 const temAlgo=n=>n&&!n.hidden&&n.childNodes.length>0;
 function olhar(){
@@ -116,7 +116,7 @@ const LETRAS=[["100","Normal"],["112","Grande"],["125","Maior"]],poeLetra=()=>{i
 const lookPerto=lookCard;lookCard=box=>{
   lookPerto(box);const redo=()=>{dedao();lookCard(box)},linha=(t,l,k,d,f)=>{const g=el("div","tres");for(const[v,n]of l)g.append(button(n,()=>{pref(k,v);f?.();redo()},(pref(k)||d)===v?"primary":""));box.append(el("p","note",t),g)};
   if(self.Android?.textZoom)linha("Tamanho da letra",LETRAS,"letra","100",poeLetra);linha("Botão de atalhos",[["e","Esquerda"],["d","Direita"],["0","Sem"]],"mao","d");
-  box.append(button((pref("olhar")!=="0"?"✅":"⬜")+" Tela Hoje só com o que importa agora",()=>{pref("olhar",pref("olhar")==="0"?"1":"0");olhar();redo()},"wide"));
+  box.append(button((pref("olhar")!=="0"?"✅":"⬜")+" Telas só com o que eu mais uso",()=>{pref("olhar",pref("olhar")==="0"?"1":"0");olhar();redo()},"wide"));
 };
 const showPerto=show;show=id=>{fechaMao();showPerto(id);dedao()};
 

@@ -205,7 +205,7 @@ public class Tela extends Activity {
             @JavascriptInterface public void saveFile(final String name, final String text) { new Thread(new Runnable() { public void run() { keep(name, text); }}).start(); }
             @JavascriptInterface public void booted() {
                 booted = true;
-                runOnUiThread(new Runnable() { public void run() { opened(); }});
+                runOnUiThread(new Runnable() { public void run() { opened(); if (waitVoice != null) { String p = waitVoice; waitVoice = null; Tela.this.listen(p); } }});
                 runOnUiThread(new Runnable() { public void run() { if (heard != null) { String t = heard; heard = null; speech(t); } }});
             }
             @JavascriptInterface public void panel(final String json) { runOnUiThread(new Runnable() { public void run() { Widget.panel(Tela.this, json); }}); }
@@ -215,14 +215,14 @@ public class Tela extends Activity {
                 getSharedPreferences("app", 0).edit().putBoolean("lock", on).commit();
                 runOnUiThread(new Runnable() { public void run() { hideRecents(); }});
             }
-            @JavascriptInterface public void bars(final String color) {
-                runOnUiThread(new Runnable() { public void run() {
-                    try { int k = android.graphics.Color.parseColor(color); getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k); web.setBackgroundColor(k);
-                        boolean light = android.graphics.Color.luminance(k) > .5f;
-                        if (android.os.Build.VERSION.SDK_INT >= 26) getWindow().getDecorView().setSystemUiVisibility(light ? 0x2010 : 0); }
-                    catch (IllegalArgumentException e) { /* cor inválida */ }
-                }});
-            }
+            @JavascriptInterface public void bars(final String color) { runOnUiThread(new Runnable() { public void run() { barColor = color; try { web.setBackgroundColor(android.graphics.Color.parseColor(color)); } catch (IllegalArgumentException e) { return; } Tela.this.bars(); }}); }
+            @JavascriptInterface public void ouveTem() { runOnUiThread(new Runnable() { public void run() { Ear.check(Tela.this, new Ear.Out() { public void now(String s, String t) { js("self.onOuveTem&&onOuveTem('" + s + "')"); }}); }}); }
+            @JavascriptInterface public void ouveBaixa() { runOnUiThread(new Runnable() { public void run() { if (!Ear.fetch(Tela.this)) js("self.onOuveTem&&onOuveTem('nao')"); }}); }
+            @JavascriptInterface public void ouvePara(final boolean usa) { runOnUiThread(new Runnable() { public void run() { if (usa) ear.finish(); else ear.stop(); }}); }
+            @JavascriptInterface public void ouveAjustes() { runOnUiThread(new Runnable() { public void run() {
+                try { startActivity(new Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)); }
+                catch (Exception e) { Toast.makeText(Tela.this, "Abra as Configurações do celular e procure por “voz”.", Toast.LENGTH_LONG).show(); }
+            }}); }
             @JavascriptInterface public void voice(double r) { float v = (float) Math.max(.5, Math.min(2, r)); Parrot.rate = v; Voice.pitch(v); getSharedPreferences("app", 0).edit().putFloat("voz", v).apply(); }
             @JavascriptInterface public void parrot(final boolean yes) {
                 runOnUiThread(new Runnable() { public void run() {
@@ -358,58 +358,54 @@ public class Tela extends Activity {
             }
         }, "Android");
         now = this;
-        android.widget.FrameLayout all = new android.widget.FrameLayout(this);
+        all = new android.widget.FrameLayout(this);
         all.addView(web);
-        if (state == null) all.addView(cover = hello());
         setContentView(all);
         Creatina.resume(this);
         Body.resume(this);
         Wake.resume(this);
         locked = lockOn() && keyguard().isDeviceSecure();
         if (locked) web.setVisibility(android.view.View.INVISIBLE);
+        if (state == null || locked) hello();
         hideRecents();
         if (state == null) receive(getIntent());
         open();
     }
 
-    // ---------- abertura: o Zeca acena enquanto a página carrega ----------
-    private android.view.View cover;
-    private android.view.View hello() {
-        final float d = getResources().getDisplayMetrics().density;
-        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
-        box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        box.setGravity(android.view.Gravity.CENTER);
-        box.setBackgroundColor(0xFFFFD23F);
-        final android.widget.ImageView pet = new android.widget.ImageView(this);
-        final Bitmap[] f = new Bitmap[8];
-        boolean mine = true;
-        for (int i = 0; i < 8; i++) mine &= (f[i] = Look.get(this, "ola_" + i)) != null;
-        if (!mine) for (int i = 0; i < 8; i++) f[i] = BitmapFactory.decodeResource(getResources(), new int[]{R.drawable.ola_0, R.drawable.ola_1, R.drawable.ola_2, R.drawable.ola_3, R.drawable.ola_4, R.drawable.ola_5, R.drawable.ola_6, R.drawable.ola_7}[i]);
-        pet.setImageBitmap(f[0]);
-        box.addView(pet, (int) (220 * d), (int) (220 * d));
-        android.widget.TextView t = new android.widget.TextView(this);
-        t.setText("Zeca");
-        t.setTextSize(44);
-        t.setTypeface(android.graphics.Typeface.create("sans-serif-black", 0));
-        t.setTextColor(0xFF2D2200);
-        t.setGravity(android.view.Gravity.CENTER);
-        box.addView(t, -1, -2);
-        pet.setScaleX(.6f); pet.setScaleY(.6f);
-        pet.animate().scaleX(1).scaleY(1).setDuration(420).setInterpolator(new android.view.animation.OvershootInterpolator(2)).start();
-        final long from = android.os.SystemClock.uptimeMillis();
-        pet.postDelayed(new Runnable() { public void run() {
-            if (cover == null) return;
-            pet.setImageBitmap(f[(int) ((android.os.SystemClock.uptimeMillis() - from) / 110) % 8]);
-            pet.postDelayed(this, 40);
-        }}, 300);
-        box.postDelayed(new Runnable() { public void run() { opened(); }}, 9000); // nunca segura a tela
-        return box;
+    // ---------- abertura: amarela com o Zeca até a página abrir e a digital destravar ----------
+    private android.widget.FrameLayout all;
+    private Abre cover;
+    private boolean party, oldLock;
+    private String barColor;
+    private void hello() {
+        if (cover != null && !cover.leaving()) return;
+        if (cover != null) all.removeView(cover);
+        all.addView(cover = new Abre(this));
+        cover.setOnClickListener(new android.view.View.OnClickListener() { public void onClick(android.view.View v) { askLock(); }});
+        paint(Abre.BANANA);
+        late();
     }
+    /** nunca segura a tela: destravado e sem resposta da página, sai assim mesmo */
+    private void late() { final Abre c = cover; web.postDelayed(new Runnable() { public void run() { if (cover == c) opened(); }}, 9000); }
     private void opened() {
-        final android.view.View v = cover;
-        if (v == null) return;
-        cover = null;
-        v.animate().alpha(0).setDuration(260).withEndAction(new Runnable() { public void run() { ((android.view.ViewGroup) v.getParent()).removeView(v); }}).start();
+        final Abre c = cover;
+        if (c == null || locked || c.leaving()) return;
+        boolean p = party;
+        party = false;
+        c.leave(p, new Runnable() { public void run() {
+            all.post(new Runnable() { public void run() { all.removeView(c); }});
+            if (cover == c) { cover = null; bars(); }
+        }});
+        if (p) js("self.onAbriu&&onAbriu()");
+    }
+    private void bars() {
+        if (barColor == null || cover != null) return;
+        try { int k = android.graphics.Color.parseColor(barColor); web.setBackgroundColor(k); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(k)); paint(k); }
+        catch (IllegalArgumentException e) { /* cor inválida */ }
+    }
+    private void paint(int k) {
+        getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k);
+        if (android.os.Build.VERSION.SDK_INT >= 26) getWindow().getDecorView().setSystemUiVisibility(android.graphics.Color.luminance(k) > .5f ? 0x2010 : 0);
     }
 
     // ---------- avisos e botões de fora falando com a página aberta ----------
@@ -474,7 +470,8 @@ public class Tela extends Activity {
     private void parrotSays(final String state, final String env) {
         runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript("self.onParrot&&onParrot('" + state + "'," + env + ")", null); }});
     }
-    protected void onPause() { super.onPause(); front = false; parrot.stop(); moves.pause(); }
+    private void stopEar() { ear.stop(); js("self.onOuve&&onOuve('fecha','')"); }
+    protected void onPause() { super.onPause(); front = false; parrot.stop(); stopEar(); moves.pause(); }
 
     // o botão voltar fecha primeiro o que estiver aberto dentro do app
     public void onBackPressed() {
@@ -495,6 +492,7 @@ public class Tela extends Activity {
         if (!locked && leftAt > 0 && lockOn() && keyguard().isDeviceSecure() && android.os.SystemClock.elapsedRealtime() - leftAt > LOCK_AFTER) {
             locked = true;
             web.setVisibility(android.view.View.INVISIBLE);
+            hello();
         }
     }
 
@@ -502,7 +500,21 @@ public class Tela extends Activity {
         super.onResume();
         front = true;
         if (lockCancelled) { lockCancelled = false; return; }
+        askLock();
+    }
+    private void askLock() {
         if (!locked || askingLock) return;
+        if (android.os.Build.VERSION.SDK_INT >= 30 && !oldLock) {
+            askingLock = true;
+            if (cover != null) cover.hint(false);
+            if (Trava.ask(this, new Trava.Out() { public void done(int r) {
+                askingLock = false;
+                if (r == Trava.OK) { unlock(); return; }
+                if (r == Trava.OUTRO) { oldLock = true; if (front) askLock(); return; } // digital bloqueada ou sem leitor: tela de senha do celular
+                if (cover != null) cover.hint(true); // fechou a folha: fica no amarelo, um toque pede de novo
+            }}) != null) return;
+            askingLock = false; oldLock = true;
+        }
         Intent i = keyguard().createConfirmDeviceCredentialIntent("Zeca", "Confirme que é você");
         if (i == null) { unlock(); return; } // o bloqueio do celular foi removido
         askingLock = true;
@@ -512,6 +524,8 @@ public class Tela extends Activity {
     private void unlock() {
         locked = false;
         web.setVisibility(android.view.View.VISIBLE);
+        party = true;
+        if (booted) opened(); else if (cover != null) late();
         if (held != null) { Intent i = held; held = null; receive(i); }
     }
     protected void onNewIntent(Intent i) { super.onNewIntent(i); receive(i); }
@@ -602,13 +616,32 @@ public class Tela extends Activity {
         if (msg != null) runOnUiThread(new Runnable() { public void run() { Toast.makeText(Tela.this, msg, Toast.LENGTH_LONG).show(); }});
     }
 
-    private void listen(String prompt) {
-        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
-        i.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt);
-        try { startActivityForResult(i, 1); }
-        catch (Exception e) { Toast.makeText(this, "Voz indisponível. Use o microfone do teclado.", Toast.LENGTH_LONG).show(); }
+    // ---------- fala: com internet, a do Google; sem internet, a que fica no celular ----------
+    private final Ear ear = new Ear();
+    private String prompt = "", waitVoice;
+    private boolean offlineAsk;
+    private void listen(String p) {
+        prompt = p;
+        parrot.stop();
+        if (Ear.net(this) || !Ear.here(this)) { listenBox(!Ear.net(this)); return; }
+        if (!booted) { waitVoice = p; return; }
+        if (ask("android.permission.RECORD_AUDIO", 17)) hearHere();
+    }
+    private void hearHere() {
+        js("self.onOuve&&onOuve('abre'," + JSONObject.quote(prompt) + ")");
+        ear.start(this, new Ear.Out() { public void now(String s, String t) {
+            if (s.equals("semlingua")) { js("self.onOuve&&onOuve('fecha','')"); listenBox(true); return; }
+            js("self.onOuve&&onOuve('" + s + "'," + JSONObject.quote(t) + ")");
+        }});
+    }
+    private void listenBox(boolean offline) {
+        offlineAsk = offline;
+        try { startActivityForResult(Ear.ask(offline).putExtra(RecognizerIntent.EXTRA_PROMPT, prompt), 1); }
+        catch (Exception e) { noVoice(); }
+    }
+    /** não deu para ouvir: a página abre o campo de escrever, com o microfone do teclado */
+    private void noVoice() {
+        if (!js("self.onSemVoz&&onSemVoz(" + JSONObject.quote(prompt) + ")")) Toast.makeText(this, "Voz indisponível. Use o microfone do teclado.", Toast.LENGTH_LONG).show();
     }
 
     /** o WhatsApp mostra o pacote e pede a confirmação da pessoa */
@@ -640,6 +673,10 @@ public class Tela extends Activity {
         if (code == 15) {
             if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) web.postDelayed(new Runnable() { public void run() { startParrot(); }}, 300);
             else parrotSays("negado", "null");
+            return;
+        }
+        if (code == 17) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) web.postDelayed(new Runnable() { public void run() { hearHere(); }}, 300); else noVoice();
             return;
         }
         if (code == 11) {
@@ -694,7 +731,8 @@ public class Tela extends Activity {
             return;
         }
         if (req == 3) { if (picker != null) picker.onReceiveValue(chosen(res, data)); picker = null; return; }
-        if (req != 1 || res != RESULT_OK || data == null) return;
+        if (req != 1) return;
+        if (res != RESULT_OK || data == null) { if (offlineAsk) noVoice(); return; }
         ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if (r != null && !r.isEmpty()) speech(r.get(0));
     }

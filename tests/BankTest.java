@@ -31,8 +31,9 @@ class BankTest {
         Bank b = new Bank(host, id, "segredo-certo");
         ok(b.get("/accounts?itemId=" + id + "&page=1").body.contains("ação") && logins[0] == 1, "entra uma vez e lê com acento");
         b.get("/v2/transactions?accountId=" + id + "&dateFrom=2026-01-01"); ok(logins[0] == 1, "usa a mesma entrada nas próximas leituras");
+        ok(b.get("/accounts/" + id + "/balance").status == 200 && calls.get(calls.size() - 1).startsWith("GET "), "saldo na hora, só consulta");
         int n = calls.size();
-        for (String p : new String[]{"/payments", "/items", "/accounts/../payments", "//evil.com/accounts", "/connect_token", "/items/" + id + "/delete", "/accounts?x=1#a", "/transfers?x=1", "http://a.b/accounts", "/accounts?a=b\r\nX: y"}) b.get(p);
+        for (String p : new String[]{"/payments", "/items", "/accounts/../payments", "//evil.com/accounts", "/connect_token", "/items/" + id + "/delete", "/accounts/" + id + "/payments", "/accounts/" + id + "/balance/x", "/accounts?x=1#a", "/transfers?x=1", "http://a.b/accounts", "/accounts?a=b\r\nX: y"}) b.get(p);
         ok(calls.size() == n, "qualquer endereço fora da lista nem sai do celular");
         ok(b.get("/bills?accountId=" + id).status == 302, "não segue desvio para outro site");
         expire[0] = true; ok(b.get("/investments?itemId=" + id).status == 200 && logins[0] == 2, "entrada vencida: entra de novo sozinho");

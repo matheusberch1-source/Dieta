@@ -17,9 +17,11 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   const cdp = await p.context().newCDPSession(p), touch = (t, x, y) => cdp.send('Input.dispatchTouchEvent', {type: t, touchPoints: t === 'touchEnd' ? [] : [{x, y}]});
   const drag = async (x0, y0, x1, y1) => { await touch('touchStart', x0, y0); for (let i = 1; i <= 10; i++) { await touch('touchMove', x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10); await wait(12); } await touch('touchEnd'); await wait(450); };
   const tab = () => $e(() => TABS.filter(t => !$('v-' + t[0]).hidden).map(t => t[0]).join());
+  await $e(() => { const c = document.createElement('style'); c.id = 'semZeca'; c.textContent = '#solto,#solto *,#zeca,#zeca *,.stage,.stage *{pointer-events:none!important}'; document.head.append(c); }); // o Zeca passeia: arrastar em cima dele é carinho
   const seq = []; const y = await $e(() => { const r = $('streak').querySelector('.status').getBoundingClientRect(); return r.top + 5; });
   await drag(330, y, 60, y); seq.push(await tab()); await drag(330, 400, 60, 410); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(200, 600, 190, 300); seq.push(await tab()); await drag(200, 400, 160, 400); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(60, y, 330, y); seq.push(await tab());
   ok(seq.join('>') === 'treino>fin>treino>treino>treino>hoje>hoje', 'arrastar troca de aba (' + seq.join('>') + ')');
+  await $e(() => $('semZeca').remove());
   ok(await $e(() => TABS.every(t => !$('v-' + t[0]).style.transform && !$('v-' + t[0]).style.position) && $('t-hoje').getAttribute('aria-selected') === 'true'), 'abas voltam ao normal depois de arrastar');
   // tocar em cada parte, no ateliê
   await $e(() => { self.homePet = () => $('studio')?.querySelector('.pet')?.puppet; });

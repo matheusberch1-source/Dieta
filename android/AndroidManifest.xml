@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="23" android:versionName="22.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="24" android:versionName="23.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
-  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
@@ -24,7 +25,7 @@
   <uses-permission android:name="android.permission.health.READ_STEPS"/>
   <uses-permission android:name="android.permission.health.READ_SLEEP"/>
   <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
-  <queries><package android:name="app.dieta.avisos"/><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+  <queries><package android:name="app.dieta.avisos"/><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent></queries>
   <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
   <application android:label="Zeca" android:icon="@drawable/icon" android:theme="@style/App">
     <activity android:name=".Tela" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize">

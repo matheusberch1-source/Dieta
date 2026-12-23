@@ -10,7 +10,7 @@ import java.util.regex.*;
  */
 class Bank {
     static final String ID = "[0-9a-fA-F-]{36}";
-    private static final Pattern PATHS = Pattern.compile("/(items/" + ID + "|accounts|accounts/" + ID + "|v2/transactions|bills|investments)(\\?[\\w=&%.:+~-]{1,900})?");
+    private static final Pattern PATHS = Pattern.compile("/(items/" + ID + "|accounts|accounts/" + ID + "(?:/balance)?|v2/transactions|bills|investments)(\\?[\\w=&%.:+~-]{1,900})?");
     private static final Pattern CODE = Pattern.compile("[\\w.~+/=-]{8,200}");
     private static final Pattern KEY = Pattern.compile("\"apiKey\"\\s*:\\s*\"([^\"]+)\"");
     private static final long KEEP = 110 * 60 * 1000; // a entrada vale 2 h

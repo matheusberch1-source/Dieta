@@ -124,7 +124,7 @@ function investeCard(b){
   if(!todos.length){b.append(el("p","note",temBanco()&&fin.itens.length?"Não achei investimentos nos bancos ligados.":"Ligue seus bancos para ver seus investimentos."));return mais()}
   const lucro=l.filter(i=>i.g!=null),g=lucro.reduce((s,i)=>s+i.g,0),h=(fin.hist||[]).filter(x=>x.i>0&&x.d>=dayAt(-180));b.append(node(`<div class="finH"><small>Total investido</small><b>${R$(t)}</b>${rendeuTudo(mesDe(todayK()))>0?`<p>Rendeu <b>${R$(rendeuTudo(mesDe(todayK())))}</b> neste mês</p>`:lucro.length?`<p>${g>=0?"Rendeu":"Perdeu"} <b>${R$(Math.abs(g))}</b> até agora</p>`:""}</div>`));
   if(h.length>3&&!escondido())b.append(lineChart(h.map(x=>({d:x.d,v:x.i})),"reais",{cor:"--entrou"}));
-  const tp={};for(const i of l)(tp[i.t]??=[]).push(i);for(const[n,q]of Object.entries(tp).sort((a,b)=>b[1].reduce((s,i)=>s+i.v,0)-a[1].reduce((s,i)=>s+i.v,0))){const v=q.reduce((s,i)=>s+i.v,0);b.append(el("h2","sepF",`${n} · ${R$(v)} · ${Math.round(v/t*100)}%`));for(const i of q.sort((a,b)=>b.v-a.v)){const q=el("div","item",`<div class="t"><b>${esc(i.n)}</b><small>${esc(i.banco)}${i.rende?" · "+esc(i.rende):""}${i.meu?" · você contou":""}${i.venc?" · vence "+br(i.venc)+"/"+i.venc.slice(2,4):""}</small></div><div class="dirF"><b>${R$(i.v)}</b>${i.g!=null?`<small>${i.g>=0?"+":"-"} ${R$(Math.abs(i.g))}</small>`:""}</div>`);if(i.meu)q.append(btn("✏️","Mudar "+i.n,()=>cofreBox(fin.cofres.find(c=>c.id===i.meu))));b.append(q);const x=self.invExtra?.(i);if(x)b.append(x)}}
+  const tp={};for(const i of l)(tp[i.t]??=[]).push(i);for(const[n,q]of Object.entries(tp).sort((a,b)=>b[1].reduce((s,i)=>s+i.v,0)-a[1].reduce((s,i)=>s+i.v,0))){const v=q.reduce((s,i)=>s+i.v,0);b.append(el("h2","sepF",`${n} · ${R$(v)} · ${Math.round(v/t*100)}%`));for(const i of q.sort((a,b)=>b.v-a.v)){const q=el("div","item",`<div class="t"><b>${esc(i.n)}</b><small>${esc(i.banco)}${i.rende?" · "+esc(i.rende):""}${i.meu?" · você contou":" · "+idadeDe(i)}${i.venc?" · vence "+br(i.venc)+"/"+i.venc.slice(2,4):""}</small></div><div class="dirF"><b>${R$(i.v)}</b>${i.g!=null?`<small>${i.g>=0?"+":"-"} ${R$(Math.abs(i.g))}</small>`:""}</div>`);q.append(btn("✏️","Mudar "+i.n,()=>i.meu?cofreBox(fin.cofres.find(c=>c.id===i.meu)):acertaBox(i)));b.append(q);const x=self.invExtra?.(i);if(x)b.append(x)}}
   for(const i of fora)b.append(el("div","item",`<div class="t"><b>${esc(i.n)}</b><small>${esc(i.banco)} · fora da soma</small></div><b>${escondido()?"••••":i.v.toLocaleString("pt-BR",{style:"currency",currency:i.moeda})}</b>`));
   mais();
 }
@@ -132,10 +132,10 @@ const ERROS={id:"O código deste banco não foi encontrado. Confira e cole de no
 function bancosCard(b){
   if(!b)return;b.replaceChildren();const cc=fin.contas.filter(c=>c.tipo==="conta"),on=temBanco()&&Android.bankOn();
   if(fin.contas.length){b.append(node(`<div class="finH"><small>Saldo de todas as contas</small><b>${R$(saldoTotal())}</b></div>`));
-    for(const c of cc)b.append(el("div","item",`<div class="t"><b>${esc(c.banco)}</b><small>${c.nome}${c.final?" final "+esc(c.final):""}</small></div><div class="dirF"><b>${c.moeda==="BRL"?R$(c.saldo):escondido()?"••••":c.saldo.toLocaleString("pt-BR",{style:"currency",currency:c.moeda})}</b></div>`));const g=investidos().filter(i=>i.cofre).reduce((s,i)=>s+i.v,0);if(g)b.append(el("p","note",`Mais ${R$(g)} em cofrinhos, fora deste saldo.`))}
+    for(const c of cc)b.append(linhaConta(c));const g=investidos().filter(i=>i.cofre).reduce((s,i)=>s+i.v,0);if(g)b.append(el("p","note",`Mais ${R$(g)} em cofrinhos, fora deste saldo.`))}
   for(const i of fin.itens){const v=i.vence&&diaN(i.vence)-diaN(todayK());if(i.erro||v&&v<15)b.append(el("p","note",`⚠️ ${esc(i.nome||"Banco")}: ${i.erro?ERROS[i.erro]:`a permissão vence ${quando(i.vence)}. Renove no Meu Pluggy.`}`))}
   if(!temBanco())b.append(el("p","note",self.Android?"Para ligar os bancos, instale o arquivo novo do app (versão 31).":"Ligar os bancos funciona no app do celular."));
-  else if(on&&fin.itens.length){b.append(button(lendo?"Lendo seus bancos…":"🔄 Atualizar agora",()=>atualizaBancos(true),"primary wide"),el("p","note",`${fin.ultima?`Li ${new Date(fin.ultima).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}. `:""}Os bancos mandam dados novos uma vez por dia.`));if(lendo)b.querySelector(".primary").disabled=true;b.append(button("🔌 Bancos ligados",ligaBox,"wide"))}
+  else if(on&&fin.itens.length){b.append(button(lendo?"Lendo seus bancos…":"🔄 Atualizar agora",()=>atualizaBancos(true),"primary wide"),el("p","note",`${fin.ultima?`Li ${new Date(fin.ultima).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}. `:""}Pergunto o saldo de novo cada vez que você abre. Compras e guardados chegam quando o banco manda. Mudou e ainda não apareceu? Toque no banco e conte, ou me diga “tirei 30 do Nubank”.`));if(lendo)b.querySelector(".primary").disabled=true;b.append(button("🔌 Bancos ligados",ligaBox,"wide"))}
   else b.append(el("p",null,"Veja saldo, compras, faturas e investimentos de até 5 bancos num lugar só. O app só lê: não consegue mover dinheiro."),button("🔌 Ligar meus bancos",ligaBox,"primary wide"));
   if(self.Android?.helper){const h=Android.helper();b.append(el("h2","sepF","🔔 Anotar na hora da compra"),el("p","note",h==="on"?"Ligado. Quando o banco avisa uma compra, eu anoto na hora.":h?"Falta permitir a leitura dos avisos dos bancos.":"Precisa do app ajudante “Zeca Avisos”, que é separado e opcional. Sem ele, conte o gasto falando ou espere a leitura do dia."));if(h)b.append(button(h==="on"?"Abrir o Zeca Avisos":"Permitir agora",()=>Android.helperOpen(),h==="on"?"wide":"primary wide"))}
 }
@@ -156,7 +156,7 @@ function ligaBox(){
   f.onsubmit=e=>{e.preventDefault();const id=f.elements.id.value.trim(),sg=f.elements.sg.value.trim(),b=f.querySelector("button");if(!/^[0-9a-f-]{36}$/i.test(id)||!/^[\w.~+/=-]{8,200}$/.test(sg))return toast("Confira o Client ID e o Client Secret. Algo veio cortado.");b.disabled=true;b.textContent="Conferindo…";self.onBankLogin=s=>{b.disabled=false;b.textContent="Conferir e guardar";if(s===200){f.elements.sg.value="";itens();toast("Chave certa e guardada");sfx("aha",{volume:.5})}else toast(s===0?"Sem internet agora.":s===507?"O celular não conseguiu guardar a chave.":"O serviço não aceitou essa chave. Confira se copiou inteira.")};Android.bankLogin(id,sg)};
   o.append(c);itens();
 }
-async function atualizaBancos(pediu){const antes=fin.tx.length,r=await sincroniza();if(!pediu)return r;if(r==="ok"){const n=fin.tx.length-antes;toast(n>0?`Li seus bancos. ${n} ${n===1?"item novo":"itens novos"}.`:"Li seus bancos. Nada novo.");zecaVivo()?.play("abaco",{quiet:1})}else if(r!=="nada")toast(ERROS[r]||"Não consegui ler agora.");return r}
+async function atualizaBancos(pediu){const antes=fin.tx.length,r=await sincroniza();if(r!=="rede"&&r!=="nada")await saldosAgora(pediu);if(!pediu)return r;if(r==="ok"){const n=fin.tx.length-antes;toast(n>0?`Li seus bancos. ${n} ${n===1?"item novo":"itens novos"}.`:"Li seus bancos. Nada novo.");zecaVivo()?.play("abaco",{quiet:1})}else if(r!=="nada")toast(ERROS[r]||"Não consegui ler agora.");return r}
 
 /* ---- montagem: só desenha com a aba aberta ---- */
 let finAberto={};
@@ -168,16 +168,16 @@ function finDesenha(){
 }
 const convite=()=>{const c=el("div","card","<h2>🏦 Ligue seus bancos</h2><p>Eu leio saldo, compras, faturas e investimentos sozinho, todo dia. Só leio, não mexo.</p>");c.append(button("Começar",ligaBox,"primary wide"));return c};
 const showFin=show;show=(...a)=>{const r=showFin(...a);if(a[0]==="fin"&&ready){self.takeHeard();finDesenha();for(const t of document.querySelectorAll("#v-fin .canto .diz"))t.dataset.id="";cantos();finSozinho()}return r};
-/* lê os bancos sozinho, no máximo a cada 8 horas */
-function finSozinho(){finLe();if(temBanco()&&fin.itens.length&&Android.bankOn()&&(fin.itens.some(i=>i.lv!==2&&!i.erro)&&!finTentou||Date.now()-Math.max(fin.ultima,finTentou)>288e5)&&!semNet()){finTentou=Date.now();atualizaBancos(false)}}
+/* abriu o app ou a aba: compras no máximo a cada hora, saldo a cada 10 minutos */
+function finSozinho(){finLe();if(temBanco()&&fin.itens.length&&Android.bankOn()&&(fin.itens.some(i=>i.lv!==2&&!i.erro)&&!finTentou||Date.now()-Math.max(fin.ultima,finTentou)>36e5)&&!semNet()){finTentou=Date.now();atualizaBancos(false)}else saldosAgora(false)}
 let finTentou=0;
 /* o campo e o microfone da tela Hoje também entendem gasto */
 const entendeFin=understand;understand=async(text,q)=>{if(ready&&!q&&!busy){const g=leGasto(text);if(g){anotou(anota(g));$("text").value="";hints();msg("");return"ok"}}return entendeFin(text,q)};
 /* pergunta para o Zeca sobre dinheiro: responde aqui mesmo, nada disso vai para a IA */
 function respondeFin(t){
   const s=semAcento(t);const g=leGasto(t);if(g&&!/\?|quanto/.test(s)){const x=anota(g);return`Anotei: ${x.n}, ${reais(x.v)}${x.k==="g"?`, em ${TIPOS[x.c][1].toLowerCase()}`:""}.`}
-  if(!/\b(gast(?:ei|o|ar|ando)|dinheiro|grana|saldo|fatura|invest\w*|salario|cofrinhos?|caixinhas?|cartao de credito|limite (?:do|no|de|livre)|conta[s]? (?:para|a) (?:pagar|vencer)|quanto (?:entrou|recebi))\b/.test(s)||/caloria|kcal|energia/.test(s))return null;finLe();
-  if(/saldo/.test(s))return fin.contas.length?`Somando as contas, você tem ${R$(saldoTotal())}.`:"Ainda não li seus bancos. Ligue em Finanças, no fim da tela.";
+  if(!/\b(gast(?:ei|o|ar|ando)|dinheiro|grana|saldo|fatura|invest\w*|salario|cofrinhos?|caixinhas?|cartao de credito|limite (?:do|no|de|livre)|conta[s]? (?:para|a) (?:pagar|vencer)|quanto (?:entrou|recebi)|quanto (?:eu )?tenho (?:na|no|em|de dinheiro|guardado))\b/.test(s)||/caloria|kcal|energia/.test(s))return null;finLe();
+  if(/saldo|quanto (?:eu )?tenho/.test(s)&&!/cofrinho|caixinha|invest/.test(s))return fin.contas.length?falaSaldo():"Ainda não li seus bancos. Ligue em Finanças, no fim da tela.";
   if(/cofrinho|caixinha/.test(s)){const l=investidos().filter(i=>i.cofre);return l.length?`Você tem ${R$(l.reduce((a,i)=>a+i.v,0))} guardados: ${l.slice(0,4).map(i=>`${i.n}, ${R$(i.v)}`).join("; ")}.`:"Não achei cofrinhos. Dá para contar um em Finanças, em Investimentos."}
   if(/limite|cartao de credito/.test(s)&&!/fatura/.test(s)){const l=cartoes().filter(g=>g.limite);return l.length?l.map(g=>`${g.banco}: ${R$(g.livre)} livres de ${R$(g.limite)}`).join(". ")+".":"Ainda não li nenhum cartão."}
   if(/invest/.test(s)){const v=investidos().filter(i=>i.moeda==="BRL").reduce((a,i)=>a+i.v,0);return v?`Você tem ${R$(v)} investidos.`:"Não achei investimentos ligados."}
@@ -194,7 +194,7 @@ self.gastoComida=(v,n)=>{if(v>0&&ready){finLe();if(!fin.tx.some(t=>t.d===todayK(
 const slotsFin=self.moreSlots;self.moreSlots=()=>{const s=slotsFin();if(!self.Android?.moneyTable||!fin)return s;const v=vencendo(6).find(x=>diaN(x.d)>diaN(todayK()));if(v){const k=iso(new Date(Date.parse(v.d+"T12:00:00")-864e5));s.push({id:"conta",t:1080,w:[String(new Date(k+"T12:00:00").getDay())],txt:`Amanhã vence: ${v.n}`})}return s};
 const startFin=takeStart;takeStart=()=>{const A=self.Android;if(A?.start&&A.bankGet){const a=A.start();if(a==="fin"){show("fin");return}if(a==="treino"){sub="musc";show("treino")}else if(a==="corrida"){sub="run";show("treino")}return}startFin()};
 const readyFin=self.afterReady;self.afterReady=()=>{readyFin();if(self.Android?.moneyTable||self.Android?.heard){finLe();self.takeHeard();finTabela();setTimeout(finSozinho,4000)}cantos();finDesenha()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready){finMapa=null;if(self.Android?.heard)self.takeHeard();finDesenha()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready){finMapa=null;if(self.Android?.heard)self.takeHeard();finDesenha();finSozinho()}});
 (()=>{const S=":root:not([data-tema=oceano]):not([data-tema=poente])",css=document.createElement("style");css.textContent=`
 :root{--entrou:#26ab93;--saiu:#dc7a30}:root[data-theme=light]{--entrou:#0f9e86;--saiu:#d96a1a}
 ${S}[data-aba=fin]{--brand:#54dcc3;--ink:#00291f;--glow:#54dcc31c}${S}[data-theme=light][data-aba=fin]{--brand:#4accb4}

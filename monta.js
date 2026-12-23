@@ -60,9 +60,10 @@ self.mostraPrato=o=>{
 const guardaTem=v=>pref("temHoje",JSON.stringify({d:todayK(),...v})),lembra=()=>{try{const v=JSON.parse(pref("temHoje")||"null");return v?.d===todayK()?v:null}catch{return null}};
 const agora=()=>{const m=nowMin();return m<630?"cafe":m<900?"almoco":m<1050?"lanche":"janta"};
 function monta_(txt,meal){const o=montaPrato(txt,meal);if(!o.l.length){toast(o.miss.length?`Não conheço ${o.miss.join(", ")}. Diga de outro jeito.`:"Me diga o que tem para comer.");return false}o.txt=txt;guardaTem({txt,meal});mostraPrato(o);const p=self.zecaVivo?.();p?.play?.("pensar",{quiet:1});self.zDiz?.(frasePrato(o));return true}
+self.montaPratoDe=(t,meal)=>monta_(t,meal);
 /* pergunta por voz quando o celular deixa, senão escrita */
 self.pedeTem=(meal=agora(),ja="")=>{
-  const vai_=t=>{if(!String(t||"").trim())return;const r=leTem(t),x=r?.txt||t;monta_([ja,x].filter(Boolean).join(", "),r?.meal||meal)};
+  const vai_=t=>{if(!String(t||"").trim())return;const r=leTem(t)||leTem(`tem ${t} de janta`),x=r?.txt||t;monta_([ja,x].filter(Boolean).join(", "),leTem(t)?.meal||meal)};
   if(self.Android?.listen){self.speechTo=vai_;return Android.listen({janta:"O que tem de janta?",almoco:"O que tem de almoço?",cafe:"O que tem para o café?",lanche:"O que tem para o lanche?"}[meal])}
   form({janta:"O que tem de janta?",almoco:"O que tem de almoço?",cafe:"O que tem para o café?",lanche:"O que tem para o lanche?"}[meal],[["n","Ex.: arroz, feijão, frango e salada","text"]],v=>vai_(v.n))};
 function tenta(t){

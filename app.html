@@ -157,7 +157,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 34</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 42</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -1612,7 +1612,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=41;
+const TACO=591, VERSAO=42;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -2688,7 +2688,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)takePendin
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🛒 Pergunte “posso comprar um tênis de 300?” e eu respondo com as suas contas", "💰 Finanças mais limpa: quanto pode gastar, a fatura, o guardado e como o mês deve fechar", "📅 Calendário das contas, lista de desejos e quanto já foi em cada loja", "📊 Seu dia mais caro e o que subiu ou desceu", "⚖️ O peso mudou? Eu digo o motivo mais provável", "👆 Passe o dedo no gráfico para ver cada dia", "📓 Diário por voz: “diário, hoje foi um dia puxado”", "📱 Com o arquivo novo: corrida que não se perde, silêncio enquanto você treina, corre ou dorme, widget que muda com a hora e série marcada pelo relógio"];
+const NEWS=["🍽️ “O que tem de janta?” agora é a primeira coisa da tela Hoje: fale tudo o que tem e eu monto o prato", "🗣️ Pode falar a lista de uma vez, sem pausa: arroz feijão batata e frango", "📴 Sem internet eu respondo e faço muito mais: água, peso, treino, comida, contas", "🏦 O saldo é perguntado ao banco sempre que você abre Finanças, com a hora de cada valor. Mudou? Diga “tirei 30 do Nubank”", "🧹 Telas mais limpas: o que é pouco usado ficou guardado em “Mais”", "💛 Com o arquivo novo: abertura sempre amarela, eu salto quando você destrava, e te ouço sem internet"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -3986,7 +3986,7 @@ function challengeCard(box){
 /* ---------- fora do app: seu Zeca no widget, figurinhas e despertador. E a montagem da versão 24 ---------- */
 /* o visual criado vai para o widget, as notificações e o despertador */
 const novoApk28=()=>!!self.Android?.body;
-const LOOKS=()=>[...[0,1,2,3,4,5].map(i=>["zp_"+i,"",0,200,{breath:-Math.cos(i/6*2*Math.PI),bare:1}]),...[...Array(10)].map((_,i)=>["zeca_"+i,"correr",.125+i/10*.5,96,{bare:1}]),["mk_feliz","sorrisao",.5,160,{bare:1}],["mk_espera","olha",0,160,{bare:1}],["mk_dorme","cochilo",.5,160,{bare:1}],...[...Array(8)].map((_,i)=>["pulo_"+i,"polichinelo",.1+i/8*.4,300,{bare:1}]),...(novoApk28()?[["nt_agua","beber",.4],["nt_cafe","oi",.5],["nt_fome","fome",.4],["nt_treino","rosca",.35],["nt_dormir","cochilo",.5],["nt_passos","correr",.3],["nt_festa","confete",.45],["nt_remedio","joinha",.5]].map(([a,b,c])=>[a,b,c,160,{bare:1}]):[]),...(novoApk28()?[...Array(8)].map((_,i)=>["ola_"+i,"oi",.12+i/8*.7,360,{bare:1}]):[])];
+const LOOKS=()=>[...[0,1,2,3,4,5].map(i=>["zp_"+i,"",0,200,{breath:-Math.cos(i/6*2*Math.PI),bare:1}]),...[...Array(10)].map((_,i)=>["zeca_"+i,"correr",.125+i/10*.5,96,{bare:1}]),["mk_feliz","sorrisao",.5,160,{bare:1}],["mk_espera","olha",0,160,{bare:1}],["mk_dorme","cochilo",.5,160,{bare:1}],...[...Array(8)].map((_,i)=>["pulo_"+i,"polichinelo",.1+i/8*.4,300,{bare:1}]),...(novoApk28()?[["nt_agua","beber",.4],["nt_cafe","oi",.5],["nt_fome","fome",.4],["nt_treino","rosca",.35],["nt_dormir","cochilo",.5],["nt_passos","correr",.3],["nt_festa","confete",.45],["nt_remedio","joinha",.5]].map(([a,b,c])=>[a,b,c,160,{bare:1}]):[]),...(novoApk28()?[...Array(8)].map((_,i)=>["ola_"+i,"oi",.12+i/8*.7,360,{bare:1}]):[]),...(self.Android?.ouveTem?[["abre_0","pulos",.17,360,{bare:1}],["abre_1","mortal",.2,360,{bare:1}]]:[])];
 async function shot(name,u,size,o){if(o?.justo)o={...o,view:await enquadra(name,u,o)};const img=await petSnap(name,u,{size,...o}),c=document.createElement("canvas");c.width=c.height=size;c.getContext("2d").drawImage(img,0,0,size,size);return c}
 const lookKey=()=>JSON.stringify([look(),[...new Set(SHOP.map(q=>q[4]))].filter(k=>k!=="scene").map(k=>xt()[k]),phase(),Math.round(evo().g*25),Math.round(evo().m*8),Math.round(evo().f*8),myPet(streakInfo().best),VERSAO,!!self.Android?.avisos,!!self.Android?.moneyTable]);
 let lookBusy=false;
@@ -4533,6 +4533,18 @@ function monta(raw,food,p,q,u,g,f,certo,inteira){
   w=Math.max(1,Math.min(3000,Math.round(w)));
   return{it:{...scale(food,w),n:food[0].replace(/,?\s*\((?=.{12}).*$/,"").replace(/, [cs]\/ sal$/,"")},certo:certo&&w<2500,por,p};
 }
+/* a voz não põe vírgula: "arroz feijão batata e frango" vira uma comida por vez */
+const LIGA_=/^(?:de|da|do|das|dos|com|sem|ao|a|na|no|em|tipo|sabor)$/,QTD_=/^(?:\d+(?:\.\d+)?(?:g|ml|kg|l)?|gramas?|g|ml|kg|colher(?:es)?|conchas?|fatias?|pedacos?|unidades?|copos?|xicaras?|escumadeiras?|porcao|porcoes|files?|pratos?|sopa|cheias?)$/;
+/* "temaki salmão", "pastel queijo": o segundo é o recheio */
+const LEVA_=/^(?:temakis?|sushis?|sashimis?|uramakis?|hossomakis?|niguiris?|pizzas?|esfihas?|esfirras?|pastel|pasteis|sanduiches?|lanches?|tapiocas?|omeletes?|crepes?|crepiocas?|tortas?|empadas?|empadinhas?|salgados?|wraps?|sopas?|risotos?|lasanhas?|caldos?|nhoques?|sorvetes?|sucos?|vitaminas?|chas?|bolos?|escondidinhos?|panquecas?|estrogonofes?|recheados?)$/;
+function separa(q,ix){
+  const w=q.trim().split(/\s+/).filter(Boolean),tem=a=>ix.m.has(semDe(chave(a.join(" "))));if(w.length<2||w.some(x=>x[0]==="@")||tem(w))return q;
+  const s=[];let i=0,n=0;while(i<w.length){
+    let j=i;if(!s.length||!LIGA_.test(w[i-1]))while(j<w.length-1&&(QTD_.test(w[j])||NUMS[w[j]]!=null||j>i&&w[j]==="de"))j++;
+    let m=0;if(!(i&&(LIGA_.test(w[i-1])||j===i&&LEVA_.test(w[i-1])))&&w[j][0]!=="#"&&!LIGA_.test(w[j]))for(let k=Math.min(w.length,j+5);k>j;k--)if(!LIGA_.test(w[k-1])&&!w.slice(j,k).some(x=>x[0]==="#")&&tem(w.slice(j,k))){m=k;break}
+    if(!m&&w[j][0]==="#"&&!(i&&LIGA_.test(w[i-1])))m=j+1;
+    if(m){s.push(w.slice(i,m));n++;i=m}else{s.length?s.at(-1).push(w[i]):s.push([w[i]]);i++}}
+  return n<2&&!(n&&s.length>1&&umItem(s[0].join(" ")).certo)?q:s.map(x=>x.join(" ")).join(" , ")}
 /* a frase inteira: separa refeições, protege "café com leite" e corta o resto */
 const HORA=[[/\b(?:no|pro|de|do|meu)?\s*cafe da manha\b(?:\s+(?:eu\s+)?(?:comi|tomei|foi))?|\bde manha(?: cedo)?\b/g,"cafe"],[/\b(?:no|pro|do|meu)\s+almoco\b|\balmocei\b|^almoco\b|\balmoco\s*[:,-]/g,"almoco"],[/\b(?:no|pro|do|meu)\s+(?:lanche|cafe) da tarde\b|\blanche da tarde\b|\bcafe da tarde\b|\ba tarde\b|\bno lanche\b|\blanchei\b/g,"lanche"],[/\b(?:no|na|pra|pro|do|da|meu|minha)\s+(?:jantar|janta|ceia)\b|\bjantei\b|\ba noite\b|^jantar?\b|\bjantar?\s*[:,-]/g,"janta"]];
 function entende(texto){
@@ -4542,6 +4554,7 @@ function entende(texto){
   if(/\bpizza/.test(t))t=t.replace(/[\s,]+(meia|metade) (?!pizza)/g," , $1 ");
   const ix=indice(),guard=[];
   for(const a of ix.junto){const words=a.split(" "),re=new RegExp("\\b"+words.map(w=>w==="com"||w==="e"?w:w+"(?:s|es)?").join("\\s+(?:(?:grande|media|pequena|inteira|gigante|broto)\\s+)?")+"\\b","g");t=t.replace(re,m=>{guard.push(m);return`#${guard.length-1}#`})}
+  t=t.replace(/\be?strogono(?:ff?e?|v)\b/g,"estrogonofe").split(/(,| e | mais )/).map((q,i)=>i%2?q:separa(q,ix)).join("");
   let meal=null;const out=[],miss=[];let certo=true;
   const partes=t.split(/(\s*,\s*|\.\s+|\s+(?:e|mais|com|junto com|acompanhad[oa] de|tambem|depois)\s+)/);let antes=null;
   for(let n=0;n<partes.length;n+=2){let s=partes[n];const liga=(partes[n-1]||"").trim();
@@ -6084,7 +6097,7 @@ const CARTOES={manha:["reg","water","cre","meters","comer","comi"],almoco:["reg"
 const parteDia=(m=nowMin())=>m<270?"fim":m<645?"manha":m<840?"almoco":m<1080?"tarde":m<1290?"noite":"fim",COLA={reg:["file","queueBox"],meters:["jantaBox","salBox","restoBox","compBox","feastBox"],water:[],cre:[],comer:[],comi:[],treinoHoje:[]};
 function ordena(){
   const v=$("v-hoje");if(!v||!ready)return;treinoHoje();const liga=pref("ordem")!=="0",filho=n=>{while(n&&n.parentNode!==v)n=n.parentNode;return n},no={reg:$("reg"),water:$("water"),cre:$("cre"),meters:$("meters"),comer:filho($("suggest")),comi:filho($("meals")),treinoHoje:$("treinoHoje")},key=liga?parteDia()+[...v.children].map(c=>c.id||c.className).join():"";if(v.dataset.o===key)return;const foco=v.contains(document.activeElement)&&document.activeElement.matches("input,textarea");if(foco&&v.dataset.o!=null)return;v.dataset.o=key;
-  for(const c of v.children)c.style.order="";if(!liga)return;[...v.children].forEach(c=>c.style.order=["tourBox","calmBox","streak","resumoBox","cartaBox_"].includes(c.id)?0:900);CARTOES[parteDia()].forEach((id,i)=>{if(no[id])no[id].style.order=(i+1)*10;for(const q of COLA[id])if($(q))$(q).style.order=(i+1)*10+1});
+  for(const c of v.children)c.style.order="";if(!liga)return;[...v.children].forEach(c=>c.style.order=["tourBox","calmBox","streak","resumoBox","cartaBox_"].includes(c.id)?0:c.id==="temBox"?5:900);CARTOES[parteDia()].forEach((id,i)=>{if(no[id])no[id].style.order=(i+1)*10;for(const q of COLA[id])if($(q))$(q).style.order=(i+1)*10+1});
 }
 /* em dia de treino, o atalho aparece perto da hora */
 function treinoHoje(){
@@ -6231,14 +6244,14 @@ zecaResponde=async t=>{
   let say,items=[];if(!talk.length)talk=(xt().papo||[]).slice(-6).map(({me,t})=>({me,t}));const casa=()=>{const r=zecaAqui(t);say=r.fala;items=r.itens||[]};
   if(!sample||semNet())casa();else{asking=true;try{
     const R=retrato(),n=v=>v==null?"sem dado":Math.round(v*10)/10,x=xt(),ul=tr().logs.slice(-3).map(l=>`${br(l.d)} ${l.name||l.n||""}`.trim()),alv=(x.alvos||[]).filter(a=>!a.fim).map(a=>`${alvoNome(a)} até ${br(a.ate)}`);
-    const r=await sample.json(`Você é ${zName()}, um macaco simpático dentro de um app de dieta e treino. Responda em português do Brasil, em até 3 frases curtas, com humor leve e honestidade. Cruze comida, treino e sono quando isso explicar melhor. Use só os números abaixo; se faltar dado, diga. Não faça diagnóstico; em caso de doença, dor forte ou remédio, mande procurar um profissional. Nunca incentive pular refeições.
+    const r=await limit(sample.json(`Você é ${zName()}, um macaco simpático dentro de um app de dieta e treino. Responda em português do Brasil, em até 3 frases curtas, com humor leve e honestidade. Cruze comida, treino e sono quando isso explicar melhor. Use só os números abaixo; se faltar dado, diga. Não faça diagnóstico; em caso de doença, dor forte ou remédio, mande procurar um profissional. Nunca incentive pular refeições.
 Agora: ${hm(nowMin())}. Hoje: ${Math.round(total(R.d,"k"))} de ${R.g.k} kcal, ${Math.round(total(R.d,"p"))} de ${R.g.p} g de proteína, ${R.d.water} de ${R.g.w} ml de água, ${R.d.steps||0} passos, treinou: ${R.treinou?"sim":"não"}. Comeu: ${R.d.items.map(i=>i.n).join(", ")||"nada registrado"}.
 Ontem: ${R.ontem.k} kcal, ${R.ontem.p} g de proteína. Noite passada: ${n(R.sono)} h de sono.
 Média de 7 dias: ${n(R.s.kcal)} kcal, ${n(R.s.prot)} g de proteína, ${n(R.s.sono)} h de sono, ${R.sem7} treinos, ${n(R.s.km)} km. Semana anterior: ${n(R.a.kcal)} kcal, ${n(R.a.prot)} g, ${n(R.a.sono)} h.
 Treino de hoje: ${R.hojeP?R.hojeP[1]:"descanso"}. Últimos treinos: ${ul.join("; ")||"nenhum"}. Peso: ${R.prev?`${n(R.prev.hoje)} kg, ${n(R.prev.semana)} kg por semana`:"poucas pesagens"}. Metas: ${alv.join("; ")||"nenhuma"}.
 O que você sabe da pessoa: ${JSON.stringify((x.fatos||[]).map(f=>f.t))}. Respeite alergias e gostos.
 Conversa: ${JSON.stringify([...talk.filter(m=>m.t!=="…"),...(talk.some(m=>m.t===t)?[]:[{me:1,t}])].slice(-10).map(m=>[m.me?"pessoa":"Zeca",m.t]))}
-Se na última mensagem a pessoa contar que JÁ comeu algo, liste em "itens" para registrar; se só perguntar, deixe vazio. Se ela contar algo duradouro sobre si (gosto, alergia, rotina, objetivo), escreva em "lembrar" uma frase curta em terceira pessoa; senão, deixe vazio. Responda só JSON: {"fala":"texto","lembrar":"","itens":[{"n":"nome","g":gramas,"k":kcal,"p":proteína,"c":carboidrato,"l":gordura}]}`);
+Se na última mensagem a pessoa contar que JÁ comeu algo, liste em "itens" para registrar; se só perguntar, deixe vazio. Se ela contar algo duradouro sobre si (gosto, alergia, rotina, objetivo), escreva em "lembrar" uma frase curta em terceira pessoa; senão, deixe vazio. Responda só JSON: {"fala":"texto","lembrar":"","itens":[{"n":"nome","g":gramas,"k":kcal,"p":proteína,"c":carboidrato,"l":gordura}]}`),14000);
     say=String(r?.fala||"Uh? Não entendi.").slice(0,500);items=(Array.isArray(r?.itens)?r.itens:[]).filter(i=>i&&i.n);if(typeof r?.lembrar==="string"&&r.lembrar.trim())lembraFato(r.lembrar)}catch{casa()}asking=false}
   papoGuarda({me:1,t:String(t).slice(0,300)},{t:say});return{say,items};
 };
@@ -6493,14 +6506,16 @@ function cofreValor(c){
   for(const t of fin.tx)if(t.d>c.d&&t.d<=todayK()&&ids.has(t.cc)&&t.k==="m"){const s=semAcento(t.n);if(/reservad|retirad|guardad|cofrinho|caixinha|reserva/.test(s)&&(meus.length===1||s.includes(semAcento(c.n))))v+=t.s==="-"?t.v:-t.v}
   return cent(Math.max(0,v));
 }
-const investidos=()=>[...finLe().inv,...fin.cofres.filter(c=>!fin.inv.some(i=>i.cofre&&i.banco===c.banco)).map(c=>({id:c.id,banco:c.banco,n:c.n,t:"Cofrinhos",v:cofreValor(c),g:null,venc:"",moeda:"BRL",cofre:1,meu:c.id}))];
+const investidos=()=>[...finLe().inv.map(i=>{const v=valorDe(i,i.v);return v===i.v?i:{...i,v,mao:1}}),...fin.cofres.filter(c=>!fin.inv.some(i=>i.cofre&&i.banco===c.banco)).map(c=>({id:c.id,banco:c.banco,n:c.n,t:"Cofrinhos",v:cofreValor(c),g:null,venc:"",moeda:"BRL",cofre:1,meu:c.id}))];
 async function sincroniza(){
   if(lendo||!temBanco()||!Android.bankOn()||!finLe().itens.length)return"nada";lendo=true;self.finMuda?.();const erros=[];
   try{for(const it of fin.itens){
     try{
       const info=await bancoLe("/items/"+it.id).catch(e=>{if(e.st===404||e.st===401||e.st===0)throw e;return{}}),contas=await bancoTudo("/accounts?itemId="+it.id);
-      it.nome=nomeBanco(contas)||it.nome;it.st=info.status||"";it.em=info.lastUpdatedAt||"";it.vence=diaDe(info.consentExpiresAt);it.erro=/LOGIN_ERROR|OUTDATED|ERROR/.test(info.status||"")?"renovar":"";
-      const novas=contas.map(c=>({id:c.id,item:it.id,banco:it.nome,tipo:c.type==="CREDIT"?"cartao":"conta",nome:c.type==="CREDIT"?"Cartão":/SAVINGS/.test(c.subtype||"")?"Poupança":"Conta",final:String(c.number||"").replace(/\D/g,"").slice(-4),saldo:cent(c.balance),moeda:c.currencyCode||"BRL",...(c.creditData?{...limiteDe(c),venc:diaDe(c.creditData.balanceDueDate),fecha:diaDe(c.creditData.balanceCloseDate)}:{})}));
+      it.nome=nomeBanco(contas)||it.nome;it.st=info.status||"";it.em=info.statusDetail?.accounts?.lastUpdatedAt||info.lastUpdatedAt||"";const em=Date.parse(it.em)||0;it.vence=diaDe(info.consentExpiresAt);it.erro=/LOGIN_ERROR|OUTDATED|ERROR/.test(info.status||"")?"renovar":"";
+      const novas=contas.map(c=>({id:c.id,item:it.id,banco:it.nome,em,tipo:c.type==="CREDIT"?"cartao":"conta",nome:c.type==="CREDIT"?"Cartão":/SAVINGS/.test(c.subtype||"")?"Poupança":"Conta",final:String(c.number||"").replace(/\D/g,"").slice(-4),saldo:cent(c.balance),moeda:c.currencyCode||"BRL",...(c.creditData?{...limiteDe(c),venc:diaDe(c.creditData.balanceDueDate),fecha:diaDe(c.creditData.balanceCloseDate)}:{})}));
+      /* um saldo mais novo que já tínhamos não volta a ser o velho */
+      for(const c of novas){const v=fin.contas.find(x=>x.id===c.id);if(v&&c.tipo==="conta"){c.ag=v.ag;if(v.em>c.em){c.saldo=v.saldo;c.em=v.em}}}
       fin.contas=[...fin.contas.filter(c=>c.item!==it.id),...novas];
       for(const c of novas){
         const tinha=it.lv===2&&fin.tx.some(t=>t.cc===c.id),desde=tinha&&it.leu?iso(new Date(it.leu-12*864e5)):dayAt(-365),bruto=(await bancoTx(c.id,desde)).filter(t=>t.date&&Number.isFinite(+(t.amountInAccountCurrency??t.amount))),velhos=fin.tx.filter(t=>t.cc===c.id&&t.o==="b"&&t.d>=desde),deu=new Set();
@@ -6510,7 +6525,7 @@ async function sincroniza(){
         if(c.tipo==="cartao")try{fin.fat=[...fin.fat.filter(f=>f.cc!==c.id),...(await bancoTudo("/bills?accountId="+c.id)).map(f=>({id:f.id,cc:c.id,venc:diaDe(f.dueDate),fecha:diaDe(f.billClosingDate),v:cent(f.totalAmount),pago:(f.payments||[]).length>0,pagoV:cent((f.payments||[]).reduce((s,p)=>s+Math.abs(num(p.amount)),0))})).filter(f=>f.venc>=dayAt(-200))]}catch{}
       }
       let inv=fin.inv.filter(i=>i.item===it.id&&!i.cofre);try{inv=semCopia(await bancoTudo("/investments?itemId="+it.id)).filter(i=>num(i.balance)>0).map(i=>({id:i.id,item:it.id,banco:it.nome,n:String(i.name||"Investimento").slice(0,60),t:QUE_INV[i.type]||"Outros",v:cent(i.balance),g:i.amountProfit!=null?cent(i.amountProfit):null,venc:diaDe(i.dueDate),moeda:i.currencyCode||"BRL"}))}catch{}
-      const cof=cofrinhosDe(contas,it);fin.inv=[...fin.inv.filter(i=>i.item!==it.id),...inv,...cof.filter(c=>!inv.some(i=>Math.abs(i.v-c.v)<.01))];it.cofreMudo=!cof.length&&contas.some(c=>c.bankData?.hasReservedBalance)?1:0;it.lv=2;
+      for(const i of inv)i.em=em;const cof=cofrinhosDe(contas,it).map(c=>({...c,em}));fin.inv=[...fin.inv.filter(i=>i.item!==it.id),...inv,...cof.filter(c=>!inv.some(i=>Math.abs(i.v-c.v)<.01))];it.cofreMudo=!cof.length&&contas.some(c=>c.bankData?.hasReservedBalance)?1:0;it.lv=2;
       it.leu=Date.now();
     }catch(e){it.erro=e?.st===404?"id":e?.st===401||e?.st===403?"chave":e?.st===0?"rede":"serv";erros.push(it.erro);if(it.erro==="chave"||it.erro==="rede")break}
   }
@@ -6550,7 +6565,7 @@ const mesDe=k=>k.slice(0,7),diasNoMes=m=>new Date(+m.slice(0,4),+m.slice(5),0).g
 /* tudo do mês até hoje; parcela futura não conta ainda */
 const txMes=m=>{finLe();if(!finMapa||finMapa.h!==todayK()){finMapa={h:todayK()};for(const t of fin.tx)if(t.d<=finMapa.h)(finMapa[mesDe(t.d)]??=[]).push(t)}return finMapa[m]||[]};
 function mesResumo(m){const l=txMes(m),cats={};let g=0,e=0;for(const t of l){const v=sinal(t);if(v){g+=v;cats[t.c]=(cats[t.c]||0)+v}if(t.k==="e")e+=t.v}return{g:cent(g),e:cent(e),cats:Object.entries(cats).map(([c,v])=>[c,cent(v)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),n:l.length}}
-const saldoTotal=()=>cent(finLe().contas.filter(c=>c.tipo==="conta"&&c.moeda==="BRL").reduce((s,c)=>s+c.saldo,0));
+const saldoTotal=()=>cent(finLe().contas.filter(c=>c.tipo==="conta"&&c.moeda==="BRL").reduce((s,c)=>s+valorDe(c,c.saldo),0));
 /* o que se repete todo mês: mesmo lugar, valor parecido, cerca de 30 dias entre um e outro */
 function repetidas(){
   finLe();const g={};for(const t of fin.tx)if(t.k==="g"&&!t.p&&t.d>=dayAt(-210)&&t.d<=todayK()){const k=lojaKey(t.n);if(k&&!["mercado","fora","entrega","transporte","pessoas"].includes(t.c))(g[k]??=[]).push(t)}
@@ -6731,7 +6746,7 @@ function investeCard(b){
   if(!todos.length){b.append(el("p","note",temBanco()&&fin.itens.length?"Não achei investimentos nos bancos ligados.":"Ligue seus bancos para ver seus investimentos."));return mais()}
   const lucro=l.filter(i=>i.g!=null),g=lucro.reduce((s,i)=>s+i.g,0),h=(fin.hist||[]).filter(x=>x.i>0&&x.d>=dayAt(-180));b.append(node(`<div class="finH"><small>Total investido</small><b>${R$(t)}</b>${rendeuTudo(mesDe(todayK()))>0?`<p>Rendeu <b>${R$(rendeuTudo(mesDe(todayK())))}</b> neste mês</p>`:lucro.length?`<p>${g>=0?"Rendeu":"Perdeu"} <b>${R$(Math.abs(g))}</b> até agora</p>`:""}</div>`));
   if(h.length>3&&!escondido())b.append(lineChart(h.map(x=>({d:x.d,v:x.i})),"reais",{cor:"--entrou"}));
-  const tp={};for(const i of l)(tp[i.t]??=[]).push(i);for(const[n,q]of Object.entries(tp).sort((a,b)=>b[1].reduce((s,i)=>s+i.v,0)-a[1].reduce((s,i)=>s+i.v,0))){const v=q.reduce((s,i)=>s+i.v,0);b.append(el("h2","sepF",`${n} · ${R$(v)} · ${Math.round(v/t*100)}%`));for(const i of q.sort((a,b)=>b.v-a.v)){const q=el("div","item",`<div class="t"><b>${esc(i.n)}</b><small>${esc(i.banco)}${i.rende?" · "+esc(i.rende):""}${i.meu?" · você contou":""}${i.venc?" · vence "+br(i.venc)+"/"+i.venc.slice(2,4):""}</small></div><div class="dirF"><b>${R$(i.v)}</b>${i.g!=null?`<small>${i.g>=0?"+":"-"} ${R$(Math.abs(i.g))}</small>`:""}</div>`);if(i.meu)q.append(btn("✏️","Mudar "+i.n,()=>cofreBox(fin.cofres.find(c=>c.id===i.meu))));b.append(q);const x=self.invExtra?.(i);if(x)b.append(x)}}
+  const tp={};for(const i of l)(tp[i.t]??=[]).push(i);for(const[n,q]of Object.entries(tp).sort((a,b)=>b[1].reduce((s,i)=>s+i.v,0)-a[1].reduce((s,i)=>s+i.v,0))){const v=q.reduce((s,i)=>s+i.v,0);b.append(el("h2","sepF",`${n} · ${R$(v)} · ${Math.round(v/t*100)}%`));for(const i of q.sort((a,b)=>b.v-a.v)){const q=el("div","item",`<div class="t"><b>${esc(i.n)}</b><small>${esc(i.banco)}${i.rende?" · "+esc(i.rende):""}${i.meu?" · você contou":" · "+idadeDe(i)}${i.venc?" · vence "+br(i.venc)+"/"+i.venc.slice(2,4):""}</small></div><div class="dirF"><b>${R$(i.v)}</b>${i.g!=null?`<small>${i.g>=0?"+":"-"} ${R$(Math.abs(i.g))}</small>`:""}</div>`);q.append(btn("✏️","Mudar "+i.n,()=>i.meu?cofreBox(fin.cofres.find(c=>c.id===i.meu)):acertaBox(i)));b.append(q);const x=self.invExtra?.(i);if(x)b.append(x)}}
   for(const i of fora)b.append(el("div","item",`<div class="t"><b>${esc(i.n)}</b><small>${esc(i.banco)} · fora da soma</small></div><b>${escondido()?"••••":i.v.toLocaleString("pt-BR",{style:"currency",currency:i.moeda})}</b>`));
   mais();
 }
@@ -6739,10 +6754,10 @@ const ERROS={id:"O código deste banco não foi encontrado. Confira e cole de no
 function bancosCard(b){
   if(!b)return;b.replaceChildren();const cc=fin.contas.filter(c=>c.tipo==="conta"),on=temBanco()&&Android.bankOn();
   if(fin.contas.length){b.append(node(`<div class="finH"><small>Saldo de todas as contas</small><b>${R$(saldoTotal())}</b></div>`));
-    for(const c of cc)b.append(el("div","item",`<div class="t"><b>${esc(c.banco)}</b><small>${c.nome}${c.final?" final "+esc(c.final):""}</small></div><div class="dirF"><b>${c.moeda==="BRL"?R$(c.saldo):escondido()?"••••":c.saldo.toLocaleString("pt-BR",{style:"currency",currency:c.moeda})}</b></div>`));const g=investidos().filter(i=>i.cofre).reduce((s,i)=>s+i.v,0);if(g)b.append(el("p","note",`Mais ${R$(g)} em cofrinhos, fora deste saldo.`))}
+    for(const c of cc)b.append(linhaConta(c));const g=investidos().filter(i=>i.cofre).reduce((s,i)=>s+i.v,0);if(g)b.append(el("p","note",`Mais ${R$(g)} em cofrinhos, fora deste saldo.`))}
   for(const i of fin.itens){const v=i.vence&&diaN(i.vence)-diaN(todayK());if(i.erro||v&&v<15)b.append(el("p","note",`⚠️ ${esc(i.nome||"Banco")}: ${i.erro?ERROS[i.erro]:`a permissão vence ${quando(i.vence)}. Renove no Meu Pluggy.`}`))}
   if(!temBanco())b.append(el("p","note",self.Android?"Para ligar os bancos, instale o arquivo novo do app (versão 31).":"Ligar os bancos funciona no app do celular."));
-  else if(on&&fin.itens.length){b.append(button(lendo?"Lendo seus bancos…":"🔄 Atualizar agora",()=>atualizaBancos(true),"primary wide"),el("p","note",`${fin.ultima?`Li ${new Date(fin.ultima).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}. `:""}Os bancos mandam dados novos uma vez por dia.`));if(lendo)b.querySelector(".primary").disabled=true;b.append(button("🔌 Bancos ligados",ligaBox,"wide"))}
+  else if(on&&fin.itens.length){b.append(button(lendo?"Lendo seus bancos…":"🔄 Atualizar agora",()=>atualizaBancos(true),"primary wide"),el("p","note",`${fin.ultima?`Li ${new Date(fin.ultima).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}. `:""}Pergunto o saldo de novo cada vez que você abre. Compras e guardados chegam quando o banco manda. Mudou e ainda não apareceu? Toque no banco e conte, ou me diga “tirei 30 do Nubank”.`));if(lendo)b.querySelector(".primary").disabled=true;b.append(button("🔌 Bancos ligados",ligaBox,"wide"))}
   else b.append(el("p",null,"Veja saldo, compras, faturas e investimentos de até 5 bancos num lugar só. O app só lê: não consegue mover dinheiro."),button("🔌 Ligar meus bancos",ligaBox,"primary wide"));
   if(self.Android?.helper){const h=Android.helper();b.append(el("h2","sepF","🔔 Anotar na hora da compra"),el("p","note",h==="on"?"Ligado. Quando o banco avisa uma compra, eu anoto na hora.":h?"Falta permitir a leitura dos avisos dos bancos.":"Precisa do app ajudante “Zeca Avisos”, que é separado e opcional. Sem ele, conte o gasto falando ou espere a leitura do dia."));if(h)b.append(button(h==="on"?"Abrir o Zeca Avisos":"Permitir agora",()=>Android.helperOpen(),h==="on"?"wide":"primary wide"))}
 }
@@ -6763,7 +6778,7 @@ function ligaBox(){
   f.onsubmit=e=>{e.preventDefault();const id=f.elements.id.value.trim(),sg=f.elements.sg.value.trim(),b=f.querySelector("button");if(!/^[0-9a-f-]{36}$/i.test(id)||!/^[\w.~+/=-]{8,200}$/.test(sg))return toast("Confira o Client ID e o Client Secret. Algo veio cortado.");b.disabled=true;b.textContent="Conferindo…";self.onBankLogin=s=>{b.disabled=false;b.textContent="Conferir e guardar";if(s===200){f.elements.sg.value="";itens();toast("Chave certa e guardada");sfx("aha",{volume:.5})}else toast(s===0?"Sem internet agora.":s===507?"O celular não conseguiu guardar a chave.":"O serviço não aceitou essa chave. Confira se copiou inteira.")};Android.bankLogin(id,sg)};
   o.append(c);itens();
 }
-async function atualizaBancos(pediu){const antes=fin.tx.length,r=await sincroniza();if(!pediu)return r;if(r==="ok"){const n=fin.tx.length-antes;toast(n>0?`Li seus bancos. ${n} ${n===1?"item novo":"itens novos"}.`:"Li seus bancos. Nada novo.");zecaVivo()?.play("abaco",{quiet:1})}else if(r!=="nada")toast(ERROS[r]||"Não consegui ler agora.");return r}
+async function atualizaBancos(pediu){const antes=fin.tx.length,r=await sincroniza();if(r!=="rede"&&r!=="nada")await saldosAgora(pediu);if(!pediu)return r;if(r==="ok"){const n=fin.tx.length-antes;toast(n>0?`Li seus bancos. ${n} ${n===1?"item novo":"itens novos"}.`:"Li seus bancos. Nada novo.");zecaVivo()?.play("abaco",{quiet:1})}else if(r!=="nada")toast(ERROS[r]||"Não consegui ler agora.");return r}
 
 /* ---- montagem: só desenha com a aba aberta ---- */
 let finAberto={};
@@ -6775,16 +6790,16 @@ function finDesenha(){
 }
 const convite=()=>{const c=el("div","card","<h2>🏦 Ligue seus bancos</h2><p>Eu leio saldo, compras, faturas e investimentos sozinho, todo dia. Só leio, não mexo.</p>");c.append(button("Começar",ligaBox,"primary wide"));return c};
 const showFin=show;show=(...a)=>{const r=showFin(...a);if(a[0]==="fin"&&ready){self.takeHeard();finDesenha();for(const t of document.querySelectorAll("#v-fin .canto .diz"))t.dataset.id="";cantos();finSozinho()}return r};
-/* lê os bancos sozinho, no máximo a cada 8 horas */
-function finSozinho(){finLe();if(temBanco()&&fin.itens.length&&Android.bankOn()&&(fin.itens.some(i=>i.lv!==2&&!i.erro)&&!finTentou||Date.now()-Math.max(fin.ultima,finTentou)>288e5)&&!semNet()){finTentou=Date.now();atualizaBancos(false)}}
+/* abriu o app ou a aba: compras no máximo a cada hora, saldo a cada 10 minutos */
+function finSozinho(){finLe();if(temBanco()&&fin.itens.length&&Android.bankOn()&&(fin.itens.some(i=>i.lv!==2&&!i.erro)&&!finTentou||Date.now()-Math.max(fin.ultima,finTentou)>36e5)&&!semNet()){finTentou=Date.now();atualizaBancos(false)}else saldosAgora(false)}
 let finTentou=0;
 /* o campo e o microfone da tela Hoje também entendem gasto */
 const entendeFin=understand;understand=async(text,q)=>{if(ready&&!q&&!busy){const g=leGasto(text);if(g){anotou(anota(g));$("text").value="";hints();msg("");return"ok"}}return entendeFin(text,q)};
 /* pergunta para o Zeca sobre dinheiro: responde aqui mesmo, nada disso vai para a IA */
 function respondeFin(t){
   const s=semAcento(t);const g=leGasto(t);if(g&&!/\?|quanto/.test(s)){const x=anota(g);return`Anotei: ${x.n}, ${reais(x.v)}${x.k==="g"?`, em ${TIPOS[x.c][1].toLowerCase()}`:""}.`}
-  if(!/\b(gast(?:ei|o|ar|ando)|dinheiro|grana|saldo|fatura|invest\w*|salario|cofrinhos?|caixinhas?|cartao de credito|limite (?:do|no|de|livre)|conta[s]? (?:para|a) (?:pagar|vencer)|quanto (?:entrou|recebi))\b/.test(s)||/caloria|kcal|energia/.test(s))return null;finLe();
-  if(/saldo/.test(s))return fin.contas.length?`Somando as contas, você tem ${R$(saldoTotal())}.`:"Ainda não li seus bancos. Ligue em Finanças, no fim da tela.";
+  if(!/\b(gast(?:ei|o|ar|ando)|dinheiro|grana|saldo|fatura|invest\w*|salario|cofrinhos?|caixinhas?|cartao de credito|limite (?:do|no|de|livre)|conta[s]? (?:para|a) (?:pagar|vencer)|quanto (?:entrou|recebi)|quanto (?:eu )?tenho (?:na|no|em|de dinheiro|guardado))\b/.test(s)||/caloria|kcal|energia/.test(s))return null;finLe();
+  if(/saldo|quanto (?:eu )?tenho/.test(s)&&!/cofrinho|caixinha|invest/.test(s))return fin.contas.length?falaSaldo():"Ainda não li seus bancos. Ligue em Finanças, no fim da tela.";
   if(/cofrinho|caixinha/.test(s)){const l=investidos().filter(i=>i.cofre);return l.length?`Você tem ${R$(l.reduce((a,i)=>a+i.v,0))} guardados: ${l.slice(0,4).map(i=>`${i.n}, ${R$(i.v)}`).join("; ")}.`:"Não achei cofrinhos. Dá para contar um em Finanças, em Investimentos."}
   if(/limite|cartao de credito/.test(s)&&!/fatura/.test(s)){const l=cartoes().filter(g=>g.limite);return l.length?l.map(g=>`${g.banco}: ${R$(g.livre)} livres de ${R$(g.limite)}`).join(". ")+".":"Ainda não li nenhum cartão."}
   if(/invest/.test(s)){const v=investidos().filter(i=>i.moeda==="BRL").reduce((a,i)=>a+i.v,0);return v?`Você tem ${R$(v)} investidos.`:"Não achei investimentos ligados."}
@@ -6801,7 +6816,7 @@ self.gastoComida=(v,n)=>{if(v>0&&ready){finLe();if(!fin.tx.some(t=>t.d===todayK(
 const slotsFin=self.moreSlots;self.moreSlots=()=>{const s=slotsFin();if(!self.Android?.moneyTable||!fin)return s;const v=vencendo(6).find(x=>diaN(x.d)>diaN(todayK()));if(v){const k=iso(new Date(Date.parse(v.d+"T12:00:00")-864e5));s.push({id:"conta",t:1080,w:[String(new Date(k+"T12:00:00").getDay())],txt:`Amanhã vence: ${v.n}`})}return s};
 const startFin=takeStart;takeStart=()=>{const A=self.Android;if(A?.start&&A.bankGet){const a=A.start();if(a==="fin"){show("fin");return}if(a==="treino"){sub="musc";show("treino")}else if(a==="corrida"){sub="run";show("treino")}return}startFin()};
 const readyFin=self.afterReady;self.afterReady=()=>{readyFin();if(self.Android?.moneyTable||self.Android?.heard){finLe();self.takeHeard();finTabela();setTimeout(finSozinho,4000)}cantos();finDesenha()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready){finMapa=null;if(self.Android?.heard)self.takeHeard();finDesenha()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready){finMapa=null;if(self.Android?.heard)self.takeHeard();finDesenha();finSozinho()}});
 (()=>{const S=":root:not([data-tema=oceano]):not([data-tema=poente])",css=document.createElement("style");css.textContent=`
 :root{--entrou:#26ab93;--saiu:#dc7a30}:root[data-theme=light]{--entrou:#0f9e86;--saiu:#d96a1a}
 ${S}[data-aba=fin]{--brand:#54dcc3;--ink:#00291f;--glow:#54dcc31c}${S}[data-theme=light][data-aba=fin]{--brand:#4accb4}
@@ -7605,7 +7620,7 @@ if(ready){dataVe();evoCard()}
 const apk37=()=>!!self.Android?.said;
 
 /* ---- Hoje num olhar: em cima só o que importa agora; o resto abre em um toque ---- */
-const AGORA=["treinoHoje","jantaBox","salBox","restoBox","feastBox","resumoBox","compBox"],SEMPRE=["tourBox","calmBox","streak","cartaBox_","reg","file","queueBox","meters","water","cre","maisOlhar"];
+const AGORA=["treinoHoje","salBox","restoBox","feastBox","resumoBox","compBox"],SEMPRE=["tourBox","calmBox","streak","cartaBox_","temBox","reg","file","queueBox","meters","water","cre","maisOlhar"];
 let olharAberto=false,jantaTudo=false;
 const temAlgo=n=>n&&!n.hidden&&n.childNodes.length>0;
 function olhar(){
@@ -7719,7 +7734,7 @@ const LETRAS=[["100","Normal"],["112","Grande"],["125","Maior"]],poeLetra=()=>{i
 const lookPerto=lookCard;lookCard=box=>{
   lookPerto(box);const redo=()=>{dedao();lookCard(box)},linha=(t,l,k,d,f)=>{const g=el("div","tres");for(const[v,n]of l)g.append(button(n,()=>{pref(k,v);f?.();redo()},(pref(k)||d)===v?"primary":""));box.append(el("p","note",t),g)};
   if(self.Android?.textZoom)linha("Tamanho da letra",LETRAS,"letra","100",poeLetra);linha("Botão de atalhos",[["e","Esquerda"],["d","Direita"],["0","Sem"]],"mao","d");
-  box.append(button((pref("olhar")!=="0"?"✅":"⬜")+" Tela Hoje só com o que importa agora",()=>{pref("olhar",pref("olhar")==="0"?"1":"0");olhar();redo()},"wide"));
+  box.append(button((pref("olhar")!=="0"?"✅":"⬜")+" Telas só com o que eu mais uso",()=>{pref("olhar",pref("olhar")==="0"?"1":"0");olhar();redo()},"wide"));
 };
 const showPerto=show;show=id=>{fechaMao();showPerto(id);dedao()};
 
@@ -7840,9 +7855,10 @@ self.mostraPrato=o=>{
 const guardaTem=v=>pref("temHoje",JSON.stringify({d:todayK(),...v})),lembra=()=>{try{const v=JSON.parse(pref("temHoje")||"null");return v?.d===todayK()?v:null}catch{return null}};
 const agora=()=>{const m=nowMin();return m<630?"cafe":m<900?"almoco":m<1050?"lanche":"janta"};
 function monta_(txt,meal){const o=montaPrato(txt,meal);if(!o.l.length){toast(o.miss.length?`Não conheço ${o.miss.join(", ")}. Diga de outro jeito.`:"Me diga o que tem para comer.");return false}o.txt=txt;guardaTem({txt,meal});mostraPrato(o);const p=self.zecaVivo?.();p?.play?.("pensar",{quiet:1});self.zDiz?.(frasePrato(o));return true}
+self.montaPratoDe=(t,meal)=>monta_(t,meal);
 /* pergunta por voz quando o celular deixa, senão escrita */
 self.pedeTem=(meal=agora(),ja="")=>{
-  const vai_=t=>{if(!String(t||"").trim())return;const r=leTem(t),x=r?.txt||t;monta_([ja,x].filter(Boolean).join(", "),r?.meal||meal)};
+  const vai_=t=>{if(!String(t||"").trim())return;const r=leTem(t)||leTem(`tem ${t} de janta`),x=r?.txt||t;monta_([ja,x].filter(Boolean).join(", "),leTem(t)?.meal||meal)};
   if(self.Android?.listen){self.speechTo=vai_;return Android.listen({janta:"O que tem de janta?",almoco:"O que tem de almoço?",cafe:"O que tem para o café?",lanche:"O que tem para o lanche?"}[meal])}
   form({janta:"O que tem de janta?",almoco:"O que tem de almoço?",cafe:"O que tem para o café?",lanche:"O que tem para o lanche?"}[meal],[["n","Ex.: arroz, feijão, frango e salada","text"]],v=>vai_(v.n))};
 function tenta(t){
@@ -8275,9 +8291,10 @@ function abreF(id){const d=$("v-fin").querySelector(`[data-d=${id}]`)||$(id)?.cl
 function fimFrase(){const f=fimMes();if(!f)return"";const d=diasNoMes(mesDe(todayK()));return f.sobra>=0?`Seguindo assim, o mês fecha com ${R$(f.sobra)} sobrando${fin.guardar?`, além dos ${R$(fin.guardar,1)} guardados`:""}.`:`Seguindo assim, vão faltar ${R$(-f.sobra)} até o dia ${d}.`}
 const hojeBolso=cardHoje;cardHoje=function(){
   const c=hojeBolso(),fr=fimFrase(),g=cartoes(),guard=cent(investidos().filter(i=>i.moeda==="BRL").reduce((s,i)=>s+i.v,0));if(fr){const p=el("p","fimF",fr);p.classList.toggle("falta",fimMes().sobra<0);c.querySelector(".link")?.before(p)}
-  const d=el("div","duoF"),T=(t,v,x,f)=>{const b=button(`<small>${t}</small><b>${v}</b><small>${x}</small>`,f);d.append(b)};
+  const d=el("div","duoF"),guardVelho=fin.inv.some(i=>i.cofre&&velhoDe(i)),T=(t,v,x,f)=>{const b=button(`<small>${t}</small><b>${v}</b><small>${x}</small>`,f);d.append(b)};
+  const cc=fin.contas.filter(c=>c.tipo==="conta"&&c.moeda==="BRL");if(cc.length)T("Nas contas",R$(saldoTotal(),1),diaDosValores(cc),()=>abreF("finBancos"));
   if(g.length){const v=g.filter(x=>x.sabe),px=g.filter(x=>x.fecha).sort((a,b)=>a.fecha<b.fecha?-1:1)[0];T(g.length>1?"Faturas":"Fatura",v.length?R$(cent(v.reduce((s,x)=>s+x.v,0)),1):"—",px?`fecha ${quandoF(px.fecha,px.est)}`:"toque para ver",()=>abreF("cartoes"))}
-  if(guard>0)T("Guardado",R$(guard,1),"ver onde está",()=>abreF("finInv"));if(d.children.length)c.append(d);return c;
+  if(guard>0)T("Guardado",R$(guard,1),guardVelho?diaDosValores(fin.inv.filter(i=>i.cofre)):"ver onde está",()=>abreF("finInv"));if(d.children.length)c.append(d);return c;
 };
 const cartoesBolso=cardCartoes;cardCartoes=function(){return emDobra("cartoes","💳 Cartões de crédito",cartoesBolso())};
 const tiposBolso=cardTipos;cardTipos=function(){return emDobra("tipos","🧭 Para onde foi",tiposBolso())};
@@ -8395,6 +8412,230 @@ const readyPq=self.afterReady;self.afterReady=()=>{readyPq();if(!$("diarioB")&&$
 .lchart output{font-size:15px;font-weight:800}
 `;document.head.append(css)})();
 if(ready)self.afterReady();
+</script>
+<script>
+/* ---------- saldo sempre certo: pergunta ao banco na hora, mostra de quando é cada valor e aceita a correção da pessoa ---------- */
+/* vale o mais novo: o que o banco disse ou o que a pessoa contou depois */
+function valorDe(x,v){const m=fin?.mao?.[x.id];return m&&m.t>(x.em||0)?m.v:v}
+const horaDe=t=>{if(!t)return"outro dia";const d=new Date(t),k=iso(d),h=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});return k===todayK()?`hoje às ${h}`:k===dayAt(-1)?`ontem às ${h}`:`dia ${br(k)}`};
+/* "agora", "hoje às 08:10", "ontem às 21:40" */
+function idadeDe(x){const m=fin.mao?.[x.id];if(m&&m.t>(x.em||0))return`você contou ${horaDe(m.t)}`;return!x.em?"outro dia":Date.now()-x.em<9e5?"agora":horaDe(x.em)}
+const velhoDe=x=>{const t=Math.max(x.em||0,fin.mao?.[x.id]?.t||0);return!t||Date.now()-t>432e5};
+/* o mais antigo de vários valores, em duas palavras */
+const diaDosValores=l=>{const t=Math.min(...l.map(x=>Math.max(x.em||0,fin.mao?.[x.id]?.t||0)));return t&&Date.now()-t<9e5?"de agora":("de "+horaDe(t).split(" às")[0]).replace("de dia","do dia")};
+/* saldo direto do banco, sem esperar a leitura do dia. É só consulta */
+let vendoSaldo=false;
+async function saldosAgora(pediu){
+  if(vendoSaldo||lendo||!temBanco()||!Android.bankOn()||semNet())return;vendoSaldo=true;let mudou=0;
+  try{for(const c of finLe().contas){
+    if(c.tipo!=="conta"||!pediu&&Date.now()-(c.ag||0)<6e5)continue;
+    try{const r=await bancoLe(`/accounts/${c.id}/balance`),v=r?.balance;if(typeof v!=="number"||!Number.isFinite(v))throw{st:502};
+      const agora=Date.now(),dito=Date.parse(r.updateDateTime),em=dito&&dito<agora-36e5?dito:agora;c.ag=agora;
+      if(em>=(c.em||0)){c.saldo=cent(v);c.em=em;c.vivo=1}mudou++}
+    catch(e){if(e?.st===0)break;c.ag=Date.now();c.vivo=0;mudou++} // o banco não responde na hora: fica o último valor, com a data dele
+  }if(mudou)finGuarda()}finally{vendoSaldo=false;if(mudou)self.finMuda?.()}
+}
+/* a pessoa conta quanto tem agora; o próximo valor novo do banco assume sozinho */
+function contaValor(x,v){finLe();(fin.mao??={})[x.id]={v:cent(Math.max(x.tipo==="conta"?-1e7:0,v)),t:Date.now()};const vivos=new Set([...fin.contas,...fin.inv].map(q=>q.id));for(const k in fin.mao)if(!vivos.has(k))delete fin.mao[k];finGuarda();self.finMuda?.()}
+const nomeDe=x=>x.tipo==="conta"?x.banco:x.n;
+function acertaBox(x){
+  const real=x.tipo==="conta"?fin.contas.find(c=>c.id===x.id):fin.inv.find(i=>i.id===x.id);if(!real)return;const v=valorDe(real,real.saldo??real.v);
+  form(`Quanto tem agora em ${nomeDe(real)}?`,[["v","Valor em reais","text",escondido()?"":String(v).replace(".",",")]],r=>{const n=lerValor(r.v);if(n==null)return toast("Escreva só o valor, como 25,50.");contaValor(real,n);toast(`Pronto. ${nomeDe(real)}: ${R$(n)}.`)});
+}
+const lerValor=s=>{const m=/^-?\s*(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)$/i.exec(String(s??"").trim());return m?+m[1].replace(/\.(?=\d{3}(?:\D|$))/g,"").replace(",",".")*(/^-/.test(String(s).trim())?-1:1):null};
+function linhaConta(c){
+  const v=valorDe(c,c.saldo),r=el("button","item contaS",`<div class="t"><b>${esc(c.banco)}</b><small>${c.nome}${c.final?" final "+esc(c.final):""}</small><small class="${velhoDe(c)?"velho":"novo"}">${velhoDe(c)?"⚠️ valor de ":""}${idadeDe(c)}</small></div><div class="dirF"><b>${c.moeda==="BRL"?R$(v):escondido()?"••••":v.toLocaleString("pt-BR",{style:"currency",currency:c.moeda})}</b><small>corrigir</small></div>`);
+  r.type="button";r.onclick=()=>acertaBox(c);return r;
+}
+const falaSaldo=()=>{const l=fin.contas.filter(c=>c.tipo==="conta"&&c.moeda==="BRL"),velha=l.filter(velhoDe);return`${l.length>1?"Somando as contas, você":"Você"} tem ${R$(saldoTotal())}${velha.length?`. O valor do ${velha.map(c=>c.banco).join(" e ")} é de ${idadeDe(velha[0])}; se mudou, me conta`:""}.`};
+
+/* ---- falar: "tirei 30 do Nubank", "agora tenho 12 reais no Mercado Pago", "zerei a conta" ---- */
+function leSaldo(txt){
+  const s=semAcento(txt).replace(/\s+/g," ").trim();if(/\?|^quanto|^qual|\bquanto (?:eu )?tenho\b/.test(s)||/kcal|caloria|proteina|\bkg\b|quilos?|gramas?|\bml\b/.test(s))return null;finLe();
+  const alvos=[...fin.contas.filter(c=>c.tipo==="conta"),...fin.inv.filter(i=>i.cofre)],cofre=/cofrinho|caixinha|reserva|guardad/.test(s),bs=[...new Set(alvos.map(a=>a.banco))].filter(b=>s.includes(semAcento(b))),porNome=alvos.filter(a=>a.cofre&&semAcento(a.n).split(" ").some(w=>w.length>4&&!/cofrinho|caixinha/.test(w)&&s.includes(w)));
+  const din=/r\$|\breais\b|\breal\b|\bcontos?\b|\bpila\b/.test(s),lugar=bs.length||porNome.length||cofre||/\b(?:minha |da |na |a )?conta\b|\bsaldo\b|\bbanco\b/.test(s);if(!lugar)return null;
+  const zera=/\b(?:zerei|zerou|zerad[oa]|nao (?:tenho|tem) (?:mais )?nada|sem nada|esvaziei|tirei tudo|saquei tudo)\b/.test(s),m=VALOR.exec(s),tira=/\b(?:tirei|saquei|retirei|resgatei|transferi|mandei)\b/.test(s),poe=/\b(?:guardei|depositei|coloquei|botei|pus)\b/.test(s),tem=/\b(?:tenho|sobrou|sobraram|ficou|restou|restam|fiquei com|saldo (?:e|esta|ta|agora)|esta com|ta com|so tem|agora tem)\b/.test(s);
+  if(!zera&&(!m||!(tira||poe||tem)))return null;if(/conta (?:de|da) (?:luz|agua|internet|telefone|gas)|fatura/.test(s)||/\b(?:salario|limite)\b/.test(s))return null;
+  let n=0;if(!zera){n=+m[1].replace(/\.(?=\d{3}\b)/g,"").replace(",",".");if(m[2])n*=1000;if(!din&&!bs.length&&!porNome.length&&!cofre&&!/saldo|conta/.test(s))return null}
+  let l=porNome.length?porNome:alvos.filter(a=>(!bs.length||bs.includes(a.banco))&&(cofre?a.cofre:!a.cofre));if(!l.length&&bs.length)l=alvos.filter(a=>bs.includes(a.banco));
+  return{l,n,f:zera?"zera":tem&&!tira&&!poe?"tem":tira&&!(/\b(?:transferi|mandei)\b/.test(s)&&bs.some(b=>new RegExp(`\\b(?:pro|pra|para|para o|para a|no|na) ${semAcento(b)}`).test(s)))?"tira":"poe"};
+}
+const novoDe=(r,x)=>{const v=valorDe(x,x.saldo??x.v);return cent(r.f==="zera"?0:r.f==="tem"?r.n:r.f==="tira"?v-r.n:v+r.n)};
+/* devolve a fala, ou null quando não é com ele. Mais de um lugar possível: pergunta qual */
+function acertaFala(txt){
+  const r=leSaldo(txt);if(!r)return null;if(!r.l.length)return fin.contas.length?"Não achei essa conta. Me diga o nome do banco.":null;
+  const faz=x=>{contaValor(x,novoDe(r,x));return`Certo. ${nomeDe(x)} agora está com ${R$(valorDe(x,0))}.`};
+  if(r.l.length===1)return faz(r.l[0]);const a=dialog("De qual?","");for(const x of r.l.slice(0,8))a.append(button(`${esc(nomeDe(x))}<small>${esc(x.cofre?x.banco:x.nome)} · ${R$(valorDe(x,x.saldo??x.v))}</small>`,()=>{$("dlg").close();toast(faz(x))},"plan wide"));a.closeBtn();return"De qual deles?";
+}
+const respondeSaldo=respondeFin;respondeFin=function(t){finLe();return acertaFala(t)||respondeSaldo(t)};
+const entendeSaldo=understand;understand=async(text,q)=>{if(ready&&!q&&!busy){const f=acertaFala(text);if(f){$("text").value="";hints();msg("");if(!$("dlg").open)toast(f);finDesenha();return"ok"}}return entendeSaldo(text,q)};
+document.head.append(Object.assign(document.createElement("style"),{textContent:`.contaS{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;padding:12px 0;font-weight:500}.contaS .t small{display:block}.contaS .novo{color:var(--entrou,var(--leaf))}.contaS .velho{color:var(--orange);font-weight:700}.contaS .dirF small{color:var(--muted);text-decoration:underline}`}));
+</script>
+<script>
+/* ---------- o Zeca responde e faz pelo celular, sem internet; "o que tem de janta?" no topo; telas só com o que é usado ---------- */
+
+/* ---- fazer: o que se pede falando vira ação ---- */
+const pegaKg=t=>{const m=/(\d{2,3}(?:[.,]\d{1,2})?)\s*(kg|quilos?)?/.exec(t);const v=m?+m[1].replace(",","."):0;return v>=35&&v<=250?r1(v):0};
+function guardaPeso(v){const h=todayK(),l=(data.corpo?.log||[]),a=l.find(e=>e.d===h);save("corpo",{...data.corpo,log:[...l.filter(e=>e.d!==h),{cintura:0,braco:0,...a,d:h,peso:v}].sort((x,y)=>x.d.localeCompare(y.d))})}
+const proxTreino=()=>{const l=plansNow(),w=new Date().getDay();for(let i=0;i<7;i++){const p=l.find(q=>q[0]===(w+i)%7);if(p)return{p,i}}return null};
+const quandoT=i=>i===0?"hoje":i===1?"amanhã":["domingo","segunda","terça","quarta","quinta","sexta","sábado"][(new Date().getDay()+i)%7];
+const LEVA=[[/corrida|correr|esteira/,"treino","Corrida","corrida"],[/treino|musculacao|academia/,"treino","","seu treino"],[/fatura|cartao|cartoes/,"fin","Cartões de crédito","seus cartões"],[/banco|saldo/,"fin","Saldo e bancos","seus bancos"],[/financ|dinheiro|gastos/,"fin","","Finanças"],[/progresso|grafico|evolucao/,"hist","","seu progresso"],[/ajuste|configura/,"meta","","os Ajustes"],[/despertador|avisos?|lembrete/,"meta","Avisos e despertador","os avisos"],[/hoje|inicio|tela inicial/,"hoje","","a tela Hoje"]];
+function fazJa(txt){
+  const t=norm(txt).replace(/\s+/g," ").trim();if(/\?\s*$/.test(String(txt))||/^(?:quant|qual|como|quando|posso|devo|por ?que|o que|preciso|sera)/.test(t))return null;
+  if(/\bcreatina\b/.test(t)&&/\b(?:tomei|ja foi|tomada|marca|ja tomei)\b/.test(t)&&!/\bnao\b/.test(t)){if(!self.Android?.creatineTook)return null;Android.creatineTook(true);setTimeout(()=>self.renderCreatine?.(),250);return"Creatina de hoje marcada. Não te lembro mais hoje."}
+  const w=waterIn(txt);if(w&&!w.rest&&/bebi|tomei|agua/.test(t)&&!/falta|meta|media/.test(t)){drink(w.ml);const f=goals().w-day(todayK()).water;return`Bebi junto! Mais ${pt(w.ml)} ml. ${f>0?`Faltam ${pt(f)} ml hoje.`:"Água do dia fechada!"}`}
+  if(/\b(?:pesei|peso|pesando|balanca)\b|\bestou com \d+.*(?:kg|quilo)|\bto com \d+.*(?:kg|quilo)/.test(t)&&!/\b(?:supino|agachamento|carga|halter|comida|prato|rosca|leg|barra)\b/.test(t)){const v=pegaKg(t);if(v){const a=weights(90).at(-1);guardaPeso(v);const d=a?r1(v-a.y):0;return`Anotei ${numC(v)} kg.${a&&Math.abs(d)>=.1&&Math.abs(d)<15?` ${numC(Math.abs(d))} kg ${d<0?"a menos":"a mais"} que na última vez.`:""}`}}
+  if(/\bme (?:acorda|acorde|desperta)\b|\bdespertador\b.*\d/.test(t)){const m=/(\d{1,2})(?:\s*(?:h|:|horas?)\s*(?:e\s*)?(\d{2}|meia)?)?/.exec(t),s=wakeState();if(m&&+m[1]<24&&s&&self.Android?.wakeSet){let h=+m[1];const n=m[2]==="meia"||/e meia/.test(t)?30:+(m[2]||0);if(/da (?:tarde|noite)/.test(t)&&h<12)h+=12;if(n<60){Android.wakeSet(true,h,n,s.w,JSON.stringify(WAKE_SAY));return`Despertador ligado para ${hm(h*60+n)}, nos dias que você já escolheu.`}}vaiPara("meta","Avisos e despertador");return"Abri o despertador para você escolher a hora."}
+  if(/\b(?:apaga|apague|tira|remove|desfaz)\b.*\b(?:ultim[oa]|isso)\b/.test(t)){const h=todayK(),d=day(h),i=d.items.at(-1);if(!i)return"Não tem comida registrada hoje.";d.items.pop();save(h,d);toast(`Tirei: ${i.n}`,()=>{const x=day(h);x.items.push(i);save(h,x)});return`Tirei ${i.n}.`}
+  if(/\b(?:comec\w*|inici\w*|bora|vamos|quero|vou)\b.*\b(?:trein\w*|malhar)\b/.test(t)&&!/amanha|nao\b/.test(t)){if(session()){show("treino");return"Seu treino já está aberto. Bora!"}const q=proxTreino();if(!q)return null;show("treino");sub="musc";startSession(q.p[1],q.p[2]);return`Abri ${q.p[1]}. Bora!`}
+  if(/\b(?:abre|abra|abrir|mostra|mostrar|vai (?:para|pra)|ir (?:para|pra)|quero (?:ver|correr)|comec\w* a? ?corr\w*|bora correr|vou correr|inici\w* (?:a )?corrida)\b/.test(t)){const l=LEVA.find(q=>q[0].test(t));if(l){vaiPara(l[1],l[2]);return`Abri ${l[3]}.`}const q=t.replace(/^.*?\b(?:abre|abra|abrir|mostra|mostrar|quero ver|vai para|vai pra)\s+(?:o |a |os |as |minha |meu )?/,""),a=lugares().find(x=>q.length>3&&norm(x.n+" "+x.s).includes(q));if(a){vaiPara(a.t,a.alvo);return`Abri ${a.n}.`}}
+  return null;
+}
+
+/* ---- saber: perguntas comuns, respondidas com os registros e com o básico de treino e comida ---- */
+const SABER_=[
+ [/descans\w*.*(?:serie|treino)|(?:tempo|quanto).*descans/,()=>"Entre séries, 1 min e meio a 3 min nos exercícios grandes, como supino e agachamento, e 1 min nos menores. No treino eu conto para você."],
+ [/quantas (?:series|repeticoes)|repeticoes devo|series devo/,()=>"Para crescer, 3 séries de 8 a 12 repetições já funcionam bem. A última repetição tem que ser difícil, mas com o movimento certo. Fechou 12 nas três? Suba a carga."],
+ [/(?:perder|secar|tirar|queimar) (?:a |minha )?(?:barriga|gordura)|barriga (?:chapada|tanquinho)/,()=>"Não dá para escolher de onde sai a gordura. O que resolve é fechar as calorias do dia, bater a proteína, treinar e dormir bem. Abdominal fortalece, mas sozinho não seca."],
+ [/creatina.*(?:engord|incha|agua|rim|serve|faz|melhor hora|horario)|(?:para|pra) que serve.*creatina/,()=>"Creatina não engorda. Ela põe um pouco de água dentro do músculo, então a balança pode subir cerca de 1 kg no começo. Vale tomar todo dia, em qualquer horário. Quem tem problema nos rins deve falar com o médico antes."],
+ [/\bwhey\b.*(?:engord|precis|serve|faz|melhor hora|horario|tomar)|(?:preciso|devo).*whey/,()=>`Whey é só proteína prática, não é obrigatório. Se a comida não fechar sua meta de ${pt(goals().p)} g, uma dose ajuda.`],
+ [/(?:ganhar|crescer|aumentar).*(?:musculo|massa|braco|perna|peito)|hipertrofia|ficar (?:forte|grande)/,()=>`Três coisas: subir a carga aos poucos, bater ${pt(goals().p)} g de proteína por dia e dormir 7 horas ou mais. Sem faltar, em 8 a 12 semanas já aparece.`],
+ [/(?:dor|dolorid)\w*.*(?:muscul|treino|depois)|dor muscular/,()=>"Dor muscular 1 ou 2 dias depois do treino é normal. Pode treinar outro músculo. Dor na junta ou que aumenta não é: pare e procure um profissional."],
+ [/carboidrato.*(?:noite|engord)|(?:comer|jantar) (?:a |de )?noite engord|arroz.*engord|engord\w*.*(?:noite|arroz|pao)/,()=>"Não é a hora nem o arroz que engorda, é o total do dia passar da conta. Pode jantar arroz sem medo se couber nas calorias."],
+ [/(?:treinar|treino) (?:em )?jejum/,()=>"Para um treino leve, sem problema. Para carga pesada, uma banana ou um pão 1 hora antes costuma render mais. Se sentir tontura, pare e coma algo."],
+ [/quantas horas.*dorm|quanto.*(?:devo|preciso) dormir/,()=>"De 7 a 9 horas. Dormindo menos que isso, a fome aumenta e a força cai."],
+ [/ressaca/,()=>"Água, comida leve e descanso. Hoje não é dia de carga pesada."],
+ [/sem tempo|pouco tempo/,()=>"Faça só os 3 primeiros exercícios do dia. Treino curto feito vale mais que treino perfeito que não saiu."],
+ [/motiv|desanim|preguica|sem vontade|nao quero treinar|desistir/,()=>{const n=tr().logs.length;return`${n>3?`Você já fez ${n} treinos. `:""}Combina comigo: só 10 minutos. Se ainda não quiser depois disso, pode ir embora. Quase ninguém vai.`}],
+ [/piada|me faz rir|conta uma/,()=>one(["Por que o macaco foi para a academia? Para fazer rosca... de banana.","O que o ovo falou para o frango? Relaxa, somos a mesma proteína.","Qual o exercício preferido da batata? Purê e simples: agachamento.","Dieta de segunda-feira é igual banana verde: ninguém sabe quando vai amadurecer."])],
+ [/quem (?:e|eh) voce|seu nome|qual (?:o )?teu nome/,()=>`Sou o ${zName()}! Cuido da sua comida, do seu treino e do seu dinheiro. Quanto mais você treina, mais eu cresço.`],
+ [/(?:o que|oq|que) (?:mais )?(?:voce|vc) (?:sabe|consegue|pode|faz)|me ajuda|ajuda\b|como (?:eu )?(?:uso|falo)/,()=>"Fale comigo assim: “tem arroz, feijão e frango de janta”, “comi 2 ovos”, “bebi 500 ml”, “gastei 30 no mercado”, “tirei 30 do banco”, “começar treino”, “quanto falta hoje?” ou “como faço supino?”. Tudo isso funciona sem internet."],
+ [/^(?:tudo bem|tudo bom|como (?:vai|voce esta|vc ta|ce ta)|beleza|blz)/,()=>{const s=streakInfo().streak;return`Tudo ótimo! ${s>1?`Já são ${s} dias seguidos juntos. `:""}E você, já comeu?`}],
+ [/^(?:tchau|ate (?:mais|logo|amanha)|falou|vou dormir)/,()=>nowMin()>1140?"Boa noite! Dorme bem que o músculo cresce dormindo.":"Até já! Qualquer coisa, me chama."],
+];
+const GRUPOS=[["Peito",/peito|peitoral/],["Costas",/costas|dorsa/],["Ombros",/ombro/],["Bíceps",/biceps|braco/],["Tríceps",/triceps/],["Quadríceps",/quadriceps|perna|coxa/],["Posterior de coxa",/posterior/],["Glúteos",/gluteo|bunda/],["Panturrilha",/panturrilha/],["Abdômen",/abdomen|abdominal|barriga/],["Trapézio",/trapezio/],["Antebraço",/antebraco/]];
+/* acha o exercício pelo nome falado; primeiro os que estão no treino da pessoa */
+function achaEx(t){
+  const pul=/^(?:como|faco|fazer|faz|se|o|a|os|as|de|do|da|no|na|um|uma|eu|exercicio|recorde|meu|minha|qual|foi|carga|ultima|ultimo|certo|corretamente|direito|explica|ensina|jeito|e|quanto|estou|levantando|peso|com|em|maior|me)$/,w=norm(t).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(x=>x&&!pul.test(x));if(!w.length||!exs.length)return null;
+  const meus=new Set([...plansNow().flatMap(p=>p[2].map(q=>Array.isArray(q)?q[0]:q)),...tr().logs.slice(-20).flatMap(l=>l.ex.map(e=>e.id))]);let b=null;
+  for(const e of exs){const n=" "+norm(exName(e[0]));let c=0;for(const x of w)if(n.includes(" "+x.replace(/s$/,"")))c++;if(!c||c<w.length*.6)continue;const v=c*3+(meus.has(e[0])?4:0)+(/reto com barra|livre com barra|com barra/.test(n)?.6:0)-n.length*.02;if(!b||v>b.v)b={e,v}}
+  return b?.e||null;
+}
+function sabeJa(txt){
+  const t=norm(txt).replace(/[?!.]+/g," ").replace(/\s+/g," ").trim(),h=todayK(),d=day(h),g=goals(),R=x=>pt(Math.round(x)),lista=k=>{const l=day(k).items;if(!l.length)return k===h?"Hoje ainda não tem comida registrada.":"Nesse dia não tem comida registrada.";const n=l.map(i=>i.n.split(/[,(]/)[0].trim().toLowerCase());return`${k===h?"Hoje":"Ontem"} você comeu ${junta([...new Set(n)].slice(0,8))}. Deu ${R(total(day(k),"k"))} kcal e ${R(total(day(k),"p"))} g de proteína.`};
+  if(/^(?:me diz )?que horas(?: sao| tem| e| eh)?(?: agora)?$|^horas? sao/.test(t))return`São ${hm(nowMin())}.`;
+  if(/^que dia|dia (?:e|eh) hoje|data de hoje/.test(t))return`Hoje é ${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}.`;
+  if(/(?:o que|oq) (?:eu )?(?:ja )?comi|quanto (?:eu )?(?:ja )?comi|(?:ja )?comi quanto/.test(t)&&!/semana|mes|ano|vezes|prote|calori|carbo/.test(t))return lista(/ontem/.test(t)?dayAt(-1):h);
+  /* metas e o que falta */
+  const meta=/\bmeta\b|devo (?:comer|beber|tomar)|preciso (?:comer|beber|tomar)|por dia\b/.test(t)&&!/media|passad/.test(t),falta=/falta|resta|ainda (?:posso|preciso)/.test(t);
+  if(/agua/.test(t)&&(meta||falta)){const f=g.w-d.water;return`Sua meta é ${pt(g.w)} ml de água. ${f>0?`Você bebeu ${pt(d.water)} ml e faltam ${pt(f)} ml.`:"Hoje já fechou!"}`}
+  if(/prote/.test(t)&&(meta||falta)&&!entende(t.replace(/.*prote\w*/,"")).out.length){const f=g.p-total(d,"p");return`Sua meta é ${pt(g.p)} g de proteína. ${f>1?`Hoje faltam ${R(f)} g.`:"Hoje já fechou!"}`}
+  if(/calori|kcal/.test(t)&&(meta||falta)){const f=g.k-total(d,"k");return`Sua meta é ${pt(g.k)} kcal. ${f>=0?`Hoje ainda cabem ${R(f)}.`:`Hoje passou ${R(-f)}.`}`}
+  if(/\bpassos?\b/.test(t)&&!/semana|mes|receita/.test(t)){const n=/ontem/.test(t)?day(dayAt(-1)).steps:d.steps;return n?`${/ontem/.test(t)?"Ontem foram":"Hoje são"} ${pt(n)} passos. ${n>=stepGoal()?"Meta batida!":`Faltam ${pt(stepGoal()-n)} para a meta.`}`:"Ainda não tenho os passos desse dia."}
+  if(/engord/.test(t)){const q=SABER_.find(q=>q[0].test(t));if(q)return q[1]()}
+  /* quanto tem na comida */
+  if(/calori|kcal|prote|carbo|gordura|engorda/.test(t)&&!/\b(?:hoje|ontem|semana|mes|ano|comi|media)\b/.test(t)){const q=t.replace(/\b(?:quant[ao]s?|qual|a|o|e|de|calorias?|kcal|proteinas?|carboidratos?|carbo|gorduras?|tem|ha|existe|em|no|na|do|da|dos|das|num|numa|engorda|muito|informacao|valor)\b/g," ").replace(/\s+/g," ").trim(),l=q.length>1?entende(q).out:[];
+    if(l.length)return l.slice(0,3).map(i=>`${i.n.split(/[(]/)[0].trim()} (${pt(i.g)} g): ${R(i.k)} kcal, ${numC(r1(i.p))} g de proteína, ${numC(r1(i.c||0))} g de carboidrato e ${numC(r1(i.l||0))} g de gordura`).join(". ")+"."}
+  /* treino */
+  if(/ultimo treino|treinei (?:por ultimo|quando)|quando (?:foi|treinei)/.test(t)){const l=tr().logs.at(-1);return l?`Seu último treino foi ${diasTxt(diaN(h)-diaN(l.d))}: ${l.name||l.n||"treino"}, com ${l.ex.length} exercícios.`:"Ainda não tem treino registrado."}
+  if(/proximo treino|quando (?:e|eh) .*treino|treino (?:de )?amanha/.test(t)){const q=proxTreino(),fez=tr().logs.some(l=>l.d===h);if(!q)return"Ainda não tem treino montado.";if(q.i===0&&fez){const w=new Date().getDay();for(let i=1;i<8;i++){const p=plansNow().find(z=>z[0]===(w+i)%7);if(p)return`O próximo é ${p[1]}${i<2?", "+quandoT(i):""}.`}}return`O próximo é ${q.p[1]}${q.i<2?", "+quandoT(q.i):""}.`}
+  if(/recorde|maior carga|quanto (?:eu )?(?:levanto|pego|faco|levantei|peguei)|carga (?:do|da|no|na)/.test(t)){const e=achaEx(t.replace(/recorde|maior carga|quanto (?:eu )?(?:levanto|pego|faco|levantei|peguei)/," "));if(e){let m=0,q=0,u="";for(const l of tr().logs)for(const x of l.ex)if(x.id===e[0])for(const s of x.sets)if(s.kg>m){m=s.kg;q=s.reps;u=l.d}return m?`${exName(e[0])}: seu recorde é ${kgFmt(m)} kg por ${q}, em ${br(u)}.`:`Ainda não tem carga anotada em ${exName(e[0])}.`}}
+  if(/^como (?:eu )?(?:se )?(?:faco|faz|fazer|executo)|como (?:e|eh) (?:o|a) |me ensina|explica/.test(t)){const e=achaEx(t);if(e){const c=exHow(e).slice(0,3).join(" ").replace(/\s+/g," ");setTimeout(()=>exInfo(e[0]),600);return`${exName(e[0])}: ${c.length>330?c.slice(0,c.lastIndexOf(".",330)+1||330):c}`}}
+  if(/exercicios?|treinar|trabalha/.test(t)){const m=GRUPOS.find(q=>q[1].test(t));if(m&&exs.length){const meus=new Set(plansNow().flatMap(p=>p[2].map(q=>Array.isArray(q)?q[0]:q))),l=exs.filter(e=>e[2]===m[0]),a=[...l.filter(e=>meus.has(e[0])),...l.filter(e=>!meus.has(e[0])&&/barra|halter|polia|maquina/.test(norm(e[3])))].slice(0,4);return`Para ${m[0].toLowerCase()}: ${junta(a.map(e=>exName(e[0]).toLowerCase()))}.${meus.has(a[0]?.[0])?" O primeiro já está no seu treino.":""}`}}
+  if(/^dormi (?:mal|pouco)/.test(t))return"Poxa. Hoje mantenha a carga, sem buscar recorde, e tente deitar uma hora mais cedo.";
+  for(const[r,f]of SABER_)if(r.test(t))return f();
+  return null;
+}
+/* quando não é com ele: diz a verdade, sem falar de outra coisa */
+const naoSei=()=>`Essa eu ainda não sei responder${semNet()?" sem internet":""}. Pergunte de comida, água, treino, corrida, sono, peso ou dinheiro.`;
+const comNet=()=>!!sample&&!semNet();
+const aquiLimpo=zecaAqui;zecaAqui=function(txt){
+  const s=sabeJa(txt);if(s)return{fala:s};const t=norm(txt),r=aquiLimpo(txt);
+  /* o fim da fila antiga devolvia uma frase qualquer */
+  if(!r.itens&&!parseAsk(txt)&&!cruza(txt)&&!achaFato(txt)&&!/falta|resta|sobr|como (?:estou|to|tou)|meu dia|posso|cabe|e se eu|o que|suger|sugest|ideia|fome|trein|malhar|academia|substitu|lugar d|troc/.test(t)){const e=entende(txt);return{fala:e.certo&&e.out.length?`${e.out.map(i=>`${i.n.split(/[(]/)[0].trim()} (${pt(i.g)} g) tem ${Math.round(i.k)} kcal e ${numC(r1(i.p))} g de proteína`).join(". ")}. Se você já comeu, diga “comi” na frente que eu anoto.`:naoSei()}}
+  return r};
+/* ação e número exato saem na hora, com ou sem internet; dica geral, só quando a IA não está */
+const respLimpo=zecaResponde;zecaResponde=async t=>{
+  if(ready){const f=fazJa(t);if(f)return{say:f,items:[]};const s=sabeJa(t);if(s&&(!comNet()||!SABER_.some(q=>q[0].test(norm(t)))))return{say:s,items:[]}}
+  return respLimpo(t)};
+/* o campo da tela Hoje também faz o que se pede */
+const entendeLimpo=understand;understand=async(text,q)=>{if(ready&&!q&&!busy&&!/\bagua\b|\bcomi\b/.test(norm(text||""))){const f=fazJa(text);if(f){$("text").value="";hints();msg("");self.zDiz?.(f);return"ok"}}return entendeLimpo(text,q)};
+
+/* ---- ouvir sem internet: a folha aparece enquanto o celular escuta ---- */
+let ouvePede="";
+self.onOuve=(s,t)=>{
+  let o=$("ouve");if(s==="fecha"){o?.remove();return}
+  if(s==="abre"){o?.remove();ouvePede=t;o=el("div");o.id="ouve";o.setAttribute("role","dialog");o.setAttribute("aria-label","Ouvindo");o.innerHTML=`<div class="card"><small>sem internet · ouvindo no celular</small><h2>${esc(t)}</h2><div class="onda" aria-hidden="true">${"<i></i>".repeat(7)}</div><p aria-live="polite">Pode falar…</p><div class="grid2"></div></div>`;
+    o.querySelector(".grid2").append(button("Cancelar",()=>{Android.ouvePara(false);self.speechTo=null;o.remove()}),button("Pronto",()=>Android.ouvePara(true),"primary"));document.body.append(o);zecaVivo()?.play("escutar",{quiet:1});return}
+  if(!o)return;const p=o.querySelector("p");
+  if(s==="som"){o.querySelectorAll(".onda i").forEach((i,n)=>i.style.transform=`scaleY(${.2+Math.min(1,+t/8)*(.5+.5*Math.sin(n*1.9+performance.now()/90))})`)}
+  else if(s==="parte")p.textContent=t;else if(s==="pensando")p.dataset.fim=1;
+  else if(s==="fim"){o.remove();self.onSpeech(t)}
+  else if(s==="erro"){p.textContent="Não ouvi direito.";o.querySelector(".onda").remove();o.querySelector(".grid2").replaceChildren(button("✏️ Escrever",()=>{o.remove();onSemVoz(ouvePede)}),button("🎤 De novo",()=>{o.remove();Android.listen(ouvePede)},"primary"))}
+};
+/* não deu para ouvir: escreve, e o microfone do teclado também serve */
+self.onSemVoz=t=>{form(t||"O que você quer dizer?",[["n","Escreva, ou use o microfone do teclado","text"]],v=>{if(v.n.trim())self.onSpeech(v.n)})};
+let ouveEst="";
+self.onOuveTem=s=>{ouveEst=s;offCard();
+  if(s==="baixar"&&!semNet()&&pref("ouvePed")!=="1"&&!$("dlg").open&&!document.hidden&&!session()&&!gps()){pref("ouvePed","1");const a=dialog("Quer que eu te ouça sem internet?","<p>O celular guarda o português uma vez só. Depois você fala comigo em qualquer lugar.</p>");a.append(button("Guardar agora",()=>{$("dlg").close();baixaFala()},"primary"),button("Depois",()=>$("dlg").close()))}
+};
+function baixaFala(){if(semNet())return toast("Precisa de internet só desta vez.");Android.ouveBaixa();ouveEst="baixando";offCard();toast("O celular está guardando o português. Pode continuar usando.");for(const s of[2e4,6e4,18e4])setTimeout(()=>Android.ouveTem(),s)}
+const offLimpo=offCard;offCard=function(so){
+  offLimpo(so);const c=$("offCard");if(!c||!self.Android||c.querySelector(".falaOff"))return;const b=el("div","falaOff"),novo=!!Android.ouveTem,T={pronto:"✅",baixando:"guardando…",baixar:"falta",talvez:"depende do celular",nao:"pelo teclado"}[ouveEst]||(novo?"vendo…":"arquivo novo");
+  b.append(el("div","item",`<div class="t">Falar com o Zeca</div><b>${T}</b>`));
+  if(novo&&ouveEst==="baixar")b.append(button("Guardar a fala no celular",baixaFala,"primary wide"));
+  else if(novo&&(ouveEst==="talvez"||ouveEst==="nao"))b.append(el("p","note",ouveEst==="nao"?"Este celular não ouve sozinho sem internet. Sem conexão, abro o campo de escrever, e o microfone do teclado funciona se o português estiver baixado nele.":"Se a fala não funcionar sem internet, baixe o português nos ajustes de voz do celular."),button("Abrir ajustes de voz",()=>Android.ouveAjustes(),"wide"));
+  else if(!novo)b.append(el("p","note","Para falar sem internet, instale o arquivo novo do app."));
+  c.append(b)};
+
+/* ---- "o que tem de janta?": o principal da tela Hoje ---- */
+const refAgora=()=>{const m=nowMin();return m>=210&&m<630?"cafe":m>=630&&m<900?"almoco":"janta"},REF_N={cafe:"café",almoco:"almoço",lanche:"lanche",janta:"janta"};
+function temCard(){
+  if(!ready)return;let c=$("temBox");if(!c){c=el("div","card");c.id="temBox";$("reg").before(c)}
+  const meal=refAgora(),ja=day(todayK()).items.some(i=>i.meal===meal);let v=null;try{v=JSON.parse(pref("temHoje")||"null")}catch{}if(v?.d!==todayK()||v.meal!==meal||ja)v=null;
+  const k=[meal,ja,v?.txt||""].join("|");if(c.dataset.k===k)return;if(c.contains(document.activeElement)&&document.activeElement.value)return;c.dataset.k=k;c.replaceChildren();c.classList.toggle("feito",ja);
+  c.append(el("h2",null,`🍽️ O que tem de ${REF_N[meal]}?`));if(!ja)c.append(el("p","note","Fale o que tem e eu monto o prato."));
+  c.append(button(ja?"🎤 Montar outro prato":"🎤 Falar o que tem",()=>pedeTem(refAgora()),(ja?"":"primary ")+"wide falaT"));
+  if(ja)return;
+  const f=el("form","finA temF");f.innerHTML='<input aria-label="Escrever o que tem" placeholder="Ou escreva: arroz, feijão, frango" autocomplete="off" enterkeyhint="go"><button class="primary" type="submit" aria-label="Montar o prato">✅</button>';
+  f.onsubmit=e=>{e.preventDefault();const i=f.firstChild,t=i.value.trim();if(!t)return i.focus();i.value="";i.blur();montaTem(t,refAgora());temCard()};c.append(f);
+  if(v){const b=button(`<span>Você disse: ${esc(v.txt.length>60?v.txt.slice(0,58)+"…":v.txt)}</span><small>toque para ver o prato</small>`,()=>montaTem(v.txt,meal),"plan wide temV");c.append(b)}
+}
+/* entende a lista solta, sem precisar dizer "de janta" nem "monta" */
+function montaTem(t,meal){const r=leTem(t)||leTem(`tem ${t} de janta`),q=r?.txt||t,m=r&&leTem(t)?.meal||meal;return montaPratoDe(q,m)}
+
+/* ---- telas limpas: fica à vista o que se usa todo dia; o resto abre em um toque ---- */
+const mostra_={},USA={
+  treino:c=>c.matches(".remonta,.treinoS")||!!c.querySelector(".plan,.sess,.serie")||/^Seu treino/.test(c.querySelector("h2")?.textContent||""),
+  hist:c=>["notaBox","mesBox","grafBox","calendar","summary","histMeals"].includes(c.id)||c.matches(".canto"),
+  meta:c=>c.id==="upd"||c.id==="ajMetas"||c.matches(".canto")||/^\W*(?:Usar sem internet|Avisos e despertador|Aparência)/u.test(c.querySelector("summary")?.textContent.trim()||""),
+  fin:c=>c.matches(".canto")||c.id==="finBox"||!c.querySelector("#finMeses")};
+const MAIS_T={treino:"Mais do treino",hist:"Ver mais do progresso",meta:"Mais ajustes",fin:"Mais de finanças"};
+function enxuga(v,caixa){
+  if(!caixa)return;/* o que mudou de lugar depois de marcado volta a aparecer */for(const c of caixa.querySelectorAll(".extra_,.fora_"))if(c.parentNode!==caixa)c.classList.remove("extra_","fora_");let b=caixa.querySelector(":scope>.maisL");if(pref("olhar")==="0"){b?.remove();for(const c of caixa.children)c.classList.remove("fora_");return}
+  let n=0;const ab=!!mostra_[v];for(const c of caixa.children){if(c===b)continue;const s=!USA[v](c);if(c.classList.contains("extra_")!==s)c.classList.toggle("extra_",s);const h=s&&!ab;if(c.classList.contains("fora_")!==h)c.classList.toggle("fora_",h);if(s&&(c.children.length||c.textContent.trim())&&!c.hidden)n++}
+  if(!n){b?.remove();return}
+  if(!b){b=button("",()=>{mostra_[v]=!mostra_[v];enxugaTudo();if(!mostra_[v])b.scrollIntoView({block:"center"})},"wide maisL")}
+  /* o que foi guardado vai sempre para baixo do botão */
+  if(!b.isConnected)caixa.append(b);const o=ab?"810":"790";if(b.style.order!==o)b.style.order=o;
+  const t=ab?"Mostrar menos":MAIS_T[v];if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML=`${t}<i aria-hidden="true"></i>`;b.setAttribute("aria-expanded",ab)}
+}
+function enxugaTudo(){if(!ready)return;const musc=!session()&&sub==="musc";if(musc)enxuga("treino",$("treinoBody"));const pd=$("treinoBody").nextElementSibling;if(pd?.matches("details"))pd.classList.toggle("fora_",musc&&!mostra_.treino&&pref("olhar")!=="0");for(const v of["hist","meta","fin"])enxuga(v,$("v-"+v))}
+const vaiLimpo=vaiPara;vaiPara=function(t,alvo){if(alvo&&alvo!=="Corrida"&&MAIS_T[t]){mostra_[t]=true;enxugaTudo()}return vaiLimpo(t,alvo)};
+const abreLimpo=abreF;abreF=function(id){if(["desejos","finMeses"].includes(id)){mostra_.fin=true;enxugaTudo()}return abreLimpo(id)};
+const treinoLimpo=renderTreino;renderTreino=function(...a){const r=treinoLimpo(...a);enxugaTudo();return r};
+const finLimpo=finDesenha;finDesenha=function(...a){const r=finLimpo(...a);enxugaTudo();return r};
+const showLimpo=show;show=(...a)=>{for(const v in mostra_)if(v!==a[0])mostra_[v]=false;const r=showLimpo(...a);enxugaTudo();return r};
+const renderLimpo=self.renderIdeias;self.renderIdeias=()=>{renderLimpo();if(!ready)return;temCard();enxugaTudo();olhar()};
+/* destravou: ele cumprimenta já dentro do app */
+self.onAbriu=()=>{if(!ready)return;self.sfx?.("aha",{volume:.45});setTimeout(()=>zecaVivo()?.play(one(["oi","pulos","sorrisao"]),{quiet:1}),260)};
+const readyLimpo=self.afterReady;self.afterReady=()=>{readyLimpo();temCard();enxugaTudo();olhar();if(self.Android?.ouveTem)setTimeout(()=>Android.ouveTem(),9000)};
+document.head.append(Object.assign(document.createElement("style"),{textContent:`
+.fora_{display:none!important}.extra_{order:800}.maisL{background:none;border:0;color:var(--muted);font-weight:700;font-size:15px;min-height:48px}.maisL i{display:inline-block;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px}.maisL[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
+#temBox{border-color:var(--brand);border-width:2px}#temBox h2{font-size:21px;margin:0}#temBox .note{margin:4px 0 12px;text-align:left}#temBox .falaT{min-height:60px;font-size:19px;font-weight:900}#temBox .temF{padding:0;margin-top:10px;background:none;border:0}#temBox .temV{margin-top:10px;text-align:left}#temBox .temV span,#temBox .temV small{display:block}#temBox.feito{border-width:1px;border-color:var(--line)}#temBox.feito .falaT{min-height:48px;font-size:16px;margin-top:10px}
+#v-hoje.olhar #streak .chest,#v-hoje.olhar #streak .gift,#v-hoje.olhar #streak #papo{display:none}
+#ouve{position:fixed;inset:0;z-index:90;background:#0009;display:grid;align-items:end;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}#ouve .card{text-align:center;max-width:480px;width:100%;margin:0 auto;box-sizing:border-box}#ouve small{color:var(--muted);font-weight:700}#ouve h2{font-size:22px;margin:6px 0}#ouve p{font-size:19px;font-weight:700;min-height:54px;margin:12px 0}.onda{display:flex;gap:7px;justify-content:center;align-items:center;height:56px}.onda i{width:8px;height:52px;border-radius:9px;background:var(--brand);transform:scaleY(.2);transition:transform .09s linear}
+.falaOff{margin-top:6px}.falaOff .item b{white-space:nowrap}`}));
 </script>
 </body>
 </html>
