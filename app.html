@@ -71,7 +71,7 @@ dialog::backdrop{background:#000a}
 button.item{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;font-weight:400}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .grid3 button{font-size:13px;padding:11px 4px}
-.plan{text-align:left}.plan small,summary small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.plan{text-align:left}.plan.primary small{color:var(--ink)}.plan small,summary small{display:block;color:var(--muted);font-weight:400;font-size:13px}
 .link{background:none;border:0;padding:0;text-align:left;font-size:17px}
 .set{display:grid;grid-template-columns:18px 1fr auto 1fr auto 46px;gap:6px;align-items:center;margin-top:6px}
 .set small{color:var(--muted)}.set.done button{background:var(--green);color:var(--ink)}
@@ -131,7 +131,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <details class="fold"><summary>💰 Proteína mais barata</summary><div class="card"><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div></details>
 <details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 10</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 11</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -140,11 +140,11 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 
 <script>
 /* ---------- aba Treino: musculação, corrida (GPS e esteira) e histórico ---------- */
+/* treino padrão: corpo inteiro em 3 dias, 3 séries por exercício, cerca de 1 h. [exercício, repetições] */
 const PLANS=[
- ["A · Peito, ombro e tríceps",["Barbell_Bench_Press_-_Medium_Grip","Incline_Dumbbell_Press","Butterfly","Dumbbell_Shoulder_Press","Side_Lateral_Raise","Triceps_Pushdown","Lying_Triceps_Press"]],
- ["B · Costas e bíceps",["Wide-Grip_Lat_Pulldown","Bent_Over_Barbell_Row","Seated_Cable_Rows","Face_Pull","Barbell_Curl","Hammer_Curls"]],
- ["C · Pernas e abdômen",["Barbell_Squat","Leg_Press","Leg_Extensions","Lying_Leg_Curls","Barbell_Hip_Thrust","Standing_Calf_Raises","Crunches","Plank"]],
- ["Corpo inteiro",["Barbell_Squat","Barbell_Bench_Press_-_Medium_Grip","Wide-Grip_Lat_Pulldown","Dumbbell_Shoulder_Press","Romanian_Deadlift","Dumbbell_Bicep_Curl","Triceps_Pushdown","Plank"]]];
+ [1,"Segunda · Treino A",[["Barbell_Squat",8],["Barbell_Bench_Press_-_Medium_Grip",8],["Wide-Grip_Lat_Pulldown",10],["Romanian_Deadlift",10],["Dumbbell_Shoulder_Press",10],["Triceps_Pushdown",12],["Barbell_Curl",10]]],
+ [3,"Quarta · Treino B",[["Leg_Press",12],["Incline_Dumbbell_Press",10],["Seated_Cable_Rows",10],["Lying_Leg_Curls",12],["Side_Lateral_Raise",15],["Hammer_Curls",12],["Cable_Crunch",15]]],
+ [5,"Sexta · Treino C",[["Barbell_Deadlift",6],["Dumbbell_Lunges",10],["Butterfly",12],["Bent_Over_Barbell_Row",8],["Face_Pull",15],["Lying_Triceps_Press",10],["Standing_Calf_Raises",15]]]];
 const IMG="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
 let exs=[],sub="musc",filter={q:"",m:"",e:""},restEnd=0;
 const tr=()=>({plans:[],logs:[],runs:[],...data.treino});
@@ -164,8 +164,9 @@ function markTrain(){const k=iso(new Date()),x=day(k);if(!x.train){x.train=true;
 const session=()=>mem.get("sessao");
 function lastSets(id){for(const l of[...tr().logs].reverse()){const e=l.ex.find(x=>x.id===id);if(e)return e.sets}return[]}
 const best=id=>Math.max(0,...tr().logs.flatMap(l=>l.ex.filter(e=>e.id===id).flatMap(e=>e.sets.map(s=>s.kg))));
-const newEx=id=>{const last=lastSets(id);return{id,sets:(last.length?last:[{kg:0,reps:10},{kg:0,reps:10},{kg:0,reps:10}]).map(s=>({kg:s.kg,reps:s.reps,ok:false}))}};
-function startSession(name,ids){mem.set("sessao",{name,start:Date.now(),ex:ids.map(newEx)});renderTreino();scrollTo(0,0)}
+/* sempre 3 séries, com a carga da última vez */
+const newEx=(x)=>{const[id,reps]=Array.isArray(x)?x:[x,10],last=lastSets(id);return{id,sets:[0,1,2].map(n=>{const s=last[n]||last.at(-1);return{kg:s?.kg||0,reps:s?.reps||reps,ok:false}})}};
+function startSession(name,ids){mem.set("sessao",{name,start:Date.now(),ex:ids.map(x=>newEx(x))});renderTreino();scrollTo(0,0)}
 function finishSession(){
   const s=session(),ex=s.ex.map(e=>({id:e.id,sets:e.sets.filter(x=>x.ok).map(({kg,reps})=>({kg,reps}))})).filter(e=>e.sets.length);
   if(!ex.length)return toast("Marque pelo menos uma série com ✓ antes de finalizar.");
@@ -240,8 +241,8 @@ function planEditor(plan,index){
 }
 function musculacao(box){
   const s=session();if(s)return sessionView(box,s);
-  const c=node('<div class="card"><h2>Começar treino</h2><div style="display:grid;gap:8px"></div></div>'),list=c.lastChild;
-  for(const[n,ids]of PLANS)list.append(button(`▶ ${esc(n)}<small>${ids.length} exercícios</small>`,()=>startSession(n,ids),"plan"));
+  const c=node('<div class="card"><h2>Seu treino</h2><p class="note" style="text-align:left">Aqueça 8 min antes. 3 séries, descanso de 90 s. Quando completar as repetições nas 3, aumente a carga.</p><div style="display:grid;gap:8px"></div></div>'),list=c.lastChild;
+  for(const[dia,n,ids]of PLANS){const hoje=new Date().getDay()===dia;list.append(button(`▶ ${esc(n)}${hoje?" · HOJE":""}<small>${ids.length} exercícios · cerca de 1 h</small>`,()=>startSession(n,ids),"plan"+(hoje?" primary":"")))}
   tr().plans.forEach((p,i)=>{const r=node('<div class="row"></div>');const b=button(`▶ ${esc(p.n)}<small>${p.ids.length} exercícios</small>`,()=>startSession(p.n,p.ids),"plan");b.style.flex=1;r.append(b,button("✏️",()=>planEditor({n:p.n,ids:[...p.ids]},i)));list.append(r)});
   list.append(button("Treino livre",()=>startSession("Treino livre",[])),button("➕ Montar meu treino",()=>planEditor({n:"",ids:[]},-1)));
   box.append(c,button("📚 Biblioteca de exercícios",()=>library()));
