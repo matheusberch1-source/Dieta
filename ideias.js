@@ -230,7 +230,7 @@ function wear(){
     p.worn=key;const q=p.q,put=(n,k)=>{const i=on(k);q[n].innerHTML=i?.[5]&&ROUPA[i[0].split("_")[0]]?pic(i[0],i[5]):""};
     q.hat.innerHTML=hat?`<g class="mkhat">${pic(hat[0],hat[5])}</g>`:"";put("face","face");put("neck","neck");if(x.face==="fone")q.face.innerHTML=PHONES;if(x.neck?.startsWith("cachecol"))q.neck.innerHTML=scarf(on("neck")?.[5]);
     p.root.querySelector(".z-extra").innerHTML=x.extra?pic(...x.extra):"";
-    const c=on("shirt");q.shirt.innerHTML=c?shirt(c[5],++shirtN):"";q.a.children[0].setAttribute("stroke",c?c[5][0]:"var(--pelo,#b5875d)");q.b.children[0].setAttribute("stroke",c?c[5][0]:"var(--pelo2,#94683f)");
+    const c=on("shirt");q.shirt.innerHTML=c?shirt(c[5],++shirtN):"";p.camisa=c?(c[5][2]?`url(#est${shirtN})`:c[5][0]):"";q.a.children[0].setAttribute("stroke",c?c[5][0]:"var(--pelo,#b5875d)");q.b.children[0].setAttribute("stroke",c?c[5][0]:"var(--pelo2,#94683f)");
     q.back.innerHTML=x.back?.startsWith("capa")?cape(on("back")?.[5]):on("back")?.[5]?pic(x.back,on("back")[5]):"";
   });
 }

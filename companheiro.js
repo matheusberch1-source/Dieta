@@ -29,13 +29,14 @@ function meters2(){
 }
 
 /* ele come e bebe junto: uma coisa de cada vez, na tela principal ou num balão se ela estiver fora da vista */
-let table=[],eating=false;
+let table=[],eating=false,espera=0;
 function serve(steps){table.push(...steps);if(table.length>8)table=table.slice(-8);if(!eating){eating=true;setTimeout(nextBite,60)}}
 function nextBite(){
+  if(table[0]&&!table[0].then&&espera<14&&vemComer()){espera++;return void setTimeout(nextBite,200)}espera=0;
   const s=table.shift();$("streak")?.classList.remove("papeia");if(!s){eating=false;homePapo();return}
   if(document.hidden||calm()){if(s.text){const b=$("streak")?.querySelector(".say");if(b)b.textContent=s.text}s.then?.();return void setTimeout(nextBite,0)}
   if(s.then){s.then();return void setTimeout(nextBite,s.ms||0)}
-  const st=$("zeca"),p=zecaVivo();if(Solto.poleiro?.pendura||Solto.poleiro?.barra)vai(poleiros().find(q=>!q.pendura)||espia());
+  const st=$("zeca"),p=zecaVivo();if(p?.pose0==="espia"&&!Solto.poleiro?.lat)p.postura("sentado");
   if(s.text)self.zDiz(s.text,{voz:!s.food&&!s.sound});
   if(s.fly)fly(s.fly,st);
   setTimeout(()=>{if(p.root.isConnected){p.play(s.play,{food:s.food,quiet:1});if(s.sound)sound(s.sound);vib(s.food?[15,120,15]:20)}},s.fly?380:0);

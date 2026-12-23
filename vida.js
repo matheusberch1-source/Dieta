@@ -42,7 +42,7 @@ const falasAntes=self.zecaSays;self.zecaSays=()=>{if(zecaMode()==="sono")return[
 const topicsAntes=topics;topics=s=>{const t=topicsAntes(s),l=lembra();if(l.length)t.push({id:"lembra",peso:60,say:l});return t};
 
 /* ---- cada aba e cada hora: tempo de vez em quando ---- */
-const fazAntes=atividade;atividade=()=>{const c=clima(),p=zecaVivo();if(p&&c&&!Solto.poleiro?.pendura&&!Solto.some&&zecaMode()==="normal"&&Math.random()<.35)return p.play(one(c.z),{quiet:1});fazAntes()};
+const fazAntes=atividade;atividade=()=>{const c=clima(),p=zecaVivo();if(p&&c&&!Solto.poleiro?.lat&&!Solto.some&&zecaMode()==="normal"&&Math.random()<.35)return p.play(one(c.z),{quiet:1});fazAntes()};
 /* dormindo: tocar nele acorda por um instante */
 
 /* ---- conversa por voz: você fala, ele responde em macaquês, com o texto no balão ---- */

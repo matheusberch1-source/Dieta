@@ -2,15 +2,26 @@
 const VOZ=(()=>{
   let ctx,buf,out,pronto,fim=0;
   const por={};GRAOS.forEach((g,i)=>(por[g[0]]??=[]).push(i));
-  const sorte=l=>l[Math.floor(Math.random()*l.length)],lista=t=>t.length===1&&por[t]?sorte(por[t]):+t;
+  const ant=new Map(),sorte=l=>{let i=Math.floor(Math.random()*l.length);if(l.length>2&&ant.get(l)===i)i=(i+1+Math.floor(Math.random()*(l.length-1)))%l.length;ant.set(l,i);return l[i]},ac=(a,b)=>a+Math.random()*(b-a),lista=t=>t.length===1&&por[t]?sorte(por[t]):+t;
   /* jeito de cada vogal: dois realces, como a boca faz */
   const BOCA={a:[950,1500],e:[560,2100],i:[340,2700],o:[540,980],u:[340,760]};
   /* cada som é uma sequência: [grito, quando começa, altura, altura no fim, volume, vogal] */
   const q=(t,n,r0,r1,passo,v=.8)=>[...Array(n)].map((_,i)=>{const f=n>1?i/(n-1):0;return[t[i%t.length],i*passo*(1+Math.random()*.12),r0+(r1-r0)*f,null,v*(.8+.2*f)]});
+  const junta=(a,b,t)=>[...a,...b.map(g=>[g[0],g[1]+t,...g.slice(2)])];
+  const MACACO=[()=>junta(q("u",2,.95,1.05,.15),q("a",2,1.05,1.2,.16),.32),()=>q("uau",3,.95,1.2,.15),()=>q("ua",4,1,1.25,.13),()=>q("u",3,1.1,.92,.17),()=>junta(q("a",1,1.25,1.1,.1),q("u",3,.95,1.1,.12),.22),()=>q("au",5,1.2,1,.11),()=>junta(q("u",4,.85,1.2,.1,.6),[["a",0,1.3,1.6,.95]],.44)];
+  const RISO=[()=>q("a",6,1.35,1.12,.092,.7),()=>q("a",4,1.2,1.4,.11,.7),()=>q("au",7,1.45,1.15,.085,.65),()=>junta(q("a",3,1.4,1.3,.09,.7),q("a",4,1.3,1.05,.1,.6),.42)];
+  const ORDEM=[()=>[["g",0,1.35,1.15,.8],["g",.24,1.5,1.2,.9]],()=>[["b",0,1.6,1.35,.75]],()=>[["g",0,1.2,1.1,.7],["g",.2,1.3,1.2,.8],["b",.42,1.7,1.4,.8]],()=>q("a",2,.9,.86,.2,.9),()=>[["g",0,1.6,1.3,.9]]];
+  const HMM=[()=>[["u",0,.7,.8,.6,"u"],["u",.17,.8,1,.55,"u"]],()=>[["u",0,.86,.7,.55,"u"],["u",.22,.7,.66,.45,"u"]],()=>[["u",0,.66,.72,.5,"o"],["u",.24,.72,.7,.45,"u"],["u",.48,.85,1.05,.55,"u"]]];
+  const MANHA=[()=>[["u",0,1.3,1.55,.45,"u"],["u",.16,1.55,1.3,.45,"o"]],()=>[["u",0,1.45,1.2,.42,"u"],["u",.18,1.25,1.5,.45,"u"],["u",.36,1.5,1.35,.4,"o"]],()=>[["a",0,1.6,1.35,.4,"e"]]];
+  const CURIOSO=[()=>[["u",0,1,1.35,.6]],()=>[["u",0,1,1.1,.55],["u",.2,1.2,1.7,.65]],()=>[["a",0,1.1,1.5,.55,"o"]]];
   const SOM={
-    macaco:()=>sorte([()=>[...q("u",2,.95,1.05,.15),...q("a",2,1.05,1.2,.16).map(g=>[g[0],g[1]+.32,...g.slice(2)])],()=>q("uau",3,.95,1.2,.15),()=>q("ua",4,1,1.25,.13)])(),
-    riso:()=>q("a",6,1.35,1.12,.092,.7),
-    oba:()=>[...q("u",3,.95,1.3,.11,.7),["a",.36,1.35,1.6,.95],["a",.52,1.55,1.75,.9],["a",.67,1.7,1.35,.85]],
+    macaco:()=>sorte(MACACO)(),
+    riso:()=>sorte(RISO)(),
+    /* um para cada jeito dele */
+    ordem:()=>sorte(ORDEM)(),hmm:()=>sorte(HMM)(),manha:()=>sorte(MANHA)(),curioso:()=>sorte(CURIOSO)(),
+    ofega:()=>[...Array(4+Math.floor(Math.random()*3))].map((_,i)=>[i%2?"u":"a",i*.15,i%2?.8:1.02,i%2?.7:.95,.34]),
+    aha:()=>[["u",0,.9,1.05,.55],["a",ac(.18,.26),1.25,ac(1.45,1.75),.85]],
+    oba:()=>Math.random()<.5?[...q("ua",4,1.05,1.5,.12,.75),["a",.52,1.6,1.25,.85]]:[...q("u",3,.95,1.3,.11,.7),["a",.36,1.35,1.6,.95],["a",.52,1.55,1.75,.9],["a",.67,1.7,1.35,.85]],
     ai:()=>[["a",0,1.75,1.15,1],["a",.16,1.35,.9,.7]],
     triste:()=>[["0",0,.95,.66,.6],["u",.3,.82,.6,.55],["u",.52,.74,.55,.45]],
     bravo:()=>sorte([()=>[["b",0,1.18,1.02,.85]],()=>[["g",0,1.1,1,.7],["b",.24,1.25,1.05,.8]]])(),
@@ -20,7 +31,7 @@ const VOZ=(()=>{
     arroto:()=>[["g",0,.62,.5,.8,"o"]],
     atchim:()=>[["u",0,.8,1.1,.5],["u",.15,.95,1.3,.6],["b",.34,1.7,1.4,.8,"i"]],
     beijo:()=>[["4",0,1.5,2.3,1]],
-    toque:()=>[["u",0,1,1.2,.7]],
+    toque:()=>[[Math.random()<.6?"u":"a",0,ac(.9,1.15),ac(1.1,1.4),.7]],
     fome:()=>[["u",0,.9,1.05,.55],["a",.2,1.05,.85,.6]],
     espanto:()=>[["u",0,.95,1.7,.8,"o"],["a",.17,1.5,1.7,.8]],
     esforco:()=>[["g",0,.95,1.15,.7]],
@@ -38,7 +49,9 @@ const VOZ=(()=>{
       n.connect(g).connect(dest);s.start(a,ini,dur);end=Math.max(end,a+d)}
     return end;
   }
-  const altura=()=>.86+((voiceRate())-.65)*.24;
+  /* jeito de falar da aba: altura, ritmo, tipo de grito e melodia */
+  let estilo={alt:1,ritmo:1,grao:"ua",curva:0};
+  const altura=()=>(.86+((voiceRate())-.65)*.24)*estilo.alt*(.96+Math.random()*.08);
   const mudo=()=>pref("som")==="0"||document.hidden;
   /* sílabas do texto: a vogal manda na boca, a pontuação manda na melodia */
   function silabas(texto){
@@ -47,9 +60,9 @@ const VOZ=(()=>{
       l.forEach(([v,ult],i)=>{const f=l.length>1?i/(l.length-1):1;out.push({v,ult,fim:i===l.length-1,h:/\?/.test(p)?.96+.34*f*f:/!/.test(p)?1.12+.14*Math.sin(f*3.1):1.06-.16*f})});if(out.length>=16)break}
     return out.slice(0,16);
   }
-  function falaSeq(texto){let t=0;const seq=[],boca=[];for(const s of silabas(texto)){const j=.95+Math.random()*.1,d=.112+(s.ult?.022:0);seq.push([/[aeo]/.test(s.v)?"a":"u",t,s.h*j*1.04,s.h*j*(s.fim?1.05:.96),s.fim?.85:.62,s.v]);boca.push([t,/[ao]/.test(s.v)?1:/e/.test(s.v)?.7:.45]);t+=d+(s.fim?.16:0)}return{seq,boca,dur:t}}
+  function falaSeq(texto){let t=0,i=0;const E=estilo,seq=[],boca=[],onda=Math.random()*6,amp=.03+Math.random()*.07;for(const s of silabas(texto)){const j=(.95+Math.random()*.1)*(1+amp*Math.sin(onda+i++*1.3)+E.curva*(s.fim?1:0)),d=(.112+(s.ult?.022:0))*E.ritmo*(.92+Math.random()*.16),aberta=/[aeo]/.test(s.v),g=s.fim&&E.grao[0]==="g"?"g":aberta?E.grao==="uu"&&Math.random()<.45?"u":"a":Math.random()<.12?"a":"u";seq.push([g,t,s.h*j*(g==="g"?1.35:1.04),s.h*j*(s.fim?1.05:.96)*(g==="g"?1.25:1),s.fim?.85:.62,g==="g"?null:s.v]);boca.push([t,/[ao]/.test(s.v)?1:/e/.test(s.v)?.7:.45]);t+=d+(s.fim?.16:0)}return{seq,boca,dur:t}}
   return{
-    tem:n=>!!SOM[n],nomes:Object.keys(SOM),silabas,falaSeq,
+    set estilo(e){estilo={...estilo,...e}},get estilo(){return estilo},tem:n=>!!SOM[n],nomes:Object.keys(SOM),silabas,falaSeq,
     /* n = nome do som */
     som(n,{volume=.8,rate=1}={}){if(mudo()||!SOM[n])return false;const go=()=>{if(!buf||mudo())return;out??=saida(ctx);const t=ctx.currentTime+.01;if(t<fim-.12)return;fim=poe(ctx,out,SOM[n](),t,altura()*rate,volume)};abre();if(ctx?.state!=="running")ctx?.resume?.();buf?go():pronto?.then(go);return true},
     /* fala o texto em macaquês e mexe a boca do boneco junto */

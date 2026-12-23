@@ -22,7 +22,8 @@ A pessoa usa o app no celular Android, não programa e lê pelo telefone. O resu
 - **Atualiza pelo botão**, não por APK novo. Só mande APK quando mudar algo em `android/`, e diga por quê.
 - **Funciona sem internet.** Toda função nova precisa funcionar offline ou ter um plano B claro.
 - **Rápido e estável.** Sem piscar, sem travar, sem animação girando à toa. O Zeca fica respirando e reage quando algo acontece: come e bebe junto com o que foi registrado.
-- **O Zeca é livre.** Ele anda pelas telas (`solto.js`), sem quadrado em volta, e descansa na beirada dos cartões sem tapar número nem botão. Fala com som de macaco e balão, nunca com voz de gente.
+- **O Zeca é livre.** Ele anda pelas telas (`solto.js`), sem quadrado em volta. Parado, nunca tapa texto nem botão: o lugar e a pose saem do espaço livre medido na hora (`poleiros`, `custo`). Fala com som de macaco e balão, nunca com voz de gente.
+- **Um jeito em cada aba** (`jeito.js`): fofo em Hoje, personal no Treino, corredor na Corrida, visionário de óculos no Progresso, mecânico nos Ajustes. Aba nova ganha um item em `JEITO`: poses, traje, animações, sons, voz e frases tiradas dos registros. Pose nova entra em `CORPOS` e tem o espaço medido em `CAIXA` (`poses.js`). Ele não pode parecer sempre igual.
 - **Bonito.** Paleta selva e banana, ícones Phosphor, arte profissional. Nada de desenho genérico feito à mão nem arte de personagem de outra marca.
 - **Saiu e não volta, a menos que peçam:** jogos, casa e cuidados do macaco (banho e parecidos), aquecimento guiado, modo economia, fotos do corpo, versão para PC.
 

@@ -12,6 +12,7 @@ node tests/melhor.js & i=$!
 sh tests/gps.sh & k=$!
 node tests/offline.js & o=$!
 node tests/livre.js & l=$!
+node tests/jeito.js & j=$!
 sh tests/corpo.sh & b=$!
 node tests/novo.js
 wait $a
@@ -24,6 +25,7 @@ wait $i
 wait $k
 wait $o
 wait $l
+wait $j
 wait $b
 ./build-apk.sh "$1" "$2" "$3"
 git add -A

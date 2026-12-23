@@ -8,7 +8,7 @@ const VOICE_GROUP={toque:"macaco",barriga:"riso",pe:"riso",carinho:"ronrom",orel
 self.zecaSound=(z,p)=>{const n=VOICE_ID[z.id]||VOICE_GROUP[z.group];if(!n||document.hidden)return;sfx(n,{rate:VOZ.tem(n)?1+(p.size<2?(2-p.size)*.1:0):1,volume:.75})};
 
 /* onde o dedo encostou, em coordenadas do desenho */
-function spotOf(st,e){const p=st.querySelector(".pet"),r=p.getBoundingClientRect(),raw=[(e.clientX-r.left)/r.width*1024,(e.clientY-r.top)/r.height*1024],g=p.puppet?.rig?p.puppet.G||1:1;return{raw,at:[480+(raw[0]-480)/g,960+(raw[1]-960)/g]}}
+function spotOf(st,e){const p=st.querySelector(".pet"),r=p.getBoundingClientRect(),raw=[(e.clientX-r.left)/r.width*1024,(e.clientY-r.top)/r.height*1024],q=p.puppet;return{raw,at:q?.rig?q.local(...raw):raw}}
 const near=(a,b,r)=>Math.hypot(a[0]-b[0],a[1]-b[1])<r;
 function zoneOf([x,y]){
   if(near([x,y],[360,428],48))return"nariz";if(near([x,y],[272,384],58)||near([x,y],[424,354],58))return"olho";

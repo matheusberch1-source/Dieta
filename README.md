@@ -21,7 +21,7 @@ Movimentos do Zeca: desenho do Noto Emoji separado em peças, com curvas de [ani
 
 Pacote de figurinhas: contrato do exemplo oficial [WhatsApp/stickers](https://github.com/WhatsApp/stickers) (BSD).
 
-Roupas do Zeca: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Chefões: Noto Animated Emoji (CC BY 4.0). Ideias inspiradas em OpenNutriTracker, wger, FoodYou e SparkyFitness (nenhum código copiado).
+Roupas do Zeca: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Cronômetro e chave dos trajes: também Fluent Emoji (MIT). Chefões: Noto Animated Emoji (CC BY 4.0). Ideias inspiradas em OpenNutriTracker, wger, FoodYou e SparkyFitness (nenhum código copiado).
 
 Sons e vozes do Zeca: motor de síntese e efeitos do [plinkfx](https://github.com/maximilianfeix/plinkfx) (motor MIT, efeitos CC0, `vendor/plinkfx-LICENSE`).
 
