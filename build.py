@@ -1,0 +1,6 @@
+# Gera app.html (arquivo único usado pelo app Android)
+h = open('index.html', encoding='utf-8').read()
+data = open('alimentos.json', encoding='utf-8').read().replace('<', '\\u003c')
+start = h.index('  fetch("alimentos.json")')
+end = h.index('\n', start)
+open('app.html', 'w', encoding='utf-8').write(h[:start] + '  taco=' + data + ';renderSearch();' + h[end:])

@@ -86,11 +86,11 @@ dialog::backdrop{background:#000a}
 
 <div class="view" id="v-food" hidden>
   <div class="card"><button class="primary wide" id="repeat">🔁 Repetir refeição de ontem</button></div>
-  <div class="card"><h2>🔎 Buscar alimento (tabela TACO)</h2><input id="q" placeholder="ex.: frango peito grelhado" autocomplete="off"><div id="results"></div></div>
+  <div class="card"><h2>🔎 Buscar alimento</h2><input id="q" placeholder="ex.: frango peito grelhado" autocomplete="off"><div id="results"></div><button class="wide" id="brand" hidden style="margin-top:10px">🏷️ Buscar produtos de marca na internet</button><div id="brands"></div></div>
   <div class="card"><h2>⭐ Favoritos</h2><div id="favs"></div></div>
   <div class="card"><h2>🥣 Receitas</h2><div id="recipes"></div><button class="wide" id="newRecipe">➕ Nova receita</button></div>
   <div class="card"><h2>🍎 Meus alimentos (pelo rótulo)</h2><div id="foods"></div><button class="wide" id="newFood">➕ Cadastrar alimento</button></div>
-  <p class="note">Tabela brasileira TACO (NEPA/UNICAMP). Outros alimentos são estimados pelo Claude.</p>
+  <p class="note">Dados: TACO (NEPA/UNICAMP), TBCA (USP/FoRC) e, para marcas, Open Food Facts.</p>
 </div>
 
 <div class="view" id="v-meta" hidden>
@@ -109,6 +109,7 @@ dialog::backdrop{background:#000a}
     <label>Água (ml)<input id="gw" type="number" min="250" required></label>
     <button class="wide" style="margin-top:12px">Salvar metas</button>
   </form>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 2</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -124,6 +125,7 @@ const num=v=>Math.max(0,+v||0), r1=v=>Math.round(v*10)/10;
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
+const TACO=591;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null, range=7;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -160,12 +162,15 @@ function toast(text,undo){
 }
 
 /* ---------- entender o que foi dito ---------- */
-const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/muss?arela/g,"mucarela");
 function search(q,max=8){
   const words=norm(q).split(/\W+/).filter(Boolean).map(w=>w.length>3?w.replace(/s$/,""):w);
   if(!words.length)return[];
   const mine=lib(), all=[...mine.foods,...mine.recipes].map(f=>[f.n,f.k,f.p]).concat(taco);
-  return all.filter(f=>words.every(w=>norm(f[0]).includes(w))).sort((a,b)=>a[0].length-b[0].length).slice(0,max);
+  const hit=f=>{const n=" "+norm(f[0]).replace(/\W+/g," ");return words.every(w=>n.includes(" "+w))};
+  const rank=list=>list.filter(hit).sort((a,b)=>a[0].length-b[0].length);
+  const own=[...mine.foods,...mine.recipes].length;
+  return[...rank(all.slice(0,own)),...rank(all.slice(own,own+TACO)),...rank(all.slice(own+TACO))].slice(0,max);
 }
 /* reserva sem IA: quantidade + nome simples */
 const UNITS={ovo:[50,"ovo inteiro cozido"],banana:[90,"banana prata"],pao:[50,"trigo francês"],arroz:[100,"arroz tipo 1 cozido"],feijao:[100,"feijão carioca cozido"],frango:[100,"frango peito grelhado"],patinho:[100,"patinho grelhado"]};
@@ -264,7 +269,7 @@ function listRows(box,list,empty,onAdd,onDel){
 function renderSearch(){
   const found=search($("q").value,12);
   if(!$("q").value.trim()){$("results").replaceChildren();return}
-  listRows($("results"),found.map(f=>[f[0],`${f[1]} kcal · ${f[2]} g prot por 100 g`]),"Não está na tabela. Fale ou digite na tela Hoje que o Claude estima.",i=>askGrams(found[i],x=>addItems([x])));
+  listRows($("results"),found.map(f=>[f[0],`${f[1]} kcal · ${f[2]} g prot por 100 g`]),self.Android?"Não está na tabela. Tente os produtos de marca abaixo ou cadastre pelo rótulo.":"Não está na tabela. Fale ou digite na tela Hoje que o Claude estima.",i=>askGrams(found[i],x=>addItems([x])));
 }
 function render(){
   const g=goals(), t=iso(new Date()), d=day(t);
@@ -306,6 +311,22 @@ function fillForms(){
   const p=data.perfil||{};for(const k of["peso","altura","idade","sexo","ativ","obj"])if(p[k]!=null)$(k).value=p[k];
 }
 
+/* ---------- só no app Android ---------- */
+async function brands(){
+  const q=$("q").value.trim(),box=$("brands");if(!q)return toast("Digite o nome do produto na busca.");
+  box.innerHTML='<p class="note">Buscando…</p>';
+  try{
+    const r=await fetch("https://br.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=20&fields=product_name,brands,nutriments&search_terms="+encodeURIComponent(q));
+    const found=((await r.json()).products||[]).map(p=>[[p.product_name,p.brands].filter(Boolean).join(" - "),Math.round(num(p.nutriments?.["energy-kcal_100g"])),r1(num(p.nutriments?.proteins_100g))]).filter(f=>f[0]&&f[1]);
+    listRows(box,found.map(f=>[f[0],`${f[1]} kcal · ${f[2]} g prot por 100 g`]),"Nenhum produto encontrado.",i=>askGrams(found[i],x=>addItems([x])));
+  }catch{box.innerHTML='<p class="note">Sem resposta. Confira a internet e tente de novo.</p>'}
+}
+if(self.Android){
+  $("brand").hidden=false;$("brand").onclick=brands;
+  $("upd").hidden=false;$("update").onclick=()=>{$("updMsg").textContent="Baixando…";Android.update()};
+  self.onUpdateError=t=>$("updMsg").textContent=t;
+}
+
 /* ---------- eventos ---------- */
 const TABS=[["hoje","🏠","Hoje"],["hist","📊","Histórico"],["food","🍎","Alimentos"],["meta","🎯","Metas"]];
 function show(id){
@@ -316,7 +337,7 @@ for(const[id,icon,name]of TABS){const b=el("button",null,`<b>${icon}</b>${name}`
 for(const[k,v]of Object.entries(MEALS))$("meal").add(new Option(v,k));
 $("meal").value=mealNow();
 $("say").onsubmit=e=>{e.preventDefault();understand($("text").value)};
-$("q").oninput=renderSearch;
+$("q").oninput=()=>{renderSearch();$("brands").replaceChildren()};
 $("newRecipe").onclick=newRecipe;$("newFood").onclick=newFood;
 $("r7").onclick=()=>{range=7;render()};$("r30").onclick=()=>{range=30;render()};
 $("repeat").onclick=()=>{
@@ -340,7 +361,8 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
   const hot=self.claude?.hot;
   hot?.snapshot(()=>({t:$("text").value,q:$("q").value,tab:TABS.find(t=>!$("v-"+t[0]).hidden)[0]}));
   hot?.ready(s=>{if(s){$("text").value=s.t||"";$("q").value=s.q||"";show(s.tab||"hoje")}});
-  fetch("taco.json").then(r=>r.json()).then(t=>{taco=t;renderSearch()}).catch(()=>toast("A tabela de alimentos não carregou."));
+  fetch("alimentos.json").then(r=>r.json()).then(t=>{taco=t;renderSearch()}).catch(()=>toast("A tabela de alimentos não carregou."));
+  if(self.Android){const mic=$("mic");mic.hidden=false;mic.onclick=()=>Android.speak();self.onSpeech=t=>{$("text").value=t;understand(t)}}
   const use=n=>self.claude?.use(n)??Promise.resolve(null);
   use("sample").then(s=>sample=s).catch(()=>{});
   use("dictation").then(d=>{
