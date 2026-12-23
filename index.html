@@ -177,6 +177,7 @@ try{const c=JSON.parse(localStorage.getItem("zeca-capa")),t=new Date(),k=t.getFu
 <script src="zeca_arte.js"></script>
 <script src="zeca.js"></script>
 <script src="poses.js"></script>
+<script src="volume.js"></script>
 <script src="exercicio.js"></script>
 <script src="macaco.js"></script>
 <script>
@@ -189,7 +190,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=37;
+const TACO=591, VERSAO=38;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -609,5 +610,7 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="noite.js"></script>
 <script src="alma.js"></script>
 <script src="perto.js"></script>
+<script src="monta.js"></script>
+<script src="tela.js"></script>
 </body>
 </html>

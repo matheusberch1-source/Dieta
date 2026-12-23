@@ -73,7 +73,10 @@ function lugares(){
 }
 function vaiPara(t,alvo){
   show(t);if(t==="treino"&&alvo==="Corrida"){sub="run";renderTreino();return}if(!alvo)return;if(t==="hoje"&&!olharAberto){olharAberto=true;olhar()}
-  setTimeout(()=>{const a=norm(alvo),n=[...$("v-"+t).querySelectorAll("summary,h2")].find(q=>norm(limpaT(q)).startsWith(a));if(!n)return;for(let d=n.closest("details");d;d=d.parentElement?.closest("details"))d.open=true;const c=n.closest(".card,.fold")||n;c.scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"});if(!calm())c.animate([{boxShadow:"0 0 0 3px var(--brand)"},{boxShadow:"0 0 0 3px transparent"}],{duration:1600,easing:"ease-in"})},t==="fin"?420:120);
+  setTimeout(()=>{const a=norm(alvo),n=[...$("v-"+t).querySelectorAll("summary,h2")].find(q=>norm(limpaT(q)).startsWith(a));if(!n)return;for(let d=n.closest("details");d;d=d.parentElement?.closest("details"))d.open=true;const c=n.closest(".card,.fold")||n;const leva=b=>c.scrollIntoView({block:"start",behavior:b});leva(calm()?"auto":"smooth");
+    /* a tela ainda pode crescer acima dele: confere a chegada, a menos que a pessoa já tenha tocado */
+    let mexeu=false,n_=0,ant=null;const para=()=>mexeu=true;addEventListener("touchstart",para,{once:true,passive:true});const ve=setInterval(()=>{const y=Math.round(c.getBoundingClientRect().top),parado=y===ant;ant=y;if(mexeu||++n_>10||!c.isConnected||$("v-"+t).hidden){clearInterval(ve);removeEventListener("touchstart",para);return}const fim=scrollY+innerHeight>=document.documentElement.scrollHeight-4;if(parado&&(y<-4||y>140&&!fim))leva("auto")},250);
+    if(!calm())c.animate([{boxShadow:"0 0 0 3px var(--brand)"},{boxShadow:"0 0 0 3px transparent"}],{duration:1600,easing:"ease-in"})},t==="fin"?420:120);
 }
 function achados_(q){
   const w=norm(q).split(/\s+/).filter(Boolean),bate=s=>{const n=" "+norm(s);return w.every(x=>n.includes(" "+x)||x.length>3&&n.includes(x))},g=[];if(!w.length)return g;
