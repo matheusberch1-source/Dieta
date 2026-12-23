@@ -17,13 +17,14 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   const cdp = await p.context().newCDPSession(p), touch = (t, x, y) => cdp.send('Input.dispatchTouchEvent', {type: t, touchPoints: t === 'touchEnd' ? [] : [{x, y}]});
   const drag = async (x0, y0, x1, y1) => { await touch('touchStart', x0, y0); for (let i = 1; i <= 10; i++) { await touch('touchMove', x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10); await wait(12); } await touch('touchEnd'); await wait(450); };
   const tab = () => $e(() => TABS.filter(t => !$('v-' + t[0]).hidden).map(t => t[0]).join());
-  const seq = []; const y = await $e(() => { const r = $('streak').querySelector('.lv').getBoundingClientRect(); return r.top + 5; });
+  const seq = []; const y = await $e(() => { const r = $('streak').querySelector('.status').getBoundingClientRect(); return r.top + 5; });
   await drag(330, y, 60, y); seq.push(await tab()); await drag(330, 400, 60, 410); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(200, 600, 190, 300); seq.push(await tab()); await drag(200, 400, 160, 400); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(60, y, 330, y); seq.push(await tab());
   ok(seq.join('>') === 'treino>hist>treino>treino>treino>hoje>hoje', 'arrastar troca de aba (' + seq.join('>') + ')');
   ok(await $e(() => TABS.every(t => !$('v-' + t[0]).style.transform && !$('v-' + t[0]).style.position) && $('t-hoje').getAttribute('aria-selected') === 'true'), 'abas voltam ao normal depois de arrastar');
-  // casa: tocar em cada parte
-  await $e(() => { scrollTo(0, 0); den('cozinha'); }); await wait(900);
-  const at = (x, y) => $e(([x, y]) => { const q = $('den').querySelector('.pet'), r = q.getBoundingClientRect(), g = q.puppet.G || 1; return [r.left + (480 + (x - 480) * g) / 1024 * r.width, r.top + (960 + (y - 960) * g) / 1024 * r.height]; }, [x, y]).then(v => v);
+  // tocar em cada parte, no ateliê
+  await $e(() => { self.homePet = () => $('studio')?.querySelector('.pet')?.puppet; });
+  await $e(() => { scrollTo(0, 0); studio('pelo'); }); await wait(900);
+  const at = (x, y) => $e(([x, y]) => { const q = $('studio').querySelector('.pet'), r = q.getBoundingClientRect(), g = q.puppet.G || 1; return [r.left + (480 + (x - 480) * g) / 1024 * r.width, r.top + (960 + (y - 960) * g) / 1024 * r.height]; }, [x, y]).then(v => v);
   const zones = {nariz: [360, 428], olho: [272, 384], boca: [375, 498], orelha: [92, 462], carinho: [400, 200], barriga: [480, 780], pe: [300, 930], rabo: [800, 600]}, got = [];
   for (const [z, c] of Object.entries(zones)) { const [x, y] = await at(...c); await $e(() => { homePet().now && homePet().finish(); homePet().sp.x.v = homePet().sp.y.v = 0; }); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); got.push(await $e(() => homePet().now?.group) === z ? '' : z + ':' + await $e(() => homePet().now?.id)); await wait(420); }
   ok(!got.join(''), 'cada parte do corpo reage de um jeito ' + got.join(' '));
@@ -34,23 +35,9 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   await wait(300); const [bx, by] = await at(440, 720);
   ok(await path_([[bx, by], [bx, by - 60], [bx + 10, by - 170], [bx + 10, by - 200]], async () => { await new Promise(r => setTimeout(r, 250)); return homePet().held && homePet().sp.y.v < -150; }), 'dá para pegar no colo');
   await wait(1500); ok(await $e(() => !homePet().held && Math.abs(homePet().sp.y.v) < 12), 'ele cai e volta para o lugar');
-  // comer: arrasta o alimento registrado até a boca
-  const thing = async (n, pts) => { const r = await p.locator('#den .thing').nth(n).boundingBox(), s = [r.x + r.width / 2, r.y + r.height / 2]; return path_([s, ...pts]); };
-  let m = await at(372, 540); await thing(0, [[m[0], m[1] + 10]]); await wait(200);
-  ok(await $e(() => served().join() === 'x1' && homePet().now?.id === 'morder' && !$('den').querySelector('.tray').textContent.includes('Pizza')), 'comida registrada vai na boca e sai da mesa');
-  const ban = await $e(() => progress().bananas); await thing(0, [[m[0], m[1] + 10]]); await wait(150); ok(await $e(() => progress().bananas) === ban - 1, 'banana gasta uma só');
-  // banho
-  await $e(() => goRoom('banheiro')); await wait(1200); const grid = []; for (let y = 250; y < 900; y += 75) for (const x of (y / 75 | 0) % 2 ? [180, 330, 480, 620] : [620, 480, 330, 180]) grid.push(await at(x, y));
-  await thing(0, grid); const foam = await $e(() => homePet().foam.length); await wait(150); const wash = []; for (let y = 60; y < 700; y += 90) for (const x of [140, 300, 460, 620]) wash.push(await at(x, y));
-  await thing(1, wash); await wait(500); ok(foam >= 14 && await $e(() => !homePet().foam.length && Date.now() - xt().zeca.banho < 9e3), `banho: ${foam} bolhas de espuma e o chuveiro limpa`);
-  // dormir e acordar
-  await $e(() => goRoom('quarto')); await wait(300); await p.locator('#den .thing').first().click(); await wait(200); const slept = await $e(() => homePet().asleep && $('den').classList.contains('escuro')); await p.locator('#den .thing').first().click(); ok(slept && await $e(() => !homePet().asleep), 'apagar a luz faz dormir, acender acorda');
-  // cômodos trocam arrastando o fundo
-  const rb = await p.locator('#den .room').boundingBox(); await p.mouse.move(rb.x + 300, rb.y + 90); await p.mouse.down(); await p.mouse.move(rb.x + 100, rb.y + 90, {steps: 5}); await p.mouse.up(); ok(await $e(() => roomNow === 'academia'), 'arrastar o fundo troca de cômodo');
-  // voz: a boca acompanha
-  ok(await $e(() => { onParrot('ouvindo', null); const a = homePet().hold_?.m === 'reta'; onParrot('falando', [0, .9, .9, .9, .9, .9]); const v = homePet().talk(performance.now() + 120); onParrot('parado', null); return a && v > .5 && !homePet().talk; }), 'boca acompanha a voz repetida');
+  await $e(() => onBack());
   // voltar do Android
-  ok(await $e(() => { gamesBox(); const a = onBack() && !$('dlg').open && !!$('den'); studio(); const c = onBack() && !$('studio') && !!$('den'); const d = onBack() && !$('den'); show('meta'); const e = onBack() && !$('v-hoje').hidden; return a && c && d && e && onBack() === false; }), 'botão voltar fecha uma coisa de cada vez');
+  ok(await $e(() => { gamesBox(); const a = onBack() && !$('dlg').open; studio(); const c = onBack() && !$('studio'); const d = !$('t-zeca') && !$('den'); zecaBox(); const z = $('dlg').textContent; if (!/Roupas|roupas/.test(z) || /Banho|Horta|Decorar/i.test(z)) return false; onBack(); show('meta'); const e = onBack() && !$('v-hoje').hidden; return a && c && d && e && onBack() === false; }), 'botão voltar fecha uma coisa de cada vez');
   const r = await $e(async () => {
     const o = {}, at = dayAt;
     // criador: tudo aplica sem erro e fica salvo

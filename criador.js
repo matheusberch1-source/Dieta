@@ -51,7 +51,7 @@ wear=function(){
   wearBase();const l=look(),v=self.vida?.(),f=phase();
   document.querySelectorAll(".pet").forEach(b=>{
     const p=b.puppet;if(!p?.rig)return;p.size=f;
-    const strong=Math.min(1,(v?.forca||0)*.75+(l.corpo==="forte"?.45:0)),key=JSON.stringify([l,f,v&&[v.forca,v.energia<.5,v.limpo<.25].join()]);if(p.lookKey===key)return;p.lookKey=key;
+    const strong=Math.min(1,(v?.forca||0)*.75+(l.corpo==="forte"?.45:0)),key=JSON.stringify([l,f,v&&[v.forca,v.energia<.5].join()]);if(p.lookKey===key)return;p.lookKey=key;
     const st=p.root.style,pl=LOOK.pelo[1][l.pelo]||LOOK.pelo[1].castanho,pe=LOOK.pele[1][l.pele]||LOOK.pele[1].clara,set=(k,c)=>c?st.setProperty(k,c):st.removeProperty(k);
     set("--pelo",pl[1]);set("--pelo2",pl[2]);set("--barriga",pl[3]);set("--pele",pe[1]);set("--pele2",pe[2]);set("--olho",LOOK.olho[1][l.olho]?.[1]);set("--boca",LOOK.boca[1][l.boca]?.[1]);
     p.root.classList.toggle("iris-on",l.olho!=="preto");p.root.classList.toggle("esc-on",l.forma==="branco");
@@ -61,10 +61,9 @@ wear=function(){
     p.eyeScale={grande:1.28,pequeno:.74}[l.forma]||1;p.lash=l.forma==="cilios"?LASH:"";p.eyes="";
     p.wide={magro:.92,fofo:1.1,forte:1.05}[l.corpo]||1;const w=Math.round(74*({magro:.88,fofo:1.08}[l.corpo]||1)+strong*24);
     for(const k of["a","b"]){p.q[k].children[0].setAttribute("stroke-width",w);p.q[k].children[1].setAttribute("stroke-width",w-6-Math.round(strong*10))}
-    p.tired=!!v&&v.energia<.5;p.q.bag.setAttribute("opacity",p.tired?1:0);if(!p.foam?.length)p.q.foam.innerHTML=v&&v.limpo<.25?DIRT:"";
+    p.tired=!!v&&v.energia<.5;p.q.bag.setAttribute("opacity",p.tired?1:0);
   });
 };
-const DIRT='<g fill="#6b4a2b" opacity=".55"><path d="M520,700q34,-26 60,4q30,30 -8,48q-50,18 -62,-14q-8,-24 10,-38Z"/><path d="M230,250q22,-18 42,2q20,24 -8,34q-36,10 -42,-10q-4,-16 8,-26Z"/><circle cx="470" cy="850" r="24"/><circle cx="560" cy="590" r="15"/></g>';
 self.wear=wear;
 
 /* ateliê: o macaco ao vivo em cima e as opções embaixo */
@@ -72,7 +71,7 @@ const TILES=[...CREATE.map(k=>[k,LOOK[k][0]]),...Object.entries(KINDS)];
 let tile="pelo";
 function studio(open){
   if(open)tile=open;$("studio")?.remove();
-  const o=overlay("studio"),st=stage("macaco",false),bar=el("div","chips"),grid=el("div","opts"),top=el("div","stop"),done=button("Pronto",()=>{closeLayer(o);streakKey="";if($("den"))den();render()},"primary wide sair");
+  const o=overlay("studio"),st=stage("macaco",false),bar=el("div","chips"),grid=el("div","opts"),top=el("div","stop"),done=button("Pronto",()=>{closeLayer(o);streakKey="";render()},"primary wide sair");
   const nm=button("",()=>form("Nome do macaco",[["n","Nome","text",zName()]],v=>{saveXt(x=>{x.nome=String(v.n).trim().slice(0,16)||"Zeca"});draw()}),"nome"),dice=button("🎲 Sortear",()=>{saveXt(x=>{x.look={...x.look};for(const k of CREATE)if(k!=="voz"){const l=Object.keys(LOOK[k][1]);x.look[k]=l[Math.floor(Math.random()*l.length)]}});say("coin");after()});
   top.append(nm,dice);o.append(top,st,bar,grid,done);self.touchPet?.(st,{full:1});
   const say=()=>sound("toque"),after=()=>{wear();poke(st,"roupa");draw()};

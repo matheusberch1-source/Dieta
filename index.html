@@ -154,7 +154,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 24</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 25</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -181,7 +181,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=24;
+const TACO=591, VERSAO=25;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null, range=7;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -593,11 +593,10 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
 <script src="comodos.js"></script>
 <script src="criador.js"></script>
 <script src="gestos.js"></script>
-<script src="casazeca.js"></script>
+<script src="companheiro.js"></script>
 <script src="jogos.js"></script>
 <script src="vivo.js"></script>
 <script src="mundo_arte.js"></script>
-<script src="mundo.js"></script>
 <script src="jogos2.js"></script>
 <script src="saude.js"></script>
 <script src="fora.js"></script>

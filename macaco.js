@@ -103,7 +103,7 @@ function phrase(s){
   if([1,3,5].includes(day))list.push("Hoje é dia de treino! 🏋️ Uma hora e pronto.");
   if(s.n)list.push(`${s.n} dia(s) seguidos. Não me deixa apagar o fogo!`);
   if(self.zecaSays)list.unshift(...zecaSays());
-  list.push("Faz cócegas! 🙈","Toca de novo que eu faço outra gracinha.");
+  list.push("Toca de novo que eu faço outra gracinha.");
   return list;
 }
 
@@ -163,38 +163,12 @@ function party(s,celebrate){
 }
 function closeLayer(node){node.querySelectorAll("*").forEach(n=>{if(n.lottieItem){seen?.unobserve(n);n.lottieItem.destroy()}n.puppet?.end()});node.remove()}
 
-/* cantinho do macaco: dar banana, escolher o amigo, ligar o som */
-function den(){
-  const old=$("den"),scroll=old?.scrollTop||0;if(old)old.id="";
-  const s=streakInfo(),g=progress(),pet=myPet(s.best),p=el("div");p.id="den";
-  const st=stage(pet,s.done),bubble=el("div","say",g.bananas?`Você tem ${g.bananas} banana(s). Me dá uma?`:"Bata metas e treinos para ganhar bananas.");
-  st.onclick=()=>{poke(st);sound("toque")};
-  const title=el("h2",null,`${FRIENDS.find(f=>f[0]===pet)[1]} · ${PHASES[phase()][0]} · nível ${g.level}`);title.style.cssText="color:#e8f4ec;font-size:20px";
-  const feed=el("button","primary",`🍌 Dar banana (${g.bananas})`);feed.disabled=!g.bananas;
-  feed.onclick=()=>{pref("bananas",(+pref("bananas")||0)+1);fly("🍌",st);sound("comer");poke(st,"comer",{food:"🍌"});const left=progress().bananas;feed.textContent=`🍌 Dar banana (${left})`;feed.disabled=!left;bubble.textContent=["Nham nham! 😋","Que banana boa!","Uh uh ah ah!"][left%3]};
-  const friends=el("div","friends");
-  for(const[id,name,need]of FRIENDS){
-    const b=el("button",id===pet?"sel":""),m=el("div","mini"),open=s.best>=need;b.disabled=!open;
-    b.append(m,el("span",null,open?name:`🔒 ${need} dias`));b.onclick=()=>{pref("bicho",id);streakKey="";renderMacaco();den()};friends.append(b);
-    const a=anim(m,id);a.still=true;a.goToAndStop(0,true);
-  }
-  const mute=el("button",null,pref("som")==="0"?"🔇 Som desligado":"🔊 Som ligado");mute.onclick=()=>{pref("som",pref("som")==="0"?"1":"0");sound("toque");den()};
-  const close=el("button",null,"Voltar");close.onclick=()=>closeLayer(p);
-  const extra=el("div","grid2");extra.style.cssText="width:100%;max-width:340px;flex:none";
-  extra.append(button("💬 Conversar",()=>chat()),button("🛍️ Loja",()=>shop()),button("🛋️ Decorar",()=>houseShop()),button("🏅 Medalhas",()=>album()));
-  p.append(room(st),title,bubble,feed,extra,friends,mute,close,el("small","note","Animações: Google Noto Emoji (CC BY 4.0). Móveis: Microsoft Fluent Emoji (MIT)"));
-  /* a tela nova entra por baixo da antiga, que sai logo depois */
-  if(old){old.before(p);setTimeout(()=>closeLayer(old),120)}else document.body.append(p);
-  p.scrollTop=scroll;
-}
-
 let streakKey="",last=null;
 function renderMacaco(){
   const box=$("streak");if(!box||!ready)return;
   const s=streakInfo(),g=progress(),pet=petFor(s),key=JSON.stringify([s,g,pet,self.zecaMode?.()]);
   if(!box.firstChild){
-    box.innerHTML=`<div class="top"><div class="spot"></div><div><div class="n"></div><small class="status"></small><div class="week"></div></div></div><div class="say"></div><div class="lv"><small class="note"></small><div class="xp"><i></i></div></div><button class="wide" style="margin-top:10px">🏠 Cantinho do macaco</button>`;
-    box.querySelector("button").onclick=()=>den();
+    box.innerHTML=`<div class="top"><div class="spot"></div><div><div class="n"></div><small class="status"></small><div class="week"></div></div></div><div class="say"></div><div class="lv"><small class="note"></small><div class="xp"><i></i></div></div>`;
   }
   if(key!==streakKey){
     streakKey=key;box.classList.toggle("off",!s.done);box.classList.toggle("wait",!s.done&&!!s.n);
@@ -223,11 +197,11 @@ function renderMacaco(){
   const was=last;last=now;
   if(!was||was.day!==today)return;
   const spot=box.querySelector(".stage"),goal=goals();
-  if(!was.done&&now.done&&pref("festa")!==today){pref("festa",today);party(s,true)}
-  else if(now.level>was.level)act(`Subi para o nível ${now.level}! 🎉`,"festa","festa");
+  const ate=now.items>was.items?d.items.slice(was.items):null;if(ate)petEats(ate);if(now.water>was.water&&was.water>=0)petDrinks(now.water-was.water);
+  const after=f=>ate?serve([{then:f}]):f(); // primeiro ele come, depois comemora
+  if(!was.done&&now.done&&pref("festa")!==today){pref("festa",today);after(()=>party(streakInfo(),true))}
+  else if(now.level>was.level)after(()=>act(`Subi para o nível ${now.level}! 🎉`,"festa","festa"));
   else if(now.runs>was.runs)act("Que corrida! 🏃","forca","corrida");
   else if(now.w>was.w)act("Treino feito! Olha o monstro! 💪","forca","treino");
-  else if(now.k>goal.k&&was.k<=goal.k)act("Passou das calorias… amanhã a gente ajusta 💛","ops","ops");
-  else if(now.items>was.items){const f=foodIcon(d.items.at(-1).n);act("Nham! Anotado.","comer","comer",{food:f});if(f!=="🍽️")fly(f,spot)}
-  else if(now.water>was.water){act(now.water>=goal.w?"Meta de água batida! 💧":"Glub glub!","agua","agua");fly("💧",spot)}
+  else if(now.k>goal.k&&was.k<=goal.k)after(()=>act("Passou das calorias… amanhã a gente ajusta 💛","ops","ops"));
 }

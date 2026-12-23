@@ -184,20 +184,6 @@ function evolve(f){
   anim(boom,"festa");document.body.append(p);wear();sound("festa");
 }
 
-/* casa decorada: cada móvel tem o seu lugar */
-const HOUSE=[["quadro","Quadro",8,"left:26px;top:28px;width:74px"],["planta","Planta",10,"right:14px;bottom:78px;width:74px"],["livros","Livros",12,"left:14px;bottom:18px;width:56px"],["urso","Urso",15,"right:20px;bottom:10px;width:62px"],["bola","Bola",10,"left:78px;bottom:8px;width:42px"],["janela","Janela",18,"left:128px;top:22px;width:84px"],["violao","Violão",20,"right:22px;top:26px;width:78px"],["sofa","Sofá",25,"left:4px;bottom:84px;width:112px"],["tv","TV",30,"right:86px;top:106px;width:66px"],["cama","Cama",35,"right:-6px;bottom:52px;width:112px"],["trofeu","Troféu",40,"left:96px;top:112px;width:50px"]];
-function room(st){
-  const r=el("div","room"),own=xt().own;
-  for(const[id,n,,css]of HOUSE)if(own.includes("m_"+id)){const i=el("img");i.src=MOVEL[id];i.alt=n;i.style.cssText=css;r.append(i)}
-  r.append(st);return r;
-}
-function houseShop(){
-  const x=xt(),b=progress().bananas,a=dialog(`Decorar a casa · ${b} 🍌`);a.style.gridTemplateColumns="repeat(3,1fr)";
-  for(const[id,n,price]of HOUSE){const own=x.own.includes("m_"+id),k=button(`<img src="${MOVEL[id]}" alt="" width="52" height="52"><small>${n}</small><small>${own?"na casa":price+" 🍌"}</small>`,()=>{if(progress().bananas<price)return;saveXt(y=>{y.own.push("m_"+id);y.spent+=price});sound("festa");if($("den"))den();houseShop()});
-    k.style.fontSize="13px";k.querySelectorAll("small").forEach(s=>s.style.display="block");k.disabled=own||b<price;k.style.opacity=own||b>=price?1:.45;if(own)k.style.borderColor="var(--leaf)";a.append(k)}
-  a.closeBtn();a.lastChild.style.gridColumn="1/-1";
-}
-
 /* chefão da semana */
 const BOSSES=[["chefe_rex","T-Rex Comilão"],["chefe_ogro","Ogro da Preguiça"],["chefe_invasor","Invasor do Açúcar"],["chefe_alien","Alien Sem Água"]],BOSS_HP=160;
 const mondayOf=k=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};

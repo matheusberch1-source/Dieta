@@ -216,6 +216,7 @@ const PHONES='<path d="M88,430C80,215 185,118 322,110C480,102 600,180 636,310" f
 const cape=c=>c?CAPE.replace("#d93636",c[0]).replace("#a92222",c[1]):CAPE,scarf=c=>c?SCARF.replaceAll("#d93636",c[0]).replaceAll("#a92222",c[1]).replaceAll("#ffd23f",c[2]):SCARF;
 let shirtN=0;
 function wear(){
+  if(typeof phase==="undefined")return; // a página ainda está carregando
   const x=self.festive?.({...xt()})||xt(),on=k=>SHOP.find(s=>s[0]===x[k]&&s[4]===k),scene=on("scene"),hat=on("hat")||(phase()===3&&!x.extra&&x.hat===undefined?SHOP.find(s=>s[0]==="coroa"):null);
   document.querySelectorAll(".stage").forEach(s=>{
     let b=s.querySelector(".scene");const sky=scene?null:self.sky?.(),id=scene?.[0]||sky?.id;

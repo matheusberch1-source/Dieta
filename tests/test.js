@@ -58,6 +58,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     return {empty, frames};
   });
   ok(blank.frames > 60 && blank.empty === 0, `macaco não pisca (${blank.empty} de ${blank.frames} quadros vazios)`);
+  await p.waitForFunction(() => !eating); await p.evaluate(() => $('party')?.remove());
   for (const t of ['treino', 'hist', 'meta']) await p.click('#t-' + t);
   await p.click('#t-treino');
   ok(await p.locator('#treinoBody .plan').count() >= 3, 'os três treinos aparecem');

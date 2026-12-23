@@ -56,12 +56,12 @@ function renderFora(){
   if(!$("desafioBox"))return;
   const b=$("resumoBox"),due=weekDue();if(b.hidden===due){b.hidden=!due;b.replaceChildren();if(due)b.append(el("p",null,`<b>${esc(zName())}:</b> sua semana está pronta. Quer ouvir?`),button("📅 Ver o resumo",weekBox,"primary wide"))}
   challengeCard($("desafioBox"));const q=challenge(),k="desafioHoje";let h=$(k);if(!q)h?.remove();else{if(!h){h=button("",()=>{show("hist");const d=$("desafioBox").closest("details");d.open=true;d.scrollIntoView({block:"center"})},"wide");h.id=k;$("maisHoje").prepend(h)}h.innerHTML=`${q.def[1]} Desafio: ${q.ok} de ${NEED} dias${q.won?" · pegue o prêmio!":""}`}
-  checkTrips();checkTricks();lookSoon();
+  lookSoon();
 }
 const weekBtn=()=>{const r=$("report");if(r&&!r.querySelector("button"))r.append(button("📅 O Zeca conta a semana",weekBox,"wide"))};$("t-hist")?.addEventListener("click",weekBtn);
 const vivoRender=self.renderIdeias;self.renderIdeias=()=>{vivoRender();renderFora()};
 const vivoReady=self.afterReady;self.afterReady=()=>{vivoReady();buildFora();renderFora()};
-const backBase=self.onBack;self.onBack=()=>{if($("dlg").open)return backBase();for(const id of["corre","penalti","quiz","pesca","cozinhar","semana_","figuras"]){const n=$(id);if(n){closeLayer(n);if($("den"))drawDen();return true}}if(moving&&$("den")){moveMode(false);return true}return backBase()};
+const backBase=self.onBack;self.onBack=()=>{if($("dlg").open)return backBase();for(const id of["corre","penalti","quiz","pesca","semana_","figuras"]){const n=$(id);if(n){closeLayer(n);return true}}return backBase()};
 (()=>{const css=document.createElement("style");css.textContent=`
 #figuras{background:var(--bg);color:var(--fg);overflow-y:auto;touch-action:pan-y}.figs{padding-bottom:14px}#figuras>*{width:100%;max-width:480px}.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.figs button{padding:4px;background:#2c4a3d;border:0;border-radius:16px}.figs canvas{width:100%;display:block}.dica2{margin:0;text-align:center;color:var(--muted)}#figuras>.primary{position:sticky;bottom:0}
 .dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}.dias button{padding:10px 0}#wakeBox input{font-size:34px;font-weight:900;text-align:center}

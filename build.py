@@ -2,7 +2,7 @@
 h = open('index.html', encoding='utf-8').read()
 read = lambda f: open(f, encoding='utf-8').read().replace('</', '<\\/')
 h = h.replace('<link rel="stylesheet" href="fonte.css">', '<style>' + open('fonte.css', encoding='utf-8').read() + '</style>', 1)
-for js in ('icones.js', 'corpo.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'comodos.js', 'criador.js', 'gestos.js', 'casazeca.js', 'jogos.js', 'vivo.js', 'mundo_arte.js', 'mundo.js', 'jogos2.js', 'saude.js', 'fora.js'):
+for js in ('icones.js', 'corpo.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'jogos.js', 'vivo.js', 'mundo_arte.js', 'jogos2.js', 'saude.js', 'fora.js'):
     tag = '<script src="%s"></script>' % js
     assert tag in h
     h = h.replace(tag, '<script>\n' + open(js, encoding='utf-8').read() + '</script>', 1)

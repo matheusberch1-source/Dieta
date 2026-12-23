@@ -1,18 +1,18 @@
 /* ---------- jogos novos, foto do Zeca e montar o prato ---------- */
 /* a primeira partida do dia em cada jogo vale bananas */
 function prize(id,score,win){
-  let got=0;saveXt(x=>{const j=x.jogos={...x.jogos},was=j[id]||{};if(was.d!==todayK())got=win;x.bonus+=got;j[id]={d:todayK(),best:Math.max(score,was.best||0)}});care("jogo");
+  let got=0;saveXt(x=>{const j=x.jogos={...x.jogos},was=j[id]||{};if(was.d!==todayK())got=win;x.bonus+=got;j[id]={d:todayK(),best:Math.max(score,was.best||0)}});
   return`<p>Você fez <b>${score}</b>. Recorde: <b>${xt().jogos[id].best}</b></p><p>${got?`Prêmio: <b>${got} 🍌</b>`:"Hoje este jogo já deu bananas. Amanhã tem mais!"}</p>`;
 }
 function gameOver(o,id,score,win,again){
-  closeLayer(o);const html=prize(id,score,win),a=dialog("Fim de jogo!",html);sfx(win?"levelUp":"popDown");a.append(button("Jogar de novo",()=>{$("dlg").close();again()},"primary"));a.closeBtn();if($("den"))drawDen();
+  closeLayer(o);const html=prize(id,score,win),a=dialog("Fim de jogo!",html);sfx(win?"levelUp":"popDown");a.append(button("Jogar de novo",()=>{$("dlg").close();again()},"primary"));a.closeBtn();
 }
 function gameLayer(id,title){
   const o=overlay(id),bar=el("div","gtop"),h=el("b",null,title),x=button("✕",()=>closeLayer(o),"sair");x.setAttribute("aria-label","Sair do jogo");o.className="jogao";o.dataset.emoji="";bar.append(x,h);o.append(bar);o.head=h;return o;
 }
 function gamesBox(){
   const a=dialog("Jogos com o "+zName()),j=xt().jogos||{},best=id=>j[id]?.best?` · recorde ${j[id].best}`:"",go=f=>()=>{$("dlg").close();f()},pay=id=>(id==="banana"?xt().jogo?.d:j[id]?.d)===todayK()?"":" 🍌";
-  a.append(button(`🌿 Pular cipó${pay("cipo")}<small>Toque para soltar${best("cipo")}</small>`,go(vines)),button(`🃏 Memória${pay("memoria")}<small>Ache os pares${best("memoria")}</small>`,go(memory)),button(`🥁 Tambor${pay("tambor")}<small>No ritmo, ele dança${best("tambor")}</small>`,go(drums)),button(`🍌 Pegar bananas${pay("banana")}<small>Uma vez por dia</small>`,go(game)),button(`🏃 Corrida com pulos${pay("corre")}<small>Toque para pular${best("corre")}</small>`,go(runner)),button(`⚽ Pênalti${pay("penalti")}<small>Chute com o dedo${best("penalti")}</small>`,go(penalty)),button(`🧠 Quiz de comida${pay("quiz")}<small>Qual tem mais?${best("quiz")}</small>`,go(quiz)),button(`🎣 Pescaria${pay("pesca")}<small>Complete o álbum${best("pesca")}</small>`,go(fishing)),button(`👨‍🍳 Cozinhar${pay("cozinha")}<small>Receitas de verdade</small>`,go(()=>cookBox())));
+  a.append(button(`🌿 Pular cipó${pay("cipo")}<small>Toque para soltar${best("cipo")}</small>`,go(vines)),button(`🃏 Memória${pay("memoria")}<small>Ache os pares${best("memoria")}</small>`,go(memory)),button(`🥁 Tambor${pay("tambor")}<small>No ritmo, ele dança${best("tambor")}</small>`,go(drums)),button(`🍌 Pegar bananas${pay("banana")}<small>Uma vez por dia</small>`,go(game)),button(`🏃 Corrida com pulos${pay("corre")}<small>Toque para pular${best("corre")}</small>`,go(runner)),button(`⚽ Pênalti${pay("penalti")}<small>Chute com o dedo${best("penalti")}</small>`,go(penalty)),button(`🧠 Quiz de comida${pay("quiz")}<small>Qual tem mais?${best("quiz")}</small>`,go(quiz)),button(`🎣 Pescaria${pay("pesca")}<small>Complete o álbum${best("pesca")}</small>`,go(fishing)));
   a.style.gridTemplateColumns="1fr 1fr";a.querySelectorAll("small").forEach(s=>s.style.cssText="display:block;font-weight:500;opacity:.8");a.closeBtn();a.lastChild.style.gridColumn="1/-1";
 }
 

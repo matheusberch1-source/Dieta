@@ -84,8 +84,8 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await p.evaluate(async () => day(dayAt(-1)).items[0]?.n === 'Banana' && day(todayK()).items.length === 0 && (await waiting()).length === 0), 'com internet, entra no dia em que foi dito');
   // reação ao comer e volta a ficar parado
   await p.evaluate(() => { data[todayK()] = {items: [{n: 'x', k: 1, p: 1, meal: 'cafe'}]}; pref('festa', todayK()); render(); addItems([{n: 'Pizza', g: 100, k: 200, p: 9}]); });
-  ok(await p.evaluate(() => { const z = document.querySelector('#streak .pet').puppet; return z.now?.group === 'comer' && z.food === '🍕'; }), 'ao registrar pizza ele come pizza');
-  await p.waitForTimeout(3000); ok(await p.evaluate(() => !document.querySelector('#streak .pet').puppet.now), 'depois volta a só respirar');
+  await p.waitForTimeout(700); ok(await p.evaluate(() => { const z = ($('lanche') || $('streak')).querySelector('.pet').puppet; return z.now?.group === 'comer' && z.food === '🍕'; }), 'ao registrar pizza ele come pizza');
+  await p.waitForFunction(() => !eating); await p.waitForTimeout(500); ok(await p.evaluate(() => !document.querySelector('#streak .pet').puppet.now), 'depois volta a só respirar');
   ok(!sentTo.some(u => !/versao\.json|open-meteo|generativelanguage/.test(u)), 'não fala com nenhum outro servidor'); ok(errors.length === 0, 'sem erros de JavaScript ' + errors.join(' | '));
   await b.close(); process.exit(fails ? 1 : 0);
 })();

@@ -7,12 +7,14 @@ node tests/mais.js & c=$!
 node tests/vivo.js & d=$!
 node tests/mundo.js 1 & e=$!
 node tests/mundo.js 2 & f=$!
+node tests/fome.js & g=$!
 node tests/novo.js
 wait $a
 wait $c
 wait $d
 wait $e
 wait $f
+wait $g
 ./build-apk.sh "$1" "$2" "$3"
 git add -A
 git commit -qm "$4"

@@ -12,7 +12,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🌱 Horta, bichinho, viagens e truques novos para o Zeca","🛋️ Sala e piscina novas. Dá para mover os móveis e pintar paredes e piso","👨‍🍳 Cozinhe com ele receitas de verdade","🎮 Jogos novos: corrida com pulos, pênalti, quiz de comida e pescaria","🏋️ Treino: nota do dia, anilhas, séries por músculo, renovar exercícios e meta de km","🍽️ Diga \"troca o arroz por 200 gramas\" ou \"e se eu comer 3 fatias?\". Cada refeição ganhou nota","📅 Resumo de domingo e desafios de 30 dias","⏰ Com o APK novo: despertador, figurinhas e o seu Zeca no widget"];
+const NEWS=["🍗 O Zeca sente fome e sede com o passar do dia. Quando você registra, ele come e bebe junto, na tela principal","🏠 A casa e os cuidados (banho, dormir, horta, bichinho) saíram. As bananas dos móveis voltaram","👕 Roupas, jogos, medalhas e figurinhas ficam no botão do Zeca, na tela principal","⚡ App mais leve"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -20,17 +20,16 @@ const nightNow=()=>{const m=nowMin();return m<720?m+1440:m};
 const overlay=id=>{const o=el("div");o.id=id;document.body.append(o);return o};
 
 /* ---- humor do Zeca pelo horário e pela fome ---- */
-let modeAt=0,modeIs="normal",hungryFor="";
+let modeAt=0,modeIs="normal";
 function calcMode(){
-  hungryFor="";const m=nowMin();
+  const m=nowMin();
   if(m<330||nightNow()>=bedMin()&&m>=720)return"sono"; // entre a hora de dormir e 5h30
   if(!ready)return"normal";
-  const l=learned(),d=day(todayK()),due=[["cafe",480],["almoco",720],["janta",1200]].filter(([k,t])=>m>=(l[k]??t)+90).at(-1);
-  if(due&&!d.items.some(i=>i.meal===due[0])&&Object.keys(data).some(k=>k<todayK()&&/^\d{4}-/.test(k))){hungryFor=due[0];return"fome"}
+  const v=self.vida?.();if(v&&Object.keys(data).some(k=>k<todayK()&&/^\d{4}-/.test(k))&&Math.min(v.fome,v.sede)<.2)return v.fome<=v.sede?"fome":"sede";
   return"normal";
 }
 self.zecaMode=p=>{if(p?.breath)return"quieto";if(Date.now()-modeAt>15000){modeAt=Date.now();modeIs=calcMode()}return modeIs};
-self.zecaSays=()=>{const m=zecaMode();return m==="fome"?[`Minha barriga tá roncando… e o ${MEALS[hungryFor].replace(/^\S+ /,"").toLowerCase()}, o que foi?`]:m==="sono"?["Zzz… hora de dormir. Amanhã tem mais."]:[]};
+self.zecaSays=()=>{const m=zecaMode();return m==="fome"?["Minha barriga tá roncando… já comeu? Me conta que eu como junto."]:m==="sede"?["Tô com a boca seca… bebe um copo d'água comigo?"]:m==="sono"?["Zzz… hora de dormir. Amanhã tem mais."]:[]};
 self.sky=()=>{const m=nowMin(),e=t=>`<span data-emoji>${t}</span>`;
   return m<330||m>=1140?{id:"noite",bg:"radial-gradient(circle at 20% 30%,#fff 1px,transparent 2px),radial-gradient(circle at 60% 18%,#fff 1px,transparent 2px),radial-gradient(circle at 42% 55%,#cde 1px,transparent 2px),linear-gradient(#0b1440,#26356b)",html:e("🌙")}:m<480?{id:"aurora",bg:"linear-gradient(#f7a072,#fde2a8 70%,#6fae62 70%)",html:e("🌅")}:m<1020?{id:"dia",bg:"linear-gradient(#6cc7f5,#d3f0ff 72%,#6fbf5f 72%)",html:e("☀️")}:{id:"tarde",bg:"linear-gradient(#5b3a86,#ff8c61 68%,#3f6b45 68%)",html:e("🌇")}};
 
@@ -61,7 +60,7 @@ async function queueCard(){
 }
 let draining=false;
 async function drain(asked){
-  if(draining||busy||!ready||!sample||$("dlg").open||document.hidden||$("party")||$("den"))return;
+  if(draining||busy||!ready||!sample||$("dlg").open||document.hidden||$("party"))return;
   const q=(await waiting())[0];if(!q||draining)return;draining=true;
   try{
     const r=q.kind==="foto"?await readPhoto(q.blob,q):await understand(q.text,q);
@@ -241,7 +240,7 @@ function game(){
   const o=overlay("jogo"),st=stage(myPet(streakInfo().best),false),p=st.querySelector(".pet").puppet,head=el("h2",null,"🍌 0 · 30 s");head.style.color="#fff";head.dataset.emoji="";o.dataset.emoji="";
   const quit=button("Sair",()=>stop(false));o.append(head,st,quit);wear();
   let x=innerWidth/2,to=x,got=0,t0=performance.now(),last=t0,next=0,items=[],on=true;const move=e=>{to=e.clientX};o.addEventListener("pointerdown",move);o.addEventListener("pointermove",move);
-  const stop=done=>{if(!on)return;on=false;closeLayer(o);if(!done)return;const win=Math.min(6,Math.ceil(got/5));saveXt(y=>{if(y.jogo?.d===todayK())return;y.jogo={d:todayK(),n:got,best:Math.max(got,y.jogo?.best||0)};y.bonus+=win});sound("festa");dialog("Fim de jogo!",`<p>Você pegou <b>${got}</b>. Prêmio: <b>${win} 🍌</b><br>Seu recorde: ${xt().jogo.best}</p>`).closeBtn();if($("den"))den()};
+  const stop=done=>{if(!on)return;on=false;closeLayer(o);if(!done)return;const win=Math.min(6,Math.ceil(got/5));saveXt(y=>{if(y.jogo?.d===todayK())return;y.jogo={d:todayK(),n:got,best:Math.max(got,y.jogo?.best||0)};y.bonus+=win});sound("festa");dialog("Fim de jogo!",`<p>Você pegou <b>${got}</b>. Prêmio: <b>${win} 🍌</b><br>Seu recorde: ${xt().jogo.best}</p>`).closeBtn();};
   const loop=t=>{
     if(!on||!o.isConnected)return;const dt=Math.min(50,t-last)/1000;if(t-last>1500)t0+=t-last;last=t;const e=(t-t0)/1000;if(e>=30)return stop(true);
     x+=(to-x)*Math.min(1,dt*12);st.style.transform=`translateX(${Math.max(0,Math.min(innerWidth-120,x-60))}px)`;
@@ -263,14 +262,12 @@ function chestButton(){
   if(!can)return b?.remove();if(!b){b=button("🎁 Abrir o baú de hoje",chest,"wide primary chest");b.style.marginTop="10px";box.querySelector(".lv").after(b)}
 }
 /* ---- lista de animações ---- */
-const GROUPS={truque:"Truques",parado:"Parado",toque:"Carinho e toque",comer:"Comendo",agua:"Água",treino:"Treino",corrida:"Corrida",festa:"Festa e dança",ops:"Passou da meta",fome:"Com fome",sono:"Sono",fala:"Conversa",premio:"Prêmios",clima:"Clima e datas",nariz:"Nariz",olho:"Olhos",boca:"Boca",orelha:"Orelhas",carinho:"Cafuné",barriga:"Cócegas na barriga",rabo:"Rabo",mao:"Mãos",pe:"Pés",banho:"Banho",brincar:"Brincadeiras"};
+const GROUPS={truque:"Acrobacias",parado:"Parado",toque:"Carinho e toque",comer:"Comendo",agua:"Água",treino:"Treino",corrida:"Corrida",festa:"Festa e dança",ops:"Passou da meta",fome:"Com fome",sede:"Com sede",sono:"Sono",fala:"Conversa",premio:"Prêmios",clima:"Clima e datas",nariz:"Nariz",olho:"Olhos",boca:"Boca",orelha:"Orelhas",carinho:"Cafuné",barriga:"Cócegas na barriga",rabo:"Rabo",mao:"Mãos",pe:"Pés",banho:"Banho",brincar:"Brincadeiras"};
 function animList(){
   const a=dialog(`Animações do Zeca · ${ZECA.length}`,'<div id="anPet" style="display:grid;place-items:center;position:sticky;top:-18px;background:var(--card);z-index:1;padding:14px 0 6px"></div>'),st=stage("macaco",false);$("anPet").append(st);wear();
   for(const[g,t]of Object.entries(GROUPS)){a.append(el("h2",null,t));const d=el("div","anims");for(const z of zGroup(g))d.append(button(z.name,()=>{st.querySelector(".pet").puppet.play(z);sound("toque")}));a.append(d)}
   a.closeBtn();
 }
-const denBefore=den;
-den=function(){denBefore();const d=$("den"),g=el("div","grid2");g.style.cssText="width:100%;max-width:340px;flex:none";g.append(button("🎮 Jogo da banana",()=>{closeLayer($("den"));game()}),button("🎭 Animações",animList),button("🌬️ Respirar",breatheAsk),button("🎂 Aniversário",()=>form("Quando é seu aniversário?",[["d","Data (o ano não importa)","date",""]],v=>{if(v.d)saveXt(x=>{x.niver=v.d.slice(5)});toast("O Zeca vai lembrar 🎂")})));d.querySelector(".friends").before(g)};
 
 /* ---- liga contra você mesmo ---- */
 const DIV=[["Bronze","🥉",0],["Prata","🥈",100],["Ouro","🥇",160],["Diamante","💎",220]],divOf=p=>DIV.findLast(d=>p>=d[2]);
@@ -334,7 +331,7 @@ async function checkVersion(){
   try{const j=await(await fetch("https://raw.githubusercontent.com/matheusberch1-source/Dieta/main/versao.json?t="+Date.now(),{signal:AbortSignal.timeout(12000)})).json();newer(+j.v)}catch{}
 }
 function newer(v){const t=$("t-meta");t.querySelector(".dot")?.remove();if(!(v>VERSAO))return;const d=el("span","dot");d.setAttribute("aria-label","Atualização disponível");t.append(d);$("update").textContent=`🔄 Atualizar para a versão ${v}`;$("updMsg").textContent="Você está na versão "+VERSAO}
-const TOUR=[["hoje","#streak","Oi! Eu sou o Zeca. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#say","Fale ou digite o que comeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#week","Seu progresso, gráficos e perguntas aos seus dados."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
+const TOUR=[["hoje","#streak","Oi! Eu sou o Zeca. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#corpoz","Eu sinto fome e sede com você. Quando você registra, eu como e bebo junto."],["hoje","#say","Fale ou digite o que comeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#week","Seu progresso, gráficos e perguntas aos seus dados."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
 function tour(){
   $("tour")?.remove();const o=overlay("tour"),hole=el("div","hole"),tip=el("div","tip"),st=stage(myPet(streakInfo().best),false),txt=el("div"),g=el("div","grid2");o.append(hole,tip);tip.append(st,txt,g);wear();let i=0;
   const end=()=>{closeLayer(o);pref("tour","1");$("tourBox").hidden=true;show("hoje")};

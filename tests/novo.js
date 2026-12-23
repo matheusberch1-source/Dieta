@@ -63,7 +63,6 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     clean(); data.extra = {fase: 0}; for (let n = 0; n < 30; n++) data[at(-n)] = {water: 2500, items: [food(1900, 150, 'almoco')]};
     render(); await wait(80); const n1 = Object.keys(xt().medals).length, b1 = xt().bonus; o.party = !!$('party'); render(); await wait(60); o.medals = n1 >= 5 && b1 === n1 * 3 && xt().bonus === b1 && xt().fase === phaseOf(progress().level); $('party')?.remove();
     o.img = (await recapImage(at(0).slice(0, 7), true)).length > 50000;
-    saveXt(x => { x.bonus = 500; }); den(); houseShop(); $('dlg').querySelector('.acts button').click(); o.house = document.querySelectorAll('#den .room>img').length === 1; $('dlg').close(); closeLayer($('den'));
     return o;
   });
   ok(r.nut && r.copy && r.old, 'fibra, sódio e açúcar acompanham o alimento');
@@ -78,7 +77,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(r.pend === '500,s1,500', 'botões do widget entram uma vez só (' + r.pend + ')');
   ok(r.boss === 235 && r.starve, 'chefão perde vida com metas e não com jejum (' + r.boss + ')');
   ok(r.ask && r.mood === '{"h":4,"e":5}true' && /melhor com 7 h/.test(r.moodFx), 'humor e energia: ' + r.moodFx);
-  ok(r.medals && r.party, 'medalhas e evolução contam uma vez'); ok(r.img, 'retrospectiva gera a imagem'); ok(r.house, 'móvel comprado aparece na casa');
+  ok(r.medals && r.party, 'medalhas e evolução contam uma vez'); ok(r.img, 'retrospectiva gera a imagem');
   await p.evaluate(() => { show('treino'); sub = 'musc'; startSession('T', [['Leg_Press', 10]]); });
   ok(await p.evaluate(() => JSON.parse(LIVE).x.startsWith('Série 1 de 3')), 'série atual vai para a tela bloqueada');
   ok(await p.locator('.eff:visible').count() === 0, 'esforço só aparece depois de marcar a série');

@@ -186,7 +186,7 @@ Z("cantarolar","Cantarolar","parado",2800,{m:"o sorrisinho o sorrisinho o",h:"0 
 Z("ajeitar","Ajeitar o cabelo","parado",2200,{a:"- cabeca cabeca2 cabeca -",e:"pisca feliz",m:"sorrisinho"});
 Z("estalar","Alongar o pescoço","parado",2600,{h:"0 -14 -14 14 14 0",e:"fecha",m:"reta reta sorrisinho"});
 Z("soluco","Soluçar","parado",2400,{sy:"1 1.05 1 1 1.05 1 1 1.05 1",hy:"0 -12 0 0 -12 0 0 -12 0",m:"sorriso o sorriso o sorriso o",e:"normal grande normal"});
-/* cuidado e brincadeira na casa */
+/* banho e brincadeira */
 Z("banhofeliz","Curtir o banho","banho",2400,{a:"- barriga peito barriga -",e:"feliz",m:"ri",f:"🫧",h:"0 6 -6 6 0"});
 Z("sacudir","Sacudir a água","banho",1500,{x:"0 -12 12 -12 12 -12 12 0",h:"0 -14 14 -14 14 0",e:"fecha",f:"💧💦",t:"0 20 -20 20 0"});
 Z("cheiroso","Ficar cheiroso","banho",2300,{e:"fecha feliz",m:"sorrisinho",hy:"0 -16 -10 0",f:"✨🌸",a:"- peito peito -"});
@@ -301,7 +301,7 @@ class Puppet{
       const e1=v("o1",0)+S.o1.v-h*.35,e2=v("o2",0)+S.o2.v-h*.35;this.set(this.q.o1,"transform",`rotate(${n1(e1)} 145 465)`+(this.pull1?` translate(145 0) scale(${this.pull1.toFixed(2)} 1) translate(-145 0)`:""));this.set(this.q.o2,"transform",`rotate(${n1(e2)} 600 335)`+(this.pull2?` translate(600 0) scale(${this.pull2.toFixed(2)} 1) translate(-600 0)`:""));
       /* piscar, às vezes duas vezes seguidas */
       let lid=1;if(t>this.blink){const q=(t-this.blink)/170;if(q>=1)this.blink=t+(Math.random()<.18?120:1800+Math.random()*4200);else lid=Math.max(.08,Math.abs(1-2*q))}
-      const calmE=mode==="sono"?"fecha":mode==="fome"?"triste":this.tired?"sono":"normal",e=H?.e||(z?.e?step_(z.e,u):calmE),m=H?.m||(z?.m?step_(z.m,u):mode==="sono"?"sorrisinho":mode==="fome"?"onda":"sorriso");
+      const calmE=mode==="sono"?"fecha":mode==="fome"||mode==="sede"?"triste":this.tired?"sono":"normal",e=H?.e||(z?.e?step_(z.e,u):calmE),m=H?.m||(z?.m?step_(z.m,u):mode==="sono"?"sorrisinho":mode==="sede"?"lingua":mode==="fome"?"onda":"sorriso");
       this.face(e,m);if(!/normal|grande|brilho|triste|bravo/.test(e))lid=1;
       this.set(this.q.look,"transform",`translate(${n1(look[0]+(/normal|grande|brilho|bravo|triste|desconfia/.test(e)?S.lx.v:0))} ${n1(look[1]+(/normal|grande|brilho|bravo|triste|desconfia/.test(e)?S.ly.v:0))})`);for(const k of["e1","e2"])this.set(this.q[k],"transform",`scale(1 ${lid.toFixed(2)})`);
       this.set(this.q.brow,"transform",`translate(${n1(S.lx.v*.6)} ${n1((/grande|estrela|brilho/.test(e)?-16:/fecha|desconfia/.test(e)?9:0)+S.ly.v*.5)})`);this.set(this.q.brow,"opacity",/bravo|triste|choro/.test(e)?"0":"1");
@@ -317,7 +317,7 @@ class Puppet{
     }
     if(this.q.aura&&(this.aura.length||this.aired)){this.aura=this.aura.filter(p=>t-p.t<1300);this.aired=this.aura.length;this.q.aura.innerHTML=this.aura.map(p=>{const f=(t-p.t)/1300;return`<g transform="translate(${n1(p.x+p.dx*f)} ${n1(p.y-260*f)}) scale(${Math.min(1,f*7).toFixed(2)})" opacity="${Math.min(1,(1-f)*2.4).toFixed(2)}">${glyph(p.e,p.size)}</g>`}).join("")}
     if(z)this.props(z,u);
-    if(!z&&!this.breath&&!H&&!this.held&&!this.quiet&&t-this.t0>this.nextIdle&&!calm()){this.nextIdle=t-this.t0+7000+Math.random()*7000;const g=mode==="sono"?"sono":mode==="fome"&&Math.random()<.5?"fome":"parado";if(this.root.isConnected&&mode!=="quieto"&&!document.hidden)this.play(this.pick(g),{quiet:1})}
+    if(!z&&!this.breath&&!H&&!this.held&&!this.quiet&&t-this.t0>this.nextIdle&&!calm()){this.nextIdle=t-this.t0+7000+Math.random()*7000;const g=mode==="sono"?"sono":/fome|sede/.test(mode)&&Math.random()<.5?mode:"parado";if(this.root.isConnected&&mode!=="quieto"&&!document.hidden)this.play(this.pick(g),{quiet:1})}
   }
   props(z,u){
     const g=this.q.prop,h=this.rig?this.hand:[512,760],h2=this.hand2||[230,600];let out="";
