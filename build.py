@@ -1,7 +1,8 @@
 # Gera app.html (arquivo único usado pelo app Android)
 h = open('index.html', encoding='utf-8').read()
 read = lambda f: open(f, encoding='utf-8').read().replace('</', '<\\/')
-for js in ('corpo.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'macaco.js', 'solido.js', 'ideias.js'):
+h = h.replace('<link rel="stylesheet" href="fonte.css">', '<style>' + open('fonte.css', encoding='utf-8').read() + '</style>', 1)
+for js in ('icones.js', 'corpo.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'macaco.js', 'solido.js', 'ideias.js'):
     tag = '<script src="%s"></script>' % js
     assert tag in h
     h = h.replace(tag, '<script>\n' + open(js, encoding='utf-8').read() + '</script>', 1)

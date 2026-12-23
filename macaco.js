@@ -1,7 +1,7 @@
 /* ---------- o macaco vivo: ofensiva, reações, sons, níveis e amigos ---------- */
 (()=>{const css=document.createElement("style");css.textContent=`
 #streak .top{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center}
-#streak .n{font-size:40px;font-weight:800;color:#ff9f43;line-height:1}
+#streak .n{font-size:40px;font-weight:800;color:#ffa033;line-height:1}
 #streak.off .n{color:var(--muted)}
 .stage{position:relative;width:150px;aspect-ratio:1;cursor:pointer}
 .stage>.fire{position:absolute;inset:-14% 2% 8%;opacity:.95}
@@ -13,23 +13,23 @@
 .say{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;position:relative;animation:pop .35s cubic-bezier(.3,1.8,.4,1)}
 .say::before{content:"";position:absolute;left:60px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--soft)}
 .xp{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}
-.xp i{display:block;height:100%;background:linear-gradient(90deg,#5fd38d,#ffd23f);transition:width 1s cubic-bezier(.3,1.4,.4,1)}
+.xp i{display:block;height:100%;background:linear-gradient(90deg,#7dd666,#ffd23f);transition:width 1s cubic-bezier(.3,1.4,.4,1)}
 .week{display:flex;gap:5px;margin-top:8px}
 .week span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
 .week i{display:block;aspect-ratio:1;max-width:24px;margin:2px auto 0;border-radius:50%;background:var(--soft);font-style:normal;font-size:12px;line-height:2}
-.week .ok i{background:linear-gradient(#ffd23f,#ff8a3d);color:#3b1600}
-.week .hoje i{outline:2px solid #ff9f43;outline-offset:1px}
+.week .ok i{background:linear-gradient(#ffd23f,#ffa033);color:#3b1600}
+.week .hoje i{outline:2px solid #ffa033;outline-offset:1px}
 .fly{position:fixed;z-index:30;font-size:34px;pointer-events:none;transition:transform .8s cubic-bezier(.4,-.4,.5,1),opacity .8s}
-#party,#den{position:fixed;inset:0;z-index:20;background:#0a1814fa;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center;color:#f4f7f0;overflow:auto}
+#party,#den{position:fixed;inset:0;z-index:20;background:#0b1511fa;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center;color:#e8f4ec;overflow:auto}
 #party{justify-content:center;overflow:hidden}
 #party>:not(.fire):not(u){position:relative;z-index:1}
 #party .stage,#den .stage{width:min(280px,76vw);flex:none}
-#party .big{font-size:80px;font-weight:900;color:#ff9f43;line-height:1;animation:pop .6s cubic-bezier(.2,1.8,.4,1)}
+#party .big{font-size:80px;font-weight:900;color:#ffa033;line-height:1;animation:pop .6s cubic-bezier(.2,1.8,.4,1)}
 #party button,#den>button,#den>.say{width:100%;max-width:340px;flex:none}
 #party>u{position:absolute;top:-20px;width:9px;height:15px;text-decoration:none;animation:fall 2.6s linear infinite}
 .friends{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:340px;flex:none}
-.friends button{display:flex;flex-direction:column;align-items:center;padding:6px;font-size:12px;border:2px solid transparent;background:#12271f;color:#f4f7f0}
-.friends button.sel{border-color:#5fd38d}
+.friends button{display:flex;flex-direction:column;align-items:center;padding:6px;font-size:12px;border:2px solid transparent;background:#18221d;color:#e8f4ec}
+.friends button.sel{border-color:#7dd666}
 .friends button:disabled{opacity:.35;filter:grayscale(1)}
 .friends .mini{width:64px;height:64px}
 @keyframes boing{30%{transform:scale(1.18,.8)}55%{transform:scale(.88,1.14) translateY(-12px)}80%{transform:scale(1.05,.95)}}
@@ -163,9 +163,9 @@ function party(s,celebrate){
   const boom=el("div","fire");boom.style.cssText="position:absolute;inset:0;pointer-events:none;opacity:.7";
   const st=stage(myPet(s.best),true);
   p.append(boom,st,el("div","big",String(s.n)),el("h2",null,s.n===1?"dia seguido":"dias seguidos"),el("p",null,s.n===1?"Começou a ofensiva!":"Mandou bem! Mais um dia."),el("p","note",`🧊 Protetores: ${s.shield} de 2 · Recorde: ${s.best} · Próxima meta: ${next} dias`));
-  p.querySelector("h2").style.cssText="color:#f4f7f0;font-size:20px";
+  p.querySelector("h2").style.cssText="color:#e8f4ec;font-size:20px";
   if(celebrate)anim(boom,"festa");
-  for(let i=0;i<40;i++){const c=el("u");c.style.cssText=`left:${Math.random()*100}%;background:${["#ffd23f","#ff8a3d","#5fd38d","#4cc9f0","#ff6b5e"][i%5]};animation-delay:${Math.random()*2}s`;p.append(c)}
+  for(let i=0;i<40;i++){const c=el("u");c.style.cssText=`left:${Math.random()*100}%;background:${["#ffd23f","#ffa033","#7dd666","#33d1f7","#ff8b65"][i%5]};animation-delay:${Math.random()*2}s`;p.append(c)}
   const ok=el("button","primary","Continuar");ok.onclick=()=>closeLayer(p);p.append(ok);
   document.body.append(p);
   sound("festa");try{navigator.vibrate?.([60,60,60,60,200])}catch{}
@@ -178,7 +178,7 @@ function den(){
   const s=streakInfo(),g=progress(),pet=myPet(s.best),p=el("div");p.id="den";
   const st=stage(pet,s.done),bubble=el("div","say",g.bananas?`Você tem ${g.bananas} banana(s). Me dá uma?`:"Bata metas e treinos para ganhar bananas.");
   st.onclick=()=>{st.classList.remove("boing");void st.offsetWidth;st.classList.add("boing");sound("toque")};
-  const title=el("h2",null,`${FRIENDS.find(f=>f[0]===pet)[1]} · nível ${g.level}`);title.style.cssText="color:#f4f7f0;font-size:20px";
+  const title=el("h2",null,`${FRIENDS.find(f=>f[0]===pet)[1]} · nível ${g.level}`);title.style.cssText="color:#e8f4ec;font-size:20px";
   const feed=el("button","primary",`🍌 Dar banana (${g.bananas})`);feed.disabled=!g.bananas;
   feed.onclick=()=>{pref("bananas",(+pref("bananas")||0)+1);fly("🍌",st);sound("comer");st.classList.remove("boing");void st.offsetWidth;st.classList.add("boing");const left=progress().bananas;feed.textContent=`🍌 Dar banana (${left})`;feed.disabled=!left;bubble.textContent=["Nham nham! 😋","Que banana boa!","Uh uh ah ah!"][left%3]};
   const friends=el("div","friends");
