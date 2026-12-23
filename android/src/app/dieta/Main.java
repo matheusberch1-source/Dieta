@@ -25,7 +25,7 @@ public class Main extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta a atualização antiga
-    private File saved() { return new File(getFilesDir(), "app-7.html"); }
+    private File saved() { return new File(getFilesDir(), "app-8.html"); }
 
     private static String text(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -102,6 +102,14 @@ public class Main extends Activity {
                     readSteps();
                 }});
             }
+            @JavascriptInterface public String creatine() { return Creatina.state(Main.this); }
+            @JavascriptInterface public void creatineSet(final boolean on, final int h, final int m) {
+                runOnUiThread(new Runnable() { public void run() { Creatina.set(Main.this, on, h, m); if (on) askAlarmPermissions(); }});
+            }
+            @JavascriptInterface public void creatineTook(boolean yes) { Creatina.took(Main.this, yes); }
+            @JavascriptInterface public void creatineTest() {
+                runOnUiThread(new Runnable() { public void run() { askAlarmPermissions(); Creatina.test(Main.this); }});
+            }
             @JavascriptInterface public String runState() { return RunService.state(); }
             @JavascriptInterface public void runStart() {
                 runOnUiThread(new Runnable() { public void run() {
@@ -127,6 +135,7 @@ public class Main extends Activity {
             }
         }, "Android");
         setContentView(web);
+        Creatina.resume(this);
         if (state == null) receive(getIntent());
         open();
     }
@@ -167,6 +176,17 @@ public class Main extends Activity {
         if (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED) return;
         if (code == 11) readSteps();
         if (code == 13) startRun();
+    }
+
+    private void askAlarmPermissions() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !ask("android.permission.POST_NOTIFICATIONS", 10)) return;
+        if (android.os.Build.VERSION.SDK_INT >= 34) try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (!(Boolean) nm.getClass().getMethod("canUseFullScreenIntent").invoke(nm)) {
+                Toast.makeText(this, "Ative para a creatina tocar em tela cheia", Toast.LENGTH_LONG).show();
+                startActivity(new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + getPackageName())));
+            }
+        } catch (Exception e) { /* sem a tela cheia, a notificação ainda toca */ }
     }
 
     private void startRun() {

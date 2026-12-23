@@ -95,6 +95,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
   <input id="file" type="file" accept="image/*" hidden>
   <div class="card" id="meters"></div>
   <div class="card" id="water"></div>
+  <div class="card" id="cre" hidden></div>
   <div id="meals" class="view"></div>
   <details class="fold"><summary>🤔 O que comer agora?</summary><div class="card"><button class="primary wide" id="suggest">Sugerir</button><div id="sugg"></div></div></details>
 </div>
@@ -131,7 +132,8 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <details class="fold"><summary>💰 Proteína mais barata</summary><div class="card"><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div></details>
 <details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 11</p></div>
+  <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 12</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -429,7 +431,21 @@ function wireMore(){
     form(`Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
   $("photo").onclick=()=>self.Android&&!sample?askKey():$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
 }
+function renderCreatine(){
+  if(!self.Android?.creatine)return;
+  const s=JSON.parse(Android.creatine()),box=$("cre");
+  $("creCfg").hidden=false;box.hidden=!s.on;
+  box.innerHTML="<h2>💊 Creatina</h2>";
+  const b=btn(s.taken?"✅ Tomada hoje (toque se foi engano)":"Já tomei","Creatina",()=>{Android.creatineTook(!s.taken);setTimeout(renderCreatine,200)});
+  b.className="wide"+(s.taken?"":" primary");box.append(b);
+  $("creTime").value=String(s.h).padStart(2,"0")+":"+String(s.m).padStart(2,"0");
+  $("creOn").textContent=s.on?"Desligar":"Ligar";$("creOn").className=s.on?"":"primary";
+  const apply=on=>{const[h,m]=($("creTime").value||"09:00").split(":").map(Number);Android.creatineSet(on,h,m);setTimeout(renderCreatine,200);toast(on?"Creatina: todo dia às "+$("creTime").value:"Lembrete desligado")};
+  $("creOn").onclick=()=>apply(!s.on);$("creTime").onchange=()=>{if(s.on)apply(true)};
+  $("creTest").onclick=()=>{Android.creatineTest();toast("Vai tocar em 10 segundos. Pode bloquear a tela.")};
+}
 function wireNative(){
+  renderCreatine();document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderCreatine()});
   if(!self.Android?.reminders)return;
   $("rem").hidden=false;$("remFold").hidden=false;
   const label=on=>{$("remBtn").textContent=on?"✅ Ligados (toque para desligar)":"Ligar lembretes";$("remBtn").className="wide"+(on?" primary":"")};

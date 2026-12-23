@@ -26,7 +26,7 @@ public class Alarms extends BroadcastReceiver {
     }
 
     public void onReceive(Context c, Intent i) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) { if (on(c)) set(c, true); return; }
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) { if (on(c)) set(c, true); Creatina.resume(c); return; }
         int h = i.getIntExtra("h", -1);
         if (h < 0) return;
         String text = h == 8 ? "Registre o café da manhã" : h == 12 ? "Registre o almoço" : h == 16 ? "Registre o lanche" : h == 20 ? "Registre o jantar" : "Hora de beber água 💧";
