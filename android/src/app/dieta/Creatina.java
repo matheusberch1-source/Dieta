@@ -97,7 +97,7 @@ public class Creatina extends BroadcastReceiver {
         } else b = new Notification.Builder(c).setSound(sound, alarmAudio).setVibrate(pattern).setPriority(Notification.PRIORITY_MAX);
         PendingIntent screen = PendingIntent.getActivity(c, 102, new Intent(c, Ring.class), 0x04000000);
         PendingIntent done = PendingIntent.getBroadcast(c, 103, new Intent(c, Creatina.class).setAction("took"), 0x04000000);
-        b.setSmallIcon(R.drawable.icon).setContentTitle("💊 Tomar creatina").setContentText("Toque em Já tomei para parar")
+        b.setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.getResources(), Widget.icon(c))).setSmallIcon(R.drawable.icon).setContentTitle("💊 Tomar creatina").setContentText("Toque em Já tomei para parar")
             .setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setContentIntent(screen).setFullScreenIntent(screen, true)
             .addAction(new Notification.Action.Builder(null, "✅ JÁ TOMEI", done).build());
         Notification n = b.build();

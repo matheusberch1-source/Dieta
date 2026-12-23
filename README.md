@@ -1,5 +1,7 @@
 # Dieta
 
+Publicar uma atualização: `./release.sh` (roda os testes, assina `app.html` e envia). A chave de assinatura nunca entra no repositório.
+
 Contador de dieta: calorias, proteína e água. `index.html` usa os dados de `taco.json`.
 
 Dados de alimentos: Tabela TACO (NEPA/UNICAMP), via https://github.com/marcelosanto/tabela_taco

@@ -10,7 +10,7 @@ const tr=()=>({plans:[],logs:[],runs:[],...data.treino});
 const saveTr=x=>save("treino",x);
 const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const exById=id=>exs.find(e=>e[0]===id);
-const exName=id=>exById(id)?.[1]||id.replace(/_/g," ");
+const exName=id=>mem.get("nomes")?.[id]||exById(id)?.[1]||id.replace(/_/g," ");
 const bodyKg=()=>data.corpo?.log?.at(-1)?.peso||+data.perfil?.peso||75;
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600);return(h?h+":":"")+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 const pace=(ms,m)=>m>20?clock(ms/(m/1000))+" /km":"--";
@@ -24,7 +24,8 @@ const session=()=>mem.get("sessao");
 function lastSets(id){for(const l of[...tr().logs].reverse()){const e=l.ex.find(x=>x.id===id);if(e)return e.sets}return[]}
 const best=id=>Math.max(0,...tr().logs.flatMap(l=>l.ex.filter(e=>e.id===id).flatMap(e=>e.sets.map(s=>s.kg))));
 /* sempre 3 séries, com a carga da última vez */
-const newEx=(x)=>{const[id,reps]=Array.isArray(x)?x:[x,10],last=lastSets(id);return{id,sets:[0,1,2].map(n=>{const s=last[n]||last.at(-1);return{kg:s?.kg||0,reps:s?.reps||reps,ok:false}})}};
+const newEx=(x)=>{const[id,reps]=Array.isArray(x)?x:[x,10],last=lastSets(id);const up=last.length>=3&&last.every(s=>s.kg>0&&s.reps>=reps);
+  return{id,tip:up?`Você completou ${reps} reps em todas: carga sugerida +2,5 kg.`:"",sets:[0,1,2].map(n=>{const s=last[n]||last.at(-1);return{kg:s?.kg?s.kg+(up?2.5:0):0,reps:up?reps:s?.reps||reps,ok:false}})}};
 function startSession(name,ids){mem.set("sessao",{name,start:Date.now(),ex:ids.map(x=>newEx(x))});renderTreino();scrollTo(0,0)}
 function finishSession(){
   const s=session(),ex=s.ex.map(e=>({id:e.id,sets:e.sets.filter(x=>x.ok).map(({kg,reps})=>({kg,reps}))})).filter(e=>e.sets.length);
@@ -38,7 +39,7 @@ function sessionView(box,s){
   const put=()=>mem.set("sessao",s);
   box.append(node(`<div class="card"><h2>${esc(s.name)}</h2><div class="top"><b id="sClock">00:00</b><span id="sRest"></span></div></div>`));
   s.ex.forEach((e,i)=>{
-    const c=node(`<div class="card"><div class="row"><button type="button" class="link">${esc(exName(e.id))} ⓘ</button></div><p class="note" style="text-align:left">${best(e.id)?"Seu recorde: "+best(e.id)+" kg":"Primeira vez: comece leve."}</p></div>`);
+    const c=node(`<div class="card"><div class="row"><button type="button" class="link">${esc(exName(e.id))} ⓘ</button></div><p class="note" style="text-align:left">${best(e.id)?"Seu recorde: "+best(e.id)+" kg":"Primeira vez: comece leve."}${e.tip?"<br>📈 "+esc(e.tip):""}</p></div>`);
     c.querySelector(".link").onclick=()=>exInfo(e.id);
     e.sets.forEach((st,n)=>{
       const r=node(`<div class="set${st.ok?" done":""}"><span>${n+1}</span><input type="number" inputmode="decimal" min="0" step="0.5" aria-label="Carga em kg" value="${num(st.kg)}"><small>kg</small><input type="number" inputmode="numeric" min="0" aria-label="Repetições" value="${num(st.reps)}"><small>reps</small></div>`);
@@ -64,14 +65,21 @@ function library(pick){
   const list=()=>{
     filter={q:$("exq").value,m:$("exm").value,e:$("exe").value};
     const words=norm(filter.q).split(/\s+/).filter(Boolean);
-    const found=exs.filter(e=>(!filter.m||e[2]===filter.m)&&(!filter.e||e[3]===filter.e)&&words.every(w=>norm(e[1]+" "+e[0]).includes(w)));
+    const found=exs.filter(e=>(!filter.m||e[2]===filter.m)&&(!filter.e||e[3]===filter.e)&&words.every(w=>norm(exName(e[0])+" "+e[1]+" "+e[0]).includes(w)));
     $("exl").replaceChildren(...found.slice(0,40).map(e=>{
-      const row=node(`<div class="item"><div class="t">${esc(e[1])}<small>${esc(e[2])} · ${esc(e[3])}</small></div></div>`);
+      const row=node(`<div class="item"><div class="t">${esc(exName(e[0]))}<small>${esc(e[2])} · ${esc(e[3])}</small></div></div>`);
       row.firstChild.onclick=()=>exInfo(e[0],()=>library(pick));
       row.append(button(pick?"➕":"ⓘ",()=>{if(pick){d.close();pick(e[0])}else exInfo(e[0],()=>library(pick))}));return row;
     }));
     if(found.length>40)$("exl").append(node(`<p class="note">Mais ${found.length-40}. Use a busca ou os filtros.</p>`));
   };
+  if(sample&&exs.some(e=>!e[4]&&!mem.get("nomes")?.[e[0]]))$("exx").before(button("🌐 Traduzir todos os nomes",async ev=>{
+    const b=ev.currentTarget;b.disabled=true;
+    try{for(;;){const names=mem.get("nomes")||{},todo=exs.filter(e=>!e[4]&&!names[e[0]]).slice(0,120);if(!todo.length)break;
+      b.textContent=`Traduzindo… faltam ${exs.filter(e=>!e[4]&&!names[e[0]]).length}`;
+      const r=await sample.json("Traduza para português do Brasil estes nomes de exercícios de academia. Responda só com um array JSON de strings, mesma ordem e mesmo tamanho. "+JSON.stringify(todo.map(e=>e[1])));
+      if(!Array.isArray(r)||r.length!==todo.length)throw 0;todo.forEach((e,i)=>names[e[0]]=String(r[i]).slice(0,80));mem.set("nomes",names);list()}
+      b.remove()}catch{b.disabled=false;b.textContent="Parou. Tocar para continuar"}},"wide"));
   $("exq").value=filter.q;$("exm").value=filter.m;$("exe").value=filter.e;
   $("exq").oninput=$("exm").onchange=$("exe").onchange=list;$("exx").onclick=()=>d.close();
   list();if(!d.open)d.showModal();
@@ -79,7 +87,7 @@ function library(pick){
 function exInfo(id,back){
   const e=exById(id);if(!e)return;const d=$("dlg");
   const history=tr().logs.filter(l=>l.ex.some(x=>x.id===id)).slice(-8).map(l=>`${br(l.d)}: ${Math.max(...l.ex.find(x=>x.id===id).sets.map(s=>s.kg))} kg`);
-  d.innerHTML=`<h2>${esc(e[1])}</h2><p class="note">${esc(e[2])} · ${esc(e[3])}</p><div class="grid2"><img alt="Posição inicial" src="${IMG+encodeURI(id)}/0.jpg"><img alt="Posição final" src="${IMG+encodeURI(id)}/1.jpg"></div>${history.length?`<p class="note">Evolução: ${esc(history.join(" · "))}</p>`:""}<ol id="how">${e[5].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div style="display:grid;gap:8px"></div>`;
+  d.innerHTML=`<h2>${esc(exName(id))}</h2><p class="note">${esc(e[2])} · ${esc(e[3])}</p><div class="grid2"><img alt="Posição inicial" src="${IMG+encodeURI(id)}/0.jpg"><img alt="Posição final" src="${IMG+encodeURI(id)}/1.jpg"></div>${history.length?`<p class="note">Evolução: ${esc(history.join(" · "))}</p>`:""}<ol id="how">${e[5].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div style="display:grid;gap:8px"></div>`;
   const acts=d.lastChild;
   if(sample)acts.append(button("🌐 Traduzir para português",async ev=>{
     const b=ev.currentTarget;b.disabled=true;b.textContent="Traduzindo…";
@@ -112,9 +120,14 @@ const tread=()=>mem.get("esteira");
 function gps(){try{return JSON.parse(self.Android?.runState?.()||"null")}catch{return null}}
 function route(points){
   if(!points||points.length<2)return"";
-  const lat=points.map(p=>p[0]),lon=points.map(p=>p[1]),k=Math.cos(lat[0]*Math.PI/180);
-  const x0=Math.min(...lon),y0=Math.min(...lat),w=(Math.max(...lon)-x0)*k,h=Math.max(...lat)-y0,f=280/Math.max(w,h,1e-5);
-  return`<svg viewBox="-10 -10 300 ${Math.round(h*f)+20}" width="100%" style="max-height:260px" aria-label="Percurso"><polyline fill="none" stroke="var(--green)" stroke-width="4" stroke-linejoin="round" points="${points.map(p=>`${((p[1]-x0)*k*f).toFixed(1)},${((h-(p[0]-y0))*f).toFixed(1)}`).join(" ")}"/></svg>`;
+  const xy=(p,z)=>{const n=256*2**z,r=p[0]*Math.PI/180;return[(p[1]+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+  let z=17,px,w,h;
+  do{px=points.map(p=>xy(p,z));w=Math.max(...px.map(a=>a[0]))-Math.min(...px.map(a=>a[0]));h=Math.max(...px.map(a=>a[1]))-Math.min(...px.map(a=>a[1]));if(w<=520&&h<=360)break}while(--z>2);
+  const x0=Math.min(...px.map(a=>a[0]))+w/2-300,y0=Math.min(...px.map(a=>a[1]))+h/2-210;
+  let tiles="";
+  for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+600)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+420)/256);ty++)
+    tiles+=`<image href="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" x="${tx*256-x0}" y="${ty*256-y0}" width="256" height="256"/>`;
+  return`<svg viewBox="0 0 600 420" width="100%" style="border-radius:12px;background:var(--soft)" aria-label="Percurso no mapa">${tiles}<polyline fill="none" stroke="#f97316" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" points="${px.map(a=>`${(a[0]-x0).toFixed(1)},${(a[1]-y0).toFixed(1)}`).join(" ")}"/></svg><small>© OpenStreetMap</small>`;
 }
 const stats=(a)=>`<div class="stats">${a.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>`;
 function saveRun(r){
@@ -196,8 +209,8 @@ function liveTick(){
     $("tStats").innerHTML=stats([[clock(t.ms),"tempo"],[(t.m/1000).toFixed(2),"km"],[pace(t.ms,t.m),"ritmo"],[Math.round(t.kcal),"kcal"]])+(t.int?`<p class="note">${t.int.run?"🔥 FORTE":"🚶 leve"} · ${Math.ceil((t.int.run?t.int.on:t.int.off)-t.int.t/1000)} s · ${t.int.n} de ${t.int.reps}</p>`:"")}
   const g=$("gStats")&&gps();
   if(g){$("gStats").innerHTML=stats([[clock(g.ms),"tempo"],[(g.m/1000).toFixed(2),"km"],[pace(g.ms,g.m),"ritmo médio"],[Math.round(bodyKg()*g.m/1000),"kcal"]]);
-    $("gSignal").textContent=g.paused?"Pausado":g.acc<0?"Procurando o GPS…":g.acc>25?`Sinal fraco (±${g.acc} m). Vá para um lugar aberto.`:`GPS ok (±${g.acc} m)`;
-    $("gMap").innerHTML=route(g.points)}
+    $("gSignal").textContent=g.paused?"Pausado":g.auto?"⏸ Pausa automática: você parou":g.acc<0?"Procurando o GPS…":g.acc>25?`Sinal fraco (±${g.acc} m). Vá para um lugar aberto.`:`GPS ok (±${g.acc} m)`;
+    if($("gMap").dataset.n!=g.points.length){$("gMap").dataset.n=g.points.length;$("gMap").innerHTML=route(g.points)}}
 }
 function wireTreino(){
   for(const[id,label]of[["musc","🏋️ Musculação"],["run","🏃 Corrida"],["log","📒 Histórico"]]){const b=button(label,()=>{sub=id;renderTreino()});b.dataset.s=id;$("treinoTabs").append(b)}

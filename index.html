@@ -135,7 +135,8 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 13</p></div>
+  <div class="card" id="solid" hidden></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 14</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -168,6 +169,7 @@ function save(key,value){
   if(!ready)return;
   data[key]=JSON.parse(JSON.stringify(value));
   const copy=data[key];
+  self.autoBackup?.();
   if(!col){try{localStorage.setItem("dieta2:"+key,JSON.stringify(copy))}catch{msg("Não foi possível salvar neste navegador.")}return render()}
   queue=queue.then(()=>col.doc(key).set(copy)).catch(()=>toast("Erro ao salvar. Tente de novo."));
   render();
@@ -191,7 +193,11 @@ function toast(text,undo){
 
 /* ---------- IA no app Android: Gemini com a chave da própria pessoa ---------- */
 const GEMINI=["gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.8-flash"];
-const getKey=()=>{try{return localStorage.getItem("gkey")||""}catch{return""}};
+const getKey=()=>{try{
+  const old=localStorage.getItem("gkey");
+  if(self.Android?.secretSet){if(old&&Android.secretSet(old))localStorage.removeItem("gkey");return Android.secretGet()||old||""}
+  return old||""}catch{return""}};
+const setKey=v=>{try{if(self.Android?.secretSet&&Android.secretSet(v))localStorage.removeItem("gkey");else localStorage.setItem("gkey",v)}catch{}};
 async function toJpeg(file){
   const img=await createImageBitmap(file),f=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement("canvas");
   c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
@@ -216,7 +222,7 @@ function askKey(){
   const d=$("dlg");
   d.innerHTML=`<form><h2>Chave do Gemini</h2><p class="note">Crie de graça em aistudio.google.com/apikey, copie e cole abaixo.</p><input id="keyIn" type="password" autocomplete="off" placeholder="cole a chave"><div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">Salvar</button></div></form>`;
   d.querySelector("button[type=button]").onclick=()=>d.close();
-  d.querySelector("form").onsubmit=e=>{e.preventDefault();try{localStorage.setItem("gkey",$("keyIn").value.trim())}catch{}d.close();useKey();checkShared()};
+  d.querySelector("form").onsubmit=e=>{e.preventDefault();setKey($("keyIn").value.trim());d.close();useKey();checkShared()};
   d.showModal();
 }
 function useKey(){
@@ -274,6 +280,7 @@ Relato: ${JSON.stringify(text)}`);
       items=Array.isArray(res)?res.filter(i=>i&&i.n):[];
     }else items=parseLocal(text).out;
     if(!items.length){msg("Não reconheci nenhum alimento. Tente escrever de outro jeito.");return}
+    if(sample){confirmItems(items.map(i=>({...i,meal:MEALS[i.meal]?i.meal:meal})));$("text").value="";msg("Confira antes de salvar.");return}
     addItems(items);$("text").value="";
     const miss=sample?[]:parseLocal(text).miss;
     msg(miss.length?"Não reconheci: "+miss.join(", "):"Confira os valores. Toque no alimento para ajustar.");
@@ -285,6 +292,14 @@ Relato: ${JSON.stringify(text)}`);
 }
 
 /* ---------- janelas ---------- */
+function confirmItems(list){
+  const d=$("dlg");
+  d.innerHTML=`<form><h2>Confira antes de salvar</h2>${list.map((i,n)=>`<label>${esc(i.n)} · ${Math.round(num(i.k))} kcal · ${Math.round(num(i.p))} g prot<br>Peso em gramas (0 = não comi)<input data-g="${n}" type="number" min="0" step="any" value="${Math.round(num(i.g))}"></label>`).join("")}<div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">Salvar</button></div></form>`;
+  d.querySelector("button[type=button]").onclick=()=>d.close();
+  d.querySelector("form").onsubmit=e=>{e.preventDefault();
+    addItems(list.map((i,n)=>{const g=num(d.querySelector(`[data-g="${n}"]`).value),o=num(i.g),f=o?g/o:g?1:0;return f?{...i,g,k:num(i.k)*f,p:num(i.p)*f,c:num(i.c)*f,l:num(i.l)*f}:null}).filter(Boolean));d.close()};
+  d.showModal();
+}
 function form(title,fields,onOk){
   const d=$("dlg");
   d.innerHTML=`<form><h2>${esc(title)}</h2>${fields.map(f=>f[2]==="select"?`<label>${esc(f[1])}<select name="${f[0]}">${f[3].map(o=>`<option value="${esc(o[1])}">${esc(o[0])}</option>`).join("")}</select></label>`:`<label>${esc(f[1])}<input name="${f[0]}" type="${f[2]||"number"}" ${f[2]==="text"?"required maxlength=60":"min=0 step=any required"} value="${esc(f[3]??"")}"></label>`).join("")}<div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">Salvar</button></div></form>`;
@@ -432,7 +447,8 @@ function wireMore(){
   $("export").onclick=()=>{const b=$("backup");b.value=JSON.stringify(data);b.select();let ok=false;try{ok=document.execCommand("copy")}catch{}toast(ok?"Backup copiado. Cole num lugar seguro.":"Selecione o texto e copie.")};
   $("import").onclick=()=>{let o;try{o=JSON.parse($("backup").value)}catch{return toast("Cole o texto do backup primeiro.")}
     const keys=Object.keys(o||{}).filter(k=>/^(\d{4}-\d\d-\d\d|lib|metas|perfil|corpo|treino)$/.test(k)&&o[k]&&typeof o[k]==="object");if(!keys.length)return toast("Esse texto não é um backup.");
-    form(`Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
+    const last=a=>a.filter(k=>/^\d/.test(k)).sort().at(-1)||"",old=last(keys)<last(Object.keys(data));
+    form(`${old?"⚠️ Este backup é MAIS ANTIGO que os dados do app (vai até "+(last(keys)?br(last(keys)):"nenhum dia")+"). ":""}Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
   $("photo").onclick=()=>self.Android&&!sample?askKey():$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
 }
 function renderCreatine(){
@@ -475,7 +491,7 @@ function show(id){
   scrollTo(0,0);
   if(id==="treino")renderTreino();
 }
-for(const[id,icon,name]of TABS){const b=el("button",null,`<b>${icon}</b>${name}`);b.id="t-"+id;b.onclick=()=>show(id);$("nav").append(b)}
+for(const[id,icon,name]of TABS){const b=el("button",null,`<b>${icon}</b>${name}`);b.id="t-"+id;b.addEventListener("click",()=>show(id));$("nav").append(b)}
 for(const[k,v]of Object.entries(MEALS))$("meal").add(new Option(v,k));
 $("meal").value=mealNow();
 $("say").onsubmit=e=>{e.preventDefault();understand($("text").value)};
@@ -529,10 +545,11 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
     }else{
       try{for(const k of Object.keys(localStorage))if(k.startsWith("dieta2:"))data[k.slice(7)]=JSON.parse(localStorage.getItem(k))}catch{}
     }
-    ready=true;fillForms();render();self.Android?.steps?.();checkShared();
+    ready=true;fillForms();render();self.Android?.booted?.();self.afterReady?.();self.Android?.steps?.();checkShared();
     msg($("mic").hidden?"Para falar, use o 🎤 do teclado.":"Toque no microfone e diga o que comeu.");
   }catch{msg("Seus dados não carregaram. Feche e abra de novo.")}
 })();
 </script>
+<script src="solido.js"></script>
 </body>
 </html>

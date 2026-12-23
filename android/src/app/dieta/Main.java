@@ -24,40 +24,69 @@ public class Main extends Activity {
     private ValueCallback<Uri[]> picker;
     private volatile String shared = "";
 
-    // uma cópia por versão do APK: instalar um APK novo descarta a atualização antiga
-    private File saved() { return new File(getFilesDir(), "app-8.html"); }
+    // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
+    private File saved() { return new File(getFilesDir(), "app-9.html"); }
+    private File previous() { return new File(getFilesDir(), "app-9.anterior.html"); }
+    private volatile boolean booted;
 
-    private static String text(InputStream in) throws IOException {
+    private static byte[] bytes(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
         for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
         in.close();
-        return out.toString("UTF-8");
+        return out.toByteArray();
     }
 
     private void open() {
+        booted = false;
         if (saved().exists()) {
-            try { web.loadDataWithBaseURL(PAGE, text(new FileInputStream(saved())), "text/html", "UTF-8", null); return; }
-            catch (IOException e) { saved().delete(); }
+            try {
+                web.loadDataWithBaseURL(PAGE, new String(bytes(new FileInputStream(saved())), "UTF-8"), "text/html", "UTF-8", null);
+                // se a versão baixada não abrir, volta sozinho para a anterior
+                web.postDelayed(new Runnable() { public void run() {
+                    if (!booted && saved().exists()) { rollbackNow(); Toast.makeText(Main.this, "A atualização falhou. Voltei para a anterior.", Toast.LENGTH_LONG).show(); }
+                }}, 40000);
+                return;
+            } catch (IOException e) { saved().delete(); }
         }
         web.loadUrl(PAGE);
+    }
+
+    private void rollbackNow() {
+        saved().delete();
+        if (previous().exists()) previous().renameTo(saved());
+        web.removeCallbacks(null);
+        open();
+    }
+
+    private byte[] fetch(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url + "?t=" + System.currentTimeMillis()).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        if (c.getResponseCode() != 200) throw new IOException("erro " + c.getResponseCode());
+        return bytes(c.getInputStream());
     }
 
     private void download() {
         String error = null;
         try {
-            HttpURLConnection c = (HttpURLConnection) new URL(SOURCE + "?t=" + System.currentTimeMillis()).openConnection();
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(30000);
-            if (c.getResponseCode() != 200) error = "Atualização não encontrada (erro " + c.getResponseCode() + ").";
+            byte[] html = fetch(SOURCE);
+            byte[] sig = fetch(SOURCE + ".sig");
+            if (!Safe.verify(html, sig)) error = "Assinatura não confere. Nada foi instalado; tente de novo em alguns minutos.";
             else {
-                String html = text(c.getInputStream());
-                if (!html.startsWith("<!DOCTYPE html>") || !html.trim().endsWith("</html>")) error = "Arquivo incompleto. Tente de novo.";
-                else {
-                    File tmp = new File(getFilesDir(), "tmp.html");
-                    FileOutputStream f = new FileOutputStream(tmp);
-                    f.write(html.getBytes("UTF-8"));
-                    f.close();
+                File tmp = new File(getFilesDir(), "tmp.html");
+                FileOutputStream f = new FileOutputStream(tmp);
+                f.write(html);
+                f.close();
+                boolean same = saved().exists() && java.util.Arrays.equals(bytes(new FileInputStream(saved())), html);
+                if (!same) {
+                    if (saved().exists()) saved().renameTo(previous());
+                    else {
+                        // guarda a versão que veio no APK para poder voltar
+                        FileOutputStream out = new FileOutputStream(previous());
+                        out.write(bytes(getAssets().open("app.html")));
+                        out.close();
+                    }
                     if (!tmp.renameTo(saved())) error = "Não consegui salvar.";
                 }
             }
@@ -69,11 +98,37 @@ public class Main extends Activity {
             Toast.makeText(Main.this, "App atualizado", Toast.LENGTH_SHORT).show();
         }});
     }
+
+    private String backupState(String error) {
+        android.content.SharedPreferences p = getSharedPreferences("app", 0);
+        try {
+            return new JSONObject().put("on", p.getString("bkUri", null) != null).put("last", p.getString("bkLast", ""))
+                .put("error", p.getString("bkError", "")).toString();
+        } catch (org.json.JSONException e) { return "{}"; }
+    }
+
+    private void writeBackup(String json) {
+        android.content.SharedPreferences p = getSharedPreferences("app", 0);
+        String uri = p.getString("bkUri", null);
+        if (uri == null || json.length() < 3) return; // nunca troca um backup por um vazio
+        try {
+            OutputStream out = getContentResolver().openOutputStream(Uri.parse(uri), "wt");
+            out.write(json.getBytes("UTF-8"));
+            out.close();
+            p.edit().putString("bkLast", new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date())).putString("bkError", "").apply();
+        } catch (Exception e) { p.edit().putString("bkError", "Não consegui gravar. Escolha o arquivo de novo.").apply(); }
+    }
+
     public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.setWebViewClient(new WebViewClient() {
+            // a ponte com o Android só vale para a página do app
+            public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
+            public WebResourceResponse shouldInterceptRequest(WebView v, String url) { return Cache.get(Main.this, url); }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (picker != null) picker.onReceiveValue(null);
@@ -101,6 +156,22 @@ public class Main extends Activity {
                     if (android.os.Build.VERSION.SDK_INT >= 29 && !ask("android.permission.ACTIVITY_RECOGNITION", 11)) return;
                     readSteps();
                 }});
+            }
+            @JavascriptInterface public void booted() { booted = true; }
+            @JavascriptInterface public boolean canRollback() { return previous().exists(); }
+            @JavascriptInterface public void rollback() { runOnUiThread(new Runnable() { public void run() { rollbackNow(); }}); }
+            @JavascriptInterface public boolean secretSet(String v) { return Safe.put(Main.this, v); }
+            @JavascriptInterface public String secretGet() { return Safe.get(Main.this); }
+            @JavascriptInterface public String backupState() { return Main.this.backupState(""); }
+            @JavascriptInterface public void backupWrite(String json) { writeBackup(json); }
+            @JavascriptInterface public void backupChoose() {
+                runOnUiThread(new Runnable() { public void run() {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, "dieta-backup.json");
+                    try { startActivityForResult(i, 4); } catch (Exception e) { Toast.makeText(Main.this, "Não há app de arquivos.", Toast.LENGTH_LONG).show(); }
+                }});
+            }
+            @JavascriptInterface public void mascot(final String mood, final int days) {
+                runOnUiThread(new Runnable() { public void run() { Widget.mascot(Main.this, mood, days); }});
             }
             @JavascriptInterface public String creatine() { return Creatina.state(Main.this); }
             @JavascriptInterface public void creatineSet(final boolean on, final int h, final int m) {
@@ -222,6 +293,14 @@ public class Main extends Activity {
     }
 
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == 4) {
+            if (res != RESULT_OK || data == null || data.getData() == null) return;
+            Uri uri = data.getData();
+            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            getSharedPreferences("app", 0).edit().putString("bkUri", uri.toString()).putString("bkLast", "").apply();
+            web.evaluateJavascript("self.onBackupChosen&&onBackupChosen()", null);
+            return;
+        }
         if (req == 3) { if (picker != null) picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); picker = null; return; }
         if (req != 1 || res != RESULT_OK || data == null) return;
         ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);

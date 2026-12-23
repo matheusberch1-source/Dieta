@@ -12,15 +12,22 @@ public class RunService extends Service implements LocationListener {
     private static long activeMs, since, kmStart;
     private static double meters;
     private static int accuracy = -1;
+    private static long movedAt;
+    private static final long STILL = 8000; // parado há 8 s: o tempo não conta
     private static Location last;
     private static JSONArray points = new JSONArray(), splits = new JSONArray();
     private PowerManager.WakeLock lock;
 
-    private static synchronized long elapsed() { return activeMs + (on && !paused ? SystemClock.elapsedRealtime() - since : 0); }
+    private static synchronized long elapsed() { if (!on || paused) return activeMs;
+        long now = SystemClock.elapsedRealtime(), end = movedAt > 0 && now - movedAt > STILL ? movedAt + STILL : now;
+        return activeMs + Math.max(0, end - since);
+    }
+
+    private static boolean auto() { return on && !paused && movedAt > 0 && SystemClock.elapsedRealtime() - movedAt > STILL; }
 
     static synchronized String state() {
         try {
-            return new JSONObject().put("on", on).put("paused", paused).put("ms", elapsed()).put("m", meters)
+            return new JSONObject().put("on", on).put("paused", paused).put("auto", auto()).put("ms", elapsed()).put("m", meters)
                 .put("acc", accuracy).put("points", points).put("splits", splits).toString();
         } catch (JSONException e) { return "null"; }
     }
@@ -29,6 +36,7 @@ public class RunService extends Service implements LocationListener {
         if (!on || p == paused) return;
         if (p) activeMs = elapsed(); else since = SystemClock.elapsedRealtime();
         paused = p;
+        movedAt = 0;
         last = null; // não conta o deslocamento feito durante a pausa
     }
 
@@ -51,7 +59,7 @@ public class RunService extends Service implements LocationListener {
         lock = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dieta:corrida");
         lock.acquire(6 * 60 * 60 * 1000L);
         synchronized (RunService.class) {
-            on = true; paused = false; activeMs = 0; kmStart = 0; meters = 0; accuracy = -1; last = null;
+            on = true; paused = false; activeMs = 0; kmStart = 0; meters = 0; accuracy = -1; last = null; movedAt = 0;
             since = SystemClock.elapsedRealtime();
             points = new JSONArray(); splits = new JSONArray();
         }
@@ -67,6 +75,11 @@ public class RunService extends Service implements LocationListener {
                 double seconds = (l.getElapsedRealtimeNanos() - last.getElapsedRealtimeNanos()) / 1e9;
                 if (d < 4) return;                                  // tremida do GPS parado
                 if (seconds > 0 && d / seconds > 12) return;        // salto impossível correndo
+                if (auto()) { // voltou a se mexer: fecha o trecho parado sem contar
+                    activeMs = elapsed();
+                    since = SystemClock.elapsedRealtime();
+                }
+                movedAt = SystemClock.elapsedRealtime();
                 meters += d;
                 if ((int) (meters / 1000) > splits.length()) { splits.put(elapsed() - kmStart); kmStart = elapsed(); }
             }

@@ -72,20 +72,26 @@ function streakInfo(){
   const active=new Set(Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&data[k].items?.length));
   for(const l of[...(data.treino?.logs||[]),...(data.treino?.runs||[])])active.add(l.d);
   const at=back=>{const x=new Date();x.setHours(12);x.setDate(x.getDate()-back);return iso(x)};
-  const done=active.has(at(0));let n=0;
-  for(let i=done?0:1;active.has(at(i));i++)n++;
-  let best=0,run=0,prev=0;
-  for(const k of[...active].sort()){const t=Date.parse(k+"T12:00:00Z");run=t-prev===864e5?run+1:1;prev=t;best=Math.max(best,run)}
+  const done=active.has(at(0));
+  /* a cada 7 dias seguidos ganha um protetor (máx. 2); um dia perdido gasta um em vez de zerar */
+  let n=0,best=0,shield=0,used=new Set();
+  const first=[...active].sort()[0];
+  if(first)for(let t=Date.parse(first+"T12:00:00Z"),end=Date.parse(at(0)+"T12:00:00Z");t<=end;t+=864e5){
+    const k=new Date(t).toISOString().slice(0,10);
+    if(active.has(k)){n++;best=Math.max(best,n);if(n%7===0)shield=Math.min(2,shield+1)}
+    else if(k!==at(0)){if(n&&shield){shield--;used.add(k)}else{n=0;shield=0}}
+  }
   const monday=(new Date().getDay()+6)%7;
   const week=["S","T","Q","Q","S","S","D"].map((l,i)=>({l,ok:i<=monday&&active.has(at(monday-i)),today:i===monday}));
-  return{n,done,best,week,mood:done?"feliz":n?"espera":"dorme"};
+  week.forEach((d,i)=>d.ice=i<=monday&&used.has(at(monday-i)));
+  return{n,done,best,shield,week,mood:done?"feliz":n?"espera":"dorme"};
 }
 function party(s,celebrate){
   $("party")?.remove();
   const p=document.createElement("div");p.id="party";
   const next=[3,7,14,30,50,100,200,365].find(m=>m>s.n)||s.n+100;
   const line=celebrate?(s.n===1?"Começou a ofensiva!":"Mandou bem! Mais um dia."):s.done?"Hoje já está garantido.":s.n?"Registre algo hoje para não perder o fogo!":"Registre uma refeição ou treino para acender o fogo.";
-  p.innerHTML=`${monkey(celebrate?"festa":s.mood)}<div class="big">${s.n}</div><h2 style="color:#eef2f6;font-size:20px">${s.n===1?"dia seguido":"dias seguidos"}</h2><p>${line}</p><p class="note">Recorde: ${s.best} · Próxima meta: ${next} dias</p><button class="primary">Continuar</button>`;
+  p.innerHTML=`${monkey(celebrate?"festa":s.mood)}<div class="big">${s.n}</div><h2 style="color:#eef2f6;font-size:20px">${s.n===1?"dia seguido":"dias seguidos"}</h2><p>${line}</p><p class="note">🧊 Protetores: ${s.shield} de 2</p><p class="note">Recorde: ${s.best} · Próxima meta: ${next} dias</p><button class="primary">Continuar</button>`;
   if(celebrate)for(let i=0;i<40;i++){const c=document.createElement("u");c.style.cssText=`left:${Math.random()*100}%;background:${["#fbbf24","#f97316","#4ade80","#38bdf8","#fb7185"][i%5]};animation-delay:${Math.random()*2}s`;p.append(c)}
   p.querySelector("button").onclick=()=>p.remove();
   document.body.append(p);
@@ -97,9 +103,10 @@ function renderMacaco(){
   const s=streakInfo(),key=JSON.stringify(s);
   if(key!==streakKey){ // só redesenha quando muda, para a animação não reiniciar
     streakKey=key;box.classList.toggle("off",!s.done);
-    box.innerHTML=`${monkey(s.mood)}<div><div class="n">🔥 ${s.n}</div><small>${s.done?"Ofensiva garantida hoje!":s.n?"O macaco está esperando você hoje":"Acorde o macaco: registre algo"}</small><div class="week">${s.week.map(d=>`<span class="${d.ok?"ok":""}${d.today?" hoje":""}">${d.l}<i>${d.ok?"✓":""}</i></span>`).join("")}</div></div>`;
+    box.innerHTML=`${monkey(s.mood)}<div><div class="n">🔥 ${s.n}</div><small>${s.done?"Ofensiva garantida hoje!":s.n?"O macaco está esperando você hoje":"Acorde o macaco: registre algo"}</small><div class="week">${s.week.map(d=>`<span class="${d.ok?"ok":""}${d.today?" hoje":""}">${d.l}<i>${d.ok?"✓":d.ice?"🧊":""}</i></span>`).join("")}</div></div>`;
     box.onclick=()=>party(streakInfo(),false);
   }
+  self.Android?.mascot?.(s.mood,s.n);
   // comemora só quando o dia passa a contar agora, uma vez por dia
   const today=iso(new Date());
   let seen="";try{seen=localStorage.getItem("festa")}catch{}

@@ -32,7 +32,7 @@ public class Alarms extends BroadcastReceiver {
         String text = h == 8 ? "Registre o café da manhã" : h == 12 ? "Registre o almoço" : h == 16 ? "Registre o lanche" : h == 20 ? "Registre o jantar" : "Hora de beber água 💧";
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         Notification.Builder b = new Notification.Builder(c)
-            .setSmallIcon(c.getApplicationInfo().icon).setContentTitle("Dieta").setContentText(text).setAutoCancel(true)
+            .setSmallIcon(c.getApplicationInfo().icon).setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.getResources(), Widget.icon(c))).setContentTitle("Dieta").setContentText(text).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
         if (android.os.Build.VERSION.SDK_INT >= 26) try {
             // o android.jar usado na compilação é anterior aos canais de notificação

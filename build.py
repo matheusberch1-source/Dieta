@@ -1,7 +1,7 @@
 # Gera app.html (arquivo único usado pelo app Android)
 h = open('index.html', encoding='utf-8').read()
 read = lambda f: open(f, encoding='utf-8').read().replace('</', '<\\/')
-for js in ('treino.js', 'macaco.js'):
+for js in ('treino.js', 'macaco.js', 'solido.js'):
     tag = '<script src="%s"></script>' % js
     assert tag in h
     h = h.replace(tag, '<script>\n' + open(js, encoding='utf-8').read() + '</script>', 1)

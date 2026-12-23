@@ -135,7 +135,8 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 13</p></div>
+  <div class="card" id="solid" hidden></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 14</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -155,7 +156,7 @@ const tr=()=>({plans:[],logs:[],runs:[],...data.treino});
 const saveTr=x=>save("treino",x);
 const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const exById=id=>exs.find(e=>e[0]===id);
-const exName=id=>exById(id)?.[1]||id.replace(/_/g," ");
+const exName=id=>mem.get("nomes")?.[id]||exById(id)?.[1]||id.replace(/_/g," ");
 const bodyKg=()=>data.corpo?.log?.at(-1)?.peso||+data.perfil?.peso||75;
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600);return(h?h+":":"")+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 const pace=(ms,m)=>m>20?clock(ms/(m/1000))+" /km":"--";
@@ -169,7 +170,8 @@ const session=()=>mem.get("sessao");
 function lastSets(id){for(const l of[...tr().logs].reverse()){const e=l.ex.find(x=>x.id===id);if(e)return e.sets}return[]}
 const best=id=>Math.max(0,...tr().logs.flatMap(l=>l.ex.filter(e=>e.id===id).flatMap(e=>e.sets.map(s=>s.kg))));
 /* sempre 3 séries, com a carga da última vez */
-const newEx=(x)=>{const[id,reps]=Array.isArray(x)?x:[x,10],last=lastSets(id);return{id,sets:[0,1,2].map(n=>{const s=last[n]||last.at(-1);return{kg:s?.kg||0,reps:s?.reps||reps,ok:false}})}};
+const newEx=(x)=>{const[id,reps]=Array.isArray(x)?x:[x,10],last=lastSets(id);const up=last.length>=3&&last.every(s=>s.kg>0&&s.reps>=reps);
+  return{id,tip:up?`Você completou ${reps} reps em todas: carga sugerida +2,5 kg.`:"",sets:[0,1,2].map(n=>{const s=last[n]||last.at(-1);return{kg:s?.kg?s.kg+(up?2.5:0):0,reps:up?reps:s?.reps||reps,ok:false}})}};
 function startSession(name,ids){mem.set("sessao",{name,start:Date.now(),ex:ids.map(x=>newEx(x))});renderTreino();scrollTo(0,0)}
 function finishSession(){
   const s=session(),ex=s.ex.map(e=>({id:e.id,sets:e.sets.filter(x=>x.ok).map(({kg,reps})=>({kg,reps}))})).filter(e=>e.sets.length);
@@ -183,7 +185,7 @@ function sessionView(box,s){
   const put=()=>mem.set("sessao",s);
   box.append(node(`<div class="card"><h2>${esc(s.name)}</h2><div class="top"><b id="sClock">00:00</b><span id="sRest"></span></div></div>`));
   s.ex.forEach((e,i)=>{
-    const c=node(`<div class="card"><div class="row"><button type="button" class="link">${esc(exName(e.id))} ⓘ</button></div><p class="note" style="text-align:left">${best(e.id)?"Seu recorde: "+best(e.id)+" kg":"Primeira vez: comece leve."}</p></div>`);
+    const c=node(`<div class="card"><div class="row"><button type="button" class="link">${esc(exName(e.id))} ⓘ</button></div><p class="note" style="text-align:left">${best(e.id)?"Seu recorde: "+best(e.id)+" kg":"Primeira vez: comece leve."}${e.tip?"<br>📈 "+esc(e.tip):""}</p></div>`);
     c.querySelector(".link").onclick=()=>exInfo(e.id);
     e.sets.forEach((st,n)=>{
       const r=node(`<div class="set${st.ok?" done":""}"><span>${n+1}</span><input type="number" inputmode="decimal" min="0" step="0.5" aria-label="Carga em kg" value="${num(st.kg)}"><small>kg</small><input type="number" inputmode="numeric" min="0" aria-label="Repetições" value="${num(st.reps)}"><small>reps</small></div>`);
@@ -209,14 +211,21 @@ function library(pick){
   const list=()=>{
     filter={q:$("exq").value,m:$("exm").value,e:$("exe").value};
     const words=norm(filter.q).split(/\s+/).filter(Boolean);
-    const found=exs.filter(e=>(!filter.m||e[2]===filter.m)&&(!filter.e||e[3]===filter.e)&&words.every(w=>norm(e[1]+" "+e[0]).includes(w)));
+    const found=exs.filter(e=>(!filter.m||e[2]===filter.m)&&(!filter.e||e[3]===filter.e)&&words.every(w=>norm(exName(e[0])+" "+e[1]+" "+e[0]).includes(w)));
     $("exl").replaceChildren(...found.slice(0,40).map(e=>{
-      const row=node(`<div class="item"><div class="t">${esc(e[1])}<small>${esc(e[2])} · ${esc(e[3])}</small></div></div>`);
+      const row=node(`<div class="item"><div class="t">${esc(exName(e[0]))}<small>${esc(e[2])} · ${esc(e[3])}</small></div></div>`);
       row.firstChild.onclick=()=>exInfo(e[0],()=>library(pick));
       row.append(button(pick?"➕":"ⓘ",()=>{if(pick){d.close();pick(e[0])}else exInfo(e[0],()=>library(pick))}));return row;
     }));
     if(found.length>40)$("exl").append(node(`<p class="note">Mais ${found.length-40}. Use a busca ou os filtros.</p>`));
   };
+  if(sample&&exs.some(e=>!e[4]&&!mem.get("nomes")?.[e[0]]))$("exx").before(button("🌐 Traduzir todos os nomes",async ev=>{
+    const b=ev.currentTarget;b.disabled=true;
+    try{for(;;){const names=mem.get("nomes")||{},todo=exs.filter(e=>!e[4]&&!names[e[0]]).slice(0,120);if(!todo.length)break;
+      b.textContent=`Traduzindo… faltam ${exs.filter(e=>!e[4]&&!names[e[0]]).length}`;
+      const r=await sample.json("Traduza para português do Brasil estes nomes de exercícios de academia. Responda só com um array JSON de strings, mesma ordem e mesmo tamanho. "+JSON.stringify(todo.map(e=>e[1])));
+      if(!Array.isArray(r)||r.length!==todo.length)throw 0;todo.forEach((e,i)=>names[e[0]]=String(r[i]).slice(0,80));mem.set("nomes",names);list()}
+      b.remove()}catch{b.disabled=false;b.textContent="Parou. Tocar para continuar"}},"wide"));
   $("exq").value=filter.q;$("exm").value=filter.m;$("exe").value=filter.e;
   $("exq").oninput=$("exm").onchange=$("exe").onchange=list;$("exx").onclick=()=>d.close();
   list();if(!d.open)d.showModal();
@@ -224,7 +233,7 @@ function library(pick){
 function exInfo(id,back){
   const e=exById(id);if(!e)return;const d=$("dlg");
   const history=tr().logs.filter(l=>l.ex.some(x=>x.id===id)).slice(-8).map(l=>`${br(l.d)}: ${Math.max(...l.ex.find(x=>x.id===id).sets.map(s=>s.kg))} kg`);
-  d.innerHTML=`<h2>${esc(e[1])}</h2><p class="note">${esc(e[2])} · ${esc(e[3])}</p><div class="grid2"><img alt="Posição inicial" src="${IMG+encodeURI(id)}/0.jpg"><img alt="Posição final" src="${IMG+encodeURI(id)}/1.jpg"></div>${history.length?`<p class="note">Evolução: ${esc(history.join(" · "))}</p>`:""}<ol id="how">${e[5].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div style="display:grid;gap:8px"></div>`;
+  d.innerHTML=`<h2>${esc(exName(id))}</h2><p class="note">${esc(e[2])} · ${esc(e[3])}</p><div class="grid2"><img alt="Posição inicial" src="${IMG+encodeURI(id)}/0.jpg"><img alt="Posição final" src="${IMG+encodeURI(id)}/1.jpg"></div>${history.length?`<p class="note">Evolução: ${esc(history.join(" · "))}</p>`:""}<ol id="how">${e[5].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div style="display:grid;gap:8px"></div>`;
   const acts=d.lastChild;
   if(sample)acts.append(button("🌐 Traduzir para português",async ev=>{
     const b=ev.currentTarget;b.disabled=true;b.textContent="Traduzindo…";
@@ -257,9 +266,14 @@ const tread=()=>mem.get("esteira");
 function gps(){try{return JSON.parse(self.Android?.runState?.()||"null")}catch{return null}}
 function route(points){
   if(!points||points.length<2)return"";
-  const lat=points.map(p=>p[0]),lon=points.map(p=>p[1]),k=Math.cos(lat[0]*Math.PI/180);
-  const x0=Math.min(...lon),y0=Math.min(...lat),w=(Math.max(...lon)-x0)*k,h=Math.max(...lat)-y0,f=280/Math.max(w,h,1e-5);
-  return`<svg viewBox="-10 -10 300 ${Math.round(h*f)+20}" width="100%" style="max-height:260px" aria-label="Percurso"><polyline fill="none" stroke="var(--green)" stroke-width="4" stroke-linejoin="round" points="${points.map(p=>`${((p[1]-x0)*k*f).toFixed(1)},${((h-(p[0]-y0))*f).toFixed(1)}`).join(" ")}"/></svg>`;
+  const xy=(p,z)=>{const n=256*2**z,r=p[0]*Math.PI/180;return[(p[1]+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+  let z=17,px,w,h;
+  do{px=points.map(p=>xy(p,z));w=Math.max(...px.map(a=>a[0]))-Math.min(...px.map(a=>a[0]));h=Math.max(...px.map(a=>a[1]))-Math.min(...px.map(a=>a[1]));if(w<=520&&h<=360)break}while(--z>2);
+  const x0=Math.min(...px.map(a=>a[0]))+w/2-300,y0=Math.min(...px.map(a=>a[1]))+h/2-210;
+  let tiles="";
+  for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+600)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+420)/256);ty++)
+    tiles+=`<image href="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" x="${tx*256-x0}" y="${ty*256-y0}" width="256" height="256"/>`;
+  return`<svg viewBox="0 0 600 420" width="100%" style="border-radius:12px;background:var(--soft)" aria-label="Percurso no mapa">${tiles}<polyline fill="none" stroke="#f97316" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" points="${px.map(a=>`${(a[0]-x0).toFixed(1)},${(a[1]-y0).toFixed(1)}`).join(" ")}"/></svg><small>© OpenStreetMap</small>`;
 }
 const stats=(a)=>`<div class="stats">${a.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>`;
 function saveRun(r){
@@ -341,8 +355,8 @@ function liveTick(){
     $("tStats").innerHTML=stats([[clock(t.ms),"tempo"],[(t.m/1000).toFixed(2),"km"],[pace(t.ms,t.m),"ritmo"],[Math.round(t.kcal),"kcal"]])+(t.int?`<p class="note">${t.int.run?"🔥 FORTE":"🚶 leve"} · ${Math.ceil((t.int.run?t.int.on:t.int.off)-t.int.t/1000)} s · ${t.int.n} de ${t.int.reps}</p>`:"")}
   const g=$("gStats")&&gps();
   if(g){$("gStats").innerHTML=stats([[clock(g.ms),"tempo"],[(g.m/1000).toFixed(2),"km"],[pace(g.ms,g.m),"ritmo médio"],[Math.round(bodyKg()*g.m/1000),"kcal"]]);
-    $("gSignal").textContent=g.paused?"Pausado":g.acc<0?"Procurando o GPS…":g.acc>25?`Sinal fraco (±${g.acc} m). Vá para um lugar aberto.`:`GPS ok (±${g.acc} m)`;
-    $("gMap").innerHTML=route(g.points)}
+    $("gSignal").textContent=g.paused?"Pausado":g.auto?"⏸ Pausa automática: você parou":g.acc<0?"Procurando o GPS…":g.acc>25?`Sinal fraco (±${g.acc} m). Vá para um lugar aberto.`:`GPS ok (±${g.acc} m)`;
+    if($("gMap").dataset.n!=g.points.length){$("gMap").dataset.n=g.points.length;$("gMap").innerHTML=route(g.points)}}
 }
 function wireTreino(){
   for(const[id,label]of[["musc","🏋️ Musculação"],["run","🏃 Corrida"],["log","📒 Histórico"]]){const b=button(label,()=>{sub=id;renderTreino()});b.dataset.s=id;$("treinoTabs").append(b)}
@@ -425,20 +439,26 @@ function streakInfo(){
   const active=new Set(Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&data[k].items?.length));
   for(const l of[...(data.treino?.logs||[]),...(data.treino?.runs||[])])active.add(l.d);
   const at=back=>{const x=new Date();x.setHours(12);x.setDate(x.getDate()-back);return iso(x)};
-  const done=active.has(at(0));let n=0;
-  for(let i=done?0:1;active.has(at(i));i++)n++;
-  let best=0,run=0,prev=0;
-  for(const k of[...active].sort()){const t=Date.parse(k+"T12:00:00Z");run=t-prev===864e5?run+1:1;prev=t;best=Math.max(best,run)}
+  const done=active.has(at(0));
+  /* a cada 7 dias seguidos ganha um protetor (máx. 2); um dia perdido gasta um em vez de zerar */
+  let n=0,best=0,shield=0,used=new Set();
+  const first=[...active].sort()[0];
+  if(first)for(let t=Date.parse(first+"T12:00:00Z"),end=Date.parse(at(0)+"T12:00:00Z");t<=end;t+=864e5){
+    const k=new Date(t).toISOString().slice(0,10);
+    if(active.has(k)){n++;best=Math.max(best,n);if(n%7===0)shield=Math.min(2,shield+1)}
+    else if(k!==at(0)){if(n&&shield){shield--;used.add(k)}else{n=0;shield=0}}
+  }
   const monday=(new Date().getDay()+6)%7;
   const week=["S","T","Q","Q","S","S","D"].map((l,i)=>({l,ok:i<=monday&&active.has(at(monday-i)),today:i===monday}));
-  return{n,done,best,week,mood:done?"feliz":n?"espera":"dorme"};
+  week.forEach((d,i)=>d.ice=i<=monday&&used.has(at(monday-i)));
+  return{n,done,best,shield,week,mood:done?"feliz":n?"espera":"dorme"};
 }
 function party(s,celebrate){
   $("party")?.remove();
   const p=document.createElement("div");p.id="party";
   const next=[3,7,14,30,50,100,200,365].find(m=>m>s.n)||s.n+100;
   const line=celebrate?(s.n===1?"Começou a ofensiva!":"Mandou bem! Mais um dia."):s.done?"Hoje já está garantido.":s.n?"Registre algo hoje para não perder o fogo!":"Registre uma refeição ou treino para acender o fogo.";
-  p.innerHTML=`${monkey(celebrate?"festa":s.mood)}<div class="big">${s.n}</div><h2 style="color:#eef2f6;font-size:20px">${s.n===1?"dia seguido":"dias seguidos"}</h2><p>${line}</p><p class="note">Recorde: ${s.best} · Próxima meta: ${next} dias</p><button class="primary">Continuar</button>`;
+  p.innerHTML=`${monkey(celebrate?"festa":s.mood)}<div class="big">${s.n}</div><h2 style="color:#eef2f6;font-size:20px">${s.n===1?"dia seguido":"dias seguidos"}</h2><p>${line}</p><p class="note">🧊 Protetores: ${s.shield} de 2</p><p class="note">Recorde: ${s.best} · Próxima meta: ${next} dias</p><button class="primary">Continuar</button>`;
   if(celebrate)for(let i=0;i<40;i++){const c=document.createElement("u");c.style.cssText=`left:${Math.random()*100}%;background:${["#fbbf24","#f97316","#4ade80","#38bdf8","#fb7185"][i%5]};animation-delay:${Math.random()*2}s`;p.append(c)}
   p.querySelector("button").onclick=()=>p.remove();
   document.body.append(p);
@@ -450,9 +470,10 @@ function renderMacaco(){
   const s=streakInfo(),key=JSON.stringify(s);
   if(key!==streakKey){ // só redesenha quando muda, para a animação não reiniciar
     streakKey=key;box.classList.toggle("off",!s.done);
-    box.innerHTML=`${monkey(s.mood)}<div><div class="n">🔥 ${s.n}</div><small>${s.done?"Ofensiva garantida hoje!":s.n?"O macaco está esperando você hoje":"Acorde o macaco: registre algo"}</small><div class="week">${s.week.map(d=>`<span class="${d.ok?"ok":""}${d.today?" hoje":""}">${d.l}<i>${d.ok?"✓":""}</i></span>`).join("")}</div></div>`;
+    box.innerHTML=`${monkey(s.mood)}<div><div class="n">🔥 ${s.n}</div><small>${s.done?"Ofensiva garantida hoje!":s.n?"O macaco está esperando você hoje":"Acorde o macaco: registre algo"}</small><div class="week">${s.week.map(d=>`<span class="${d.ok?"ok":""}${d.today?" hoje":""}">${d.l}<i>${d.ok?"✓":d.ice?"🧊":""}</i></span>`).join("")}</div></div>`;
     box.onclick=()=>party(streakInfo(),false);
   }
+  self.Android?.mascot?.(s.mood,s.n);
   // comemora só quando o dia passa a contar agora, uma vez por dia
   const today=iso(new Date());
   let seen="";try{seen=localStorage.getItem("festa")}catch{}
@@ -484,6 +505,7 @@ function save(key,value){
   if(!ready)return;
   data[key]=JSON.parse(JSON.stringify(value));
   const copy=data[key];
+  self.autoBackup?.();
   if(!col){try{localStorage.setItem("dieta2:"+key,JSON.stringify(copy))}catch{msg("Não foi possível salvar neste navegador.")}return render()}
   queue=queue.then(()=>col.doc(key).set(copy)).catch(()=>toast("Erro ao salvar. Tente de novo."));
   render();
@@ -507,7 +529,11 @@ function toast(text,undo){
 
 /* ---------- IA no app Android: Gemini com a chave da própria pessoa ---------- */
 const GEMINI=["gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.8-flash"];
-const getKey=()=>{try{return localStorage.getItem("gkey")||""}catch{return""}};
+const getKey=()=>{try{
+  const old=localStorage.getItem("gkey");
+  if(self.Android?.secretSet){if(old&&Android.secretSet(old))localStorage.removeItem("gkey");return Android.secretGet()||old||""}
+  return old||""}catch{return""}};
+const setKey=v=>{try{if(self.Android?.secretSet&&Android.secretSet(v))localStorage.removeItem("gkey");else localStorage.setItem("gkey",v)}catch{}};
 async function toJpeg(file){
   const img=await createImageBitmap(file),f=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement("canvas");
   c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
@@ -532,7 +558,7 @@ function askKey(){
   const d=$("dlg");
   d.innerHTML=`<form><h2>Chave do Gemini</h2><p class="note">Crie de graça em aistudio.google.com/apikey, copie e cole abaixo.</p><input id="keyIn" type="password" autocomplete="off" placeholder="cole a chave"><div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">Salvar</button></div></form>`;
   d.querySelector("button[type=button]").onclick=()=>d.close();
-  d.querySelector("form").onsubmit=e=>{e.preventDefault();try{localStorage.setItem("gkey",$("keyIn").value.trim())}catch{}d.close();useKey();checkShared()};
+  d.querySelector("form").onsubmit=e=>{e.preventDefault();setKey($("keyIn").value.trim());d.close();useKey();checkShared()};
   d.showModal();
 }
 function useKey(){
@@ -590,6 +616,7 @@ Relato: ${JSON.stringify(text)}`);
       items=Array.isArray(res)?res.filter(i=>i&&i.n):[];
     }else items=parseLocal(text).out;
     if(!items.length){msg("Não reconheci nenhum alimento. Tente escrever de outro jeito.");return}
+    if(sample){confirmItems(items.map(i=>({...i,meal:MEALS[i.meal]?i.meal:meal})));$("text").value="";msg("Confira antes de salvar.");return}
     addItems(items);$("text").value="";
     const miss=sample?[]:parseLocal(text).miss;
     msg(miss.length?"Não reconheci: "+miss.join(", "):"Confira os valores. Toque no alimento para ajustar.");
@@ -601,6 +628,14 @@ Relato: ${JSON.stringify(text)}`);
 }
 
 /* ---------- janelas ---------- */
+function confirmItems(list){
+  const d=$("dlg");
+  d.innerHTML=`<form><h2>Confira antes de salvar</h2>${list.map((i,n)=>`<label>${esc(i.n)} · ${Math.round(num(i.k))} kcal · ${Math.round(num(i.p))} g prot<br>Peso em gramas (0 = não comi)<input data-g="${n}" type="number" min="0" step="any" value="${Math.round(num(i.g))}"></label>`).join("")}<div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">Salvar</button></div></form>`;
+  d.querySelector("button[type=button]").onclick=()=>d.close();
+  d.querySelector("form").onsubmit=e=>{e.preventDefault();
+    addItems(list.map((i,n)=>{const g=num(d.querySelector(`[data-g="${n}"]`).value),o=num(i.g),f=o?g/o:g?1:0;return f?{...i,g,k:num(i.k)*f,p:num(i.p)*f,c:num(i.c)*f,l:num(i.l)*f}:null}).filter(Boolean));d.close()};
+  d.showModal();
+}
 function form(title,fields,onOk){
   const d=$("dlg");
   d.innerHTML=`<form><h2>${esc(title)}</h2>${fields.map(f=>f[2]==="select"?`<label>${esc(f[1])}<select name="${f[0]}">${f[3].map(o=>`<option value="${esc(o[1])}">${esc(o[0])}</option>`).join("")}</select></label>`:`<label>${esc(f[1])}<input name="${f[0]}" type="${f[2]||"number"}" ${f[2]==="text"?"required maxlength=60":"min=0 step=any required"} value="${esc(f[3]??"")}"></label>`).join("")}<div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">Salvar</button></div></form>`;
@@ -748,7 +783,8 @@ function wireMore(){
   $("export").onclick=()=>{const b=$("backup");b.value=JSON.stringify(data);b.select();let ok=false;try{ok=document.execCommand("copy")}catch{}toast(ok?"Backup copiado. Cole num lugar seguro.":"Selecione o texto e copie.")};
   $("import").onclick=()=>{let o;try{o=JSON.parse($("backup").value)}catch{return toast("Cole o texto do backup primeiro.")}
     const keys=Object.keys(o||{}).filter(k=>/^(\d{4}-\d\d-\d\d|lib|metas|perfil|corpo|treino)$/.test(k)&&o[k]&&typeof o[k]==="object");if(!keys.length)return toast("Esse texto não é um backup.");
-    form(`Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
+    const last=a=>a.filter(k=>/^\d/.test(k)).sort().at(-1)||"",old=last(keys)<last(Object.keys(data));
+    form(`${old?"⚠️ Este backup é MAIS ANTIGO que os dados do app (vai até "+(last(keys)?br(last(keys)):"nenhum dia")+"). ":""}Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
   $("photo").onclick=()=>self.Android&&!sample?askKey():$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
 }
 function renderCreatine(){
@@ -791,7 +827,7 @@ function show(id){
   scrollTo(0,0);
   if(id==="treino")renderTreino();
 }
-for(const[id,icon,name]of TABS){const b=el("button",null,`<b>${icon}</b>${name}`);b.id="t-"+id;b.onclick=()=>show(id);$("nav").append(b)}
+for(const[id,icon,name]of TABS){const b=el("button",null,`<b>${icon}</b>${name}`);b.id="t-"+id;b.addEventListener("click",()=>show(id));$("nav").append(b)}
 for(const[k,v]of Object.entries(MEALS))$("meal").add(new Option(v,k));
 $("meal").value=mealNow();
 $("say").onsubmit=e=>{e.preventDefault();understand($("text").value)};
@@ -845,10 +881,56 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
     }else{
       try{for(const k of Object.keys(localStorage))if(k.startsWith("dieta2:"))data[k.slice(7)]=JSON.parse(localStorage.getItem(k))}catch{}
     }
-    ready=true;fillForms();render();self.Android?.steps?.();checkShared();
+    ready=true;fillForms();render();self.Android?.booted?.();self.afterReady?.();self.Android?.steps?.();checkShared();
     msg($("mic").hidden?"Para falar, use o 🎤 do teclado.":"Toque no microfone e diga o que comeu.");
   }catch{msg("Seus dados não carregaram. Feche e abra de novo.")}
 })();
+</script>
+<script>
+/* ---------- backup, erros, versão anterior, teste no celular e relatório semanal ---------- */
+/* registro de erros para copiar e mandar */
+function logError(t){try{const l=JSON.parse(localStorage.getItem("erros")||"[]");l.push(new Date().toISOString().slice(0,16)+" "+String(t).slice(0,200));localStorage.setItem("erros",JSON.stringify(l.slice(-30)))}catch{}}
+addEventListener("error",e=>logError(e.message+" @"+e.lineno));
+addEventListener("unhandledrejection",e=>logError(e.reason?.message||e.reason?.code||e.reason));
+
+/* backup automático no arquivo escolhido (celular ou Google Drive) */
+let backupTimer;
+self.autoBackup=()=>{if(!self.Android?.backupWrite)return;clearTimeout(backupTimer);backupTimer=setTimeout(()=>{Android.backupWrite(JSON.stringify(data));setTimeout(renderSolid,1500)},3000)};
+
+function renderSolid(){
+  if(!self.Android?.backupState)return;
+  const box=$("solid");box.hidden=false;
+  const b=JSON.parse(Android.backupState());
+  box.innerHTML=`<h2>🛡️ Segurança dos dados</h2><p class="note">${b.on?(b.last?"Backup automático ligado. Último: "+esc(b.last):"Backup escolhido, ainda sem gravar."):"⚠️ Backup automático desligado."}${b.error?" · "+esc(b.error):""}</p><div style="display:grid;gap:8px"></div><input type="file" accept="application/json,text/plain,*/*" hidden>`;
+  const list=box.querySelector("div"),file=box.querySelector("input");
+  const add=(label,fn,cls)=>{const x=btn(label,label,fn);x.className=cls||"";list.append(x)};
+  add(b.on?"Trocar o arquivo de backup":"Ligar backup automático (celular ou Drive)",()=>Android.backupChoose(),b.on?"":"primary");
+  add("Restaurar de um arquivo",()=>file.click());
+  file.onchange=async()=>{const f=file.files[0];if(!f)return;$("backup").value=await f.text();$("import").click()};
+  if(Android.canRollback())add("↩️ Voltar à versão anterior",()=>form("Voltar à versão anterior do app? Seus registros não mudam.",[],()=>Android.rollback()));
+  add("🐞 Copiar registro de erros",()=>{const t=(JSON.parse(localStorage.getItem("erros")||"[]").join("\n"))||"Nenhum erro registrado.";$("backup").value=t;$("backup").select();let ok=false;try{ok=document.execCommand("copy")}catch{}toast(ok?"Copiado. Cole na conversa.":"Veja o texto em Backup.")});
+  add("📱 Testar no meu celular",checklist);
+}
+function checklist(){
+  const tests=["Creatina: Testar em 10 s com a tela bloqueada","GPS: caminhar 5 min com a tela apagada e conferir a distância","Widget: adicionar na tela inicial","Voz: falar o que comeu","Print: compartilhar um pedido com o app","Backup: ligar e ver a data do último","Lembretes: ligar e esperar um"];
+  let done={};try{done=JSON.parse(localStorage.getItem("testes")||"{}")}catch{}
+  const d=$("dlg");d.innerHTML=`<h2>Testes no celular</h2>${tests.map((t,i)=>`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-t="${i}" style="width:22px" ${done[i]?"checked":""}>${esc(t)}</label>`).join("")}<button class="wide" style="margin-top:12px">Fechar</button>`;
+  d.onchange=e=>{if(e.target.dataset.t){done[e.target.dataset.t]=e.target.checked;localStorage.setItem("testes",JSON.stringify(done))}};
+  d.querySelector("button").onclick=()=>d.close();d.showModal();
+}
+/* relatório semanal: compara com os 7 dias anteriores */
+function weekly(){
+  const all=lastDays(14),part=(list)=>{const used=list.filter(x=>x.items.length),avg=f=>used.length?Math.round(used.reduce((s,x)=>s+total(x,f),0)/used.length):0,keys=new Set(list.map(x=>x.key)),t=data.treino||{};
+    return{dias:used.length,k:avg("k"),p:avg("p"),treinos:(t.logs||[]).filter(l=>keys.has(l.d)).length,km:(t.runs||[]).filter(r=>keys.has(r.d)).reduce((s,r)=>s+r.m,0)/1000,agua:list.filter(x=>x.water>=goals().w).length}};
+  const a=part(all.slice(0,7)),b=part(all.slice(7)),g=goals(),arrow=(x,y)=>!y?"":x>y?" ▲":x<y?" ▼":" =";
+  const tips=[a.treinos<3&&`Faltaram ${3-a.treinos} treino(s) para os 3 da semana.`,a.dias&&a.p<g.p*.9&&`Proteína média ${g.p-a.p} g abaixo: some uma porção no café ou lanche.`,a.dias<6&&"Registre todos os dias para o relatório ficar fiel.",a.agua<4&&"Água: a meta foi batida em poucos dias."].filter(Boolean);
+  return`<h2>📋 Relatório dos últimos 7 dias</h2><p>Dias registrados: <b>${a.dias}</b>${arrow(a.dias,b.dias)}<br>Média: <b>${a.k} kcal</b>${arrow(a.k,b.k)} · <b>${a.p} g prot</b>${arrow(a.p,b.p)}<br>Treinos: <b>${a.treinos}</b>${arrow(a.treinos,b.treinos)} · Corrida: <b>${a.km.toFixed(1)} km</b>${arrow(a.km,b.km)}<br>Meta de água: <b>${a.agua}</b> dia(s)</p><p class="note">${esc(tips.join(" ")||"Semana muito boa. Mantenha.")}</p><small class="note">▲▼ comparado aos 7 dias anteriores</small>`;
+}
+function renderReport(){let c=$("report");if(!c){c=document.createElement("div");c.className="card";c.id="report";$("v-hist").prepend(c)}c.innerHTML=weekly()}
+$("t-hist")?.addEventListener("click",renderReport);
+self.afterReady=()=>{renderSolid();renderReport();autoBackup()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderSolid()});
+self.onBackupChosen=()=>{Android.backupWrite(JSON.stringify(data));setTimeout(()=>{renderSolid();toast("Backup automático ligado")},1200)};
 </script>
 </body>
 </html>
