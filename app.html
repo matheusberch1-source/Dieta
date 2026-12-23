@@ -122,7 +122,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <details class="fold"><summary>💰 Proteína mais barata</summary><div class="card"><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div></details>
 <details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 6</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 7</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -175,10 +175,10 @@ function toast(text,undo){
 }
 
 /* ---------- IA no app Android: Gemini com a chave da própria pessoa ---------- */
-const GEMINI=["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"];
+const GEMINI=["gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.8-flash"];
 const getKey=()=>{try{return localStorage.getItem("gkey")||""}catch{return""}};
 async function toJpeg(file){
-  const img=await createImageBitmap(file),f=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  const img=await createImageBitmap(file),f=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement("canvas");
   c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",.85).split(",")[1];
 }
@@ -187,7 +187,7 @@ const gemini={json:async(prompt,opts={})=>{
   for(const f of opts.images||[])parts.push({inline_data:{mime_type:"image/jpeg",data:await toJpeg(f)}});
   let status=0;
   for(const model of GEMINI){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":getKey()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}})});
+    let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":getKey()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}}),signal:AbortSignal.timeout(25000)})}catch{status=503;continue}
     status=r.status;
     if(r.ok){const j=await r.json();return JSON.parse(j.candidates[0].content.parts.map(p=>p.text||"").join(""))}
     if(![404,429,500,503].includes(status))break;
