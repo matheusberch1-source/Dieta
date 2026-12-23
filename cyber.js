@@ -1,4 +1,4 @@
-/* ---------- Cyberchomp: nutrientes, refeições, restaurante, reserva, delivery, humor, café, lembretes, chefão, casa, medalhas e retrospectiva ---------- */
+/* ---------- Zeca: nutrientes, refeições, restaurante, reserva, delivery, humor, café, lembretes, chefão, casa, medalhas e retrospectiva ---------- */
 (()=>{const css=document.createElement("style");css.textContent=`
 .nuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}.nuts b{display:block;color:var(--fg);font-size:15px}.nuts .bar{height:5px;margin-top:5px}
 .meal .bar{height:5px;margin:2px 0 8px}
@@ -212,7 +212,7 @@ function bossCard(){
   bossEl.querySelector("b").textContent=w.b[1];bossEl.querySelector(".bar i").style.width=w.left/BOSS_HP*100+"%";
   bossEl.querySelector("p").textContent=w.left?`${w.left} de ${BOSS_HP} de vida · ${end===1?"último dia":end+" dias"} para vencer. Treino tira 20; proteína e calorias, 10; água, 5; missão, 3.`:"Derrotado! Outro chega na segunda.";
   bossEl.classList.toggle("dead",!w.left);bossEl.querySelector("button")?.remove();
-  if(!w.left&&!got)bossEl.lastChild.append(button("Pegar 15 🍌",()=>{saveXt(x=>{if(x.boss?.[w.id])return;(x.boss??={})[w.id]=1;x.bonus+=15});sound("festa");fly("🍌",$("streak").querySelector(".stage"))},"primary"));
+  if(!w.left&&!got)bossEl.lastChild.append(button("Pegar 15 🍌",()=>{saveXt(x=>{if(x.boss?.[w.id])return;(x.boss??={})[w.id]=1;x.bonus+=15});sound("festa");fly("🍌",$("zeca"))},"primary"));
   if(bossHp!=null&&w.left<bossHp){bossEl.classList.remove("hit");void bossEl.offsetWidth;bossEl.classList.add("hit")}bossHp=w.left;
   $("missBox").prepend(bossEl);
   const s=$("missBox").previousElementSibling,l=missions();s.textContent=`🎯 Missões ${l.filter(m=>m.ok).length} de ${l.length} · 👾 ${w.left?Math.ceil(w.left/BOSS_HP*100)+"% de vida":"venceu!"}`+(l.some(m=>m.ok&&!m.got)||!w.left&&!got?" · 🍌":"");
@@ -250,7 +250,7 @@ async function recapImage(month,weight){
   const svg=$("logo").querySelector("svg").cloneNode(true);svg.setAttribute("width",300);svg.setAttribute("height",300);
   const img=new Image();img.src="data:image/svg+xml,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));await img.decode();x.drawImage(img,W/2-150,130,300,300);
   const text=(s,y,size,color,xx=W/2,max=940)=>{x.fillStyle=color;x.textAlign="center";let z=size;do{x.font=`800 ${z}px Nunito,sans-serif`}while(x.measureText(s).width>max&&(z-=2)>16);x.fillText(s,xx,y)};
-  text("Cyberchomp",520,72,"#ffd23f");text("Meu mês: "+name,596,46,"#e8f4ec");
+  text("Zeca",520,72,"#ffd23f");text("Meu mês: "+name,596,46,"#e8f4ec");
   const cells=[[r.dias,"dias registrados"],[r.treinos,"treinos"],[pt(r.kg),"kg levantados"],[r.km.toFixed(1).replace(".",","),"km corridos"],[r.prot+" g","proteína por dia"],[r.fogo,"recorde de dias seguidos"]];
   cells.forEach(([v,l],i)=>{const cx=290+(i%2)*500,cy=680+Math.floor(i/2)*280;x.fillStyle="#1f322a";x.beginPath();x.roundRect(cx-230,cy,460,250,40);x.fill();text(String(v),cy+130,100,"#ffd23f",cx,410);text(l,cy+196,34,"#a6bbb0",cx,410)});
   if(r.top)text("Mais comi: "+r.top,1610,48,"#e8f4ec");

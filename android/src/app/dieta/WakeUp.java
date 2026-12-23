@@ -34,10 +34,26 @@ public class WakeUp extends Activity {
         say.setText(t);
         clock.setText(new SimpleDateFormat("HH:mm", Locale.US).format(new Date()));
         volume(.18f);
-        Voice.alarm(WakeUp.this, t);
+        chatter();
         h.postDelayed(new Runnable() { public void run() { volume(.8f); }}, 3500);
         h.postDelayed(this, 9000);
     }};
+    /** ele chama com som de macaco, e a frase aparece escrita */
+    private MediaPlayer voice;
+    private void chatter() {
+        try {
+            if (voice == null) {
+                voice = new MediaPlayer();
+                voice.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+                android.content.res.AssetFileDescriptor f = getResources().openRawResourceFd(R.raw.macaco);
+                voice.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+                f.close();
+                voice.prepare();
+            }
+            voice.seekTo(0);
+            voice.start();
+        } catch (Exception e) { voice = null; } // o toque do despertador continua
+    }
     private final Runnable giveUp = new Runnable() { public void run() { finish(); }}; // toca de novo em 5 min
 
     private void volume(float v) { try { if (player != null) player.setVolume(v, v); } catch (IllegalStateException e) { /* já parou */ } }
@@ -99,7 +115,7 @@ public class WakeUp extends Activity {
         up.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             ended = true;
             Wake.up(WakeUp.this);
-            startActivity(new Intent(WakeUp.this, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            startActivity(new Intent(WakeUp.this, Tela.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             finish();
         }});
         later.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ended = true; Wake.snooze(WakeUp.this); finish(); }});
@@ -139,7 +155,7 @@ public class WakeUp extends Activity {
         h.removeCallbacksAndMessages(null);
         if (player != null) { player.release(); player = null; }
         ((Vibrator) getSystemService(VIBRATOR_SERVICE)).cancel();
-        Voice.hush();
+        if (voice != null) { voice.release(); voice = null; }
         if (!ended) Wake.silence(this);
     }
 }

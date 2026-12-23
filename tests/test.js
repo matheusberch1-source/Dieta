@@ -44,7 +44,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   });
   ok(s.n === 9, 'um protetor salva um dia perdido depois de 7 seguidos (' + s.n + ')');
   const blank = await p.evaluate(async () => {
-    const pet = document.querySelector('#streak .pet');
+    const pet = document.querySelector('#zeca .pet');
     let empty = 0, frames = 0, on = true;
     const look = () => {
       const drawn = [...pet.querySelectorAll('.layer')].some(l => getComputedStyle(l).visibility !== 'hidden' && [...l.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1));
@@ -117,17 +117,18 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   await p.unroute(/^https:/);
   await p.route(/^https:/, q => q.request().url().includes('generativelanguage')
     ? q.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({candidates: [{content: {parts: [{text: '{"fala":"Pode sim! 🍕","itens":[{"n":"Pizza","g":100,"k":270,"p":11}]}'}]}}]})}) : q.abort());
+  await p.evaluate(() => { const f = VOZ.fala; VOZ.fala = (t, ...a) => { window.SAID = t; return f(t, ...a); }; });
   await p.fill('#talkI', 'comi uma fatia de pizza'); await p.click('#talkF button');
   await p.waitForSelector('text=Registrar o que comi');
-  ok(await p.evaluate(() => window.SAID.trim() === 'Pode sim!'), 'macaco responde em voz alta');
+  ok(await p.evaluate(() => window.SAID.trim() === 'Pode sim!'), 'macaco responde com a voz dele');
   await p.click('text=Registrar o que comi'); ok(await p.locator('dialog [data-g]').count() === 1, 'comida contada na conversa pede confirmação');
   await p.click('dialog button[type=button]');
   await p.evaluate(() => shop()); await p.click('#studio .opts >> text=Cartola'); await p.click('#studio .chips >> text=' + await p.evaluate(() => KINDS.scene)); await p.click('#studio .opts >> text=Praia'); await p.click('#studio >> text=Pronto');
   await p.waitForTimeout(400);
-  ok(await p.evaluate(() => !!document.querySelector('#streak .mkhead .mkhat') && !!document.querySelector('#streak .scene')), 'chapéu e cenário aparecem no macaco');
+  ok(await p.evaluate(() => !!document.querySelector('#zeca .mkhead .mkhat') && !!$('ceu').dataset.k), 'chapéu e cenário aparecem no macaco');
   await p.evaluate(() => { show('treino'); sub = 'musc'; startSession('T', [['Leg_Press', 10]]); });
   await p.evaluate(() => $('party')?.remove());
-  await p.click('.marcaS'); ok(await p.evaluate(() => window.REST === 90), 'descanso vai para a notificação');
+  await p.click('.marcaS'); ok(await p.evaluate(() => window.REST === restFor(session().ex[0], session().ex[0].sets[0])), 'descanso vai para a notificação');
   await p.click('text=Trocar'); await p.locator('dialog .plan').first().click();
   ok(await p.evaluate(() => session().ex[0].id !== 'Leg_Press' && exById(session().ex[0].id)[2] === 'Quadríceps'), 'troca por exercício do mesmo músculo');
   ok(await p.evaluate(() => document.querySelectorAll('nav .ic').length === 4 && !!document.querySelector('#top #logo svg') && document.fonts.check('800 16px Nunito')), 'logo, ícones e fonte carregam sem internet');

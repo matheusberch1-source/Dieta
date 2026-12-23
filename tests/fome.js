@@ -17,17 +17,17 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await at(20, [[8, 900], [12, 1100]], 2000) >= .6 && await at(3, []) === .75, 'meta batida ou madrugada: ele não pede comida');
   ok(await at(12, [[8, 500], [10, 500]], 0, 'sede', 2500) > await at(12, [[8, 500]], 0, 'sede', 2500), 'a sede diminui a cada gole');
   ok(await $e(() => zecaMode() === 'fome' || zecaMode() === 'sede') && await $e(() => $('corpoz').textContent.includes('Faminto') && $('corpoz').textContent.includes('Sedento')), 'sem comer e sem beber até o almoço, ele reclama');
-  const pet = () => $e(() => { const q = ($('lanche') || $('streak')).querySelector('.pet').puppet; return [q.now?.id, q.food, !!$('lanche')].join(); });
+  const pet = () => $e(() => { const q = $('zeca').querySelector('.pet').puppet, r = $('zeca').getBoundingClientRect(); return [q.now?.id, q.food, r.bottom > 0 && r.top < innerHeight].join(); });
   await $e(() => scrollTo(0, 0)); await $e(() => addItems([{n: 'Arroz, cozido', g: 200, k: 260, p: 5}, {n: 'Frango, peito', g: 150, k: 240, p: 48}, {n: 'Banana', g: 100, k: 98, p: 1}])); const seen = [];
   for (let i = 0; i < 120; i++) { await run(100); const s = await pet(); if (!seen.includes(s)) seen.push(s); }
-  const bites = seen.filter(s => s.startsWith('c_')); ok(bites.length === 3 && ['🍛', '🍗', '🍌'].every((f, i) => bites[i].includes(f)) && bites.map(x => x.split(',')[0]).join() === 'c_prato,c_carne,c_banana' && !seen.some(s => s.endsWith('true')) && seen.some(s => /barrigudo|delicia/.test(s)), 'come cada alimento que eu registrei, na tela principal (' + seen.join(' ') + ')');
+  const bites = seen.filter(s => s.startsWith('c_')); ok(bites.length === 3 && ['🍛', '🍗', '🍌'].every((f, i) => bites[i].includes(f)) && bites.map(x => x.split(',')[0]).join() === 'c_prato,c_carne,c_banana' && seen.every(s => s.endsWith('true')) && seen.some(s => /barrigudo|delicia/.test(s)), 'come cada alimento que eu registrei, na tela principal (' + seen.join(' ') + ')');
   ok(await $e(() => vida().fome > .5 && /Satisfeito|Cheio/.test($('corpoz').textContent)), 'medidor de fome enche');
   await $e(() => $('water').querySelector('button').click()); let drank = false; for (let i = 0; i < 20; i++) { await run(100); drank ||= (await pet()).startsWith('beber'); }
   ok(drank && await $e(() => day(todayK()).water === 250 && vida().sede > .2), 'bebi 250 ml: ele bebe junto');
   await $e(() => { const d = day(todayK()); d.water = 0; save(todayK(), d); }); ok(await $e(() => vida().sede < .05 && sips().length === 0), 'desfazer a água volta a sede'); await run(4000);
   await $e(() => { scrollTo(0, document.body.scrollHeight); }); await run(200); await $e(() => { const d = day(todayK()); d.water += 500; save(todayK(), d); }); await run(900);
-  ok((await pet()) === 'beber,' + (await $e(() => $('lanche').querySelector('.pet').puppet.food)) + ',true', 'com a tela rolada, ele aparece num balão'); if (process.env.FOTO) await p.screenshot({path: process.env.FOTO + '/f2.png'});
-  await run(4000); ok(await $e(() => !$('lanche')), 'o balão some sozinho');
+  { let viu = ''; for (let i = 0; i < 40 && !viu; i++) { const s = await pet(); if (s.startsWith('beber') && s.endsWith('true')) viu = s; await run(150); } ok(viu, 'com a tela rolada, ele vem até onde eu estou e bebe'); }; if (process.env.FOTO) await p.screenshot({path: process.env.FOTO + '/f2.png'});
+  await run(4000);
   await $e(() => { pref('festa', ''); data[todayK()] = {items: []}; render(); }); await run(300); await $e(() => addItems([{n: 'Pizza', g: 100, k: 270, p: 11}])); await run(600); const early = await $e(() => !!$('party')); await run(7000); ok(!early && await $e(() => !!$('party')), 'primeiro ele come, depois comemora');
   ok(await $e(() => !document.querySelector('#den') && typeof den === 'undefined' && !$('t-zeca') && document.querySelectorAll('nav button').length === 4), 'a casa saiu');
   if (process.env.FOTO) { await $e(() => { $('party')?.remove(); $('toast').hidden = true; scrollTo(0, 0); }); await run(1500); await p.screenshot({path: process.env.FOTO + '/f1.png'}); await $e(() => { data[todayK()] = {items: []}; mem.set('goles', null); modeAt = 0; render(); }); await run(2500); await p.screenshot({path: process.env.FOTO + '/f0.png'}); await $e(() => zecaBox()); await run(500); await p.screenshot({path: process.env.FOTO + '/f3.png'}); }

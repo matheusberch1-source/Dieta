@@ -1,9 +1,9 @@
 ---
 name: cyberchomp
-description: Padrão de trabalho do Cyberchomp, o app Android de dieta e treino com o macaco Zeca (repositório Dieta). Use sempre que o pedido for sobre esse app - melhorar, corrigir, adicionar ou tirar algo, dar ideias, analisar uma foto de tela dele, lançar versão, mandar o APK ou mexer no botão de atualizar - mesmo que a pessoa diga só "o app", "a dieta", "o macaco" ou "atualiza aí". Não use para perguntas de dieta que não mudam o app nem para outros projetos.
+description: Padrão de trabalho do Zeca (antes Cyberchomp), o app Android de dieta e treino com o macaco Zeca (repositório Dieta). Use sempre que o pedido for sobre esse app - melhorar, corrigir, adicionar ou tirar algo, dar ideias, analisar uma foto de tela dele, lançar versão, mandar o APK ou mexer no botão de atualizar - mesmo que a pessoa diga só "o app", "a dieta", "o macaco" ou "atualiza aí". Não use para perguntas de dieta que não mudam o app nem para outros projetos.
 ---
 
-# Cyberchomp: como fazemos cada atualização
+# Zeca: como fazemos cada atualização
 
 A pessoa usa o app no celular Android, não programa e lê pelo telefone. O resultado que importa é: ela toca em **Atualizar app** e tudo funciona, sem perder dado nenhum.
 
@@ -22,6 +22,7 @@ A pessoa usa o app no celular Android, não programa e lê pelo telefone. O resu
 - **Atualiza pelo botão**, não por APK novo. Só mande APK quando mudar algo em `android/`, e diga por quê.
 - **Funciona sem internet.** Toda função nova precisa funcionar offline ou ter um plano B claro.
 - **Rápido e estável.** Sem piscar, sem travar, sem animação girando à toa. O Zeca fica respirando e reage quando algo acontece: come e bebe junto com o que foi registrado.
+- **O Zeca é livre.** Ele anda pelas telas (`solto.js`), sem quadrado em volta, e descansa na beirada dos cartões sem tapar número nem botão. Fala com som de macaco e balão, nunca com voz de gente.
 - **Bonito.** Paleta selva e banana, ícones Phosphor, arte profissional. Nada de desenho genérico feito à mão nem arte de personagem de outra marca.
 - **Saiu e não volta, a menos que peçam:** jogos, casa e cuidados do macaco (banho e parecidos), aquecimento guiado, modo economia, fotos do corpo, versão para PC.
 
@@ -34,6 +35,8 @@ A pessoa usa o app no celular Android, não programa e lê pelo telefone. O resu
 - Dados pesados vão como JSON na página (`dado()` no `build.py`) e só são lidos ao usar.
 - `offline/` guarda as fotos dos exercícios e o leitor de prints. O app só aceita se o SHA-256 for o do `offline/pacote.json`; para refazer, `offline.py`.
 - Comida: `cardapio.js` entende a frase no celular; a IA só entra no que ele não conhece. Prato que faltou: acrescente em `PRATOS` e um caso em `tests/offline.js`.
+- Passos, sono, repetições e subidas são contados em Java puro (`Steps`, `Night`, `Reps`, `Climb`, `Stir`) e testados sem celular em `tests/corpo.sh`. A página lê por `Android.body()` e recebe avisos em `self.onBody`, `onRep`, `takeSets`.
+- Nomes que não mudam, senão a pessoa perde dados ou a atualização falha: repositório `Dieta`, pacote `app.dieta`, a entrada `Main` no manifesto e os bancos `cyberchomp` do navegador.
 - Dados da pessoa ficam só no celular. Nunca mude o formato sem ler também o antigo.
 
 ## Ferramentas
@@ -44,7 +47,7 @@ Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
 |---|---|
 | Preparar máquina nova | `sh .claude/skills/cyberchomp/scripts/preparar.sh PASTA CHAVE` |
 | Todos os testes | `sh .claude/skills/cyberchomp/scripts/testar.sh` |
-| Fotos das telas | `node .claude/skills/cyberchomp/scripts/telas.js PASTA hoje,musc,hist,meta,claro` |
+| Fotos das telas | `node .claude/skills/cyberchomp/scripts/telas.js PASTA hoje,musc,hist,meta,passos,sono,claro` |
 | Tempo de abertura | `node .claude/skills/cyberchomp/scripts/abertura.js antigo.html app.html` |
 | Conferir o que está no ar | `sh .claude/skills/cyberchomp/scripts/publicado.sh` |
 

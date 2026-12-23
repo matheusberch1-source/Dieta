@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["📶 O app funciona sem internet. Ele guarda o que precisa sozinho no wi-fi (10 MB); veja em Ajustes, Usar sem internet","⚡ Falou ou escreveu, registrou na hora: mais de 200 comidas do dia a dia com medidas caseiras, como 1 concha, 2 colheres e meia pizza","🧾 Print do iFood, rótulo e cardápio também são lidos no próprio celular","🏋️ Os 897 exercícios em português, com as fotos mostrando o movimento","🐵 O Zeca responde sem internet: pergunte se pode comer algo, o que falta hoje ou o que comer"];
+const NEWS=["🐵 O app agora se chama Zeca, e ele anda solto: passeia pelas telas, se pendura, olha para o seu dedo e fala com som de macaco", "👟 Passos e sono contados sozinhos. Ligue uma vez no quadrinho de passos, na tela Hoje", "🍔 Mande vários prints de uma vez, use os lanches das redes e veja o resto do dia e o saldo da semana", "🏋️ Descanso que se ajusta, treino que cabe na sua hora, ordem que você arrasta e comparação com o último treino", "📊 Nota do dia, ano em cores, linha do tempo, claro de dia e escuro à noite, e backup em um toque"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -140,8 +140,8 @@ self.trainTick=(s,rest)=>{
 /* ---- resumo do treino ---- */
 const volume=l=>l.ex.flatMap(e=>e.sets).reduce((s,a)=>s+a.kg*a.reps,0);
 self.workoutSummary=(l,was,records)=>{
-  const v=volume(l),o=was&&volume(was),d=o?Math.round((v/o-1)*100):null,sets=l.ex.reduce((s,e)=>s+e.sets.length,0),up=was?l.ex.filter(e=>{const b=was.ex.find(x=>x.id===e.id);return b&&Math.max(...e.sets.map(s=>s.kg))>Math.max(...b.sets.map(s=>s.kg))}).map(e=>exName(e.id)):[];
-  const a=dialog("Treino concluído 💪",`<div id="sumPet" style="display:grid;place-items:center"></div>${stats([[pt(v),"kg levantados"],[sets,"séries"],[l.min,"min"]])}<p>${d==null?"Primeira vez neste treino. Agora tenho com o que comparar.":d===0?"Mesmo volume da última vez.":`<b>${d>0?"+":""}${d}%</b> de volume comparado ao dia ${br(was.d)}.`}</p>${records.length?`<p>🏆 Recorde: ${esc(records.join(", "))}</p>`:""}${up.length?`<p class="note" style="text-align:left">Subiu a carga em: ${esc(up.join(", "))}</p>`:""}`);
+  const v=volume(l),o=was&&volume(was),d=o?Math.round((v/o-1)*100):null,sets=l.ex.reduce((s,e)=>s+e.sets.length,0);
+  const a=dialog("Treino concluído 💪",`<div id="sumPet" style="display:grid;place-items:center"></div>${stats([[pt(v),"kg levantados"],[sets,"séries"],[l.min,"min"]])}<p>${d==null?"Primeira vez neste treino. Agora tenho com o que comparar.":d===0?"Mesmo volume da última vez.":`<b>${d>0?"+":""}${d}%</b> de volume comparado ao dia ${br(was.d)}.`}</p>${records.length?`<p>🏆 Recorde: ${esc(records.join(", "))}</p>`:""}`);const vs=versus(l,was);if(vs)a.before(vs);
   const st=stage(myPet(streakInfo().best),false);$("sumPet").append(st);setTimeout(()=>st.isConnected&&poke(st,records.length?"trofeu":"festa"),400);a.closeBtn();sound("festa");
 };
 
@@ -222,7 +222,7 @@ function routineCard(box){
   box.append(button(x.cidade?`🌡️ ${esc(x.cidade.n)}${x.clima?.d===todayK()?`: ${Math.round(x.clima.t)} °C hoje`:""}`:"🌡️ Escolher cidade (para o calor)",pickCity,"wide"),el("p","note","Treino: +500 ml. A partir de 28 °C: +400 ml. A partir de 32 °C: +700 ml. Clima: Open-Meteo.<br>&nbsp;"));
   sw(`Avisar 45 min antes de dormir (${esc(x.cama||"23:00")})`,!!x.rotina,()=>{saveXt(y=>{y.rotina=!y.rotina});if(xt().rotina)self.Android?.notifyAsk?.()});
   box.append(button("🌙 Mudar hora de dormir",()=>form("Que horas costuma dormir?",[["h","Horário","time",x.cama||"23:00"]],v=>saveXt(y=>{y.cama=v.h})),"wide"),el("p","note","&nbsp;"));
-  sw("Lembrar de levantar a cada hora",!!x.pausa,()=>{if(!novoApk())return toast("Precisa do APK novo.");saveXt(y=>{y.pausa=!y.pausa});if(xt().pausa){Android.notifyAsk();Android.steps()}});
+  sw("Lembrar de levantar a cada hora",!!x.pausa,()=>{if(!novoApk())return toast("Precisa do APK novo.");saveXt(y=>{y.pausa=!y.pausa});if(xt().pausa){Android.notifyAsk();Android.steps?.()}});
   if(x.pausa)box.append(button(`Das ${x.pausaDe??9}h às ${x.pausaAte??18}h`,()=>form("Horário das pausas",[["a","Começa às (hora)","number",x.pausaDe??9],["b","Termina às (hora)","number",x.pausaAte??18]],v=>{const a=Math.min(22,Math.round(num(v.a))),b=Math.min(22,Math.round(num(v.b)));if(b<a)return toast("O fim precisa ser depois do começo.");saveXt(y=>{y.pausaDe=a;y.pausaAte=b})}),"wide"));
   box.append(el("p","note","Se o celular contar que você já andou, o aviso não aparece."));
 }
@@ -230,7 +230,7 @@ function routineCard(box){
 /* ---- baú diário ---- */
 function chest(){
   let win=0;saveXt(x=>{if(x.bau===todayK()||!streakInfo().done)return;win=Math.random()<.1?10:1+Math.floor(Math.random()*4);x.bau=todayK();x.bonus+=win});if(!win)return;
-  act(win===10?"BAÚ LENDÁRIO: +10 bananas! 🤯":`Tinha ${win} banana(s) no baú!`,"festa","bau");fly("🍌",$("streak").querySelector(".stage"));
+  act(win===10?"BAÚ LENDÁRIO: +10 bananas! 🤯":`Tinha ${win} banana(s) no baú!`,"festa","bau");fly("🍌",$("zeca"));
 }
 function chestButton(){
   const box=$("streak");let b=box.querySelector(".chest");const can=streakInfo().done&&xt().bau!==todayK();

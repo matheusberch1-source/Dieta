@@ -31,17 +31,12 @@ function meters2(){
 /* ele come e bebe junto: uma coisa de cada vez, na tela principal ou num balão se ela estiver fora da vista */
 let table=[],eating=false;
 function serve(steps){table.push(...steps);if(table.length>8)table=table.slice(-8);if(!eating){eating=true;setTimeout(nextBite,60)}}
-function lunchPet(){
-  const home=$("streak")?.querySelector(".stage"),r=home?.offsetParent&&home.getBoundingClientRect();
-  if(r&&r.bottom>innerHeight*.18&&r.top<innerHeight*.6){$("lanche")&&closeLayer($("lanche"));return{st:home,say:$("streak").querySelector(".say")}}
-  let o=$("lanche");if(!o){o=overlay("lanche");o.append(el("p","say"),stage(myPet(streakInfo().best),false));wear()}return{st:o.querySelector(".stage"),say:o.querySelector(".say")};
-}
 function nextBite(){
-  const s=table.shift();$("streak")?.classList.remove("papeia");if(!s){eating=false;homePapo();const o=$("lanche");if(o)closeLayer(o);return}
+  const s=table.shift();$("streak")?.classList.remove("papeia");if(!s){eating=false;homePapo();return}
   if(document.hidden||calm()){if(s.text){const b=$("streak")?.querySelector(".say");if(b)b.textContent=s.text}s.then?.();return void setTimeout(nextBite,0)}
   if(s.then){s.then();return void setTimeout(nextBite,s.ms||0)}
-  const{st,say}=lunchPet(),p=st.querySelector(".pet").puppet;
-  if(s.text){say.textContent=s.text;say.style.animation="none";void say.offsetWidth;say.style.animation=""}
+  const st=$("zeca"),p=zecaVivo();if(Solto.poleiro?.pendura||Solto.poleiro?.barra)vai(poleiros().find(q=>!q.pendura)||espia());
+  if(s.text)self.zDiz(s.text,{voz:!s.food&&!s.sound});
   if(s.fly)fly(s.fly,st);
   setTimeout(()=>{if(p.root.isConnected){p.play(s.play,{food:s.food,quiet:1});if(s.sound)sound(s.sound);vib(s.food?[15,120,15]:20)}},s.fly?380:0);
   setTimeout(nextBite,s.ms+(s.fly?380:0));
@@ -136,7 +131,7 @@ const closeAnims=n=>n.querySelectorAll("*").forEach(q=>{if(q.lottieItem){seen?.u
 function zecaBox(){
   const g=progress(),a=dialog(esc(zName()),`<p style="margin:0">Nível ${g.level} · 🍌 ${g.bananas}</p><div class="xp"><i style="width:${g.pct}%"></i></div><small class="note">Faltam ${g.left} pontos para o próximo nível</small>`),go=f=>()=>{$("dlg").close();f()};a.style.gridTemplateColumns="1fr 1fr";
   a.append(button("👕 Visual e roupas",go(()=>studio()),"primary"),button("🎁 Presente"+(giftWeek()?" ❗":""),openGift),button("🏅 Medalhas",()=>album()),button("📔 Diário",diary),button("📷 Foto dele",go(()=>photoBox())),button("💬 Figurinhas",go(()=>stickerBox())),button("🐵 Trocar de amigo",friendsBox),button("🎭 Animações",animList));
-  a.closeBtn();a.lastChild.style.gridColumn="1/-1";a.append(el("small","note","Arte: Google Noto Emoji (CC BY 4.0) e Microsoft Fluent Emoji (MIT). Sons: plinkfx (CC0)."));a.lastChild.style.gridColumn="1/-1";
+  a.closeBtn();a.lastChild.style.gridColumn="1/-1";a.append(el("small","note","Arte: Google Noto Emoji (CC BY 4.0) e Microsoft Fluent Emoji (MIT). Vozes: Jordan Irwin (CC0) e Frédéric Berthommier (MIT). Efeitos: plinkfx (CC0)."));a.lastChild.style.gridColumn="1/-1";
 }
 /* a casa saiu na versão 25: as bananas gastas em móveis, paredes e pisos voltam */
 const REFUND={"m_quadro":8,"m_planta":10,"m_livros":12,"m_urso":15,"m_bola":10,"m_janela":18,"m_violao":20,"m_sofa":25,"m_tv":30,"m_cama":35,"m_trofeu":40,"w_menta":6,"w_ceu":6,"w_rosa":6,"w_lilas":6,"w_noite":6,"w_listra":9,"w_bola":9,"w_tijolo":10,"w_selva":12,"f_xadrez":8,"f_grama":6,"f_areia":6,"f_marmore":8,"f_tapete":8,"f_escuro":6,"f_neon":12};
@@ -147,5 +142,4 @@ function refundHouse(){
 }
 (()=>{const css=document.createElement("style");css.textContent=`
 #corpoz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.sente{display:flex;gap:8px;align-items:center}.sente>div{flex:1;min-width:0}.sente b{font-size:13px;line-height:1.1}.sente span{font-size:22px}.sente .bar{height:8px;margin:4px 0 0}.sente .bar i{transition:width 1.2s cubic-bezier(.2,.8,.2,1),background .6s}
-#lanche{position:fixed;right:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:15;width:150px;pointer-events:none;animation:entra .25s ease-out}#lanche .stage{width:130px;margin:0 0 0 auto}#lanche .stage>.scene,#lanche .mama{display:none}#lanche .say{margin:0 0 8px;background:#fff;color:#1c2a22;border-radius:14px;padding:8px 10px;font-weight:700;font-size:13px;text-align:center;max-width:none}#lanche .say::before{display:none}@keyframes entra{from{opacity:0;transform:translateY(24px)}}
 `;document.head.append(css)})();

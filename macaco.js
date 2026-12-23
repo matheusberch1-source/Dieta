@@ -134,9 +134,9 @@ function fly(emoji,target){
 }
 /* só se anima quando acontece algo: grupo é o tipo de acontecimento (ver ZECA em zeca.js) */
 function act(text,kind,group,opts){
-  const s=$("streak")?.querySelector(".stage");if(!s)return;
+  const s=$("zeca");if(!s)return;
   const p=s.querySelector(".pet").puppet;p.play(ZECA.some(z=>z.id===group)?group:p.pick(group),opts);
-  if(text){const b=$("streak").querySelector(".say");b.textContent=text;b.style.animation="none";void b.offsetWidth;b.style.animation=""}
+  if(text)self.zDiz(text);
   if(kind){sound(kind);vib(30)}
 }
 const petFor=s=>myPet(s.best);
@@ -189,8 +189,8 @@ function renderMacaco(){
     const spot=box.querySelector(".spot");
     if(spot.dataset.k!==pet+s.done+!!s.n+self.zecaMode?.()){ // só recria a animação quando o humor muda
       spot.dataset.k=pet+s.done+!!s.n+self.zecaMode?.();
-      let st=spot.firstChild;const fire=s.done||s.n>0,asleep=self.zecaMode?.()==="sono";
-      if(!st){st=stage(pet,fire,asleep);self.touchPet?touchPet(st,{home:1}):st.onclick=()=>tapPet();spot.append(st)}
+      let st=$("zeca");const fire=s.done||s.n>0,asleep=self.zecaMode?.()==="sono";
+      if(!st){st=stage(pet,fire,asleep);self.touchPet?0:st.onclick=()=>tapPet();st.id="zeca";solta();$("solto").append(st);if(self.touchPet)carrega(st)}
       else{
         anim(st.querySelector(".pet"),pet);
         const f=st.querySelector(".fire");f.hidden=!fire;if(fire)anim(f,"fogo");
@@ -210,7 +210,7 @@ function renderMacaco(){
   const now={day:today,done:s.done,items:d.items?.length||0,water:d.water||0,k:total({items:d.items||[]},"k"),w,runs:data.treino?.runs?.length||0,level:g.level};
   const was=last;last=now;
   if(!was||was.day!==today)return;
-  const spot=box.querySelector(".stage"),goal=goals();
+  const goal=goals();
   const ate=now.items>was.items?d.items.slice(was.items):null;if(ate)petEats(ate);if(now.water>was.water&&was.water>=0)petDrinks(now.water-was.water);
   const after=f=>ate?serve([{then:f}]):f(); // primeiro ele come, depois comemora
   if(!was.done&&now.done&&pref("festa")!==today){pref("festa",today);after(()=>party(streakInfo(),true))}

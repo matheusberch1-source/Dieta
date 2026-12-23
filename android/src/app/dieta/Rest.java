@@ -21,7 +21,7 @@ public class Rest extends BroadcastReceiver {
             b = new Notification.Builder(c);
             if (level >= 4) b.setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
         }
-        return b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
+        return b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000));
     }
 
     static void start(Context c, int seconds) {
@@ -39,6 +39,13 @@ public class Rest extends BroadcastReceiver {
     }
 
     public void onReceive(Context c, Intent i) {
+        if ("serie".equals(i.getAction())) { // série marcada pela notificação: a página registra agora ou quando abrir
+            android.content.SharedPreferences p = c.getSharedPreferences("app", 0);
+            p.edit().putInt("series", p.getInt("series", 0) + 1).putLong("seriesAt", System.currentTimeMillis()).apply();
+            if (!Tela.js("self.takeSets&&takeSets()")) start(c, Zeca.pause);
+            return;
+        }
+        if ("pula".equals(i.getAction())) { start(c, 0); Zeca.work(c); Tela.js("self.skipRest&&skipRest()"); return; }
         Zeca.work(c);
         Notification.Builder b = build(c, "descanso_fim", "Fim do descanso", 4).setContentTitle("Descanso acabou 💪").setContentText("Próxima série!").setAutoCancel(true);
         if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(60000);

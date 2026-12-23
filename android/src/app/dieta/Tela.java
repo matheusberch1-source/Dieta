@@ -1,5 +1,6 @@
 package app.dieta;
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
@@ -17,7 +18,7 @@ import android.util.Base64;
 import android.content.pm.PackageManager;
 import android.hardware.*;
 
-public class Main extends Activity {
+public class Tela extends Activity {
     private static final String PAGE = "file:///android_asset/app.html";
     private static final String SOURCE = "https://raw.githubusercontent.com/matheusberch1-source/Dieta/main/app.html";
     private WebView web;
@@ -25,8 +26,8 @@ public class Main extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-18.html"); }
-    private File previous() { return new File(getFilesDir(), "app-18.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-19.html"); }
+    private File previous() { return new File(getFilesDir(), "app-19.anterior.html"); }
     private volatile boolean booted;
     // trava: digital, rosto ou senha do próprio celular
     private static final long LOCK_AFTER = 5 * 60 * 1000;
@@ -51,7 +52,7 @@ public class Main extends Activity {
                 web.loadDataWithBaseURL(PAGE, new String(bytes(new FileInputStream(saved())), "UTF-8"), "text/html", "UTF-8", null);
                 // se a versão baixada não abrir, volta sozinho para a anterior
                 web.postDelayed(new Runnable() { public void run() {
-                    if (!booted && saved().exists()) { rollbackNow(); Toast.makeText(Main.this, "A atualização falhou. Voltei para a anterior.", Toast.LENGTH_LONG).show(); }
+                    if (!booted && saved().exists()) { rollbackNow(); Toast.makeText(Tela.this, "A atualização falhou. Voltei para a anterior.", Toast.LENGTH_LONG).show(); }
                 }}, 40000);
                 return;
             } catch (IOException e) { saved().delete(); }
@@ -102,7 +103,7 @@ public class Main extends Activity {
         runOnUiThread(new Runnable() { public void run() {
             if (msg != null) { web.evaluateJavascript("onUpdateError(" + JSONObject.quote(msg) + ")", null); return; }
             open();
-            Toast.makeText(Main.this, "App atualizado", Toast.LENGTH_SHORT).show();
+            Toast.makeText(Tela.this, "App atualizado", Toast.LENGTH_SHORT).show();
         }});
     }
 
@@ -129,18 +130,23 @@ public class Main extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
+        moves = new Moves(this, new Moves.Out() { public void js(String code) { web.evaluateJavascript(code, null); }});
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.setWebViewClient(new WebViewClient() {
             // a ponte com o Android só vale para a página do app
             public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
-            public WebResourceResponse shouldInterceptRequest(WebView v, String url) { return Cache.get(Main.this, url); }
+            public WebResourceResponse shouldInterceptRequest(WebView v, String url) { return Cache.get(Tela.this, url); }
         });
         web.setWebChromeClient(new WebChromeClient() {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = callback;
-                try { startActivityForResult(params.createIntent(), 3); }
+                try {
+                    Intent pick = params.createIntent();
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(pick, 3);
+                }
                 catch (Exception e) { picker = null; return false; }
                 return true;
             }
@@ -148,27 +154,54 @@ public class Main extends Activity {
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void update() { new Thread(new Runnable() { public void run() { download(); } }).start(); }
             @JavascriptInterface public String shared() { String s = shared; shared = ""; return s; }
-            @JavascriptInterface public boolean remindersOn() { return Alarms.on(Main.this); }
+            @JavascriptInterface public boolean remindersOn() { return Alarms.on(Tela.this); }
             @JavascriptInterface public void reminders(final boolean on) {
                 runOnUiThread(new Runnable() { public void run() {
                     if (on && android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10);
-                    Alarms.set(Main.this, on);
+                    Alarms.set(Tela.this, on);
                 }});
             }
             @JavascriptInterface public void widget(final String a, final String b) {
-                runOnUiThread(new Runnable() { public void run() { Widget.save(Main.this, a, b); }});
+                runOnUiThread(new Runnable() { public void run() { Widget.save(Tela.this, a, b); }});
             }
-            @JavascriptInterface public void steps() {
+            // passos e sono sempre ligados
+            @JavascriptInterface public String body() { return Body.state(Tela.this); }
+            @JavascriptInterface public void bodySet(final boolean on) {
                 runOnUiThread(new Runnable() { public void run() {
-                    if (android.os.Build.VERSION.SDK_INT >= 29 && !ask("android.permission.ACTIVITY_RECOGNITION", 11)) return;
-                    readSteps();
+                    if (!on) { Body.set(Tela.this, false); return; }
+                    getSharedPreferences("app", 0).edit().putBoolean("corpoOn", true).apply();
+                    java.util.List<String> need = new ArrayList<String>();
+                    if (!Body.allowed(Tela.this)) need.add("android.permission.ACTIVITY_RECOGNITION");
+                    if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) need.add("android.permission.POST_NOTIFICATIONS");
+                    if (need.isEmpty()) bodyReady(); else requestPermissions(need.toArray(new String[0]), 11);
                 }});
             }
+            @JavascriptInterface public void bodyFree() {
+                runOnUiThread(new Runnable() { public void run() {
+                    try { startActivity(new Intent("android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", Uri.parse("package:" + getPackageName()))); }
+                    catch (Exception e) { Toast.makeText(Tela.this, "Libere em Configurações → Bateria → Zeca.", Toast.LENGTH_LONG).show(); }
+                }});
+            }
+            @JavascriptInterface public void tilt(final boolean on) { runOnUiThread(new Runnable() { public void run() { moves.tilt(on && front); }}); }
+            @JavascriptInterface public void reps(final boolean on, final int goal) { runOnUiThread(new Runnable() { public void run() { moves.reps(on, goal); }}); }
+            @JavascriptInterface public String sets() {
+                android.content.SharedPreferences p = getSharedPreferences("app", 0);
+                String s = "{\"n\":" + p.getInt("series", 0) + ",\"at\":" + p.getLong("seriesAt", 0) + "}";
+                p.edit().remove("series").apply();
+                return s;
+            }
+            @JavascriptInterface public void wakeLight(final boolean on) { runOnUiThread(new Runnable() { public void run() { Wake.light(Tela.this, on); }}); }
+            @JavascriptInterface public String icon() { return getSharedPreferences("app", 0).getString("icone", "Main"); }
+            @JavascriptInterface public void iconSet(String name) { if (java.util.Arrays.asList(ICONS).contains(name)) getSharedPreferences("app", 0).edit().putString("icone", name).apply(); }
+            @JavascriptInterface public String where() { return lastPlace(); }
+            @JavascriptInterface public void whereAsk() { runOnUiThread(new Runnable() { public void run() { if (ask("android.permission.ACCESS_COARSE_LOCATION", 16)) js("self.onWhere&&onWhere()"); }}); }
+            @JavascriptInterface public void saveFile(final String name, final String text) { new Thread(new Runnable() { public void run() { keep(name, text); }}).start(); }
             @JavascriptInterface public void booted() {
                 booted = true;
+                runOnUiThread(new Runnable() { public void run() { opened(); }});
                 runOnUiThread(new Runnable() { public void run() { if (heard != null) { String t = heard; heard = null; speech(t); } }});
             }
-            @JavascriptInterface public void panel(final String json) { runOnUiThread(new Runnable() { public void run() { Widget.panel(Main.this, json); }}); }
+            @JavascriptInterface public void panel(final String json) { runOnUiThread(new Runnable() { public void run() { Widget.panel(Tela.this, json); }}); }
             @JavascriptInterface public String start() { String s = startAt; startAt = ""; return s; }
             @JavascriptInterface public String lockState() { return !keyguard().isDeviceSecure() ? "sem" : lockOn() ? "on" : "off"; }
             @JavascriptInterface public void lockSet(boolean on) {
@@ -177,7 +210,9 @@ public class Main extends Activity {
             }
             @JavascriptInterface public void bars(final String color) {
                 runOnUiThread(new Runnable() { public void run() {
-                    try { int k = android.graphics.Color.parseColor(color); getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k); web.setBackgroundColor(k); }
+                    try { int k = android.graphics.Color.parseColor(color); getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k); web.setBackgroundColor(k);
+                        boolean light = android.graphics.Color.luminance(k) > .5f;
+                        if (android.os.Build.VERSION.SDK_INT >= 26) getWindow().getDecorView().setSystemUiVisibility(light ? 0x2010 : 0); }
                     catch (IllegalArgumentException e) { /* cor inválida */ }
                 }});
             }
@@ -189,61 +224,61 @@ public class Main extends Activity {
                 }});
             }
             @JavascriptInterface public void hush() { Voice.hush(); }
-            @JavascriptInterface public void look(String name, String png) { Look.put(Main.this, name, png); }
+            @JavascriptInterface public void look(String name, String png) { Look.put(Tela.this, name, png); }
             @JavascriptInterface public boolean lookDone() {
-                if (!Look.done(Main.this)) return false;
-                runOnUiThread(new Runnable() { public void run() { Widget.refresh(Main.this); }});
+                if (!Look.done(Tela.this)) return false;
+                runOnUiThread(new Runnable() { public void run() { Widget.refresh(Tela.this); }});
                 return true;
             }
             @JavascriptInterface public String stickers(String name, String tray, String json) {
-                try { Stickers.save(Main.this, name, tray, json); }
+                try { Stickers.save(Tela.this, name, tray, json); }
                 catch (Exception e) { return "Não consegui salvar as figurinhas."; }
                 runOnUiThread(new Runnable() { public void run() { addStickers(); }});
                 return "";
             }
-            @JavascriptInterface public String wake() { return Wake.state(Main.this); }
+            @JavascriptInterface public String wake() { return Wake.state(Tela.this); }
             @JavascriptInterface public void wakeSet(final boolean on, final int h, final int m, final int days, final String says) {
-                runOnUiThread(new Runnable() { public void run() { Wake.set(Main.this, on, h, m, days, says); if (on) askAlarmPermissions(); }});
+                runOnUiThread(new Runnable() { public void run() { Wake.set(Tela.this, on, h, m, days, says); if (on) askAlarmPermissions(); }});
             }
             @JavascriptInterface public void wakeTest() {
-                runOnUiThread(new Runnable() { public void run() { askAlarmPermissions(); Wake.test(Main.this); }});
+                runOnUiThread(new Runnable() { public void run() { askAlarmPermissions(); Wake.test(Tela.this); }});
             }
-            @JavascriptInterface public String pending() { return Alarms.pending(Main.this); }
-            @JavascriptInterface public void slots(final String json) { runOnUiThread(new Runnable() { public void run() { Alarms.slots(Main.this, json); }}); }
-            @JavascriptInterface public void slotsDone(String day, String ids) { Alarms.done(Main.this, day, ids); }
+            @JavascriptInterface public String pending() { return Alarms.pending(Tela.this); }
+            @JavascriptInterface public void slots(final String json) { runOnUiThread(new Runnable() { public void run() { Alarms.slots(Tela.this, json); }}); }
+            @JavascriptInterface public void slotsDone(String day, String ids) { Alarms.done(Tela.this, day, ids); }
             @JavascriptInterface public void notifyAsk() {
                 runOnUiThread(new Runnable() { public void run() { if (android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10); }});
             }
             @JavascriptInterface public void workout(final String json) {
                 runOnUiThread(new Runnable() { public void run() {
                     if (!json.isEmpty() && android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10);
-                    Zeca.workout(Main.this, json);
+                    Zeca.workout(Tela.this, json);
                 }});
             }
             @JavascriptInterface public void ghost(String json) { RunService.ghost(json); }
             @JavascriptInterface public void shareImage(final String png) { new Thread(new Runnable() { public void run() { share(png); }}).start(); }
             @JavascriptInterface public boolean canRollback() { return previous().exists(); }
             @JavascriptInterface public void rollback() { runOnUiThread(new Runnable() { public void run() { rollbackNow(); }}); }
-            @JavascriptInterface public boolean secretSet(String v) { return Safe.put(Main.this, v); }
-            @JavascriptInterface public String secretGet() { return Safe.get(Main.this); }
-            @JavascriptInterface public String backupState() { return Main.this.backupState(""); }
+            @JavascriptInterface public boolean secretSet(String v) { return Safe.put(Tela.this, v); }
+            @JavascriptInterface public String secretGet() { return Safe.get(Tela.this); }
+            @JavascriptInterface public String backupState() { return Tela.this.backupState(""); }
             @JavascriptInterface public void backupWrite(String json) { writeBackup(json); }
             @JavascriptInterface public void backupChoose() {
                 runOnUiThread(new Runnable() { public void run() {
-                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, "cyberchomp-backup.json");
-                    try { startActivityForResult(i, 4); } catch (Exception e) { Toast.makeText(Main.this, "Não há app de arquivos.", Toast.LENGTH_LONG).show(); }
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, "zeca-backup.json");
+                    try { startActivityForResult(i, 4); } catch (Exception e) { Toast.makeText(Tela.this, "Não há app de arquivos.", Toast.LENGTH_LONG).show(); }
                 }});
             }
             @JavascriptInterface public void mascot(final String mood, final int days) {
-                runOnUiThread(new Runnable() { public void run() { Widget.mascot(Main.this, mood, days); }});
+                runOnUiThread(new Runnable() { public void run() { Widget.mascot(Tela.this, mood, days); }});
             }
-            @JavascriptInterface public String creatine() { return Creatina.state(Main.this); }
+            @JavascriptInterface public String creatine() { return Creatina.state(Tela.this); }
             @JavascriptInterface public void creatineSet(final boolean on, final int h, final int m) {
-                runOnUiThread(new Runnable() { public void run() { Creatina.set(Main.this, on, h, m); if (on) askAlarmPermissions(); }});
+                runOnUiThread(new Runnable() { public void run() { Creatina.set(Tela.this, on, h, m); if (on) askAlarmPermissions(); }});
             }
-            @JavascriptInterface public void creatineTook(boolean yes) { Creatina.took(Main.this, yes); }
+            @JavascriptInterface public void creatineTook(boolean yes) { Creatina.took(Tela.this, yes); }
             @JavascriptInterface public void creatineTest() {
-                runOnUiThread(new Runnable() { public void run() { askAlarmPermissions(); Creatina.test(Main.this); }});
+                runOnUiThread(new Runnable() { public void run() { askAlarmPermissions(); Creatina.test(Tela.this); }});
             }
             @JavascriptInterface public String runState() { return RunService.state(); }
             @JavascriptInterface public void runStart() {
@@ -252,45 +287,143 @@ public class Main extends Activity {
                 }});
             }
             @JavascriptInterface public void runPlan(String json) { RunService.plan(json); }
-            @JavascriptInterface public boolean runVoiceOn() { return RunService.voiceOn(Main.this); }
+            @JavascriptInterface public boolean runVoiceOn() { return RunService.voiceOn(Tela.this); }
             @JavascriptInterface public void runVoice(boolean on) { getSharedPreferences("app", 0).edit().putBoolean("runVoice", on).commit(); }
             @JavascriptInterface public void rest(final int seconds) {
                 runOnUiThread(new Runnable() { public void run() {
                     if (seconds > 0 && android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10);
-                    Rest.start(Main.this, seconds);
+                    Rest.start(Tela.this, seconds);
                 }});
             }
-            @JavascriptInterface public void say(String text) { Voice.say(Main.this, text); }
-            @JavascriptInterface public void listen(final String prompt) { runOnUiThread(new Runnable() { public void run() { Main.this.listen(prompt); }}); }
+            @JavascriptInterface public void say(String text) { Voice.say(Tela.this, text); }
+            @JavascriptInterface public void listen(final String prompt) { runOnUiThread(new Runnable() { public void run() { Tela.this.listen(prompt); }}); }
             @JavascriptInterface public String healthState() {
-                return android.os.Build.VERSION.SDK_INT < 34 ? "velho" : Health.any(Main.this) ? "ligado" : "desligado";
+                return android.os.Build.VERSION.SDK_INT < 34 ? "velho" : Health.any(Tela.this) ? "ligado" : "desligado";
             }
             @JavascriptInterface public void healthSync(final boolean asked) {
                 if (android.os.Build.VERSION.SDK_INT < 34) return;
                 runOnUiThread(new Runnable() { public void run() {
-                    if (Health.any(Main.this)) readHealth(asked);
+                    if (Health.any(Tela.this)) readHealth(asked);
                     else if (asked) requestPermissions(Health.PERMISSIONS, 14);
                 }});
             }
             @JavascriptInterface public void runPause(boolean p) { RunService.pause(p); }
-            @JavascriptInterface public void runStop() { stopService(new Intent(Main.this, RunService.class)); }
+            @JavascriptInterface public void runStop() { stopService(new Intent(Tela.this, RunService.class)); }
             @JavascriptInterface public void keepOn(final boolean on) {
                 runOnUiThread(new Runnable() { public void run() {
                     if (on) getWindow().addFlags(128); else getWindow().clearFlags(128);
                 }});
             }
             @JavascriptInterface public void speak() {
-                runOnUiThread(new Runnable() { public void run() { Main.this.listen("O que você comeu?"); }});
+                runOnUiThread(new Runnable() { public void run() { Tela.this.listen("O que você comeu?"); }});
             }
         }, "Android");
-        setContentView(web);
+        now = this;
+        android.widget.FrameLayout all = new android.widget.FrameLayout(this);
+        all.addView(web);
+        if (state == null) all.addView(cover = hello());
+        setContentView(all);
         Creatina.resume(this);
+        Body.resume(this);
         Wake.resume(this);
         locked = lockOn() && keyguard().isDeviceSecure();
         if (locked) web.setVisibility(android.view.View.INVISIBLE);
         hideRecents();
         if (state == null) receive(getIntent());
         open();
+    }
+
+    // ---------- abertura: o Zeca acena enquanto a página carrega ----------
+    private android.view.View cover;
+    private android.view.View hello() {
+        final float d = getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setGravity(android.view.Gravity.CENTER);
+        box.setBackgroundColor(0xFFFFD23F);
+        final android.widget.ImageView pet = new android.widget.ImageView(this);
+        final Bitmap[] f = new Bitmap[8];
+        boolean mine = true;
+        for (int i = 0; i < 8; i++) mine &= (f[i] = Look.get(this, "ola_" + i)) != null;
+        if (!mine) for (int i = 0; i < 8; i++) f[i] = BitmapFactory.decodeResource(getResources(), new int[]{R.drawable.ola_0, R.drawable.ola_1, R.drawable.ola_2, R.drawable.ola_3, R.drawable.ola_4, R.drawable.ola_5, R.drawable.ola_6, R.drawable.ola_7}[i]);
+        pet.setImageBitmap(f[0]);
+        box.addView(pet, (int) (220 * d), (int) (220 * d));
+        android.widget.TextView t = new android.widget.TextView(this);
+        t.setText("Zeca");
+        t.setTextSize(44);
+        t.setTypeface(android.graphics.Typeface.create("sans-serif-black", 0));
+        t.setTextColor(0xFF2D2200);
+        t.setGravity(android.view.Gravity.CENTER);
+        box.addView(t, -1, -2);
+        pet.setScaleX(.6f); pet.setScaleY(.6f);
+        pet.animate().scaleX(1).scaleY(1).setDuration(420).setInterpolator(new android.view.animation.OvershootInterpolator(2)).start();
+        final long from = android.os.SystemClock.uptimeMillis();
+        pet.postDelayed(new Runnable() { public void run() {
+            if (cover == null) return;
+            pet.setImageBitmap(f[(int) ((android.os.SystemClock.uptimeMillis() - from) / 110) % 8]);
+            pet.postDelayed(this, 40);
+        }}, 300);
+        box.postDelayed(new Runnable() { public void run() { opened(); }}, 9000); // nunca segura a tela
+        return box;
+    }
+    private void opened() {
+        final android.view.View v = cover;
+        if (v == null) return;
+        cover = null;
+        v.animate().alpha(0).setDuration(260).withEndAction(new Runnable() { public void run() { ((android.view.ViewGroup) v.getParent()).removeView(v); }}).start();
+    }
+
+    // ---------- avisos e botões de fora falando com a página aberta ----------
+    private static Tela now;
+    static boolean showing() { return now != null && now.front; }
+    static boolean js(final String code) {
+        final Tela t = now;
+        if (t == null || !t.booted) return false;
+        t.runOnUiThread(new Runnable() { public void run() { t.web.evaluateJavascript(code, null); }});
+        return true;
+    }
+    private Moves moves;
+    private void bodyReady() { Body.set(this, true); js("self.onBody&&onBody()"); }
+
+    protected void onDestroy() { moves.end(); if (now == this) now = null; super.onDestroy(); }
+
+    // ---------- ícone conforme o humor: troca só depois que o app sai da tela ----------
+    private static final String[] ICONS = {"Main", "IconeFome", "IconeDorme"};
+    private void swapIcon() {
+        String want = getSharedPreferences("app", 0).getString("icone", "Main");
+        PackageManager pm = getPackageManager();
+        android.content.ComponentName w = new android.content.ComponentName(this, "app.dieta." + want);
+        int s = pm.getComponentEnabledSetting(w);
+        if (s == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || s == 0 && want.equals("Main")) return;
+        pm.setComponentEnabledSetting(w, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+        for (String n : ICONS) if (!n.equals(want)) pm.setComponentEnabledSetting(new android.content.ComponentName(this, "app.dieta." + n), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+    }
+
+    /** lugar aproximado (cerca de 10 km), só para o tempo que está fazendo */
+    private String lastPlace() {
+        if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != PackageManager.PERMISSION_GRANTED) return "";
+        android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+        android.location.Location best = null;
+        try { for (String p : lm.getProviders(true)) { android.location.Location l = lm.getLastKnownLocation(p); if (l != null && (best == null || l.getTime() > best.getTime())) best = l; } }
+        catch (SecurityException e) { return ""; }
+        return best == null ? "" : String.format(java.util.Locale.US, "%.1f,%.1f", best.getLatitude(), best.getLongitude());
+    }
+
+    /** backup em um toque: grava em Downloads/Zeca e oferece mandar para o Drive ou outro lugar */
+    private void keep(String name, String text) {
+        String error = null;
+        if (!name.matches("[a-z0-9-]{3,60}\\.json")) return;
+        if (android.os.Build.VERSION.SDK_INT < 29) error = "Precisa do Android 10 ou mais novo.";
+        else try {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put("_display_name", name); v.put("mime_type", "application/json"); v.put("relative_path", "Download/Zeca");
+            Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            OutputStream out = getContentResolver().openOutputStream(uri);
+            out.write(text.getBytes("UTF-8"));
+            out.close();
+            startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Já salvei em Downloads. Guardar também em:"));
+        } catch (Exception e) { error = "Não consegui salvar o backup."; }
+        js("self.onSaved&&onSaved(" + (error == null ? "''" : JSONObject.quote(error)) + ")");
     }
 
     private final Parrot parrot = new Parrot();
@@ -302,7 +435,7 @@ public class Main extends Activity {
     private void parrotSays(final String state, final String env) {
         runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript("self.onParrot&&onParrot('" + state + "'," + env + ")", null); }});
     }
-    protected void onPause() { super.onPause(); front = false; parrot.stop(); }
+    protected void onPause() { super.onPause(); front = false; parrot.stop(); moves.pause(); }
 
     // o botão voltar fecha primeiro o que estiver aberto dentro do app
     public void onBackPressed() {
@@ -316,7 +449,7 @@ public class Main extends Activity {
     private boolean lockOn() { return getSharedPreferences("app", 0).getBoolean("lock", false); }
     private void hideRecents() { if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!lockOn()); }
 
-    protected void onStop() { super.onStop(); if (!locked) leftAt = android.os.SystemClock.elapsedRealtime(); }
+    protected void onStop() { super.onStop(); if (!isChangingConfigurations()) swapIcon(); if (!locked) leftAt = android.os.SystemClock.elapsedRealtime(); }
 
     protected void onStart() {
         super.onStart();
@@ -331,7 +464,7 @@ public class Main extends Activity {
         front = true;
         if (lockCancelled) { lockCancelled = false; return; }
         if (!locked || askingLock) return;
-        Intent i = keyguard().createConfirmDeviceCredentialIntent("Cyberchomp", "Confirme que é você");
+        Intent i = keyguard().createConfirmDeviceCredentialIntent("Zeca", "Confirme que é você");
         if (i == null) { unlock(); return; } // o bloqueio do celular foi removido
         askingLock = true;
         startActivityForResult(i, 6);
@@ -361,13 +494,32 @@ public class Main extends Activity {
             }
             return;
         }
+        if (i != null && Intent.ACTION_SEND_MULTIPLE.equals(i.getAction())) {
+            ArrayList<Uri> all = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            StringBuilder b = new StringBuilder();
+            if (all != null) for (int n = 0; n < Math.min(6, all.size()); n++) { String j = jpeg(all.get(n)); if (j != null) b.append(j).append('\n'); }
+            if (b.length() > 0) share_(b.toString());
+            return;
+        }
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
         photo((Uri) i.getParcelableExtra(Intent.EXTRA_STREAM));
     }
 
-    private void photo(Uri uri) {
+    /** uma ou várias imagens escolhidas na galeria */
+    private static Uri[] chosen(int res, Intent data) {
+        ClipData c = data == null ? null : data.getClipData();
+        if (res != RESULT_OK || c == null || c.getItemCount() < 2) return WebChromeClient.FileChooserParams.parseResult(res, data);
+        Uri[] all = new Uri[c.getItemCount()];
+        for (int n = 0; n < all.length; n++) all[n] = c.getItemAt(n).getUri();
+        return all;
+    }
+
+    private void photo(Uri uri) { String j = jpeg(uri); if (j != null) share_(j); }
+    private void share_(String s) { shared = s; if (web.getUrl() != null) web.evaluateJavascript("self.checkShared&&checkShared()", null); }
+
+    private String jpeg(Uri uri) {
         // só conteúdo de outros apps, nunca um caminho de arquivo (poderia apontar para dados do próprio app)
-        if (uri == null || !"content".equals(uri.getScheme())) return;
+        if (uri == null || !"content".equals(uri.getScheme())) return null;
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
@@ -382,9 +534,8 @@ public class Main extends Activity {
             in.close();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             b.compress(Bitmap.CompressFormat.JPEG, 85, out);
-            shared = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-            if (web.getUrl() != null) web.evaluateJavascript("self.checkShared&&checkShared()", null);
-        } catch (Exception e) { Toast.makeText(this, "Não consegui abrir a imagem", Toast.LENGTH_LONG).show(); }
+            return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) { Toast.makeText(this, "Não consegui abrir a imagem", Toast.LENGTH_LONG).show(); return null; }
     }
 
     private void speech(String text) {
@@ -392,15 +543,15 @@ public class Main extends Activity {
         web.evaluateJavascript("onSpeech(" + JSONObject.quote(text) + ")", null);
     }
 
-    /** salva a imagem em Imagens/Cyberchomp e abre o compartilhar */
+    /** salva a imagem em Imagens/Zeca e abre o compartilhar */
     private void share(String png) {
         String error = null;
         if (android.os.Build.VERSION.SDK_INT < 29) error = "Compartilhar precisa do Android 10 ou mais novo.";
         else try {
             android.content.ContentValues v = new android.content.ContentValues();
-            v.put("_display_name", "cyberchomp-" + System.currentTimeMillis() + ".png");
+            v.put("_display_name", "zeca-" + System.currentTimeMillis() + ".png");
             v.put("mime_type", "image/png");
-            v.put("relative_path", "Pictures/Cyberchomp");
+            v.put("relative_path", "Pictures/Zeca");
             Uri uri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
             OutputStream out = getContentResolver().openOutputStream(uri);
             out.write(Base64.decode(png, Base64.DEFAULT));
@@ -408,7 +559,7 @@ public class Main extends Activity {
             startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Compartilhar"));
         } catch (Exception e) { error = "Não consegui salvar a imagem."; }
         final String msg = error;
-        if (msg != null) runOnUiThread(new Runnable() { public void run() { Toast.makeText(Main.this, msg, Toast.LENGTH_LONG).show(); }});
+        if (msg != null) runOnUiThread(new Runnable() { public void run() { Toast.makeText(Tela.this, msg, Toast.LENGTH_LONG).show(); }});
     }
 
     private void listen(String prompt) {
@@ -443,7 +594,7 @@ public class Main extends Activity {
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         if (code == 14) {
             if (Health.any(this)) readHealth(true);
-            else Toast.makeText(this, "Sem permissão. Libere em Configurações → Health Connect → Permissões de apps → Cyberchomp.", Toast.LENGTH_LONG).show();
+            else Toast.makeText(this, "Sem permissão. Libere em Configurações → Health Connect → Permissões de apps → Zeca.", Toast.LENGTH_LONG).show();
             return;
         }
         if (code == 15) {
@@ -451,8 +602,13 @@ public class Main extends Activity {
             else parrotSays("negado", "null");
             return;
         }
+        if (code == 11) {
+            if (Body.allowed(this)) bodyReady();
+            else { Body.set(this, false); js("self.onBody&&onBody()"); Toast.makeText(this, "Sem a permissão de atividade física não consigo contar passos.", Toast.LENGTH_LONG).show(); }
+            return;
+        }
+        if (code == 16) { js("self.onWhere&&onWhere()"); return; }
         if (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED) return;
-        if (code == 11) readSteps();
         if (code == 13) startRun();
     }
 
@@ -477,28 +633,6 @@ public class Main extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10);
     }
 
-    // o sensor conta desde que o celular ligou: guarda a primeira leitura do dia como zero
-    private void readSteps() {
-        final SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
-        Sensor s = sm.getDefaultSensor(19);
-        if (s == null) return;
-        sm.registerListener(new SensorEventListener() {
-            public void onSensorChanged(SensorEvent e) {
-                sm.unregisterListener(this);
-                int total = (int) e.values[0];
-                android.content.SharedPreferences p = getSharedPreferences("app", 0);
-                boolean sameDay = Widget.today().equals(p.getString("sd", ""));
-                int base = p.getInt("sb", total), before = sameDay ? p.getInt("sn", 0) : 0;
-                if (!sameDay) base = total;
-                else if (total < base) base = total - before; // celular reiniciou
-                int today = total - base;
-                p.edit().putString("sd", Widget.today()).putInt("sb", base).putInt("sn", today).apply();
-                web.evaluateJavascript("self.onSteps&&onSteps(" + today + ")", null);
-            }
-            public void onAccuracyChanged(Sensor x, int a) {}
-        }, s, SensorManager.SENSOR_DELAY_NORMAL);
-    }
-
     protected void onActivityResult(int req, int res, Intent data) {
         if (req == 6) {
             askingLock = false;
@@ -519,7 +653,7 @@ public class Main extends Activity {
             web.evaluateJavascript("self.onBackupChosen&&onBackupChosen()", null);
             return;
         }
-        if (req == 3) { if (picker != null) picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); picker = null; return; }
+        if (req == 3) { if (picker != null) picker.onReceiveValue(chosen(res, data)); picker = null; return; }
         if (req != 1 || res != RESULT_OK || data == null) return;
         ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if (r != null && !r.isEmpty()) speech(r.get(0));

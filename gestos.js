@@ -1,11 +1,11 @@
 /* ---------- tocar no Zeca: cada parte do corpo responde de um jeito ---------- */
-const sfx=(n,o)=>{if(pref("som")==="0")return;try{return SFX.fx(n,o)}catch{}};
+const sfx=(n,o)=>{if(pref("som")==="0")return;try{return VOZ.tem(n)?VOZ.som(n,o):SFX.fx(n,o)}catch{}};
 /* sons do app: efeitos do plinkfx no lugar dos bipes antigos */
-sound=kind=>({toque:()=>sfx("pop",{volume:.5}),comer:()=>sfx("mastiga"),agua:()=>sfx("potionDrink",{volume:.7}),forca:()=>sfx("land",{volume:.7}),festa:()=>sfx("levelUp",{volume:.7}),ops:()=>sfx("popDown")})[kind]?.();
+sound=kind=>({toque:()=>sfx("toque",{volume:.8}),comer:()=>sfx("mastiga"),agua:()=>sfx("potionDrink",{volume:.7}),forca:()=>sfx("land",{volume:.7}),festa:()=>{sfx("levelUp",{volume:.45});sfx("chama")},ops:()=>sfx("triste")})[kind]?.();
 /* voz do Zeca: pela animação ou, se não houver, pelo grupo */
-const VOICE_ID={atchim:"atchim",espirro:"atchim",arroto:"arroto",bocejo:"bocejo",aiolho:"ai",bravinho:"bravo",virar:"bravo",dedo:"bravo",ouvido:"ai",rabopuxado:"ai",susto:"ai",beijinho:"beijo",fazbico:"beijo",careta:"arroto",ronco:"ronco",chorinho:"triste",pega:"oba",batucar:"tamborim",tocaaqui:"slap",soquinho:"slap",soco:"slap",cabecada:"bounce",chute:"ballKick",pousar:"land",narizinho:"squish",morderdedo:"mastiga",farejar:"clickSoft"};
-const VOICE_GROUP={toque:"macaco",barriga:"riso",pe:"riso",carinho:"ronrom",orelha:"riso",olho:"ai",boca:"macaco",nariz:"macaco",rabo:"ai",mao:"oba",comer:"mastiga",festa:"oba",premio:"oba",treino:"bravo",corrida:"macaco",ops:"triste",truque:"oba",sono:"ronco"};
-self.zecaSound=(z,p)=>{const n=VOICE_ID[z.id]||VOICE_GROUP[z.group];if(!n||document.hidden)return;const own=SFX.voices.includes(n)&&!/mastiga|tambor/.test(n);sfx(n,{rate:own?.72+(voiceRate()-.65)*.45+(p.size<2?(2-p.size)*.12:0):1,volume:.75})};
+const VOICE_ID={atchim:"atchim",espirro:"atchim",arroto:"arroto",bocejo:"bocejo",aiolho:"ai",bravinho:"bravo",virar:"bravo",dedo:"bravo",ouvido:"ai",rabopuxado:"ai",susto:"espanto",beijinho:"beijo",fazbico:"beijo",careta:"arroto",ronco:"ronco",chorinho:"triste",pega:"oba",batucar:"tamborim",tocaaqui:"slap",soquinho:"slap",soco:"slap",cabecada:"bounce",chute:"ballKick",pousar:"land",narizinho:"squish",morderdedo:"mastiga",farejar:"clickSoft"};
+const VOICE_GROUP={toque:"macaco",barriga:"riso",pe:"riso",carinho:"ronrom",orelha:"riso",olho:"ai",boca:"macaco",nariz:"macaco",rabo:"ai",mao:"oba",comer:"mastiga",festa:"oba",premio:"oba",treino:"esforco",corrida:"macaco",fome:"fome",sede:"fome",ops:"triste",truque:"oba",sono:"ronco"};
+self.zecaSound=(z,p)=>{const n=VOICE_ID[z.id]||VOICE_GROUP[z.group];if(!n||document.hidden)return;sfx(n,{rate:VOZ.tem(n)?1+(p.size<2?(2-p.size)*.1:0):1,volume:.75})};
 
 /* onde o dedo encostou, em coordenadas do desenho */
 function spotOf(st,e){const p=st.querySelector(".pet"),r=p.getBoundingClientRect(),raw=[(e.clientX-r.left)/r.width*1024,(e.clientY-r.top)/r.height*1024],g=p.puppet?.rig?p.puppet.G||1:1;return{raw,at:[480+(raw[0]-480)/g,960+(raw[1]-960)/g]}}
@@ -32,6 +32,7 @@ function touchPet(st,o={}){
     if(o.full)clearTimeout(g.hug),g.hug=setTimeout(()=>{if(g&&!g.mode){g.mode="abraco";p.play("abraco");vib([20,40,20]);for(let n=0;n<4;n++)p.emit("❤️",250+n*110,320,80)}},650);
   };
   const move=e=>{
+    if(g&&st.dataset.leva){clearTimeout(g.hug);g=null;return}
     if(!g||e.pointerId!==g.id)return;const p=P(),{raw,at}=spotOf(st,e),step=Math.hypot(raw[0]-g.raw[0],raw[1]-g.raw[1]);g.len+=step;const vx=raw[0]-g.raw[0];g.raw=raw;g.at=at;p.aim(at);
     const dx=raw[0]-g.raw0[0],dy=raw[1]-g.raw0[1];
     if(!g.mode&&Math.hypot(dx,dy)>46){clearTimeout(g.hug);
@@ -46,6 +47,7 @@ function touchPet(st,o={}){
     else if(g.mode==="colo"){p.held=1;p.sp.x.to=Math.max(-420,Math.min(420,dx));p.sp.y.to=Math.max(-620,Math.min(0,dy));p.sp.r.to=Math.max(-24,Math.min(24,vx*1.6));p.hold_={e:"grande",m:Math.abs(vx)>16?"ri":"o",a:HAND.alto3,b:HAND.esq3}}
   };
   const up=e=>{
+    if(st.dataset.leva)g=null;
     if(!g||e.pointerId!==g.id)return;const p=P(),q=g;g=null;clearTimeout(q.hug);if(!p)return;p.hold_=null;p.aim(null);p.sp.t.to=p.sp.o1.to=p.sp.o2.to=0;if(p.pull1||p.pull2){p.kick("o1",-260);p.kick("o2",260);p.pull1=p.pull2=0;sfx("spring",{volume:.5})}
     if(q.mode==="colo"){p.held=0;p.sp.x.to=0;p.onLand=s=>{if(s>700){p.play("pousar",{quiet:1});sfx("land",{volume:.7});vib(35)}else sfx("bounce",{volume:.35})};if(q.raw0[1]-q.raw[1]>150)say("colo");o.care?.("colo");return}
     if(e.type==="pointercancel"&&!q.mode)return;

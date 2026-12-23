@@ -1,4 +1,4 @@
-// Testes das novidades do Cyberchomp: node tests/novo.js (depois de python3 -I build.py)
+// Testes das novidades do Zeca: node tests/novo.js (depois de python3 -I build.py)
 const {chromium} = require('playwright'), path = require('path');
 let fails = 0;
 const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); if (!cond) fails++; };

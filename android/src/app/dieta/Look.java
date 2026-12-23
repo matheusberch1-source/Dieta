@@ -44,6 +44,9 @@ class Look {
         return b;
     }
 
+    /** a cara dele para cada situação; sem ela, o humor de hoje */
+    static Bitmap face(Context c, String name) { Bitmap b = get(c, name); return b != null ? b : mood(c); }
+
     /** ícone grande das notificações, conforme o humor de hoje */
     static Bitmap mood(Context c) {
         int id = Widget.icon(c);

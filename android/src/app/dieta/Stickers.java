@@ -54,7 +54,7 @@ public class Stickers extends ContentProvider {
         if (kind.equals("metadata")) {
             c = new MatrixCursor(new String[]{"sticker_pack_identifier", "sticker_pack_name", "sticker_pack_publisher", "sticker_pack_icon", "android_play_store_link", "ios_app_download_link",
                 "sticker_pack_publisher_email", "sticker_pack_publisher_website", "sticker_pack_privacy_policy_website", "sticker_pack_license_agreement_website", "image_data_version", "whatsapp_will_not_cache_stickers", "animated_sticker_pack"});
-            if (mine && version > 0) c.addRow(new Object[]{PACK, prefs(getContext()).getString("figN", "Zeca"), "Cyberchomp", "capa" + version + ".png", "", "", "", "", "", "", String.valueOf(version), 0, 0});
+            if (mine && version > 0) c.addRow(new Object[]{PACK, prefs(getContext()).getString("figN", "Zeca"), "Zeca", "capa" + version + ".png", "", "", "", "", "", "", String.valueOf(version), 0, 0});
         } else if (kind.equals("stickers") && path.size() == 2) {
             c = new MatrixCursor(new String[]{"sticker_file_name", "sticker_emoji", "sticker_accessibility_text"});
             JSONArray l = list();

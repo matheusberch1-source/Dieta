@@ -1,0 +1,91 @@
+package app.dieta;
+import java.util.*;
+
+/** Simula dias, noites, séries e ladeiras, e confere Steps, Night, Reps e Climb. */
+public class BodyTest {
+    static int bad;
+    static void ok(boolean c, String s) { System.out.println((c ? "ok    " : "FALHA ") + s); if (!c) bad++; }
+    static final TimeZone Z = TimeZone.getTimeZone("America/Sao_Paulo");
+    static long at(int day, int h, int m) { Calendar c = Calendar.getInstance(Z); c.clear(); c.set(2026, 0, day, h, m); return c.getTimeInMillis(); }
+    static long[] u(long a, int min) { return new long[]{a, a + min * 60000L}; }
+
+    static double reps(int n, double period, double amp, double noise, boolean arm, long seed) {
+        Random r = new Random(seed); Reps c = new Reps(); long t = 0;
+        double pause = 2 + r.nextDouble() * 2, total = pause + n * period + 3;
+        for (double s = 0; s < total; s += .02, t += 20) {
+            double p = s < pause || s > pause + n * period ? 0 : (1 - Math.cos((s - pause) / period * 2 * Math.PI)) / 2, g = 9.81;
+            double x, y, z = r.nextGaussian() * noise;
+            if (arm) { double a = p * amp; x = g * Math.sin(a); y = g * Math.cos(a); }
+            else { x = 0; double w = 2 * Math.PI / period; y = g + (s < pause || s > pause + n * period ? 0 : amp * w * w / 2 * Math.cos((s - pause) * w)); }
+            c.add(t, x + r.nextGaussian() * noise, y + r.nextGaussian() * noise, z);
+        }
+        return c.count;
+    }
+
+    public static void main(String[] a) {
+        // passos
+        Steps s = new Steps(Z); long c = 5000, t = at(5, 8, 0), boot = at(1, 0, 0);
+        s.add(c, t, boot);
+        for (int i = 0; i < 20; i++) { t += 60000; c += 105; s.add(c, t, boot); }           // 20 min andando
+        for (int i = 0; i < 30; i++) { t += 60000; c += i % 7 == 0 ? 12 : 0; s.add(c, t, boot); } // parado
+        ok(s.today(t) == 2100 + 60, "passos do dia: " + s.today(t));
+        ok(s.walks.size() == 1 && Math.abs((s.walks.get(0)[1] - s.walks.get(0)[0]) / 60000 - 20) <= 1 && s.walks.get(0)[2] == 2100, "caminhada de 20 min achada sozinha");
+        for (int i = 0; i < 6; i++) { t += 60000; c += 110; s.add(c, t, boot); }
+        for (int i = 0; i < 6; i++) { t += 60000; s.add(c, t, boot); }
+        ok(s.walks.size() == 1, "6 minutos não viram caminhada");
+        int before = s.today(t); t = at(5, 15, 0); s.add(300, t, at(5, 14, 30));
+        ok(s.today(t) == before + 300, "celular reiniciado não perde nem dobra passos");
+        long tn = at(6, 9, 0); s.add(1300, tn, at(5, 14, 30));
+        ok(s.today(tn) > 50 && s.today(tn) < 500 && s.today(t) + s.today(tn) == before + 1300, "sem leitura à noite, reparte entre os dois dias");
+        ok(s.add(1300, tn - 5000, 0) == 0, "leitura atrasada é ignorada");
+
+        // sono
+        List<long[]> n = new ArrayList<long[]>();
+        n.add(u(at(5, 18, 0), 10)); n.add(u(at(5, 21, 0), 30)); n.add(u(at(5, 22, 40), 25)); n.add(u(at(6, 6, 45), 5)); n.add(u(at(6, 8, 0), 5));
+        Night g = Night.find(n, at(6, 13, 0), at(6, 8, 10));
+        ok(g != null && g.from == at(5, 23, 15) && g.to == at(6, 6, 45) && g.peeks == 0, "noite simples das 23h15 às 6h45");
+        n.add(3, u(at(6, 3, 0), 3));
+        g = Night.find(n, at(6, 13, 0), at(6, 8, 10));
+        ok(g != null && g.to == at(6, 6, 45) && g.peeks == 1 && g.sleep() == 447 * 60000L, "olhar a hora às 3h não quebra a noite");
+        n.set(3, u(at(6, 3, 0), 55));
+        g = Night.find(n, at(6, 13, 0), at(6, 8, 10));
+        ok(g != null && g.to - g.from < 5 * Night.HOUR, "uma hora no celular de madrugada separa a noite");
+        List<long[]> d = new ArrayList<long[]>(); for (int h = 13; h < 24; h++) d.add(u(at(5, h, 5), 20)); for (int h = 0; h < 13; h++) d.add(u(at(6, h, 5), 20));
+        ok(Night.find(d, at(6, 13, 0), at(6, 13, 0)) == null, "noite em claro não vira sono");
+        List<long[]> w = new ArrayList<long[]>(); w.add(u(at(5, 23, 0), 20)); w.add(u(at(6, 6, 0), 30)); w.add(u(at(6, 12, 50), 5));
+        g = Night.find(w, at(6, 13, 0), at(6, 13, 0)); ok(g != null && g.to == at(6, 6, 0) , "manhã sem mexer no celular não vira sono" + (g == null ? "" : " (" + g.sleep() / 60000 + " min)"));
+        ok(Night.find(n.subList(0, 3), at(6, 13, 0), at(6, 2, 0)) == null, "ainda dormindo: espera acordar");
+        List<long[]> late = new ArrayList<long[]>(); late.add(u(at(6, 1, 0), 90)); late.add(u(at(6, 11, 10), 10));
+        g = Night.find(late, at(6, 13, 0), at(6, 11, 30)); ok(g != null && g.from == at(6, 2, 40), "dormir às 2h30 também conta");
+
+        // repetições: rosca com o celular no braço e agachamento com ele no bolso
+        double err = 0; int k = 0;
+        for (int i = 0; i < 40; i++) { int want = 6 + i % 10; double got = i % 2 == 0 ? reps(want, 2.2 + i % 5 * .4, 1.6, .5, true, i) : reps(want, 2 + i % 4 * .3, .45, .4, false, i); err += Math.abs(got - want); k++; if (a.length > 0) System.out.println((i % 2 == 0 ? "braco " : "bolso ") + want + " -> " + got); }
+        ok(err / k <= .6, "repetições: erro médio de " + Math.round(err / k * 100) / 100.0 + " por série");
+        Random r = new Random(4); Reps still = new Reps(); for (int i = 0; i < 3000; i++) still.add(i * 20, r.nextGaussian() * .3, 9.8 + r.nextGaussian() * .3, r.nextGaussian() * .3);
+        ok(still.count == 0, "parado não conta repetição (" + still.count + ")");
+
+        // subidas
+        Climb b = new Climb(2); for (int i = 0; i < 1000; i++) b.add(600 + (i < 500 ? i * .08 : 40 - (i - 500) * .08) + r.nextGaussian() * .5, .15);
+        ok(Math.abs(b.up - 40) < 4 && Math.abs(b.down - 40) < 4, "ladeira de 40 m: subiu " + Math.round(b.up) + ", desceu " + Math.round(b.down));
+        Climb f = new Climb(6); for (int i = 0; i < 2000; i++) f.add(600 + r.nextGaussian() * 4, .06);
+        ok(f.up < 13, "no plano com GPS tremendo: subiu " + Math.round(f.up) + " m");
+
+        // acordar na hora leve: um movimento só não acorda, dois em poucos minutos sim
+        ok(stir(new int[]{}, 11) == 0, "dormindo parado o alarme não adianta");
+        ok(stir(new int[]{300}, 12) == 0, "virar uma vez na cama não acorda");
+        ok(stir(new int[]{300, 420}, 13) == 1, "dois movimentos em 2 min: sono leve");
+        ok(stir(new int[]{300, 1100}, 14) == 0, "movimentos longe um do outro não contam");
+        if (bad > 0) System.exit(1);
+    }
+
+    /** 20 min de celular no colchão, com viradas de 2 s nos segundos dados */
+    static int stir(int[] at, int seed) {
+        Random r = new Random(seed); Stir s = new Stir();
+        for (int i = 0; i < 20 * 60 * 5; i++) {
+            double push = 0; for (int t : at) if (i >= t * 5 && i < t * 5 + 10) push = 1.2;
+            if (s.add(i * 200L, r.nextGaussian() * .03 + push * Math.sin(i), r.nextGaussian() * .03, 9.8 + r.nextGaussian() * .03 + push * Math.cos(i * .7))) return 1;
+        }
+        return 0;
+    }
+}

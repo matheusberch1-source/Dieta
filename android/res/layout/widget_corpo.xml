@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wcAll" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:background="@drawable/painel">
+  <ImageView android:id="@+id/wcPet" android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/mk_feliz"/>
+  <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+      <TextView android:id="@+id/wcSteps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFD23F" android:textSize="24sp" android:textStyle="bold"/>
+      <TextView android:id="@+id/wcGoal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:paddingLeft="6dp" android:paddingBottom="3dp" android:maxLines="1" android:ellipsize="end" android:textColor="#e8f4ec" android:textSize="12sp"/>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/wcBar" style="@android:style/Widget.Material.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="8dp" android:progressTint="#7dd666" android:progressBackgroundTint="#FFFFFF"/>
+    <TextView android:id="@+id/wcSleep" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="4dp" android:maxLines="1" android:ellipsize="end" android:textColor="#e8f4ec" android:textSize="14sp"/>
+  </LinearLayout>
+</LinearLayout>

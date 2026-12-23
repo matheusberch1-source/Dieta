@@ -18,7 +18,7 @@ public class Wake extends BroadcastReceiver {
         SharedPreferences p = prefs(c);
         long next = p.getLong("wkNext", 0);
         String when = on(c) && next > System.currentTimeMillis() ? new SimpleDateFormat("EEEE, HH:mm", new Locale("pt", "BR")).format(new Date(next)) : "";
-        return "{\"on\":" + on(c) + ",\"h\":" + p.getInt("wkH", 6) + ",\"m\":" + p.getInt("wkM", 30) + ",\"w\":" + p.getInt("wkW", 62) + ",\"next\":\"" + when + "\"}";
+        return "{\"on\":" + on(c) + ",\"h\":" + p.getInt("wkH", 6) + ",\"m\":" + p.getInt("wkM", 30) + ",\"w\":" + p.getInt("wkW", 62) + ",\"leve\":" + p.getBoolean("wkLeve", false) + ",\"next\":\"" + when + "\"}";
     }
 
     private static PendingIntent alarm(Context c) {
@@ -28,10 +28,24 @@ public class Wake extends BroadcastReceiver {
     private static void at(Context c, long when) {
         prefs(c).edit().putLong("wkNext", when).apply();
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        PendingIntent open = PendingIntent.getActivity(c, 111, new Intent(c, Main.class), 0x04000000);
+        PendingIntent open = PendingIntent.getActivity(c, 111, new Intent(c, Tela.class), 0x04000000);
         try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, open), alarm(c)); }
         catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, alarm(c)); }
     }
+
+    /** hora leve: meia hora antes, começa a escutar se a pessoa já se mexe */
+    private static PendingIntent dawn(Context c) { return PendingIntent.getBroadcast(c, 115, new Intent(c, Wake.class).setAction("leve"), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT); }
+    static final long LIGHT = 30 * 60 * 1000L;
+    static void light(Context c, boolean yes) { prefs(c).edit().putBoolean("wkLeve", yes).apply(); if (on(c)) schedule(c); }
+    private static void before(Context c, long when) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        am.cancel(dawn(c));
+        if (!prefs(c).getBoolean("wkLeve", false)) return;
+        long at = Math.max(System.currentTimeMillis() + 1000, when - LIGHT);
+        try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, dawn(c)); } catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, dawn(c)); }
+    }
+    /** já está em sono leve: toca agora em vez de esperar o horário */
+    static void early(Context c) { if (on(c) && prefs(c).getInt("wkTry", 0) == 0 && prefs(c).getLong("wkNext", 0) > System.currentTimeMillis()) at(c, System.currentTimeMillis() + 500); }
 
     /** próximo dia marcado (bit 0 = domingo), sempre no futuro */
     static long next(long now, int h, int m, int days) {
@@ -54,13 +68,13 @@ public class Wake extends BroadcastReceiver {
         p.edit().putLong("wkNext", 0).putInt("wkTry", 0).apply();
         if (!on(c)) return;
         long n = next(System.currentTimeMillis(), p.getInt("wkH", 6), p.getInt("wkM", 30), p.getInt("wkW", 62));
-        if (n > 0) at(c, n);
+        if (n > 0) { at(c, n); before(c, n); }
     }
 
     /** depois de reiniciar o celular: repõe a soneca pendente ou o próximo dia */
     static void resume(Context c) {
         long n = prefs(c).getLong("wkNext", 0);
-        if (n > System.currentTimeMillis()) at(c, n); else if (on(c)) schedule(c);
+        if (n > System.currentTimeMillis()) { at(c, n); if (prefs(c).getInt("wkTry", 0) == 0) before(c, n); } else if (on(c)) schedule(c);
     }
 
     static void set(Context c, boolean on, int h, int m, int days, String says) {
@@ -75,6 +89,7 @@ public class Wake extends BroadcastReceiver {
 
     public void onReceive(Context c, Intent i) {
         if ("acordei".equals(i.getAction())) { up(c); return; }
+        if ("leve".equals(i.getAction())) { Body.resume(c); Body.listen(prefs(c).getLong("wkNext", 0)); return; }
         if ("soneca".equals(i.getAction())) { snooze(c); return; }
         int n = prefs(c).getInt("wkTry", 0) + 1;
         if (n >= TRIES) schedule(c); // última chamada: o próximo toque é o do próximo dia
@@ -101,7 +116,7 @@ public class Wake extends BroadcastReceiver {
         PendingIntent screen = PendingIntent.getActivity(c, 112, new Intent(c, WakeUp.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), 0x04000000);
         PendingIntent up = PendingIntent.getBroadcast(c, 113, new Intent(c, Wake.class).setAction("acordei"), 0x04000000);
         PendingIntent later = PendingIntent.getBroadcast(c, 114, new Intent(c, Wake.class).setAction("soneca"), 0x04000000);
-        b.setLargeIcon(Look.mood(c)).setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentTitle("⏰ Hora de acordar!").setContentText("Toque para ver quem está pulando")
+        b.setLargeIcon(Look.face(c, "nt_cafe")).setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentTitle("⏰ Hora de acordar!").setContentText("Toque para ver quem está pulando")
             .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setContentIntent(screen).setFullScreenIntent(screen, true)
             .addAction(new Notification.Action.Builder(null, "Soneca 5 min", later).build()).addAction(new Notification.Action.Builder(null, "☀️ Acordei", up).build());
         Notification n = b.build();

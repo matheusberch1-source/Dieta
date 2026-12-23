@@ -5,7 +5,7 @@ const PLANS=[
  [3,"Quarta · Treino B",[["Leg_Press",12],["Incline_Dumbbell_Press",10],["Seated_Cable_Rows",10],["Lying_Leg_Curls",12],["Side_Lateral_Raise",15],["Hammer_Curls",12],["Cable_Crunch",15]]],
  [5,"Sexta · Treino C",[["Barbell_Deadlift",6],["Dumbbell_Lunges",10],["Butterfly",12],["Bent_Over_Barbell_Row",8],["Face_Pull",15],["Lying_Triceps_Press",10],["Standing_Calf_Raises",15]]]];
 const IMG="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
-let exs=[],sub="musc",filter={q:"",m:"",e:""},restEnd=0;
+let exs=[],sub="musc",filter={q:"",m:"",e:""},restEnd=0,restFull=90;
 const tr=()=>({plans:[],logs:[],runs:[],...data.treino});
 const saveTr=x=>save("treino",x);
 const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -60,7 +60,7 @@ function nextLoads(ids){
   for(const{id,r,a}of l)d.append(node(`<div class="item"><div class="t">${esc(exName(id))}<small>${esc(a.why)}</small></div><b class="selo" data-emoji style="--c:${ACT[a.act][1]}">${loadText(a)}</b></div>`));
   return d;
 }
-function startSession(name,ids){mem.set("sessao",{name,start:Date.now(),ex:ids.map(x=>newEx(x))});renderTreino();scrollTo(0,0)}
+function startSession(name,ids){const c=ids.length?cabe(ids):{l:ids,fora:[]};ids=c.l;if(c.fora.length)setTimeout(()=>toast(`Tirei ${c.fora.map(exName).join(" e ")} para caber em ${horaMax()} min.`,()=>{const z=session();if(z){z.ex.push(...c.fora.map(id=>newEx(id)));mem.set("sessao",z);renderTreino()}}),500);mem.set("sessao",{name,start:Date.now(),ex:ids.map(x=>newEx(x))});renderTreino();scrollTo(0,0)}
 function finishSession(){
   const s=session(),ex=s.ex.map(e=>({id:e.id,sets:e.sets.filter(x=>x.ok).map(({kg,reps,e:f})=>({kg,reps,...(f?{e:f}:{})})),...(e.dor?{dor:e.dor}:{})})).filter(e=>e.sets.length);
   if(!ex.length)return toast("Marque pelo menos uma série com ✓ antes de finalizar.");
@@ -73,18 +73,20 @@ function finishSession(){
 let liveKey="";
 /* exercício da vez: o que a pessoa escolheu, ou o primeiro com série por fazer */
 const curEx=s=>{const c=s.ex[s.cur];return c?.sets.some(q=>!q.ok)?c:s.ex.find(x=>x.sets.some(q=>!q.ok))};
-function startRest(sec=mem.get("descanso")||90){restEnd=Date.now()+sec*1000;self.Android?.rest?.(sec);self.buddyRest?.()}
+function startRest(sec){if(!sec){const s=session(),e=s&&s.ex[s.cur];sec=restFor(e,e?.sets.findLast(q=>q.ok))}restFull=sec;restEnd=Date.now()+sec*1000;self.Android?.rest?.(sec);self.buddyRest?.()}
 function live(s){
   if(!self.Android?.workout)return;
   const e=curEx(s),n=e?e.sets.findIndex(q=>!q.ok):0;
-  const j=JSON.stringify({t:e?exName(e.id):s.ex.length?"Tudo feito! 💪":s.name,x:e?`Série ${n+1} de ${e.sets.length} · ${num(e.sets[n].kg)} kg × ${num(e.sets[n].reps)}`:"Abra o app para finalizar",s:s.start});
+  const j=JSON.stringify({t:e?exName(e.id):s.ex.length?"Tudo feito! 💪":s.name,x:e?`Série ${n+1} de ${e.sets.length} · ${kgFmt(num(e.sets[n].kg))} kg × ${num(e.sets[n].reps)}`:"Abra o app para finalizar",s:s.start,r:e?restFor(e,e.sets[n]):90,n:s.ex.reduce((t,x)=>t+x.sets.filter(q=>!q.ok).length,0)});
   if(j!==liveKey){liveKey=j;Android.workout(j)}
 }
 function sessionView(box,s){
   const put=()=>{mem.set("sessao",s);live(s)},redo=()=>{put();renderTreino()};live(s);
   const all=s.ex.flatMap(e=>e.sets),ok=all.filter(q=>q.ok).length,e=curEx(s)||s.ex[s.cur]||s.ex.at(-1),i=s.ex.indexOf(e);
-  const top=node(`<div class="card sess"><div class="linhaS"><div class="lugar"></div><div><small>${esc(s.name)}</small><b id="sClock">00:00</b></div><small>${ok} de ${all.length}<br>séries</small></div><div class="bar"><i style="width:${all.length?ok/all.length*100:0}%"></i></div></div>`);
+  const top=node(`<div class="card sess"><div class="linhaS"><div class="lugar"></div><div><small>${esc(s.name)}</small><b id="sClock">00:00</b><small id="sFim"></small></div><small>${ok} de ${all.length}<br>séries</small></div><div class="bar"><i style="width:${all.length?ok/all.length*100:0}%"></i></div></div>`);
+  const falta=faltaMin(s),passou=(Date.now()-s.start)/6e4;if(falta&&ok<all.length)top.querySelector("#sFim").textContent=`faltam cerca de ${falta} min`;
   if(self.trainBuddy)top.querySelector(".lugar").append(trainBuddy(s));box.append(top);
+  if(falta&&passou>15&&passou+falta>horaMax()+5&&!s.semCorte){const r=s.ex.filter(x=>x.sets.every(q=>!q.ok)).map(x=>x.id),id=r.length>1&&menosImportante(["",...r]);if(id){const c=node(`<div class="card"><p style="margin:0 0 8px">⏱️ Neste ritmo passa de ${horaMax()} min. Pular <b>${esc(exName(id))}</b>?</p><div class="grid2"></div></div>`);c.lastChild.append(button("Pular",()=>{s.ex.splice(s.ex.findIndex(x=>x.id===id),1);delete s.cur;redo()},"primary"),button("Vou fazer tudo",()=>{s.semCorte=1;redo()}));box.append(c)}}
   if(e){
     const n=e.sets.findIndex(q=>!q.ok),at=e.ver!=null&&e.sets[e.ver]?e.ver:n<0?e.sets.length-1:n,st=e.sets[at],last=lastSets(e.id),lastDone=e.sets.findLastIndex(q=>q.ok),bst=best(e.id);
     const c=node(`<div class="card agora"><button type="button" class="link nomeEx">${esc(exName(e.id))} ⓘ</button>${e.ad?`<p class="dica3"><b class="selo" data-emoji style="--c:${ACT[e.ad.act][1]}">${loadText(e.ad)}</b> ${esc(e.tip||"")}</p>`:e.tip?`<p class="dica3">${esc(e.tip)}</p>`:""}<div class="series"></div><div class="gira"></div><p class="ult">${last.length?`Última vez: <b>${last.map(q=>kgFmt(q.kg)+" × "+q.reps).join(" · ")}</b>`:"Primeira vez neste exercício"}${bst?`<br>Recorde: <b>${kgFmt(bst)} kg</b>${rm1(last)?` · 1RM estimado: ${kgFmt(rm1(last))} kg`:""}`:""}</p></div>`);
@@ -95,21 +97,22 @@ function sessionView(box,s){
       inp.oninput=()=>{st[key]=num(inp.value);if(!st.ok&&key==="kg")for(const q of e.sets.slice(at+1))if(!q.ok)q.kg=st.kg;put()};inp.onfocus=()=>inp.select();
       const m=button("−",()=>set(num(st[key])-by)),p=button("+",()=>set(num(st[key])+by));m.setAttribute("aria-label",`Menos ${label}`);p.setAttribute("aria-label",`Mais ${label}`);r.lastChild.append(m,inp,p);return r};
     g.append(big("kg","kg",stepOf(e.id,num(st.kg)||20)===1?1:/Halteres/.test(exById(e.id)?.[3]||"")?2:2.5,"decimal"),big("reps","reps",1,"numeric"));
-    const go=button(st.ok?"Desmarcar esta série":"✓ Série feita",()=>{st.ok=!st.ok;delete e.ver;if(st.ok){s.cur=i;startRest()}redo()},"marcaS"+(st.ok?"":" primary"));c.append(go);
+    const go=button(st.ok?"Desmarcar esta série":"✓ Série feita",()=>{st.ok=!st.ok;delete e.ver;if(st.ok){s.cur=i;startRest(restFor(e,st))}redo()},"marcaS"+(st.ok?"":" primary"));c.append(go);
     /* o esforço da última série feita, para acertar a próxima carga */
-    if(lastDone>=0){const q=e.sets[lastDone],f=node(`<div class="eff"><small>Como foi a série ${lastDone+1}?</small></div>`);["Leve","No ponto","Pesado"].forEach((t,k)=>f.append(button(t,()=>{q.e=q.e===k+1?0:k+1;redo()},q.e===k+1?"primary":"")));c.append(f)}
+    if(lastDone>=0){const q=e.sets[lastDone],f=node(`<div class="eff"><small>Como foi a série ${lastDone+1}?</small></div>`);["Leve","No ponto","Pesado"].forEach((t,k)=>f.append(button(t,()=>{const was=restFor(e,q);q.e=q.e===k+1?0:k+1;const dif=restFor(e,q)-was;if(dif&&restEnd>Date.now()){const l=Math.max(1,Math.ceil((restEnd-Date.now())/1000)+dif);restFull=Math.max(1,restFull+dif);restEnd=Date.now()+l*1000;self.Android?.rest?.(l)}redo()},q.e===k+1?"primary":"")));c.append(f)}
     const more=node('<div class="acoes"></div>');
     if(self.Android&&self.voiceSet)more.append(button("🎤 Falar",()=>{self.speechTo=voiceSet;if(!native("listen","Ex.: dez com quarenta quilos"))native("speak")}));
     more.append(button("🔄 Trocar",()=>swapEx(s,i,put)),button(e.dor?`🩹 Dor ${e.dor===2?"forte":"leve"}`:"🩹 Doeu?",()=>{e.dor=((e.dor||0)+1)%3;redo();if(e.dor===2)toast("Dor forte: pare este exercício. Se continuar, procure um profissional.")},e.dor?"primary":""),
-      button("⋯ Mais",()=>{const a=dialog(exName(e.id)),go=f=>()=>{$("dlg").close();f()};a.append(button("➕ Mais uma série",go(()=>{e.sets.push({...e.sets.at(-1),ok:false,e:0});redo()})));if(e.sets.length>1)a.append(button("Tirar uma série",go(()=>{e.sets.pop();delete e.ver;redo()})));if(self.usesBar?.(e.id))a.append(button("🏋️ Conta das anilhas",()=>platesBox(num(st.kg))));a.append(button("Remover este exercício",go(()=>{s.ex.splice(i,1);delete s.cur;redo()})));a.closeBtn()}));
+      button("⋯ Mais",()=>{const a=dialog(exName(e.id)),go=f=>()=>{$("dlg").close();f()};a.append(button("➕ Mais uma série",go(()=>{e.sets.push({...e.sets.at(-1),ok:false,e:0});redo()})));if(self.Android?.reps&&e.sets.some(q=>!q.ok))a.append(button("🔢 Contar repetições sozinho<small>experimental</small>",go(()=>contador(s,e))));if(e.sets.length>1)a.append(button("Tirar uma série",go(()=>{e.sets.pop();delete e.ver;redo()})));if(self.usesBar?.(e.id))a.append(button("🏋️ Conta das anilhas",()=>platesBox(num(st.kg))));a.append(button("Remover este exercício",go(()=>{s.ex.splice(i,1);delete s.cur;redo()})));a.closeBtn()}));
     c.append(more);
     const rest=node(`<div class="card pausaS" id="restCard" hidden><small>Descanso</small><b id="sRest"></b><div class="bar"><i></i></div><div class="grid3"></div></div>`),jump=v=>{const left=Math.max(1,Math.ceil((restEnd-Date.now())/1000)+v);restEnd=Date.now()+left*1000;self.Android?.rest?.(left);liveTick()};
     rest.lastChild.append(button("−15 s",()=>jump(-15)),button("Pular",()=>{restEnd=0;self.Android?.rest?.(0);liveTick()},"primary"),button("+15 s",()=>jump(15)));box.append(rest,c);
   }
-  const list=node('<div class="card filaS"><h2>Exercícios</h2></div>');
-  s.ex.forEach((x,k)=>{const b=button(`<span class="t">${esc(exName(x.id))}<small>${x.sets.every(q=>q.ok)?"feito":`${kgFmt(num(x.sets.find(q=>!q.ok).kg))} kg × ${num(x.sets.find(q=>!q.ok).reps)}`}</small></span><span class="pts" aria-label="${x.sets.filter(q=>q.ok).length} de ${x.sets.length} séries">${x.sets.map(q=>`<i class="${q.ok?"ok":""}"></i>`).join("")}</span>`,()=>{s.cur=k;delete x.ver;redo();scrollTo({top:0,behavior:calm()?"auto":"smooth"})},"item"+(x===e?" sel":""));list.append(b)});
-  const sel=node(`<select aria-label="Descanso entre séries">${[45,60,90,120,180].map(v=>`<option value="${v}">Descanso: ${v} s</option>`).join("")}</select>`);
-  sel.value=mem.get("descanso")||90;sel.onchange=()=>mem.set("descanso",+sel.value);const g2=node('<div class="grid2" style="margin-top:10px"></div>');g2.append(sel,button("➕ Exercício",()=>library(id=>{s.ex.push(newEx(id));redo()})));list.append(g2);
+  const list=node('<div class="card filaS"><h2>Exercícios</h2><div class="ordemS"></div></div>');
+  s.ex.forEach((x,k)=>{const b=button(`<span class="t">${esc(exName(x.id))}<small>${x.sets.every(q=>q.ok)?"feito":`${kgFmt(num(x.sets.find(q=>!q.ok).kg))} kg × ${num(x.sets.find(q=>!q.ok).reps)}`}</small></span><span class="pts" aria-label="${x.sets.filter(q=>q.ok).length} de ${x.sets.length} séries">${x.sets.map(q=>`<i class="${q.ok?"ok":""}"></i>`).join("")}</span>${alca}`,()=>{s.cur=k;delete x.ver;redo();scrollTo({top:0,behavior:calm()?"auto":"smooth"})},"item"+(x===e?" sel":""));list.querySelector(".ordemS").append(b)});
+  arrasta(list.querySelector(".ordemS"),".item",(a,b)=>{const c=s.ex[s.cur];mexe(s.ex,a,b);if(c)s.cur=s.ex.indexOf(c);saveXt(y=>{y.ordem={...y.ordem,[chaveO(s.name)]:s.ex.map(z=>z.id)}});redo()});
+  const sel=node(`<select aria-label="Descanso entre séries"><option value="0">Pausa automática</option>${[45,60,90,120,180].map(v=>`<option value="${v}">Pausa: ${v} s</option>`).join("")}</select>`);
+  sel.value=mem.get("descanso")||0;sel.onchange=()=>{mem.set("descanso",+sel.value||null);redo()};const g2=node('<div class="grid2" style="margin-top:10px"></div>');g2.append(sel,button("➕ Exercício",()=>library(id=>{s.ex.push(newEx(id));redo()})));list.append(g2);
   box.append(list,button("🏁 Finalizar treino",finishSession,ok===all.length&&ok?"primary":""),
     button("Cancelar treino",()=>form("Cancelar o treino? Nada será salvo.",[],()=>{mem.set("sessao",null);restEnd=0;self.Android?.rest?.(0);self.Android?.workout?.("");renderTreino()}),"fraco"));
 }
@@ -186,7 +189,7 @@ function exInfo(id,back){
 function planEditor(plan,index){
   const d=$("dlg");
   d.innerHTML=`<h2>Meu treino</h2><input id="pn" maxlength="40" placeholder="Nome do treino" value="${esc(plan.n)}"><div id="pl"></div><div style="display:grid;gap:8px;margin-top:8px" id="pa"></div>`;
-  plan.ids.forEach((id,i)=>{const r=node(`<div class="item"><div class="t">${esc(exName(id))}</div></div>`);r.append(button("🗑️",()=>{plan.n=$("pn").value;plan.ids.splice(i,1);planEditor(plan,index)}));$("pl").append(r)});
+  plan.ids.forEach((id,i)=>{const r=node(`<div class="item">${alca}<div class="t">${esc(exName(id))}</div></div>`);r.append(button("🗑️",()=>{plan.n=$("pn").value;plan.ids.splice(i,1);planEditor(plan,index)}));$("pl").append(r)});arrasta($("pl"),".item",(a,b)=>{mexe(plan.ids,a,b)});
   $("pa").append(button("➕ Exercício",()=>{plan.n=$("pn").value;d.close();library(id=>{plan.ids.push(id);planEditor(plan,index)})}),
     button("Salvar",()=>{if(!plan.ids.length)return toast("Adicione um exercício.");const x=tr(),p={n:$("pn").value.trim()||"Meu treino",ids:plan.ids};index<0?x.plans.push(p):x.plans[index]=p;saveTr(x);d.close();renderTreino()},"primary"),
     ...(index<0?[]:[button("Apagar treino",()=>{const x=tr();x.plans.splice(index,1);saveTr(x);d.close();renderTreino()})]),button("Fechar",()=>d.close()));
@@ -198,8 +201,8 @@ function musculacao(box){
   if(light())box.append(node(`<div class="card"><p class="note" style="margin:0">🪶 Semana leve até ${br(data.extra.leveAte)}: as cargas já vêm com 60%.</p></div>`));
   else{const n=stalled(),rise=(self.plansNow?.()||PLANS).flatMap(p=>p[2]).map(q=>Array.isArray(q)?q:[q,10]).filter(q=>advice(...q).act==="subir").length;if(n>=3&&n>rise){const w=node(`<div class="card"><h2>🪶 Hora de uma semana leve?</h2><p class="note" style="text-align:left">${n} exercícios estão com a carga travada há 3 treinos. Uma semana com 60% da carga ajuda a recuperar e voltar a subir.</p></div>`);w.append(button("Começar semana leve",()=>{const x={...data.extra,leveAte:iso(new Date(Date.now()+6*864e5))};save("extra",x);renderTreino()},"primary wide"));box.append(w)}}
   const all=self.plansNow?.()||PLANS,wd=new Date().getDay(),next=all.find(p=>p[0]===wd)||all.find(p=>p[0]>wd)||all[0],hoje=next[0]===wd;
-  c.querySelector("h2").after(nextLoads(next[2]));c.querySelector("h2").after(button(`▶ ${esc(next[1])}<small>${hoje?"É hoje":"Próximo"} · ${next[2].length} exercícios · cerca de 1 h</small>`,()=>startSession(next[1],next[2]),"plan primary wide comeca"));
-  for(const[,n,ids]of all)if(n!==next[1])list.append(button(`▶ ${esc(n)}<small>${ids.length} exercícios · cerca de 1 h</small>`,()=>startSession(n,ids),"plan"));
+  c.querySelector("h2").after(nextLoads(next[2]));c.querySelector("h2").after(button(`▶ ${esc(next[1])}<small>${hoje?"É hoje":"Próximo"} · ${cabe(next[2]).l.length} exercícios · cerca de ${minutos(cabe(next[2]).l)} min</small>`,()=>startSession(next[1],next[2]),"plan primary wide comeca"));
+  for(const[,n,ids]of all)if(n!==next[1])list.append(button(`▶ ${esc(n)}<small>${cabe(ids).l.length} exercícios · cerca de ${minutos(cabe(ids).l)} min</small>`,()=>startSession(n,ids),"plan"));
   tr().plans.forEach((p,i)=>{const r=node('<div class="row"></div>');const b=button(`▶ ${esc(p.n)}<small>${p.ids.length} exercícios</small>`,()=>startSession(p.n,p.ids),"plan");b.style.flex=1;r.append(b,button("✏️",()=>planEditor({n:p.n,ids:[...p.ids]},i)));list.append(r)});
   list.append(button("Treino livre",()=>startSession("Treino livre",[])),button("➕ Montar meu treino",()=>planEditor({n:"",ids:[]},-1)));
   if(self.renewBox&&Object.keys(xt().troca||{}).length+weeksOnPlan()>0&&weeksOnPlan()<8)list.append(button("🔁 Renovar exercícios",renewBox));
@@ -232,8 +235,8 @@ function cleanPath(points,max=300){
 }
 /* distância em metros entre pontos seguidos */
 function meters(l){let m=0;for(let i=1;i<l.length;i++){const k=Math.PI/180,a=l[i-1],b=l[i],u=Math.sin((b[0]-a[0])*k/2)**2+Math.cos(a[0]*k)*Math.cos(b[0]*k)*Math.sin((b[1]-a[1])*k/2)**2;m+=12742e3*Math.asin(Math.sqrt(u))}return m}
-function route(raw){
-  if(!raw||raw.length<2)return"";const points=cleanPath(raw,400);
+/* quadro do mapa para uma lista de pontos: as imagens de fundo e a posição de cada ponto */
+function mapBase(points){
   const xy=(p,z)=>{const n=256*2**z,r=p[0]*Math.PI/180;return[(p[1]+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
   let z=17,px,w,h;
   do{px=points.map(p=>xy(p,z));w=Math.max(...px.map(a=>a[0]))-Math.min(...px.map(a=>a[0]));h=Math.max(...px.map(a=>a[1]))-Math.min(...px.map(a=>a[1]));if(w<=520&&h<=360)break}while(--z>2);
@@ -241,6 +244,10 @@ function route(raw){
   let tiles="";
   for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+600)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+420)/256);ty++)
     tiles+=`<image href="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" x="${tx*256-x0}" y="${ty*256-y0}" width="257" height="257"/>`;
+  return{tiles,q,xy:p=>{const a=xy(p,z);return[+(a[0]-x0).toFixed(1),+(a[1]-y0).toFixed(1)]}};
+}
+function route(raw){
+  if(!raw||raw.length<2)return"";const points=cleanPath(raw,400),{tiles,q}=mapBase(points);
   const line=q.map(a=>a.join()).join(" "),dot=(a,c,t)=>`<circle cx="${a[0]}" cy="${a[1]}" r="13" fill="${c}" stroke="#fff" stroke-width="4"/>${t?`<text x="${a[0]}" y="${a[1]+5}" font-size="14" font-weight="900" text-anchor="middle" fill="#fff">${t}</text>`:""}`;
   let km="",sum=0;for(let i=1;i<points.length;i++){const d=meters([points[i-1],points[i]]),to=Math.min(99,Math.floor((sum+d)/1000));for(let n=Math.floor(sum/1000)+1;n<=to;n++){const f=(n*1000-sum)/d;km+=dot([q[i-1][0]+(q[i][0]-q[i-1][0])*f,q[i-1][1]+(q[i][1]-q[i-1][1])*f],"#3b1600",n)}sum+=d}
   return`<svg viewBox="0 0 600 420" width="100%" style="border-radius:12px;background:var(--soft)" role="img" aria-label="Percurso no mapa">${tiles}<g fill="none" stroke-linejoin="round" stroke-linecap="round"><polyline stroke="#fff" stroke-width="13" opacity=".85" points="${line}"/><polyline stroke="#e8590c" stroke-width="7" points="${line}"/></g>${km}${dot(q[0],"#2f9e44","")}${dot(q.at(-1),"#d6336c","")}</svg><small>🟢 início · 🔴 fim · © OpenStreetMap</small>`;
@@ -254,9 +261,9 @@ function paceNow(g){
 const stats=(a)=>`<div class="stats">${a.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>`;
 function saveRun(r){
   if(r.m<50)return toast("Corrida muito curta, não salvei.");
-  const x=tr();x.runs.push({d:iso(new Date()),...r});x.runs=x.runs.slice(-150);
-  for(const old of x.runs.slice(0,-20))delete old.points; // só as 20 últimas guardam o mapa
-  saveTr(x);markTrain();toast(`Salvo: ${(r.m/1000).toFixed(2)} km em ${clock(r.ms)}`);
+  const x=tr();x.runs.push({d:iso(new Date()),h:Date.now()-r.ms,...r});x.runs=x.runs.slice(-150);
+  for(const old of x.runs.slice(0,-20))if(old.points?.length>60)old.points=cleanPath(old.points,60).map(p=>p.slice(0,2)); // as antigas ficam com o traçado resumido
+  saveTr(x);markTrain();const fim=x.runs.at(-1);toast(`Salvo: ${(r.m/1000).toFixed(2)} km em ${clock(r.ms)}`);if(r.m>=1000&&!mem.get("fantasma"))setTimeout(()=>{if(!$("dlg").open)postar(fim)},900);
 }
 /* gasto na esteira pela fórmula do ACSM (inclui o gasto em repouso) */
 function vo2(kmh,incl){const v=kmh*1000/60,g=incl/100;return kmh>=8?.2*v+.9*v*g+3.5:.1*v+1.8*v*g+3.5}
@@ -290,7 +297,7 @@ function corrida(box){
   if(g?.on){
     box.append(node('<div class="card"><h2>🛰️ Corrida na rua</h2><div id="gStats"></div><p id="gGhost" style="text-align:center;font-weight:800"></p><p class="note" id="gSignal"></p><div id="gMap"></div></div>'));
     box.append(button(g.paused?"▶ Continuar":"⏸ Pausar",()=>{Android.runPause(!g.paused);setTimeout(renderTreino,200)}),
-      button("🏁 Finalizar",()=>{const x=gps();Android.runStop();self.Android?.keepOn?.(false);if(mem.get("plano5k")!=null){const i=mem.get("plano5k"),all=runPhases(RUN5K[i]).reduce((a,p)=>a+p[0],0)*1000;mem.set("plano5k",null);if(x.ms>=all*.8&&(data.extra?.run5k||0)===i)planDone();else toast("Corrida curta demais para contar no plano.")}saveRun({tipo:"Rua",ms:x.ms,m:Math.round(x.m),kcal:Math.round(bodyKg()*x.m/1000),splits:x.splits,points:cleanPath(x.points)});ghostEnd(x);setTimeout(renderTreino,200)},"primary"));
+      button("🏁 Finalizar",()=>{const x=gps();Android.runStop();self.Android?.keepOn?.(false);if(mem.get("plano5k")!=null){const i=mem.get("plano5k"),all=runPhases(RUN5K[i]).reduce((a,p)=>a+p[0],0)*1000;mem.set("plano5k",null);if(x.ms>=all*.8&&(data.extra?.run5k||0)===i)planDone();else toast("Corrida curta demais para contar no plano.")}saveRun({tipo:"Rua",ms:x.ms,m:Math.round(x.m),kcal:Math.round(bodyKg()*x.m/1000),splits:x.splits,...(x.sobe||x.desce?{sobe:x.sobe,desce:x.desce}:{}),points:cleanPath(x.points)});ghostEnd(x);setTimeout(renderTreino,200)},"primary"));
     return;
   }
   const a=node('<div class="card"><h2>🛰️ Correr na rua</h2></div>');
@@ -311,13 +318,13 @@ function historico(box){
   const vol=logs.flatMap(l=>l.ex.flatMap(e=>e.sets)).reduce((s,a)=>s+a.kg*a.reps,0);
   box.append(node(`<div class="card"><h2>Últimos 7 dias</h2>${stats([[logs.length,"treinos"],[Math.round(vol).toLocaleString("pt-BR"),"kg levantados"],[(runs.reduce((s,r)=>s+r.m,0)/1000).toFixed(1),"km corridos"]])}</div>`));
   const map=bodyMap();box.append(evolutionCard(),map);if(self.muscleCard){const d=node("<details class=\"tabela\"><summary>Ver séries por músculo</summary></details>"),m=muscleCard();m.className="";m.querySelector("h2").remove();d.append(m);map.append(d)}
-  box.append(node('<h2 style="margin:8px 4px 0">Treinos e corridas</h2>'));
+  const mt=mapaTudo();if(mt)box.append(mt);box.append(node('<h2 style="margin:8px 4px 0">Treinos e corridas</h2>'));
   const all=[...x.logs.map((l,i)=>({d:l.d,i,key:"logs",t:l.name,s:`${l.min} min · ${l.ex.length} exercícios`,more:l.ex.map(e=>`${exName(e.id)}: ${e.sets.map(a=>a.kg+"×"+a.reps).join(", ")}`)})),
-    ...x.runs.map((r,i)=>({d:r.d,i,key:"runs",t:r.tipo==="Rua"?"Corrida na rua":"Esteira",s:`${(r.m/1000).toFixed(2)} km · ${clock(r.ms)} · ${pace(r.ms,r.m)} · ${r.kcal} kcal`,more:[...(r.splits||[]).map((ms,n)=>`km ${n+1}: ${clock(ms)}`),...(self.zoneText?[zoneText(r)]:[])].filter(Boolean),points:r.points}))].sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i);
+    ...x.runs.map((r,i)=>({d:r.d,i,key:"runs",t:r.tipo==="Rua"?"Corrida na rua":"Esteira",s:`${(r.m/1000).toFixed(2)} km · ${clock(r.ms)} · ${pace(r.ms,r.m)} · ${r.kcal} kcal`,more:[...(r.splits||[]).map((ms,n)=>`km ${n+1}: ${clock(ms)}`),sobeTxt(r),...(self.zoneText?[zoneText(r)]:[])].filter(Boolean),points:r.points,run:r})),...Object.entries(xt().andou||{}).flatMap(([d,l])=>l.filter(w=>semCorrida(d,w)).map(w=>({d,i:-1,t:"Caminhada",s:`${Math.round((w[1]-w[0])/6e4)} min · ${pt(w[2])} passos`,more:[`Das ${hora(w[0])} às ${hora(w[1])}, anotada sozinha pelo celular.`]})))].sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i);
   if(!all.length)box.append(node('<p class="note">Nenhum treino ainda.</p>'));
   for(const it of all.slice(0,logShow)){
     const c=node(`<details class="fold"><summary><span>${br(it.d)} · ${esc(it.t)}<small>${esc(it.s)}</small></span></summary><div class="card">${route(it.points)}${it.more.map(m=>`<p class="note" style="text-align:left">${esc(m)}</p>`).join("")}</div></details>`);
-    c.lastChild.append(button("Apagar",()=>form("Apagar este treino?",[],()=>{const y=tr();y[it.key].splice(it.i,1);saveTr(y);renderTreino()})));
+    if(it.run)c.lastChild.append(button("📤 Imagem para postar",()=>postar(it.run),"primary"));if(it.key)c.lastChild.append(button("Apagar",()=>form("Apagar este treino?",[],()=>{const y=tr();y[it.key].splice(it.i,1);saveTr(y);renderTreino()})));
     box.append(c);
   }
   if(all.length>logShow)box.append(button(`Ver mais ${Math.min(20,all.length-logShow)}`,()=>{logShow+=20;renderTreino()},"wide"));
@@ -334,11 +341,11 @@ function liveTick(){
   if($("v-treino").hidden)return;
   const s=session();
   if(s&&$("sClock")){$("sClock").textContent=clock(Date.now()-s.start);const r=Math.ceil((restEnd-Date.now())/1000);
-    self.trainTick?.(s,r>0);const rc=$("restCard");if(rc){rc.hidden=!(r>0);$("sRest").textContent=r>0?clock(r*1000):"";rc.querySelector(".bar i").style.width=Math.min(100,r/(mem.get("descanso")||90)*100)+"%"}if(restEnd&&r<=0){restEnd=0;vib([400,150,400]);toast("Descanso acabou. Próxima série!")}}
+    self.trainTick?.(s,r>0);const rc=$("restCard");if(rc){rc.hidden=!(r>0);$("sRest").textContent=r>0?clock(r*1000):"";rc.querySelector(".bar i").style.width=Math.min(100,r/restFull*100)+"%"}if(restEnd&&r<=0){restEnd=0;vib([400,150,400]);toast("Descanso acabou. Próxima série!")}}
   if(tread()&&$("tStats")){const t=treadTick(tread());mem.set("esteira",t);
     $("tStats").innerHTML=stats([[clock(t.ms),"tempo"],[(t.m/1000).toFixed(2),"km"],[pace(t.ms,t.m),"ritmo"],[Math.round(t.kcal),"kcal"]])+(t.int?`<p class="note">${t.int.run?"🔥 FORTE":"🚶 leve"} · ${Math.ceil((t.int.run?t.int.on:t.int.off)-t.int.t/1000)} s · ${t.int.n} de ${t.int.reps}</p>`:"")+(mem.get("fantasma")?`<p style="text-align:center;font-weight:800">${ghostLine(t.ms,t.m)}</p>`:"")}
   const g=$("gStats")&&gps();
-  if(g){$("gStats").innerHTML=`<div class="kmz"><b>${kgFmt(Math.floor(g.m/10)/100)}</b><small>km</small></div>`+stats([[clock(g.ms),"tempo"],[paceNow(g).replace(" /km",""),"ritmo agora"],[pace(g.ms,g.m).replace(" /km",""),"ritmo médio"]]);
+  if(g){$("gStats").innerHTML=`<div class="kmz"><b>${kgFmt(Math.floor(g.m/10)/100)}</b><small>km</small></div>`+stats([[clock(g.ms),"tempo"],[paceNow(g).replace(" /km",""),"ritmo agora"],[pace(g.ms,g.m).replace(" /km",""),"ritmo médio"]])+(sobeTxt(g)?`<p class="note">${sobeTxt(g)}</p>`:"");
     $("gGhost").textContent=ghostLine(g.ms,g.m);
     $("gSignal").textContent=(g.fase?`${g.fase} · ${clock(g.falta*1000)} · `:"")+(g.paused?"Pausado":g.auto?"⏸ Pausa automática: você parou":g.acc<0?"Procurando o GPS… Espere antes de sair.":g.acc>25?`🔴 Sinal fraco (±${g.acc} m). Vá para um lugar aberto.`:g.acc>12?`🟡 Sinal médio (±${g.acc} m)`:`🟢 Sinal bom (±${g.acc} m)`);
     if($("gMap").dataset.n!=g.points.length){$("gMap").dataset.n=g.points.length;$("gMap").innerHTML=route(g.points)}}

@@ -31,7 +31,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     o.idle = zGroup('parado').every(z => !z.r && !z.c && !z.lottie && !z.y); box.remove();
     // voz
     o.voice = ['dez com quarenta quilos', '10 com 40 kg', 'quarenta quilos dez repetições', '40 x 10', 'doze repetições com vinte e dois e meio', 'cento e vinte quilos oito vezes', 'oito', '22,5 kg 12 reps', 'pronto', 'bom dia', 'trinta e cinco por quinze', 'dez com vinte quilos e meio'].map(t => { const s = parseSet(t); return s ? `${s.kg ?? '-'}/${s.reps ?? '-'}` : 'x'; }).join(' ');
-    startSession('T', [['Leg_Press', 10]]); voiceSet('doze com cem quilos'); const s1 = session().ex[0].sets; o.mark = s1[0].ok && s1[0].kg === 100 && s1[0].reps === 12 && !s1[1].ok && window.REST === 90;
+    startSession('T', [['Leg_Press', 10]]); voiceSet('doze com cem quilos'); const s1 = session().ex[0].sets; o.mark = s1[0].ok && s1[0].kg === 100 && s1[0].reps === 12 && !s1[1].ok && window.REST === restFor(session().ex[0], s1[0]) && window.REST === 105;
     // resumo e meta de carga
     data.treino = {plans: [], runs: [], logs: [28, 21, 14, 7].map((n, i) => ({d: at(-n), name: 'T', min: 50, ex: [{id: 'Leg_Press', sets: [{kg: 80 + i * 2, reps: 10}]}]}))};
     show('treino'); finishSession(); o.sum = $('dlg').textContent.includes('1.200') && $('dlg').textContent.includes('+40%') && $('dlg').textContent.includes('Recorde'); $('dlg').close(); await wait(50);
@@ -59,7 +59,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     clean(); data['2026-11-03'] = {items: [food(800, 40, 'janta')]}; data['2026-11-10'] = {items: [food(600, 60, 'janta')], water: 2000}; data['2026-10-01'] = {items: [food(999, 99, 'janta')]};
     o.ask = answer(parseAsk('Quanto comi de proteína em novembro de 2026?')); o.ask2 = answer(parseAsk('quantas vezes comi pizza em novembro de 2026?')); o.ask3 = answer({q: 'agua', de: '2026-11-01', ate: '2026-11-30'}); o.ask4 = answer({q: '__proto__'}); o.ask5 = parseAsk('qual o sentido da vida');
     // temas, trava e apresentação
-    pref('tema', 'oceano'); theme(); o.theme = BARS === '#06141f' && getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() === '#4fd1ff'; pref('tema', 'selva'); theme();
+    pref('claro', '0'); pref('tema', 'oceano'); theme(); o.theme = BARS === '#06141f' && getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() === '#4fd1ff'; pref('claro', '1'); theme(); o.theme &&= document.documentElement.dataset.theme === 'light' && !document.documentElement.dataset.tema; pref('claro', '0'); pref('tema', 'selva'); theme();
     lookCard($('lookBox')); [...$('lookBox').querySelectorAll('button')].find(x => x.textContent.includes('Trancar')).click(); o.lock = LOCK === 'on';
     tour(); for (let i = 0; i < 9 && $('tour'); i++) [...$('tour').querySelectorAll('button')].at(-1).click(); o.tour = !$('tour') && pref('tour') === '1';
     breathe(1); await wait(1500); o.breathe = $('zen').textContent.includes('Inspire'); $('zen').querySelector('button').click(); o.breatheEnd = !$('zen');
@@ -84,8 +84,8 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await p.evaluate(async () => day(dayAt(-1)).items[0]?.n === 'Banana' && day(todayK()).items.length === 0 && (await waiting()).length === 0), 'com internet, entra no dia em que foi dito');
   // reação ao comer e volta a ficar parado
   await p.evaluate(() => { data[todayK()] = {items: [{n: 'x', k: 1, p: 1, meal: 'cafe'}]}; pref('festa', todayK()); render(); addItems([{n: 'Pizza', g: 100, k: 200, p: 9}]); });
-  await p.waitForTimeout(700); ok(await p.evaluate(() => { const z = ($('lanche') || $('streak')).querySelector('.pet').puppet; return z.now?.group === 'comer' && z.food === '🍕'; }), 'ao registrar pizza ele come pizza');
-  await p.waitForFunction(() => !eating); await p.waitForTimeout(500); ok(await p.evaluate(() => !document.querySelector('#streak .pet').puppet.now), 'depois volta a só respirar');
+  await p.waitForTimeout(700); ok(await p.evaluate(() => { const z = $('zeca').querySelector('.pet').puppet; return z.now?.group === 'comer' && z.food === '🍕'; }), 'ao registrar pizza ele come pizza');
+  await p.waitForFunction(() => !eating); await p.waitForTimeout(500); ok(await p.evaluate(() => !document.querySelector('#zeca .pet').puppet.now), 'depois volta a só respirar');
   ok(!sentTo.some(u => !/versao\.json|open-meteo|generativelanguage|matheusberch1-source\/Dieta\/main\/offline\/(leitor|fotos)\.bin/.test(u)), 'não fala com nenhum outro servidor'); ok(errors.length === 0, 'sem erros de JavaScript ' + errors.join(' | '));
   await b.close(); process.exit(fails ? 1 : 0);
 })();

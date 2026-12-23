@@ -7,7 +7,7 @@ import java.util.Locale;
 import org.json.*;
 
 /** Grava a corrida pelo GPS, mesmo com a tela apagada. */
-public class RunService extends Service implements LocationListener {
+public class RunService extends Service implements LocationListener, android.hardware.SensorEventListener {
     private static boolean on, paused;
     private static long activeMs, since, kmStart;
     private static double meters;
@@ -16,6 +16,8 @@ public class RunService extends Service implements LocationListener {
     private static final long STILL = 8000; // parado há 8 s: o tempo não conta
     private static Track track = new Track();
     private static JSONArray points = new JSONArray(), splits = new JSONArray();
+    // subidas e descidas: pelo barômetro quando existe, senão pela altitude do GPS
+    private static Climb climb = new Climb(6); private static double altitude = Double.NaN; private static boolean air;
     private PowerManager.WakeLock lock;
     // plano guiado: cada trecho tem segundos e o que falar
     private static JSONArray plan = new JSONArray(), nextPlan = new JSONArray();
@@ -112,15 +114,18 @@ public class RunService extends Service implements LocationListener {
                 o.put("fase", w[0] < plan.length() ? plan.optJSONArray(w[0]).optString(1) : "Concluído").put("falta", w[1]);
             }
             return o.put("on", on).put("paused", paused).put("auto", auto()).put("ms", elapsed()).put("m", meters)
-                .put("acc", accuracy).put("points", points).put("splits", splits).toString();
+                .put("acc", accuracy).put("points", points).put("splits", splits).put("sobe", Math.round(climb.up)).put("desce", Math.round(climb.down)).toString();
         } catch (JSONException e) { return "null"; }
     }
+
+    static boolean running() { return on; }
 
     static synchronized void pause(boolean p) {
         if (!on || p == paused) return;
         if (p) activeMs = elapsed(); else since = SystemClock.elapsedRealtime();
         paused = p;
         movedAt = 0;
+        climb.cut();
         track.cut(); // não conta o deslocamento feito durante a pausa
     }
 
@@ -140,8 +145,17 @@ public class RunService extends Service implements LocationListener {
             points = new JSONArray(); splits = new JSONArray();
             plan = nextPlan; nextPlan = new JSONArray(); phase = -1;
         }
+        android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        android.hardware.Sensor p = sm.getDefaultSensor(android.hardware.Sensor.TYPE_PRESSURE);
+        synchronized (RunService.class) { air = p != null; climb = new Climb(air ? 2 : 6); altitude = Double.NaN; }
+        if (p != null) sm.registerListener(this, p, 1000000);
         clock.post(tick);
         return START_NOT_STICKY;
+    }
+
+    public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
+    public void onSensorChanged(android.hardware.SensorEvent e) {
+        synchronized (RunService.class) { if (!paused) altitude = climb.add(android.hardware.SensorManager.getAltitude(1013.25f, e.values[0]), .15); }
     }
 
     public void onLocationChanged(Location l) {
@@ -165,7 +179,8 @@ public class RunService extends Service implements LocationListener {
                     if (voiceOn(this)) Voice.say(this, km + (km == 1 ? " quilômetro. " : " quilômetros. ") + "Último em " + spoken(lap / 1000) + ". Tempo total, " + spoken(elapsed() / 1000) + "." + versus(km));
                 }
             }
-            try { points.put(new JSONArray().put(Math.round(track.lat * 1e5) / 1e5).put(Math.round(track.lon * 1e5) / 1e5).put(elapsed() / 1000)); }
+            if (!air && l.hasAltitude()) altitude = climb.add(l.getAltitude(), .12);
+            try { points.put(new JSONArray().put(Math.round(track.lat * 1e5) / 1e5).put(Math.round(track.lon * 1e5) / 1e5).put(elapsed() / 1000).put(Double.isNaN(altitude) ? 0 : Math.round(altitude))); }
             catch (JSONException e) { /* ponto ignorado */ }
         }
     }
@@ -176,6 +191,7 @@ public class RunService extends Service implements LocationListener {
 
     public void onDestroy() {
         clock.removeCallbacks(tick);
+        ((android.hardware.SensorManager) getSystemService(SENSOR_SERVICE)).unregisterListener(this);
         ((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(this);
         if (lock != null && lock.isHeld()) lock.release();
         synchronized (RunService.class) { on = false; }

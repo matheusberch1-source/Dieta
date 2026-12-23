@@ -1,4 +1,4 @@
-# Cyberchomp
+# Zeca
 
 Publicar uma atualização: `./release.sh` (roda os testes, assina `app.html` e envia). A chave de assinatura nunca entra no repositório.
 
@@ -30,3 +30,7 @@ Busca de alimentos tolerante a erros: [uFuzzy](https://github.com/leeoniya/uFuzz
 Sem internet: `offline/leitor.bin` junta [tesseract.js](https://github.com/naptha/tesseract.js), [tesseract.js-core](https://github.com/naptha/tesseract.js-core) e o português do [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) (Apache-2.0, `vendor/tesseract-LICENSE`); `offline/fotos.bin` são as fotos do free-exercise-db. O app baixa os dois e só aceita se o SHA-256 for o que está no `app.html` assinado. Para refazer: `offline.py`.
 
 Nomes e instruções dos exercícios em português: [exercicios-bd-ptbr](https://github.com/joao-gugel/exercicios-bd-ptbr) (CC0), com ajustes. Medidas caseiras e pratos de `cardapio.js`: valores médios escritos aqui, com a TACO como base quando o alimento existe nela.
+
+Voz do Zeca: gravações de macacos de Jordan Irwin (CC0) e de Frédéric Berthommier (MIT), tratadas por `vozes.py`; origem e licença de cada arquivo em `vozes/`.
+
+Ordem dos exercícios: [SortableJS](https://github.com/SortableJS/Sortable) (MIT, `vendor/sortable-LICENSE`). Lanches das redes (`mesa.js`): valores aproximados reunidos de cadastros públicos do [FatSecret Brasil](https://www.fatsecret.com.br); não são tabelas oficiais das lojas. Passos, sono, repetições e subidas são calculados no próprio celular, por código escrito aqui.

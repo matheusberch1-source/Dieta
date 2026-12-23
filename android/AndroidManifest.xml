@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="18" android:versionName="18.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="19" android:versionName="19.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -7,6 +7,8 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH"/>
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
@@ -22,13 +24,24 @@
   <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
   <queries><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
   <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
-  <application android:label="Cyberchomp" android:icon="@drawable/icon" android:theme="@style/App">
-    <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
+  <application android:label="Zeca" android:icon="@drawable/icon" android:theme="@style/App">
+    <activity android:name=".Tela" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize">
+      <intent-filter><action android:name="android.intent.action.SEND"/><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter>
+    </activity>
+    <!-- o ícone do app: ".Main" é o nome antigo da tela, para o atalho já posto na tela inicial continuar valendo -->
+    <activity-alias android:name=".Main" android:exported="true" android:enabled="true" android:icon="@drawable/icon" android:targetActivity=".Tela">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
       <meta-data android:name="android.app.shortcuts" android:resource="@xml/atalhos"/>
-      <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter>
-    </activity>
-    <activity-alias android:name=".PorQueSaude" android:exported="true" android:targetActivity=".Main" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+    </activity-alias>
+    <activity-alias android:name=".IconeFome" android:exported="true" android:enabled="false" android:icon="@drawable/icon_fome" android:targetActivity=".Tela">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/atalhos"/>
+    </activity-alias>
+    <activity-alias android:name=".IconeDorme" android:exported="true" android:enabled="false" android:icon="@drawable/icon_dorme" android:targetActivity=".Tela">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/atalhos"/>
+    </activity-alias>
+    <activity-alias android:name=".PorQueSaude" android:exported="true" android:targetActivity=".Tela" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
       <intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter>
     </activity-alias>
     <receiver android:name=".Rest" android:exported="false"/>
@@ -38,14 +51,21 @@
     <activity android:name=".WakeUp" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleInstance" android:taskAffinity="" android:configChanges="orientation|screenSize|keyboardHidden" android:screenOrientation="portrait" android:theme="@android:style/Theme.Material.NoActionBar"/>
     <provider android:name=".Stickers" android:authorities="app.dieta.figurinhas" android:enabled="true" android:exported="true" android:readPermission="com.whatsapp.sticker.READ"/>
     <service android:name=".RunService" android:exported="false" android:foregroundServiceType="location"/>
+    <service android:name=".Body" android:exported="false" android:foregroundServiceType="health"/>
+    <service android:name=".TileWater" android:exported="true" android:icon="@drawable/at_agua" android:label="Água +250 ml" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+    <service android:name=".TileVoice" android:exported="true" android:icon="@drawable/at_voz" android:label="Falar o que comi" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
     <receiver android:name=".Alarms" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
-    <receiver android:name=".Widget" android:exported="true" android:label="Cyberchomp">
+    <receiver android:name=".Widget" android:exported="true" android:label="Zeca">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
     </receiver>
     <receiver android:name=".WidgetZeca" android:exported="true" android:label="Zeca e foguinho">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_zeca"/>
+    </receiver>
+    <receiver android:name=".WidgetBody" android:exported="true" android:label="Passos e sono">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_corpo"/>
     </receiver>
   </application>
 </manifest>

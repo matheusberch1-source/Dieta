@@ -271,7 +271,7 @@ class Puppet{
   physics(t){
     let dt=Math.min(.05,Math.max(0,(t-(this.pt||t))/1000));this.pt=t;if(calm())return;
     const S=this.sp;
-    if(!this.held){S.x.to=S.y.to=0;S.r.to=0}
+    if(!this.held){S.x.to=S.y.to=0;S.r.to=this.lean||0}
     if(this.target){const[x,y]=this.target;S.lx.to=Math.max(-19,Math.min(19,(x-360)/22));S.ly.to=Math.max(-17,Math.min(17,(y-390)/24));S.hr.to=Math.max(-9,Math.min(9,(x-400)/60));S.hx.to=Math.max(-16,Math.min(16,(x-400)/38));S.hy.to=Math.max(-14,Math.min(16,(y-420)/42))}
     else if(t>this.gazeAt){ /* parado, o olhar passeia e a cabeça acompanha de leve */
       this.gazeAt=t+1100+Math.random()*2800;const home=Math.random()<.45||this.now;S.lx.to=home?0:Math.random()*26-13;S.ly.to=home?0:Math.random()*16-9;S.hr.to=home?0:S.lx.to*.22;S.hx.to=home?0:S.lx.to*.5;S.hy.to=home?0:S.ly.to*.4;

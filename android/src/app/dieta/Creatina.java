@@ -26,7 +26,7 @@ public class Creatina extends BroadcastReceiver {
     private static void at(Context c, long when) {
         prefs(c).edit().putLong("creNext", when).apply();
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        PendingIntent open = PendingIntent.getActivity(c, 101, new Intent(c, Main.class), 0x04000000);
+        PendingIntent open = PendingIntent.getActivity(c, 101, new Intent(c, Tela.class), 0x04000000);
         try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, open), alarm(c)); }
         catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, alarm(c)); }
     }
@@ -98,7 +98,7 @@ public class Creatina extends BroadcastReceiver {
         } else b = new Notification.Builder(c).setSound(sound, alarmAudio).setVibrate(pattern).setPriority(Notification.PRIORITY_MAX);
         PendingIntent screen = PendingIntent.getActivity(c, 102, new Intent(c, Ring.class), 0x04000000);
         PendingIntent done = PendingIntent.getBroadcast(c, 103, new Intent(c, Creatina.class).setAction("took"), 0x04000000);
-        b.setLargeIcon(Look.mood(c)).setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentTitle("💊 Tomar creatina").setContentText("Toque em Já tomei para parar")
+        b.setLargeIcon(Look.face(c, "nt_remedio")).setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentTitle("💊 Tomar creatina").setContentText("Toque em Já tomei para parar")
             .setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setContentIntent(screen).setFullScreenIntent(screen, true)
             .addAction(new Notification.Action.Builder(null, "✅ JÁ TOMEI", done).build());
         Notification n = b.build();

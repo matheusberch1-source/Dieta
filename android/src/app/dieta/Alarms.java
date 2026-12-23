@@ -69,7 +69,8 @@ public class Alarms extends BroadcastReceiver {
 
     public void onReceive(Context c, Intent i) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Creatina.resume(c); Wake.resume(c); return; }
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Creatina.resume(c); Wake.resume(c); Body.resume(c); return; }
+        Body.resume(c); // se o sistema tiver fechado o contador, volta aqui
         if ("tomei".equals(i.getAction())) { took(c, i.getStringExtra("id")); nm.cancel(i.getIntExtra("nota", 0)); return; }
         JSONObject s = list(c).optJSONObject(i.getIntExtra("n", -1));
         if (s == null) return;
@@ -121,6 +122,11 @@ public class Alarms extends BroadcastReceiver {
         h.postDelayed(end, 4000);
     }
 
+    private static String face(String id) {
+        return id.startsWith("agua") ? "nt_agua" : id.equals("cafe") ? "nt_cafe" : id.equals("almoco") || id.equals("lanche") || id.equals("janta") ? "nt_fome" : id.startsWith("treino") ? "nt_treino"
+            : id.equals("dormir") ? "nt_dormir" : id.equals("pausa") ? "nt_passos" : id.equals("resumo") ? "nt_festa" : "nt_remedio";
+    }
+
     private static void show(Context c, JSONObject s) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         String id = s.optString("id");
@@ -132,9 +138,9 @@ public class Alarms extends BroadcastReceiver {
             nm.createNotificationChannel(new NotificationChannel("lembretes", "Lembretes", NotificationManager.IMPORTANCE_DEFAULT));
             b = new Notification.Builder(c, "lembretes");
         } else b = new Notification.Builder(c);
-        b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.mood(c))
-            .setContentTitle("Cyberchomp").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
-            .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
+        b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.face(c, face(id)))
+            .setContentTitle("Zeca").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000));
         if (always && !id.equals("pausa") && !id.equals("dormir") && !id.equals("resumo")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
             new Intent(c, Alarms.class).setAction("tomei").putExtra("id", id).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         nm.notify(note, b.build());

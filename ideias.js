@@ -194,7 +194,7 @@ function missions(){
 function missionCard(box,sumry){
   const l=missions();sumry.textContent=`🎯 Missões de hoje · ${l.filter(m=>m.ok).length} de ${l.length}`+(l.some(m=>m.ok&&!m.got)?" · 🍌 pegue!":"");
   box.replaceChildren(...l.map(m=>{const r=el("div","item",`<div class="t">${m.ok?"✅":"⬜"} ${esc(m.t)}</div>`);
-    if(m.ok)r.append(m.got?el("small",null,"🍌 recebida"):button("Pegar 🍌",()=>{saveXt(x=>{const c=x.claims[todayK()]??=[];if(c.includes(m.id))return;c.push(m.id);x.bonus++;for(const k of Object.keys(x.claims))if(k<dayAt(-30))delete x.claims[k]});act("Oba, banana! 🍌","comer","premio",{food:"🍌"});fly("🍌",$("streak").querySelector(".stage"))},"primary"));return r}));
+    if(m.ok)r.append(m.got?el("small",null,"🍌 recebida"):button("Pegar 🍌",()=>{saveXt(x=>{const c=x.claims[todayK()]??=[];if(c.includes(m.id))return;c.push(m.id);x.bonus++;for(const k of Object.keys(x.claims))if(k<dayAt(-30))delete x.claims[k]});act("Oba, banana! 🍌","comer","premio",{food:"🍌"});fly("🍌",$("zeca"))},"primary"));return r}));
 }
 
 /* 19 · loja. Roupa: [id, emoji, nome, preço, lugar no corpo, [centro x, centro y, largura, giro]] no desenho do Zeca */
@@ -220,7 +220,7 @@ function wear(){
   const x=self.festive?.({...xt()})||xt(),on=k=>SHOP.find(s=>s[0]===x[k]&&s[4]===k),scene=on("scene"),hat=on("hat")||(phase()===3&&!x.extra&&x.hat===undefined?SHOP.find(s=>s[0]==="coroa"):null);
   document.querySelectorAll(".stage").forEach(s=>{
     let b=s.querySelector(".scene");const sky=scene?null:self.sky?.(),id=scene?.[0]||sky?.id;
-    if(!id)b?.remove();else{if(!b){b=el("div","scene");s.prepend(b)}if(b.dataset.id!==id){b.dataset.id=id;b.style.background=scene?.[5]||sky.bg;b.innerHTML=scene?.[1]||sky.html}}
+    if(!id||s.id==="zeca")b?.remove();else{if(!b){b=el("div","scene");s.prepend(b)}if(b.dataset.id!==id){b.dataset.id=id;b.style.background=scene?.[5]||sky.bg;b.innerHTML=scene?.[1]||sky.html}}
     const p=s.querySelector(".pet")?.puppet;if(!p)return;
     const key=[hat?.[0],x.face,x.neck,x.shirt,x.back,x.extra].join();if(p.worn===key)return;
     if(!p.rig){ /* amigos: só chapéu, preso na cabeça da animação */
@@ -245,27 +245,32 @@ function shop(){
 
 /* 20 · conversa por voz */
 let talk=[];
-const speakOut=t=>{if(pref("som")==="0")return;const clean=t.replace(/\p{Extended_Pictographic}/gu,"");if(!native("say",clean)&&self.speechSynthesis){const u=new SpeechSynthesisUtterance(clean);u.lang="pt-BR";u.pitch=1.4;speechSynthesis.speak(u)}};
+const speakOut=(t,p)=>{const c=t.replace(/\p{Extended_Pictographic}/gu,"");VOZ.fala(c,p||$("dlg")?.querySelector(".pet")?.puppet||self.zecaVivo?.())};
+/* resposta do Zeca: com a IA quando dá, com as contas do aparelho quando não dá */
+async function zecaResponde(t){
+  let say,items=[];
+    const casa=()=>{const r=zecaAqui(t);say=r.fala;items=r.itens||[]};
+    if(!sample||semNet())casa();
+    else{
+      asking=true;
+      try{
+        const d=day(todayK()),g=goals();
+        const r=await sample.json(`Você é o Zeca, um macaco simpático dentro de um app de dieta e treino. Responda em português do Brasil, em até 2 frases curtas, com humor leve e honestidade. Use os números abaixo. Não faça diagnóstico; em caso de doença, dor forte ou remédio, mande procurar um profissional. Nunca incentive pular refeições.
+Hoje: ${Math.round(total(d,"k"))} de ${g.k} kcal, ${Math.round(total(d,"p"))} de ${g.p} g de proteína, ${d.water} de ${g.w} ml de água, treinou: ${d.train?"sim":"não"}. Comeu: ${d.items.map(i=>i.n).join(", ")||"nada registrado"}.
+Conversa: ${JSON.stringify([...talk.filter(m=>m.t!=="…"),...(talk.some(m=>m.t===t)?[]:[{me:1,t}])].slice(-8).map(m=>[m.me?"pessoa":"Zeca",m.t]))}
+Se na última mensagem a pessoa contar que JÁ comeu algo, liste em "itens" para registrar; se só perguntar, deixe vazio. Responda só JSON: {"fala":"texto","itens":[{"n":"nome","g":gramas,"k":kcal,"p":proteína,"c":carboidrato,"l":gordura}]}`);
+        say=String(r?.fala||"Uh? Não entendi.").slice(0,400);items=(Array.isArray(r?.itens)?r.itens:[]).filter(i=>i&&i.n);
+      }catch{casa()}
+      asking=false;
+    }
+  return{say,items};
+}
 function chat(){
   const a=dialog("Conversar com o macaco",'<div id="talk" style="max-height:45vh;overflow:auto;display:grid;gap:8px"></div><form class="row" id="talkF" style="margin-top:8px"><input id="talkI" placeholder="Ex.: posso comer pizza hoje?" autocomplete="off"><button class="primary">OK</button></form>');
   const draw=()=>{const b=$("talk");if(!b)return;b.innerHTML=talk.map(m=>`<div style="padding:10px 12px;border-radius:14px;max-width:85%;${m.me?"justify-self:end;background:var(--brand);color:var(--ink)":"background:var(--soft)"}">${esc(m.t)}</div>`).join("")||'<p class="note">Pergunte sobre sua dieta ou treino, ou conte o que comeu.</p>';b.scrollTop=b.scrollHeight};
   const send=async t=>{
     t=t.trim();if(!t||asking)return;talk.push({me:1,t});talk=talk.slice(-12);draw();
-    let say,items=[];
-    const casa=()=>{const r=zecaAqui(t);say=r.fala;items=r.itens||[]};
-    if(!sample||semNet())casa();
-    else{
-      asking=true;talk.push({t:"…"});draw();
-      try{
-        const d=day(todayK()),g=goals();
-        const r=await sample.json(`Você é o Zeca, um macaco simpático dentro de um app de dieta e treino. Responda em português do Brasil, em até 2 frases curtas, com humor leve e honestidade. Use os números abaixo. Não faça diagnóstico; em caso de doença, dor forte ou remédio, mande procurar um profissional. Nunca incentive pular refeições.
-Hoje: ${Math.round(total(d,"k"))} de ${g.k} kcal, ${Math.round(total(d,"p"))} de ${g.p} g de proteína, ${d.water} de ${g.w} ml de água, treinou: ${d.train?"sim":"não"}. Comeu: ${d.items.map(i=>i.n).join(", ")||"nada registrado"}.
-Conversa: ${JSON.stringify(talk.slice(0,-1).slice(-8).map(m=>[m.me?"pessoa":"Zeca",m.t]))}
-Se na última mensagem a pessoa contar que JÁ comeu algo, liste em "itens" para registrar; se só perguntar, deixe vazio. Responda só JSON: {"fala":"texto","itens":[{"n":"nome","g":gramas,"k":kcal,"p":proteína,"c":carboidrato,"l":gordura}]}`);
-        say=String(r?.fala||"Uh? Não entendi.").slice(0,400);items=(Array.isArray(r?.itens)?r.itens:[]).filter(i=>i&&i.n);
-      }catch{casa()}
-      asking=false;talk.pop();
-    }
+    talk.push({t:"…"});draw();const{say,items}=await zecaResponde(t);talk.pop();
     talk.push({t:say});draw();speakOut(say);
     if(items.length)$("dlg").querySelector(".acts")?.prepend(button("➕ Registrar o que comi",()=>{$("dlg").close();confirmItems(items.map(i=>({...i,meal:$("meal").value})))},"primary"));
   };
