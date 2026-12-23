@@ -1,6 +1,10 @@
 # Gera app.html (arquivo único usado pelo app Android)
 h = open('index.html', encoding='utf-8').read()
-data = open('alimentos.json', encoding='utf-8').read().replace('<', '\\u003c')
-start = h.index('  fetch("alimentos.json")')
-end = h.index('\n', start)
-open('app.html', 'w', encoding='utf-8').write(h[:start] + '  taco=' + data + ';renderSearch();' + h[end:])
+read = lambda f: open(f, encoding='utf-8').read().replace('</', '<\\/')
+h = h.replace('<script src="treino.js"></script>', '<script>\n' + open('treino.js', encoding='utf-8').read() + '</script>', 1)
+for call, var, name, after in (('  fetch("exercicios.json")', 'exs', 'exercicios.json', 'renderTreino();'),
+                               ('  fetch("alimentos.json")', 'taco', 'alimentos.json', '')):
+    start = h.index(call)
+    end = h.index('\n', start)
+    h = h[:start] + '  ' + var + '=' + read(name) + ';' + after + h[end:]
+open('app.html', 'w', encoding='utf-8').write(h)

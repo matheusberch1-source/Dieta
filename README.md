@@ -4,4 +4,7 @@ Contador de dieta: calorias, proteína e água. `index.html` usa os dados de `ta
 
 Dados de alimentos: Tabela TACO (NEPA/UNICAMP), via https://github.com/marcelosanto/tabela_taco
 
-Leitor de código de barras: ZXing (https://github.com/zxing/zxing), licença Apache 2.0. O APK é compilado com o core-3.4.1.jar.
+
+Exercícios e fotos: free-exercise-db (https://github.com/yuhonas/free-exercise-db), domínio público.
+
+O APK é compilado com o android.jar da API 30 (https://github.com/Sable/android-platforms).
