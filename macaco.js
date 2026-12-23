@@ -7,7 +7,6 @@
 .stage>.fire{position:absolute;inset:-14% 2% 8%;opacity:.95}
 #streak.wait .stage>.fire{opacity:.35}
 .stage>.pet{position:absolute;inset:4%;transform-origin:50% 90%}
-.stage.boing>.pet{animation:boing .7s cubic-bezier(.3,1.7,.4,1)}
 .layer{position:absolute;inset:0}.pet .layer svg{overflow:visible}.mini{position:relative}
 .stage>.zzz{position:absolute;right:0;top:0;font-weight:900;color:#93c5fd;font-size:22px;animation:zz 2.6s ease-in-out infinite}
 .say{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;position:relative;animation:pop .35s cubic-bezier(.3,1.8,.4,1)}
@@ -32,7 +31,6 @@
 .friends button.sel{border-color:#7dd666}
 .friends button:disabled{opacity:.35;filter:grayscale(1)}
 .friends .mini{width:64px;height:64px}
-@keyframes boing{30%{transform:scale(1.18,.8)}55%{transform:scale(.88,1.14) translateY(-12px)}80%{transform:scale(1.05,.95)}}
 @keyframes zz{0%{opacity:0;transform:translate(-6px,10px)}50%{opacity:1}100%{opacity:0;transform:translate(8px,-18px)}}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 @keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
@@ -43,19 +41,16 @@ const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStor
 /* desenha uma animação; a anterior só sai quando a nova já está pronta, para não piscar */
 const seen=self.IntersectionObserver&&new IntersectionObserver(list=>{for(const e of list){const a=e.target.lottieItem;if(!a||a.still||calm())continue;e.isIntersecting?a.play():a.pause()}});
 function anim(box,name,loop=true){
+  if(box.classList.contains("pet"))return puppet(box,name);
   const now=box.lastElementChild;
   if(now?.lottieItem&&box.dataset.anim===name)return now.lottieItem;
   const old=[...box.children],layer=el("div","layer");layer.style.visibility="hidden";box.append(layer);box.dataset.anim=name;
   const art=JSON.parse(JSON.stringify(ANIM[name]));
-  /* marca a cabeça, para o chapéu da loja acompanhar o movimento */
-  if(box.classList.contains("pet"))for(const l of[...art.layers,...(art.assets||[]).flatMap(x=>x.layers||[])])if(/^head $/i.test(l.nm))l.cl="mkhead";
   const a=lottie.loadAnimation({container:layer,renderer:"svg",loop,autoplay:!calm(),animationData:art});
   a.setSubframe(false); // sem isto o desenho some na fração final de cada volta
   layer.lottieItem=a;
   const show=()=>{layer.style.visibility="";
-    /* a moldura da animação cortava o chapéu */
-    if(box.classList.contains("pet"))layer.querySelectorAll("g[clip-path]").forEach(g=>{const c=layer.querySelector(g.getAttribute("clip-path").replace(/^url\((.*)\)$/,"$1"));if(c?.firstElementChild?.tagName==="rect")g.removeAttribute("clip-path")});
-    for(const o of old){seen?.unobserve(o);o.lottieItem?.destroy();o.remove()}requestAnimationFrame(()=>self.wear?.())};
+    for(const o of old){seen?.unobserve(o);o.lottieItem?.destroy();o.remove()}};
   a.isLoaded?show():a.addEventListener("DOMLoaded",show);
   seen?.observe(layer);return a;
 }
@@ -87,7 +82,7 @@ function progress(){
   for(const[k,d]of Object.entries(data)){
     if(!/^\d{4}-\d\d-\d\d$/.test(k))continue;
     if(d.items?.length){xp+=10;if(total(d,"p")>=g.p*.9){xp+=15;goalsMet++}}
-    if(d.water>=g.w){xp+=10;goalsMet++}
+    if(d.water>=goals(k).w){xp+=10;goalsMet++}
   }
   const workouts=(data.treino?.logs?.length||0)+(data.treino?.runs?.length||0);
   xp+=workouts*25;goalsMet+=workouts;
@@ -107,6 +102,7 @@ function phrase(s){
   list.push(w<g.w?`Um gole d'água? Faltam ${g.w-w} ml.`:"Água em dia. Refrescado!");
   if([1,3,5].includes(day))list.push("Hoje é dia de treino! 🏋️ Uma hora e pronto.");
   if(s.n)list.push(`${s.n} dia(s) seguidos. Não me deixa apagar o fogo!`);
+  if(self.zecaSays)list.unshift(...zecaSays());
   list.push("Faz cócegas! 🙈","Toca de novo que eu faço outra gracinha.");
   return list;
 }
@@ -121,23 +117,17 @@ function fly(emoji,target){
     setTimeout(()=>f.remove(),900+i*90);
   }
 }
-let backTimer;
-function act(name,text,kind){
+/* só se anima quando acontece algo: grupo é o tipo de acontecimento (ver ZECA em zeca.js) */
+function act(text,kind,group,opts){
   const s=$("streak")?.querySelector(".stage");if(!s)return;
-  clearTimeout(backTimer);
-  const p=s.querySelector(".pet");anim(p,name);
-  s.classList.remove("boing");void s.offsetWidth;s.classList.add("boing");
+  const p=s.querySelector(".pet").puppet;p.play(ZECA.some(z=>z.id===group)?group:p.pick(group),opts);
   if(text){const b=$("streak").querySelector(".say");b.textContent=text;b.style.animation="none";void b.offsetWidth;b.style.animation=""}
   if(kind){sound(kind);try{navigator.vibrate?.(30)}catch{}}
-  backTimer=setTimeout(()=>{s.classList.remove("boing");const now=streakInfo();anim(p,petFor(now))},4000);
 }
-const petFor=s=>s.done?myPet(s.best):s.n?"ouvidos":"olhos";
-let taps=0,said=0;
-function tapPet(){
-  const s=streakInfo(),open=FRIENDS.filter(f=>s.best>=f[2]).map(f=>f[0]),tricks=[...new Set([myPet(s.best),"macaco","boca","olhos","ouvidos",...open])];
-  const list=phrase(s);
-  act(tricks[taps++%tricks.length],list[said++%list.length],"toque");
-}
+const petFor=s=>myPet(s.best);
+let said=0;
+function tapPet(){const list=phrase(streakInfo());act(list[said++%list.length],"toque","toque")}
+const poke=(st,group="toque",opts)=>{const p=st.querySelector(".pet").puppet;p.play(ZECA.some(z=>z.id===group)?group:p.pick(group),opts)};
 function streakInfo(){
   const active=new Set(Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&data[k].items?.length));
   for(const l of[...(data.treino?.logs||[]),...(data.treino?.runs||[])])active.add(l.d);
@@ -168,19 +158,20 @@ function party(s,celebrate){
   for(let i=0;i<40;i++){const c=el("u");c.style.cssText=`left:${Math.random()*100}%;background:${["#ffd23f","#ffa033","#7dd666","#33d1f7","#ff8b65"][i%5]};animation-delay:${Math.random()*2}s`;p.append(c)}
   const ok=el("button","primary","Continuar");ok.onclick=()=>closeLayer(p);p.append(ok);
   document.body.append(p);
+  setTimeout(()=>{if(st.isConnected)poke(st,"festa")},500);
   sound("festa");try{navigator.vibrate?.([60,60,60,60,200])}catch{}
 }
-function closeLayer(node){node.querySelectorAll("*").forEach(n=>{if(n.lottieItem){seen?.unobserve(n);n.lottieItem.destroy()}});node.remove()}
+function closeLayer(node){node.querySelectorAll("*").forEach(n=>{if(n.lottieItem){seen?.unobserve(n);n.lottieItem.destroy()}n.puppet?.end()});node.remove()}
 
 /* cantinho do macaco: dar banana, escolher o amigo, ligar o som */
 function den(){
   const old=$("den"),scroll=old?.scrollTop||0;if(old)old.id="";
   const s=streakInfo(),g=progress(),pet=myPet(s.best),p=el("div");p.id="den";
   const st=stage(pet,s.done),bubble=el("div","say",g.bananas?`Você tem ${g.bananas} banana(s). Me dá uma?`:"Bata metas e treinos para ganhar bananas.");
-  st.onclick=()=>{st.classList.remove("boing");void st.offsetWidth;st.classList.add("boing");sound("toque")};
+  st.onclick=()=>{poke(st);sound("toque")};
   const title=el("h2",null,`${FRIENDS.find(f=>f[0]===pet)[1]} · ${PHASES[phase()][0]} · nível ${g.level}`);title.style.cssText="color:#e8f4ec;font-size:20px";
   const feed=el("button","primary",`🍌 Dar banana (${g.bananas})`);feed.disabled=!g.bananas;
-  feed.onclick=()=>{pref("bananas",(+pref("bananas")||0)+1);fly("🍌",st);sound("comer");st.classList.remove("boing");void st.offsetWidth;st.classList.add("boing");const left=progress().bananas;feed.textContent=`🍌 Dar banana (${left})`;feed.disabled=!left;bubble.textContent=["Nham nham! 😋","Que banana boa!","Uh uh ah ah!"][left%3]};
+  feed.onclick=()=>{pref("bananas",(+pref("bananas")||0)+1);fly("🍌",st);sound("comer");poke(st,"comer",{food:"🍌"});const left=progress().bananas;feed.textContent=`🍌 Dar banana (${left})`;feed.disabled=!left;bubble.textContent=["Nham nham! 😋","Que banana boa!","Uh uh ah ah!"][left%3]};
   const friends=el("div","friends");
   for(const[id,name,need]of FRIENDS){
     const b=el("button",id===pet?"sel":""),m=el("div","mini"),open=s.best>=need;b.disabled=!open;
@@ -200,7 +191,7 @@ function den(){
 let streakKey="",last=null;
 function renderMacaco(){
   const box=$("streak");if(!box||!ready)return;
-  const s=streakInfo(),g=progress(),pet=petFor(s),key=JSON.stringify([s,g,pet]);
+  const s=streakInfo(),g=progress(),pet=petFor(s),key=JSON.stringify([s,g,pet,self.zecaMode?.()]);
   if(!box.firstChild){
     box.innerHTML=`<div class="top"><div class="spot"></div><div><div class="n"></div><small class="status"></small><div class="week"></div></div></div><div class="say"></div><div class="lv"><small class="note"></small><div class="xp"><i></i></div></div><button class="wide" style="margin-top:10px">🏠 Cantinho do macaco</button>`;
     box.querySelector("button").onclick=den;
@@ -208,16 +199,16 @@ function renderMacaco(){
   if(key!==streakKey){
     streakKey=key;box.classList.toggle("off",!s.done);box.classList.toggle("wait",!s.done&&!!s.n);
     const spot=box.querySelector(".spot");
-    if(spot.dataset.k!==pet+s.done+!!s.n){ // só recria a animação quando o humor muda
-      spot.dataset.k=pet+s.done+!!s.n;
-      let st=spot.firstChild;const fire=s.done||s.n>0,asleep=!s.done&&!s.n;
+    if(spot.dataset.k!==pet+s.done+!!s.n+self.zecaMode?.()){ // só recria a animação quando o humor muda
+      spot.dataset.k=pet+s.done+!!s.n+self.zecaMode?.();
+      let st=spot.firstChild;const fire=s.done||s.n>0,asleep=self.zecaMode?.()==="sono";
       if(!st){st=stage(pet,fire,asleep);st.onclick=tapPet;spot.append(st)}
       else{
         anim(st.querySelector(".pet"),pet);
         const f=st.querySelector(".fire");f.hidden=!fire;if(fire)anim(f,"fogo");
         st.querySelector(".zzz")?.remove();if(asleep)st.append(el("span","zzz","Zz"));
       }
-      box.querySelector(".say").textContent=s.done?"Uh uh! Dia garantido. Toca em mim!":s.n?"Ei, hoje ainda não vi nada. O fogo tá baixando!":"Zzz… registre algo para me acordar.";
+      box.querySelector(".say").textContent=s.done?"Uh uh! Dia garantido. Toca em mim!":s.n?"Ei, hoje ainda não vi nada. O fogo tá baixando!":"Oi! Me conta o que comeu e a gente acende o fogo.";
     }
     box.querySelector(".n").textContent="🔥 "+s.n;
     box.querySelector(".status").textContent=s.done?"Ofensiva garantida hoje!":s.n?"Falta registrar hoje":"Ofensiva apagada";
@@ -228,14 +219,15 @@ function renderMacaco(){
   self.Android?.mascot?.(s.mood,s.n);
   /* reage ao que acabou de ser registrado hoje */
   const today=iso(new Date()),d=data[today]||{},w=(data.treino?.logs?.length||0)+(data.treino?.runs?.length||0);
-  const now={day:today,done:s.done,items:d.items?.length||0,water:d.water||0,k:total({items:d.items||[]},"k"),w,level:g.level};
+  const now={day:today,done:s.done,items:d.items?.length||0,water:d.water||0,k:total({items:d.items||[]},"k"),w,runs:data.treino?.runs?.length||0,level:g.level};
   const was=last;last=now;
   if(!was||was.day!==today)return;
   const spot=box.querySelector(".stage"),goal=goals();
   if(!was.done&&now.done&&pref("festa")!==today){pref("festa",today);party(s,true)}
-  else if(now.level>was.level)act("macaco",`Subi para o nível ${now.level}! 🎉`,"festa");
-  else if(now.w>was.w)act("gorila","Treino feito! Olha o monstro! 🦍","forca");
-  else if(now.k>goal.k&&was.k<=goal.k)act("olhos","Passou das calorias… nem quero ver 🙈","ops");
-  else if(now.items>was.items){act("macaco","Nham! Anotado.","comer");fly("🍌",spot)}
-  else if(now.water>was.water){act("boca",now.water>=goal.w?"Meta de água batida! 💧":"Glub glub!","agua");fly("💧",spot)}
+  else if(now.level>was.level)act(`Subi para o nível ${now.level}! 🎉`,"festa","festa");
+  else if(now.runs>was.runs)act("Que corrida! 🏃","forca","corrida");
+  else if(now.w>was.w)act("Treino feito! Olha o monstro! 💪","forca","treino");
+  else if(now.k>goal.k&&was.k<=goal.k)act("Passou das calorias… amanhã a gente ajusta 💛","ops","ops");
+  else if(now.items>was.items){const f=foodIcon(d.items.at(-1).n);act("Nham! Anotado.","comer","comer",{food:f});if(f!=="🍽️")fly(f,spot)}
+  else if(now.water>was.water){act(now.water>=goal.w?"Meta de água batida! 💧":"Glub glub!","agua","agua");fly("💧",spot)}
 }

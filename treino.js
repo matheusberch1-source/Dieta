@@ -41,7 +41,7 @@ function finishSession(){
   const x=tr(),records=ex.filter(e=>best(e.id)>0&&Math.max(...e.sets.map(a=>a.kg))>best(e.id)).map(e=>exName(e.id));
   x.logs.push({d:iso(new Date()),h:s.start,name:s.name,min:Math.max(1,Math.round((Date.now()-s.start)/60000)),ex,...(light()?{leve:true}:{})});
   x.logs=x.logs.slice(-300);saveTr(x);mem.set("sessao",null);restEnd=0;self.Android?.rest?.(0);self.Android?.workout?.("");markTrain();renderTreino();
-  toast(records.length?"🏆 Recorde novo: "+records.join(", "):"Treino salvo 💪");
+  self.workoutSummary?workoutSummary(x.logs.at(-1),x.logs.slice(0,-1).reverse().find(l=>l.name===s.name&&!l.leve),records):toast("Treino salvo 💪");
 }
 /* mostra a série atual na tela bloqueada */
 let liveKey="";
@@ -54,6 +54,7 @@ function live(s){
 function sessionView(box,s){
   const put=()=>{mem.set("sessao",s);live(s)};live(s);
   box.append(node(`<div class="card"><h2>${esc(s.name)}</h2><div class="top"><b id="sClock">00:00</b><span id="sRest"></span></div></div>`));
+  if(self.trainBuddy)box.append(trainBuddy(s,put));
   s.ex.forEach((e,i)=>{
     const c=node(`<div class="card"><div class="row"><button type="button" class="link">${esc(exName(e.id))} ⓘ</button></div><p class="note" style="text-align:left">${best(e.id)?"Seu recorde: "+best(e.id)+" kg"+(rm1(lastSets(e.id))?" · 1RM estimado: "+rm1(lastSets(e.id))+" kg":""):"Primeira vez: comece leve."}${e.tip?"<br>📈 "+esc(e.tip):""}</p></div>`);
     c.querySelector(".link").onclick=()=>exInfo(e.id);
@@ -61,7 +62,7 @@ function sessionView(box,s){
       const r=node(`<div class="set${st.ok?" done":""}"><span>${n+1}</span><input type="number" inputmode="decimal" min="0" step="0.5" aria-label="Carga em kg" value="${num(st.kg)}"><small>kg</small><input type="number" inputmode="numeric" min="0" aria-label="Repetições" value="${num(st.reps)}"><small>reps</small></div>`);
       const[kg,reps]=r.querySelectorAll("input");
       kg.oninput=()=>{st.kg=num(kg.value);put()};reps.oninput=()=>{st.reps=num(reps.value);put()};
-      r.append(button("✓",()=>{st.ok=!st.ok;put();if(st.ok){const sec=mem.get("descanso")||90;restEnd=Date.now()+sec*1000;self.Android?.rest?.(sec)}r.classList.toggle("done",st.ok);f.hidden=!st.ok}));
+      r.append(button("✓",()=>{st.ok=!st.ok;put();if(st.ok){const sec=mem.get("descanso")||90;restEnd=Date.now()+sec*1000;self.Android?.rest?.(sec);self.buddyRest?.()}r.classList.toggle("done",st.ok);f.hidden=!st.ok}));
       const f=node('<div class="eff"></div>');f.hidden=!st.ok;
       ["Leve","No ponto","Pesado"].forEach((t,q)=>{const b=button(t,()=>{st.e=st.e===q+1?0:q+1;put();[...f.children].forEach((y,z)=>y.className=st.e===z+1?"primary":"")},st.e===q+1?"primary":"");f.append(b)});
       c.append(r,f);
@@ -207,6 +208,7 @@ function treadTick(t){
     if(t.int){const phase=t.int.run?t.int.on:t.int.off,remain=phase*1000-t.int.t;step=Math.min(step,remain);t.int.t+=step;
       if(t.int.t>=phase*1000){t.int.t=0;t.int.run=!t.int.run;if(t.int.run)t.int.n++;vib([300,100,300]);t.kmh=t.int.run?t.int.fast:t.int.slow}}
     t.ms+=step;t.m+=t.kmh/3.6*step/1000;t.kcal+=vo2(t.kmh,t.incl)*bodyKg()/200*step/60000;left-=step;
+    while(Math.floor(t.m/1000)>(t.splits??=[]).length)t.splits.push(Math.round(t.ms-t.splits.reduce((a,b)=>a+b,0)));
     if(t.int&&t.int.n>t.int.reps){t.int=null;toast("Intervalado concluído 👏")}
   }
   t.at=now;return t;
@@ -222,7 +224,7 @@ function corrida(box){
       r.append(button("−",()=>change(-step)),button("+",()=>change(step)));c.append(r);
     }
     box.append(c,button(t.paused?"▶ Continuar":"⏸ Pausar",()=>{const x=treadTick(tread());x.paused=!x.paused;mem.set("esteira",x);renderTreino()}),
-      button("🏁 Finalizar",()=>{const x=treadTick(tread());mem.set("esteira",null);self.Android?.keepOn?.(false);saveRun({tipo:"Esteira",ms:Math.round(x.ms),m:Math.round(x.m),kcal:Math.round(x.kcal)});ghostEnd(x);renderTreino()},"primary"));
+      button("🏁 Finalizar",()=>{const x=treadTick(tread());mem.set("esteira",null);self.Android?.keepOn?.(false);saveRun({tipo:"Esteira",ms:Math.round(x.ms),m:Math.round(x.m),kcal:Math.round(x.kcal),splits:x.splits||[]});ghostEnd(x);renderTreino()},"primary"));
     return;
   }
   if(g?.on){
@@ -241,7 +243,7 @@ function corrida(box){
     v=>begin({fast:num(v.fast),slow:num(v.slow),on:Math.max(5,num(v.on)),off:Math.max(5,num(v.off)),reps:Math.max(1,Math.round(num(v.reps))),t:0,n:1,run:true}))));
   if(gt)b.lastChild.append(button(`👻 Contra meu melhor<small>${(gt.m/1000).toFixed(2)} km · ${pace(gt.ms,gt.m)}</small>`,()=>begin(null,gt),"plan"));
   if(self.Android?.runVoice){const v=button("",()=>{Android.runVoice(!Android.runVoiceOn());lab()},"wide"),lab=()=>{v.textContent=Android.runVoiceOn()?"🔊 Voz a cada km: ligada":"🔇 Voz a cada km: desligada"};v.style.marginTop="8px";lab();a.append(v)}
-  box.append(plan5k(),a,b);
+  box.append(plan5k(),a,b);self.runCards?.(box);
 }
 function historico(box){
   const x=tr(),since=new Date();since.setDate(since.getDate()-6);const k=iso(since);
@@ -250,7 +252,7 @@ function historico(box){
   box.append(node(`<div class="card"><h2>Últimos 7 dias</h2>${stats([[logs.length,"treinos"],[Math.round(vol).toLocaleString("pt-BR"),"kg levantados"],[(runs.reduce((s,r)=>s+r.m,0)/1000).toFixed(1),"km corridos"]])}</div>`));
   box.append(evolutionCard(),bodyMap());
   const all=[...x.logs.map((l,i)=>({d:l.d,i,key:"logs",t:l.name,s:`${l.min} min · ${l.ex.length} exercícios`,more:l.ex.map(e=>`${exName(e.id)}: ${e.sets.map(a=>a.kg+"×"+a.reps).join(", ")}`)})),
-    ...x.runs.map((r,i)=>({d:r.d,i,key:"runs",t:r.tipo==="Rua"?"Corrida na rua":"Esteira",s:`${(r.m/1000).toFixed(2)} km · ${clock(r.ms)} · ${pace(r.ms,r.m)} · ${r.kcal} kcal`,more:(r.splits||[]).map((ms,n)=>`km ${n+1}: ${clock(ms)}`),points:r.points}))].sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i);
+    ...x.runs.map((r,i)=>({d:r.d,i,key:"runs",t:r.tipo==="Rua"?"Corrida na rua":"Esteira",s:`${(r.m/1000).toFixed(2)} km · ${clock(r.ms)} · ${pace(r.ms,r.m)} · ${r.kcal} kcal`,more:[...(r.splits||[]).map((ms,n)=>`km ${n+1}: ${clock(ms)}`),...(self.zoneText?[zoneText(r)]:[])].filter(Boolean),points:r.points}))].sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i);
   if(!all.length)box.append(node('<p class="note">Nenhum treino ainda.</p>'));
   for(const it of all.slice(0,40)){
     const c=node(`<details class="fold"><summary><span>${br(it.d)} · ${esc(it.t)}<small>${esc(it.s)}</small></span></summary><div class="card">${route(it.points)}${it.more.map(m=>`<p class="note" style="text-align:left">${esc(m)}</p>`).join("")}</div></details>`);
@@ -269,7 +271,7 @@ function liveTick(){
   if($("v-treino").hidden)return;
   const s=session();
   if(s&&$("sClock")){$("sClock").textContent=clock(Date.now()-s.start);const r=Math.ceil((restEnd-Date.now())/1000);
-    $("sRest").textContent=r>0?"Descanso: "+r+" s":"";if(restEnd&&r<=0){restEnd=0;vib([400,150,400]);toast("Descanso acabou. Próxima série!")}}
+    self.trainTick?.(s,r>0);$("sRest").textContent=r>0?"Descanso: "+r+" s":"";if(restEnd&&r<=0){restEnd=0;vib([400,150,400]);toast("Descanso acabou. Próxima série!")}}
   if(tread()&&$("tStats")){const t=treadTick(tread());mem.set("esteira",t);
     $("tStats").innerHTML=stats([[clock(t.ms),"tempo"],[(t.m/1000).toFixed(2),"km"],[pace(t.ms,t.m),"ritmo"],[Math.round(t.kcal),"kcal"]])+(t.int?`<p class="note">${t.int.run?"🔥 FORTE":"🚶 leve"} · ${Math.ceil((t.int.run?t.int.on:t.int.off)-t.int.t/1000)} s · ${t.int.n} de ${t.int.reps}</p>`:"")+(mem.get("fantasma")?`<p style="text-align:center;font-weight:800">${ghostLine(t.ms,t.m)}</p>`:"")}
   const g=$("gStats")&&gps();

@@ -4,7 +4,7 @@ let fails = 0;
 const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); if (!cond) fails++; };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(), errors = [];
-  p.on('pageerror', e => errors.push(e.message));
+  p.on('pageerror', e => errors.push(e.stack));
   await p.route(/^https:/, r => r.abort());
   await p.addInitScript(() => {
     let water = {}, taken = [];

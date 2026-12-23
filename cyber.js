@@ -42,7 +42,7 @@ function editShare(){
 }
 function mealHint(){
   const m=$("meal").value,used=day(todayK()).items.filter(i=>i.meal===m).reduce((s,i)=>s+i.k,0),l=mealGoal(m)-used;
-  once("mealHint",()=>{const p=el("p","note");p.id="mealHint";$("meal").after(p);return p}).textContent=l>0?`Cabem ${pt(l)} kcal nesta refeição.`:`Esta refeição já passou ${pt(-l)} kcal da parte dela.`;
+  once("mealHint",()=>{const p=el("p","note");p.id="mealHint";$("meal").after(p);return p}).textContent=l===0?"Esta refeição fechou a parte dela.":l>0?`Cabem ${pt(l)} kcal nesta refeição.`:`Esta refeição já passou ${pt(-l)} kcal da parte dela.`;
 }
 
 /* modo restaurante */
@@ -155,6 +155,7 @@ function syncSlots(){
   for(const t of[600,840,1080,1320])s.push({id:"agua",t,txt:"Hora de beber água 💧"});
   if(l.treino)s.push({id:"treino",t:l.treino.m,w:l.treino.w,txt:"Daqui a 30 min é seu horário de treino 💪"});
   for(const x of xt().supl||[])s.push({id:x.id,t:toMin(x.h),txt:"Hora de tomar: "+x.n,sempre:true});
+  s.push(...(self.moreSlots?.()||[]));
   const k=JSON.stringify(s);if(k!==slotKey){slotKey=k;Android.slots(k)}
   const d=day(todayK()),g=goals(),done=[...new Set(d.items.map(i=>i.meal)),...(d.water>=g.w?["agua"]:[]),...(tr().logs.some(x=>x.d===todayK())?["treino"]:[]),...(xt().suplOk?.[todayK()]||[])],dk=todayK()+done;
   if(dk!==doneKey){doneKey=dk;Android.slotsDone(todayK(),JSON.stringify(done))}
@@ -227,7 +228,7 @@ function bossCard(){
 /* medalhas */
 function medalStats(){
   const g=goals(),t=tr(),x=xt(),days=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).map(k=>day(k));
-  return{dias:days.filter(d=>d.items.length).length,prot:days.filter(d=>d.items.length&&total(d,"p")>=g.p*.9).length,agua:days.filter(d=>d.water>=g.w).length,fogo:streakInfo().best,treinos:t.logs.length,km:t.runs.reduce((s,r)=>s+r.m,0)/1000,maior:Math.max(0,...t.runs.map(r=>r.m))/1000,ton:t.logs.flatMap(l=>l.ex.flatMap(e=>e.sets)).reduce((s,a)=>s+a.kg*a.reps,0)/1000,boss:Object.keys(x.boss||{}).length,sono:Object.values(x.sleep).filter(h=>h>=7).length,fant:x.fantVit||0,casa:x.own.filter(o=>o.startsWith("m_")).length,nivel:progress().level};
+  return{dias:days.filter(d=>d.items.length).length,prot:days.filter(d=>d.items.length&&total(d,"p")>=g.p*.9).length,agua:Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&day(k).water>=goals(k).w).length,fogo:streakInfo().best,treinos:t.logs.length,km:t.runs.reduce((s,r)=>s+r.m,0)/1000,maior:Math.max(0,...t.runs.map(r=>r.m))/1000,ton:t.logs.flatMap(l=>l.ex.flatMap(e=>e.sets)).reduce((s,a)=>s+a.kg*a.reps,0)/1000,boss:Object.keys(x.boss||{}).length,sono:Object.values(x.sleep).filter(h=>h>=7).length,fant:x.fantVit||0,casa:x.own.filter(o=>o.startsWith("m_")).length,nivel:progress().level};
 }
 const MEDALS=[["d1","🍽️","Primeira mordida","1 dia registrado","dias",1],["d30","📖","Diário cheio","30 dias registrados","dias",30],["d100","💯","Centena","100 dias registrados","dias",100],["f7","🔥","Semana de fogo","7 dias seguidos","fogo",7],["f30","🌋","Mês de fogo","30 dias seguidos","fogo",30],["p10","🍗","Proteico","10 dias com proteína","prot",10],["p50","🥩","Máquina","50 dias com proteína","prot",50],["a10","💧","Hidratado","10 metas de água","agua",10],["t1","💪","Começou","1 treino","treinos",1],["t25","🏋️","Rato de academia","25 treinos","treinos",25],["v50","🐘","50 toneladas","levantadas somando tudo","ton",50],["k5","🏃","5 km","em uma corrida","maior",5],["k50","🗺️","Estrada","50 km somados","km",50],["g1","👻","Caça-fantasma","vencer seu melhor tempo","fant",1],["b1","⚔️","Matador","1 chefão vencido","boss",1],["b8","🐉","Lenda","8 chefões vencidos","boss",8],["s15","😴","Bom sono","15 noites de 7 h","sono",15],["c5","🛋️","Decorador","5 móveis na casa","casa",5]];
 let checking=false;
@@ -332,5 +333,3 @@ const wearBefore=self.wear;self.wear=()=>{wearBefore();dressPhase()};
 const readyIdeias=self.afterReady;
 self.afterReady=()=>{readyIdeias();buildCyber();takePending();self.renderIdeias();render();if(!session())self.Android?.workout?.("")};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)takePending()});
-/* os dados locais podem ficar prontos antes de este arquivo carregar */
-if(ready)self.afterReady();

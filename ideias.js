@@ -126,7 +126,7 @@ function newGoal(b){
   const avgNow=g.rk&&g.rk!==g.base?(g.base*3+g.rk*4)/7:g.base,step=Math.max(-150,Math.min(150,Math.round((want-avgNow)/10)*10));
   return{step,k:Math.max(floor,g.base+step),rk:m.rk?Math.max(floor,m.rk+step):undefined};
 }
-function applyGoal(b){const n=newGoal(b),g=goals();save("metas",{...data.metas,p:g.p,w:g.w,k:n.k,...(n.rk?{rk:n.rk}:{})});saveXt(x=>{x.goalAt=todayK()});fillForms();toast(`Meta ajustada: ${n.k} kcal`)}
+function applyGoal(b){const n=newGoal(b),g=goals();save("metas",{...data.metas,p:g.p,w:g.wb,k:n.k,...(n.rk?{rk:n.rk}:{})});saveXt(x=>{x.goalAt=todayK()});fillForms();toast(`Meta ajustada: ${n.k} kcal`)}
 function autoGoal(){const x=xt();if(!x.auto||x.goalAt>dayAt(-7))return;const b=realBurn();if(b.ok&&Math.abs(newGoal(b).step)>=50)applyGoal(b)}
 function forecast(b){
   const goal=xt().goalKg;if(!goal)return"Diga seu peso desejado para eu prever a data.";
@@ -194,31 +194,48 @@ function missions(){
 function missionCard(box,sumry){
   const l=missions();sumry.textContent=`🎯 Missões de hoje · ${l.filter(m=>m.ok).length} de ${l.length}`+(l.some(m=>m.ok&&!m.got)?" · 🍌 pegue!":"");
   box.replaceChildren(...l.map(m=>{const r=el("div","item",`<div class="t">${m.ok?"✅":"⬜"} ${esc(m.t)}</div>`);
-    if(m.ok)r.append(m.got?el("small",null,"🍌 recebida"):button("Pegar 🍌",()=>{saveXt(x=>{const c=x.claims[todayK()]??=[];if(c.includes(m.id))return;c.push(m.id);x.bonus++;for(const k of Object.keys(x.claims))if(k<dayAt(-30))delete x.claims[k]});act("macaco","Oba, banana! 🍌","comer");fly("🍌",$("streak").querySelector(".stage"))},"primary"));return r}));
+    if(m.ok)r.append(m.got?el("small",null,"🍌 recebida"):button("Pegar 🍌",()=>{saveXt(x=>{const c=x.claims[todayK()]??=[];if(c.includes(m.id))return;c.push(m.id);x.bonus++;for(const k of Object.keys(x.claims))if(k<dayAt(-30))delete x.claims[k]});act("Oba, banana! 🍌","comer","premio",{food:"🍌"});fly("🍌",$("streak").querySelector(".stage"))},"primary"));return r}));
 }
 
-/* 19 · loja */
-const SHOP=[["bone","🧢","Boné",5,"hat"],["laco","🎀","Laço",8,"hat"],["capacete","⛑️","Capacete",12,"hat"],["cartola","🎩","Cartola",15,"hat"],["coroa","👑","Coroa",30,"hat"],
+/* 19 · loja. Roupa: [id, emoji, nome, preço, lugar no corpo, [centro x, centro y, largura, giro]] no desenho do Zeca */
+const SHOP=[["bone","🧢","Boné",5,"hat",[330,140,430,-14]],["laco","🎀","Laço",8,"hat",[520,170,240,14]],["palha","👒","Chapéu de palha",10,"hat",[345,140,520,-10]],["capacete","⛑️","Capacete",12,"hat",[330,140,450,-11]],["cartola","🎩","Cartola",15,"hat",[325,60,350,-11]],["formatura","🎓","Formatura",18,"hat",[330,125,470,-10]],["coroa","👑","Coroa",30,"hat",[325,85,310,-11]],
+ ["oculos","👓","Óculos",8,"face",[352,370,330,-11]],["escuros","🕶️","Óculos escuros",12,"face",[352,372,340,-11]],["mergulho","🥽","Óculos de mergulho",14,"face",[352,380,370,-11]],["fone","🎧","Fone",20,"face"],
+ ["cachecol","🧣","Cachecol",12,"neck"],["medalha","🏅","Medalha",15,"neck",[395,715,130,4]],
+ ["camisa_am","👕","Camisa amarela",15,"shirt",["#ffd23f","#1e8e4e"]],["camisa_vm","👕","Camisa vermelha",15,"shirt",["#d93636","#1b1b1b"]],["camisa_az","👕","Camisa azul",15,"shirt",["#2f6fe0","#ffffff"]],
+ ["capa","🦸","Capa de herói",25,"back"],["mochila","🎒","Mochila",18,"back",[655,700,300,8]],
  ["praia","🏖️","Praia",10,"scene","linear-gradient(#38bdf8 55%,#fde68a 55%)"],["floresta","🌴","Floresta",10,"scene","linear-gradient(#166534,#4ade80)"],["academia","🏋️","Academia",15,"scene","linear-gradient(#334155 70%,#78350f 70%)"],["espaco","🚀","Espaço",25,"scene","radial-gradient(circle at 70% 25%,#a78bfa,#1e1b4b 55%,#020617)"]];
+const KINDS={hat:"Cabeça",face:"Rosto",neck:"Pescoço",shirt:"Camisa",back:"Costas",scene:"Cenário"};
+const pic=(id,[x,y,w,r])=>{const[src,a,b]=ROUPA[id],h=w*b/a;return`<image href="${src}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" transform="translate(${x} ${y}) rotate(${r})"/>`};
+/* camisa: a mesma silhueta do corpo, pintada da cintura para cima */
+const shirt=([a,b],n)=>`<clipPath id="cam${n}"><path d="M300,530H700V640L640,770C600,830 560,700 470,705C400,708 380,800 350,870H240V640Z"/></clipPath><clipPath id="cor${n}"><path d="${ZPARTS[6][0]}"/></clipPath><g clip-path="url(#cam${n})"><path d="${ZPARTS[1][0]}" fill="${a}"/><path d="${ZPARTS[6][0]}" fill="${a}"/><g clip-path="url(#cor${n})"><path d="M480,560Q560,560 700,790" fill="none" stroke="${b}" stroke-width="44"/></g></g>`;
+const CAPE='<path d="M500,570C690,570 800,760 850,950C760,985 640,970 560,940C600,800 560,700 500,570Z" fill="#d93636"/><path d="M640,650C720,740 760,860 775,965L715,970C710,860 690,740 640,650Z" fill="#a92222"/>';
+const SCARF='<path d="M452,640L470,800" stroke="#a92222" stroke-width="62" stroke-linecap="butt"/><path d="M452,775L470,800M440,780L436,812M462,780L462,814M486,776L490,808" stroke="#ffd23f" stroke-width="10"/><path d="M300,612Q420,672 545,590" fill="none" stroke="#d93636" stroke-width="64" stroke-linecap="round"/><path d="M345,602L335,655M420,618L420,672M492,592L508,644" stroke="#ffd23f" stroke-width="12"/>';
+const PHONES='<path d="M88,430C80,215 185,118 322,110C480,102 600,180 636,310" fill="none" stroke="#2b3440" stroke-width="34"/><rect x="42" y="390" width="92" height="150" rx="42" fill="#33d1f7" transform="rotate(-8 88 465)"/><rect x="590" y="260" width="92" height="150" rx="42" fill="#33d1f7" transform="rotate(-8 636 335)"/>';
+let shirtN=0;
 function wear(){
-  const x=xt(),hat=SHOP.find(s=>s[0]===x.hat)||(phase()===3?["rei","👑"]:null),scene=SHOP.find(s=>s[0]===x.scene);
+  const x=self.festive?.({...xt()})||xt(),on=k=>SHOP.find(s=>s[0]===x[k]&&s[4]===k),scene=on("scene"),hat=on("hat")||(phase()===3&&!x.extra?SHOP.find(s=>s[0]==="coroa"):null);
   document.querySelectorAll(".stage").forEach(s=>{
-    let b=s.querySelector(".scene");
-    if(!scene)b?.remove();else{if(!b){b=el("div","scene");s.prepend(b)}if(b.dataset.id!==scene[0]){b.dataset.id=scene[0];b.style.background=scene[5];b.textContent=scene[1]}}
-    s.querySelectorAll(".pet .layer").forEach(l=>{
-      const head=l.querySelector(".mkhead"),old=l.querySelector(".mkhat");
-      if(old&&old.dataset.id===hat?.[0])return;old?.remove();if(!head||!hat)return;
-      const r=head.getBBox();if(!r.width)return;
-      const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("class","mkhat");t.dataset.id=hat[0];t.textContent=hat[1];
-      const size=r.width*.62;t.setAttribute("font-size",size);t.setAttribute("text-anchor","middle");t.setAttribute("x",r.x+r.width/2);t.setAttribute("y",r.y+size*(l.parentNode.dataset.anim==="orango"?.1:.3));head.append(t);
-    });
+    let b=s.querySelector(".scene");const sky=scene?null:self.sky?.(),id=scene?.[0]||sky?.id;
+    if(!id)b?.remove();else{if(!b){b=el("div","scene");s.prepend(b)}if(b.dataset.id!==id){b.dataset.id=id;b.style.background=scene?.[5]||sky.bg;b.innerHTML=scene?.[1]||sky.html}}
+    const p=s.querySelector(".pet")?.puppet;if(!p)return;
+    const key=[hat?.[0],x.face,x.neck,x.shirt,x.back,x.extra].join();if(p.worn===key)return;
+    if(!p.rig){ /* amigos: só chapéu, preso na cabeça da animação */
+      const head=p.root.querySelector(".mkhead");p.root.querySelector(".mkhat")?.remove();if(!head)return;p.worn=key;if(!hat)return;
+      const r=head.getBBox();if(!r.width){p.worn="";return}
+      const g=document.createElementNS(ZSVG,"g");g.setAttribute("class","mkhat");g.innerHTML=pic(hat[0],[r.x+r.width/2,r.y+r.width*(p.name==="orango"?-.02:.06),r.width*.55,0]);head.append(g);return}
+    p.worn=key;const q=p.q,put=(n,k)=>{const i=on(k);q[n].innerHTML=i?.[5]?pic(i[0],i[5]):""};
+    q.hat.innerHTML=hat?`<g class="mkhat">${pic(hat[0],hat[5])}</g>`:"";put("face","face");put("neck","neck");if(x.face==="fone")q.face.innerHTML=PHONES;if(x.neck==="cachecol")q.neck.innerHTML=SCARF;
+    p.root.querySelector(".z-extra").innerHTML=x.extra?pic(...x.extra):"";
+    const c=on("shirt");q.shirt.innerHTML=c?shirt(c[5],++shirtN):"";q.a.children[0].setAttribute("stroke",c?c[5][0]:"#b5875d");q.b.children[0].setAttribute("stroke",c?c[5][0]:"#94683f");
+    q.back.innerHTML=x.back==="capa"?CAPE:x.back==="mochila"?pic("mochila",on("back")[5]):"";
   });
 }
 function shop(){
   const x=xt(),b=progress().bananas,a=dialog(`Loja · ${b} 🍌`);
-  for(const[id,e,n,price,kind]of SHOP){const own=x.own.includes(id),on=x[kind]===id;
-    const k=button(`${e} ${n}<small>${on?"usando (toque para tirar)":own?"seu (toque para usar)":price+" 🍌"}</small>`,()=>{saveXt(y=>{if(!y.own.includes(id)){if(progress().bananas<price)return;y.own.push(id);y.spent+=price}y[kind]=on?"":id});sound("festa");wear();shop()},"plan"+(on?" primary":""));
-    k.disabled=!own&&b<price;a.append(k)}
+  for(const[k,t]of Object.entries(KINDS)){a.append(el("h2",null,t+(k==="hat"||k==="scene"?"":" <small>(só no Zeca)</small>")));const g=el("div","grid2");a.append(g);
+   for(const[id,e,n,price,kind]of SHOP.filter(s=>s[4]===k)){const own=x.own.includes(id),on=x[kind]===id;
+    const k=button(`${ROUPA[id]?`<img src="${ROUPA[id][0]}" alt="" style="width:34px;height:34px;min-height:0;object-fit:contain;background:none">`:e} ${n}<small>${on?"usando (toque para tirar)":own?"seu (toque para usar)":price+" 🍌"}</small>`,()=>{saveXt(y=>{if(!y.own.includes(id)){if(progress().bananas<price)return;y.own.push(id);y.spent+=price}y[kind]=on?"":id});sound("festa");wear();document.querySelectorAll(".stage").forEach(s=>{if(s.offsetParent)poke(s,"roupa")});const top=$("dlg").scrollTop;shop();$("dlg").scrollTop=top},"plan"+(on?" primary":""));
+    k.disabled=!own&&b<price;g.append(k)}}
   a.closeBtn();
 }
 

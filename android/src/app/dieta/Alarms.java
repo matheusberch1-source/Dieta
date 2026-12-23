@@ -81,6 +81,50 @@ public class Alarms extends BroadcastReceiver {
         SharedPreferences p = prefs(c);
         if (Widget.today().equals(p.getString("doneDay", "")) && contains(p.getString("doneIds", "[]"), id)) return; // já registrado
         if (Widget.today().equals(p.getString("takenDay", "")) && contains(p.getString("taken", "[]"), id)) return;
+        if (id.equals("pausa")) { pause(c, s); return; }
+        show(c, s);
+    }
+
+    /** levantar: se o contador de passos mostrar que a pessoa já andou, não avisa */
+    private void pause(final Context c, final JSONObject s) {
+        final android.hardware.SensorManager sm = (android.hardware.SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
+        android.hardware.Sensor step = sm.getDefaultSensor(19);
+        if (step == null || (android.os.Build.VERSION.SDK_INT >= 29 && c.checkSelfPermission("android.permission.ACTIVITY_RECOGNITION") != android.content.pm.PackageManager.PERMISSION_GRANTED)) { show(c, s); return; }
+        final PendingResult wait = goAsync();
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final boolean[] ended = {false};
+        final android.hardware.SensorEventListener[] ear = new android.hardware.SensorEventListener[1];
+        final Runnable end = new Runnable() { public void run() {
+            if (ended[0]) return;
+            ended[0] = true;
+            sm.unregisterListener(ear[0]);
+            show(c, s); // sem leitura (o Android pode negar em segundo plano): avisa mesmo assim
+            wait.finish();
+        }};
+        ear[0] = new android.hardware.SensorEventListener() {
+            public void onSensorChanged(android.hardware.SensorEvent e) {
+                if (ended[0]) return;
+                SharedPreferences p = prefs(c);
+                int now = (int) e.values[0], was = p.getInt("pauseSteps", -1);
+                long at = p.getLong("pauseAt", 0), t = System.currentTimeMillis();
+                p.edit().putInt("pauseSteps", now).putLong("pauseAt", t).apply();
+                if (was >= 0 && now - was >= 250 && t - at < 100 * 60000L) {
+                    ended[0] = true;
+                    h.removeCallbacks(end);
+                    sm.unregisterListener(this);
+                    wait.finish();
+                } else { h.removeCallbacks(end); end.run(); }
+            }
+            public void onAccuracyChanged(android.hardware.Sensor x, int a) {}
+        };
+        sm.registerListener(ear[0], step, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+        h.postDelayed(end, 4000);
+    }
+
+    private static void show(Context c, JSONObject s) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        String id = s.optString("id");
+        boolean always = s.optBoolean("sempre");
         int note = always ? 1000 + (id.hashCode() & 0xffff) : 1;
         Notification.Builder b;
         if (android.os.Build.VERSION.SDK_INT >= 26) {
@@ -90,7 +134,7 @@ public class Alarms extends BroadcastReceiver {
         b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.getResources(), Widget.icon(c)))
             .setContentTitle("Cyberchomp").setContentText(s.optString("txt")).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
-        if (always) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
+        if (always && !id.equals("pausa") && !id.equals("dormir")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
             new Intent(c, Alarms.class).setAction("tomei").putExtra("id", id).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         nm.notify(note, b.build());
     }

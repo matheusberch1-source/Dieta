@@ -5,7 +5,7 @@ let fails = 0;
 const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); if (!cond) fails++; };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(), errors = [];
-  p.on('pageerror', e => errors.push(e.message));
+  p.on('pageerror', e => errors.push(e.stack));
   await p.route(/^https:/, r => r.request().url().includes('generativelanguage')
     ? r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'},
         body: JSON.stringify({candidates: [{content: {parts: [{text: JSON.stringify([{n: 'Arroz', g: 100, k: 128, p: 3}])}]}}]})})
@@ -46,18 +46,13 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     const pet = document.querySelector('#streak .pet');
     let empty = 0, frames = 0, on = true;
     const look = () => {
-      const drawn = [...pet.querySelectorAll('.layer')].some(l => l.style.visibility !== 'hidden' && [...l.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1));
+      const drawn = [...pet.querySelectorAll('.layer')].some(l => getComputedStyle(l).visibility !== 'hidden' && [...l.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1));
       frames++; if (!drawn) empty++;
       if (on) requestAnimationFrame(look);
     };
-    for (const name of Object.keys(ANIM)) { // fim da volta de cada animação
-      if (name === 'festa' || name === 'fogo') continue;
-      const a = anim(pet, name); await new Promise(r => setTimeout(r, 60));
-      a.goToAndStop(a.totalFrames - .3, true); // ponto em que o desenho sumia
-      if (![...pet.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1)) empty++;
-      a.goToAndPlay(a.totalFrames - 12, true); if (name === 'macaco') look();
-      await new Promise(r => setTimeout(r, 500));
-    }
+    look();
+    for (const name of ['macaco', 'gorila', 'orango', 'boca', 'macaco']) { anim(pet, name); await new Promise(r => setTimeout(r, 300)); }
+    for (const id of ['estrelinha', 'mortal', 'morder']) { pet.puppet.play(id); await new Promise(r => setTimeout(r, 1900)); }
     for (let i = 0; i < 8; i++) { tapPet(); await new Promise(r => setTimeout(r, 150)); }
     on = false;
     return {empty, frames};

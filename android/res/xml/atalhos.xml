@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="voz" android:enabled="true" android:icon="@drawable/at_voz" android:shortcutShortLabel="@string/at_voz" android:shortcutLongLabel="@string/at_voz">
+    <intent android:action="voz" android:targetPackage="app.dieta" android:targetClass="app.dieta.Main"/>
+  </shortcut>
+  <shortcut android:shortcutId="foto" android:enabled="true" android:icon="@drawable/at_foto" android:shortcutShortLabel="@string/at_foto" android:shortcutLongLabel="@string/at_foto">
+    <intent android:action="foto" android:targetPackage="app.dieta" android:targetClass="app.dieta.Main"/>
+  </shortcut>
+  <shortcut android:shortcutId="treino" android:enabled="true" android:icon="@drawable/at_treino" android:shortcutShortLabel="@string/at_treino" android:shortcutLongLabel="@string/at_treino">
+    <intent android:action="treino" android:targetPackage="app.dieta" android:targetClass="app.dieta.Main"/>
+  </shortcut>
+  <shortcut android:shortcutId="corrida" android:enabled="true" android:icon="@drawable/at_corrida" android:shortcutShortLabel="@string/at_corrida" android:shortcutLongLabel="@string/at_corrida">
+    <intent android:action="corrida" android:targetPackage="app.dieta" android:targetClass="app.dieta.Main"/>
+  </shortcut>
+</shortcuts>

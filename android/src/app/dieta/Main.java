@@ -25,9 +25,15 @@ public class Main extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-15.html"); }
-    private File previous() { return new File(getFilesDir(), "app-15.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-16.html"); }
+    private File previous() { return new File(getFilesDir(), "app-16.anterior.html"); }
     private volatile boolean booted;
+    // trava: digital, rosto ou senha do próprio celular
+    private static final long LOCK_AFTER = 5 * 60 * 1000;
+    private boolean locked, askingLock, lockCancelled;
+    private long leftAt;
+    private Intent held;                 // o que chegou enquanto estava trancado
+    private volatile String startAt = ""; // atalho do ícone: treino ou corrida
     private String heard; // fala recebida antes de a página ficar pronta
 
     private static byte[] bytes(InputStream in) throws IOException {
@@ -163,6 +169,18 @@ public class Main extends Activity {
                 runOnUiThread(new Runnable() { public void run() { if (heard != null) { String t = heard; heard = null; speech(t); } }});
             }
             @JavascriptInterface public void panel(final String json) { runOnUiThread(new Runnable() { public void run() { Widget.panel(Main.this, json); }}); }
+            @JavascriptInterface public String start() { String s = startAt; startAt = ""; return s; }
+            @JavascriptInterface public String lockState() { return !keyguard().isDeviceSecure() ? "sem" : lockOn() ? "on" : "off"; }
+            @JavascriptInterface public void lockSet(boolean on) {
+                getSharedPreferences("app", 0).edit().putBoolean("lock", on).commit();
+                runOnUiThread(new Runnable() { public void run() { hideRecents(); }});
+            }
+            @JavascriptInterface public void bars(final String color) {
+                runOnUiThread(new Runnable() { public void run() {
+                    try { int k = android.graphics.Color.parseColor(color); getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k); web.setBackgroundColor(k); }
+                    catch (IllegalArgumentException e) { /* cor inválida */ }
+                }});
+            }
             @JavascriptInterface public String pending() { return Alarms.pending(Main.this); }
             @JavascriptInterface public void slots(final String json) { runOnUiThread(new Runnable() { public void run() { Alarms.slots(Main.this, json); }}); }
             @JavascriptInterface public void slotsDone(String day, String ids) { Alarms.done(Main.this, day, ids); }
@@ -240,17 +258,66 @@ public class Main extends Activity {
         }, "Android");
         setContentView(web);
         Creatina.resume(this);
+        locked = lockOn() && keyguard().isDeviceSecure();
+        if (locked) web.setVisibility(android.view.View.INVISIBLE);
+        hideRecents();
         if (state == null) receive(getIntent());
         open();
+    }
+
+    private android.app.KeyguardManager keyguard() { return (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE); }
+    private boolean lockOn() { return getSharedPreferences("app", 0).getBoolean("lock", false); }
+    private void hideRecents() { if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!lockOn()); }
+
+    protected void onStop() { super.onStop(); if (!locked) leftAt = android.os.SystemClock.elapsedRealtime(); }
+
+    protected void onStart() {
+        super.onStart();
+        if (!locked && leftAt > 0 && lockOn() && keyguard().isDeviceSecure() && android.os.SystemClock.elapsedRealtime() - leftAt > LOCK_AFTER) {
+            locked = true;
+            web.setVisibility(android.view.View.INVISIBLE);
+        }
+    }
+
+    protected void onResume() {
+        super.onResume();
+        if (lockCancelled) { lockCancelled = false; return; }
+        if (!locked || askingLock) return;
+        Intent i = keyguard().createConfirmDeviceCredentialIntent("Cyberchomp", "Confirme que é você");
+        if (i == null) { unlock(); return; } // o bloqueio do celular foi removido
+        askingLock = true;
+        startActivityForResult(i, 6);
+    }
+
+    private void unlock() {
+        locked = false;
+        web.setVisibility(android.view.View.VISIBLE);
+        if (held != null) { Intent i = held; held = null; receive(i); }
     }
     protected void onNewIntent(Intent i) { super.onNewIntent(i); receive(i); }
 
     // imagem recebida pelo "Compartilhar": reduz e entrega para a página buscar
     private void receive(Intent i) {
-        // botão de voz do widget; reabrir pelos recentes não repete
-        if (i != null && "voz".equals(i.getAction()) && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) { listen("O que você comeu?"); return; }
+        if (locked) { held = i; return; }
+        String a = i == null || i.getAction() == null ? "" : i.getAction();
+        // botões do widget e atalhos do ícone; reabrir pelos recentes não repete
+        if (a.equals("voz") || a.equals("foto") || a.equals("treino") || a.equals("corrida")) {
+            if ((i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+            if (a.equals("voz")) listen("O que você comeu?");
+            else if (a.equals("foto")) {
+                try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 5); }
+                catch (Exception e) { Toast.makeText(this, "Não há app de fotos.", Toast.LENGTH_LONG).show(); }
+            } else {
+                startAt = a;
+                if (booted) web.evaluateJavascript("self.takeStart&&takeStart()", null);
+            }
+            return;
+        }
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
-        Uri uri = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        photo((Uri) i.getParcelableExtra(Intent.EXTRA_STREAM));
+    }
+
+    private void photo(Uri uri) {
         // só conteúdo de outros apps, nunca um caminho de arquivo (poderia apontar para dados do próprio app)
         if (uri == null || !"content".equals(uri.getScheme())) return;
         try {
@@ -372,6 +439,12 @@ public class Main extends Activity {
     }
 
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == 6) {
+            askingLock = false;
+            if (res == RESULT_OK) unlock(); else { lockCancelled = true; moveTaskToBack(true); }
+            return;
+        }
+        if (req == 5) { if (res == RESULT_OK && data != null) photo(data.getData()); return; }
         if (req == 4) {
             if (res != RESULT_OK || data == null || data.getData() == null) return;
             Uri uri = data.getData();

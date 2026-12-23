@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="14" android:versionName="14.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="15" android:versionName="15.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
@@ -22,6 +23,7 @@
   <application android:label="Cyberchomp" android:icon="@drawable/icon" android:theme="@style/App">
     <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/atalhos"/>
       <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter>
     </activity>
     <activity-alias android:name=".PorQueSaude" android:exported="true" android:targetActivity=".Main" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
@@ -35,6 +37,10 @@
     <receiver android:name=".Widget" android:exported="true" android:label="Cyberchomp">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
+    </receiver>
+    <receiver android:name=".WidgetZeca" android:exported="true" android:label="Zeca e foguinho">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_zeca"/>
     </receiver>
   </application>
 </manifest>
