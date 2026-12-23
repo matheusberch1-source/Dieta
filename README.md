@@ -26,3 +26,7 @@ Roupas do Zeca: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT
 Sons e vozes do Zeca: motor de síntese e efeitos do [plinkfx](https://github.com/maximilianfeix/plinkfx) (motor MIT, efeitos CC0, `vendor/plinkfx-LICENSE`).
 
 Busca de alimentos tolerante a erros: [uFuzzy](https://github.com/leeoniya/uFuzzy) (MIT, `vendor/ufuzzy-LICENSE`). Percurso da corrida: [simplify-js](https://github.com/mourner/simplify-js) (BSD-2-Clause, `vendor/simplify-LICENSE`). A curva dos movimentos segue a ideia do curveMonotoneX do [d3-shape](https://github.com/d3/d3-shape) (ISC) e a suavização do GPS usa um filtro de Kalman, na linha do [kalmanjs](https://github.com/wouterbulten/kalmanjs) (MIT); os dois foram escritos aqui, sem código copiado.
+
+Sem internet: `offline/leitor.bin` junta [tesseract.js](https://github.com/naptha/tesseract.js), [tesseract.js-core](https://github.com/naptha/tesseract.js-core) e o português do [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) (Apache-2.0, `vendor/tesseract-LICENSE`); `offline/fotos.bin` são as fotos do free-exercise-db. O app baixa os dois e só aceita se o SHA-256 for o que está no `app.html` assinado. Para refazer: `offline.py`.
+
+Nomes e instruções dos exercícios em português: [exercicios-bd-ptbr](https://github.com/joao-gugel/exercicios-bd-ptbr) (CC0), com ajustes. Medidas caseiras e pratos de `cardapio.js`: valores médios escritos aqui, com a TACO como base quando o alimento existe nela.

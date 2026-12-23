@@ -10,6 +10,7 @@ node tests/mundo.js 2 & f=$!
 node tests/fome.js & g=$!
 node tests/melhor.js & i=$!
 sh tests/gps.sh & k=$!
+node tests/offline.js & o=$!
 node tests/novo.js
 wait $a
 wait $c
@@ -19,6 +20,7 @@ wait $f
 wait $g
 wait $i
 wait $k
+wait $o
 ./build-apk.sh "$1" "$2" "$3"
 git add -A
 git commit -qm "$4"

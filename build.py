@@ -24,13 +24,14 @@ def arte(texto):
         for nome, a in obj.items(): dado('anim-' + nome, enxuga(a))
         texto = texto[:i] + troca + 'for(const k of %s)Object.defineProperty(ANIM,k,{configurable:true,enumerable:true,get(){const v=JSON.parse(document.getElementById("d-anim-"+k).textContent);Object.defineProperty(ANIM,k,{value:v,enumerable:true});return v}})' % json.dumps(list(obj)) + texto[fim + (0 if troca else 1):]
     return texto
-for js in ('icones.js', 'corpo.js', 'vendor/simplify.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'foto.js', 'vivo.js', 'mundo_arte.js', 'saude.js', 'fora.js', 'vendor/ufuzzy.min.js', 'comida.js', 'progresso.js'):
+for js in ('icones.js', 'corpo.js', 'vendor/simplify.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'foto.js', 'vivo.js', 'mundo_arte.js', 'saude.js', 'fora.js', 'vendor/ufuzzy.min.js', 'comida.js', 'cardapio.js', 'progresso.js', 'offline.js'):
     tag = '<script src="%s"></script>' % js
     assert tag in h
     h = h.replace(tag, '<script>\n' + arte(open(js, encoding='utf-8').read()) + '</script>', 1)
 exs = json.load(open('exercicios.json', encoding='utf-8'))
 dado('como', {e[0]: e[5] for e in exs})
 dado('exs', [e[:5] + [None] + e[6:] for e in exs])
+dado('pacote', json.load(open('offline/pacote.json')))
 dado('taco', json.load(open('alimentos.json', encoding='utf-8')))
 for call, var, after in (('  fetch("exercicios.json")', 'exs', 'renderTreino();'), ('  fetch("alimentos.json")', 'taco', '')):
     start = h.index(call)

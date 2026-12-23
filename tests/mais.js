@@ -76,8 +76,8 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(r.hard, 'dias mais difíceis'); ok(r.hungry && r.unhungry, 'fome ou vontade'); ok(r.league, 'liga semanal');
   ok(r.ask.includes('Média de 50 g') && r.ask.includes('Total: 100 g em 2') && r.ask2.startsWith('2 vez') && r.ask3.startsWith('2 litros') && r.ask4.startsWith('Não entendi') && r.ask5 === null, 'perguntas aos dados: ' + r.ask);
   ok(r.theme && r.lock, 'tema e trava'); ok(r.tour, 'tour termina'); ok(r.breathe && r.breatheEnd, 'respiração guiada'); ok(r.game, 'os jogos saíram');
-  // sem internet: vai para a fila; quando volta, pede confirmação e entra no dia certo
-  await p.evaluate(() => understand('uma banana')); await p.waitForTimeout(300);
+  // sem internet, o que o app não conhece vai para a fila; quando volta, pede confirmação e entra no dia certo
+  await p.evaluate(() => understand('um xyzabc')); await p.waitForTimeout(300);
   ok(await p.evaluate(async () => (await waiting()).length === 1 && !$('queueBox').hidden && day(todayK()).items.length === 0), 'sem internet a fala fica na fila');
   await p.evaluate(async () => { const q = (await waiting())[0]; q.day = dayAt(-1); q.meal = 'almoco'; await store('readwrite', s => s.put(q)); });
   online = true; await p.evaluate(() => drain(true)); await p.waitForSelector('dialog [data-g]'); await p.click('dialog .primary'); await p.waitForTimeout(400);
@@ -86,6 +86,6 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   await p.evaluate(() => { data[todayK()] = {items: [{n: 'x', k: 1, p: 1, meal: 'cafe'}]}; pref('festa', todayK()); render(); addItems([{n: 'Pizza', g: 100, k: 200, p: 9}]); });
   await p.waitForTimeout(700); ok(await p.evaluate(() => { const z = ($('lanche') || $('streak')).querySelector('.pet').puppet; return z.now?.group === 'comer' && z.food === '🍕'; }), 'ao registrar pizza ele come pizza');
   await p.waitForFunction(() => !eating); await p.waitForTimeout(500); ok(await p.evaluate(() => !document.querySelector('#streak .pet').puppet.now), 'depois volta a só respirar');
-  ok(!sentTo.some(u => !/versao\.json|open-meteo|generativelanguage/.test(u)), 'não fala com nenhum outro servidor'); ok(errors.length === 0, 'sem erros de JavaScript ' + errors.join(' | '));
+  ok(!sentTo.some(u => !/versao\.json|open-meteo|generativelanguage|matheusberch1-source\/Dieta\/main\/offline\/(leitor|fotos)\.bin/.test(u)), 'não fala com nenhum outro servidor'); ok(errors.length === 0, 'sem erros de JavaScript ' + errors.join(' | '));
   await b.close(); process.exit(fails ? 1 : 0);
 })();

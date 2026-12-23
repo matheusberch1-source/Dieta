@@ -10,7 +10,7 @@ const tr=()=>({plans:[],logs:[],runs:[],...data.treino});
 const saveTr=x=>save("treino",x);
 const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const exById=id=>exs.find(e=>e[0]===id);
-const exName=id=>mem.get("nomes")?.[id]||exById(id)?.[1]||id.replace(/_/g," ");
+const exName=id=>exById(id)?.[1]||id.replace(/_/g," ");
 const bodyKg=()=>data.corpo?.log?.at(-1)?.peso||+data.perfil?.peso||75;
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600);return(h?h+":":"")+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 const pace=(ms,m)=>m>20?clock(ms/(m/1000))+" /km":"--";
@@ -170,26 +170,16 @@ function library(pick){
     }));
     if(found.length>40)$("exl").append(node(`<p class="note">Mais ${found.length-40}. Use a busca ou os filtros.</p>`));
   };
-  if(sample&&exs.some(e=>!e[4]&&!mem.get("nomes")?.[e[0]]))$("exx").before(button("🌐 Traduzir todos os nomes",async ev=>{
-    const b=ev.currentTarget;b.disabled=true;
-    try{for(;;){const names=mem.get("nomes")||{},todo=exs.filter(e=>!e[4]&&!names[e[0]]).slice(0,120);if(!todo.length)break;
-      b.textContent=`Traduzindo… faltam ${exs.filter(e=>!e[4]&&!names[e[0]]).length}`;
-      const r=await sample.json("Traduza para português do Brasil estes nomes de exercícios de academia. Responda só com um array JSON de strings, mesma ordem e mesmo tamanho. "+JSON.stringify(todo.map(e=>e[1])));
-      if(!Array.isArray(r)||r.length!==todo.length)throw 0;todo.forEach((e,i)=>names[e[0]]=String(r[i]).slice(0,80));mem.set("nomes",names);list()}
-      b.remove()}catch{b.disabled=false;b.textContent="Parou. Tocar para continuar"}},"wide"));
+
   $("exq").value=filter.q;$("exm").value=filter.m;$("exe").value=filter.e;
   $("exq").oninput=$("exm").onchange=$("exe").onchange=list;$("exx").onclick=()=>d.close();
   list();if(!d.open)d.showModal();
 }
 function exInfo(id,back){
   const e=exById(id);if(!e)return;const d=$("dlg");
-    d.innerHTML=`<h2>${esc(exName(id))}</h2><p class="note">${esc(e[2])} · ${esc(e[3])}</p><div class="grid2"><img alt="Posição inicial" src="${IMG+encodeURI(id)}/0.jpg"><img alt="Posição final" src="${IMG+encodeURI(id)}/1.jpg"></div><div id="exEvo"></div><ol id="how">${exHow(e).map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div style="display:grid;gap:8px"></div>`;
-  const acts=d.lastChild;if(lastSets(id).length)$("exEvo").append(exEvolution(id));
-  if(sample)acts.append(button("🌐 Traduzir para português",async ev=>{
-    const b=ev.currentTarget;b.disabled=true;b.textContent="Traduzindo…";
-    try{const r=await sample.json("Traduza para português do Brasil estas instruções de exercício. Responda só com um array JSON de strings. "+JSON.stringify(exHow(e)));$("how").innerHTML=r.map(t=>`<li>${esc(t)}</li>`).join("");b.remove()}
-    catch{b.disabled=false;b.textContent="Não consegui traduzir. Tentar de novo"}
-  }));
+    d.innerHTML=`<h2>${esc(exName(id))}</h2><p class="note">${esc(e[2])} · ${esc(e[3])}</p><div id="exMov"></div><div id="exEvo"></div><ol id="how">${exHow(e).map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div style="display:grid;gap:8px"></div>`;
+  $("exMov").append(movimento(id));const acts=d.lastChild;if(lastSets(id).length)$("exEvo").append(exEvolution(id));
+
   acts.append(button("Voltar",()=>{d.close();back?.()}));
   if(!d.open)d.showModal();
 }

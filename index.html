@@ -154,7 +154,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 26</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 27</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -182,7 +182,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=26;
+const TACO=591, VERSAO=27;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -267,7 +267,7 @@ function checkShared(){
   const b=self.Android?.shared?.();
   if(b)pending=new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:"image/jpeg"});
   if(!pending||!ready)return;
-  if(!sample)return askKey();
+  if(!sample&&!temLeitor())return askKey();
   const f=pending;pending=null;show("hoje");readPhoto(f);
 }
 
@@ -291,25 +291,29 @@ function parseLocal(t){
 async function understand(text,q){
   if(!ready||busy||!text.trim())return;
   const w=q?null:waterIn(text);if(w){drink(w.ml);if(!w.rest){$("text").value="";hints();msg("");return"ok"}text=w.rest}
+  const aqui=entende(text),pronto=()=>addItems(limpa(aqui.out).map(i=>({...i,meal:MEALS[i.meal]?i.meal:$("meal").value})));
+  if(!q&&aqui.certo){pronto();$("text").value="";hints();msg("");return"ok"}
   busy=true;msg("Calculando…");
   const meal=q?.meal||$("meal").value;
   try{
     let items;
+    if(sample&&!q&&semNet())throw{code:"offline"};
     if(sample){
       const mine=[...lib().foods,...lib().recipes].map(f=>`${f.n}: ${f.k} kcal, ${f.p} g proteína por 100 g`).join("\n");
-      const res=await sample.json(`Você é um nutricionista. Extraia os alimentos do relato e estime cada um. Use valores da tabela TACO para comida brasileira e porções caseiras usuais quando não houver peso. Alimentos cadastrados pela pessoa têm prioridade:
+      const res=await (q?x=>x:x=>limit(x,15000))(sample.json(`Você é um nutricionista. Extraia os alimentos do relato e estime cada um. Use valores da tabela TACO para comida brasileira e porções caseiras usuais quando não houver peso. Alimentos cadastrados pela pessoa têm prioridade:
 ${mine||"(nenhum)"}
 Responda só com um array JSON: [{"n":"nome em português","g":gramas totais,"k":kcal totais,"p":proteína total em g,"c":carboidrato total em g,"l":gordura total em g,"fi":fibra total em g,"na":sódio total em mg,"su":açúcar adicionado total em g,"meal":"cafe|almoco|lanche|janta"}]. Refeição padrão: "${meal}". Se não houver comida no relato, responda [].
-Relato: ${JSON.stringify(text)}`);
+Relato: ${JSON.stringify(text)}`));
       items=Array.isArray(res)?res.filter(i=>i&&i.n):[];
-    }else items=parseLocal(text).out;
+    }else items=limpa(aqui.out);
     if(!items.length){msg("Não reconheci nenhum alimento. Tente escrever de outro jeito.");return"vazio"}
     if(sample&&q){confirmItems(items.map(i=>({...sane(i),meal:MEALS[i.meal]?i.meal:meal})),q.day);msg("Confira antes de salvar.");return"ok"}
     if(sample){addItems(items.map(i=>({...sane(i),meal:MEALS[i.meal]?i.meal:meal})));$("text").value="";hints();msg("");return"ok"}
     addItems(items);$("text").value="";hints();
-    const miss=sample?[]:parseLocal(text).miss;
+    const miss=sample?[]:aqui.miss;
     msg(miss.length?"Não reconheci: "+miss.join(", "):"");
   }catch(e){
+    if(!q&&aqui.out.length&&e?.code!=="not_granted"){pronto();$("text").value="";hints();msg("");if(aqui.miss.length){if(self.queueLater)await queueLater({kind:"fala",text:aqui.miss.join(", ")});msg("Registrei o que conheço. Leio com a internet: "+aqui.miss.join(", "))}return"ok"}
     if(e?.code==="offline"&&self.queueLater){if(!q){await queueLater({kind:"fala",text});$("text").value=""}return"offline"}
     if(e?.code==="bad_key")msg("A chave do Gemini foi recusada. Troque em Ajustes.");
     else if(e?.code==="not_granted"){sample=null;msg("Sem permissão para usar o Claude. Toque em OK para usar só a tabela.")}
@@ -439,11 +443,11 @@ async function readPhoto(file,q){
   if(!file||!ready||busy)return;busy=true;msg("Lendo a imagem…");step="";
   const t0=Date.now(),tick=setInterval(()=>msg(`Lendo a imagem… ${Math.round((Date.now()-t0)/1000)} s${step?" · "+step:""}`),1000);
   try{
-    const res=await sample.json(photoPrompt(),{images:[file]}),list=photoItems(res);
+    const res=await lerImagem(file),list=photoItems(res);
     clearInterval(tick);
     if(!list.length){msg("Não achei comida na imagem.");return"vazio"}
-    choose(list,num(res.total),q);msg("");return"ok";
-  }catch(e){clearInterval(tick);if(e?.code==="offline"&&self.queueLater){if(!q)await queueLater({kind:"foto",blob:file});return"offline"}msg(e?.code==="bad_key"?"A chave do Gemini foi recusada. Troque em Ajustes.":e?.code==="rate_limited"?"Limite grátis atingido. Tente daqui a pouco.":e?.code==="not_granted"?"Sem permissão para usar o Claude.":`Não consegui ler a imagem (${e?.detail||e?.name||"erro"}). Tente de novo.`)}
+    choose(list,num(res.total),q);if(res.aqui)$("verdict").after(el("p","note","Lido no celular, sem a IA. Confira as quantidades."));msg("");return"ok";
+  }catch(e){clearInterval(tick);if(e?.code==="offline"&&self.queueLater){if(!q)await queueLater({kind:"foto",blob:file});return"offline"}msg(e?.code==="sem_chave"?"Não achei comida escrita nesta imagem. Para foto de prato, cole a chave do Gemini em Ajustes.":e?.code==="bad_key"?"A chave do Gemini foi recusada. Troque em Ajustes.":e?.code==="rate_limited"?"Limite grátis atingido. Tente daqui a pouco.":e?.code==="not_granted"?"Sem permissão para usar o Claude.":`Não consegui ler a imagem (${e?.detail||e?.name||"erro"}). Tente de novo.`)}
   finally{clearInterval(tick);busy=false;$("file").value=""}
 }
 function wireMore(){
@@ -459,7 +463,7 @@ function wireMore(){
     const keys=Object.keys(o||{}).filter(k=>/^(\d{4}-\d\d-\d\d|lib|metas|perfil|corpo|treino|extra)$/.test(k)&&o[k]&&typeof o[k]==="object");if(!keys.length)return toast("Esse texto não é um backup.");
     const last=a=>a.filter(k=>/^\d/.test(k)).sort().at(-1)||"",old=last(keys)<last(Object.keys(data));
     form(`${old?"⚠️ Este backup é MAIS ANTIGO que os dados do app (vai até "+(last(keys)?br(last(keys)):"nenhum dia")+"). ":""}Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
-  $("photo").onclick=()=>self.Android&&!sample?askKey():$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
+  $("photo").onclick=()=>self.Android&&!sample&&!temLeitor()?askKey():$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
 }
 function renderCreatine(){
   if(!self.Android?.creatine)return;
@@ -577,7 +581,7 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="saude.js"></script>
 <script src="fora.js"></script>
 <script src="vendor/ufuzzy.min.js"></script>
-<script src="comida.js"></script>
-<script src="progresso.js"></script>
+<script src="comida.js"></script><script src="cardapio.js"></script>
+<script src="progresso.js"></script><script src="offline.js"></script>
 </body>
 </html>
