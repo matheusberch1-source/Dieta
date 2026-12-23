@@ -186,11 +186,14 @@ public class Tela extends Activity {
             @JavascriptInterface public void reps(final boolean on, final int goal) { runOnUiThread(new Runnable() { public void run() { moves.reps(on, goal); }}); }
             @JavascriptInterface public void cadence(final boolean on) { runOnUiThread(new Runnable() { public void run() { moves.cadence(on); }}); }
             @JavascriptInterface public void sonoAj(int from, int to) { getSharedPreferences("app", 0).edit().putInt("sonoDe", Math.max(-90, Math.min(90, from))).putInt("sonoAte", Math.max(-90, Math.min(90, to))).apply(); }
+            /** o que foi escrito direto nos avisos: [hora, qual aviso, texto] */
+            @JavascriptInterface public String said() { return Alarms.said(Tela.this); }
+            @JavascriptInterface public void textZoom(final int z) { runOnUiThread(new Runnable() { public void run() { web.getSettings().setTextZoom(Math.max(100, Math.min(130, z))); }}); }
             @JavascriptInterface public String avisos() { return Alarms.log(Tela.this); }
             @JavascriptInterface public String sets() {
                 android.content.SharedPreferences p = getSharedPreferences("app", 0);
-                String s = "{\"n\":" + p.getInt("series", 0) + ",\"at\":" + p.getLong("seriesAt", 0) + "}";
-                p.edit().remove("series").apply();
+                String s = "{\"n\":" + p.getInt("series", 0) + ",\"e\":\"" + p.getString("seriesE", "") + "\",\"at\":" + p.getLong("seriesAt", 0) + "}";
+                p.edit().remove("series").remove("seriesE").apply();
                 return s;
             }
             @JavascriptInterface public void wakeLight(final boolean on) { runOnUiThread(new Runnable() { public void run() { Wake.light(Tela.this, on); }}); }

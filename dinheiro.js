@@ -209,6 +209,6 @@ const rendaAchada=()=>{const l=[1,2,3].map(n=>mesResumo(mesMais(mesDe(todayK()),
 let tabelaKey="";
 function finTabela(){
   if(!self.Android?.moneyTable||!fin)return;const m=mesDe(todayK()),r=mesResumo(m),p=podeHoje(),h=cent(txMes(m).filter(t=>t.d===todayK()).reduce((s,t)=>s+sinal(t),0)),cats={};for(const[c,l]of Object.entries(fin.lim))if(l>0&&TIPOS[c])cats[c]={n:TIPOS[c][1],l,g:r.cats.find(x=>x[0]===c)?.[1]||0};
-  const s=JSON.stringify({dia:todayK(),mes:m,hoje:h,noMes:r.g,...(p?{resta:p.v}:{}),cats,aprendi:fin.aprendi,regras:REGRAS});if(s!==tabelaKey){tabelaKey=s;Android.moneyTable(s)}
+  const s=JSON.stringify({dia:todayK(),mes:m,hoje:h,noMes:r.g,...(p?{resta:p.v}:{}),...(fin.amanha_?{amanha:fin.amanha_}:{}),cats,aprendi:fin.aprendi,regras:REGRAS});if(s!==tabelaKey){tabelaKey=s;Android.moneyTable(s)}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&finTimer)finGrava()});

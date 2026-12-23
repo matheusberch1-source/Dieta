@@ -24,11 +24,15 @@ public class Rest extends BroadcastReceiver {
         return b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000));
     }
 
+    /** quanto falta do descanso, em segundos */
+    static int left() { return (int) Math.max(0, (endAt - System.currentTimeMillis()) / 1000); }
+    private static long endAt;
     static void start(Context c, int seconds) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         am.cancel(end(c));
         nm.cancel(7);
+        endAt = seconds <= 0 ? 0 : System.currentTimeMillis() + seconds * 1000L;
         if (seconds <= 0) return;
         long at = System.currentTimeMillis() + seconds * 1000L;
         if (Zeca.training) Zeca.rest(c, seconds);
@@ -41,8 +45,16 @@ public class Rest extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         if ("serie".equals(i.getAction())) { // série marcada pela notificação: a página registra agora ou quando abrir
             android.content.SharedPreferences p = c.getSharedPreferences("app", 0);
-            p.edit().putInt("series", p.getInt("series", 0) + 1).putLong("seriesAt", System.currentTimeMillis()).apply();
-            if (!Tela.js("self.takeSets&&takeSets()")) start(c, Zeca.pause);
+            int e = Math.max(0, Math.min(3, i.getIntExtra("foi", 0)));
+            p.edit().putInt("series", p.getInt("series", 0) + 1).putString("seriesE", p.getString("seriesE", "") + e).putLong("seriesAt", System.currentTimeMillis()).commit();
+            int pause = Zeca.pause;
+            Zeca.done(); // já mostra a próxima, mesmo se a página estiver dormindo
+            if (!Tela.js("self.takeSets&&takeSets()")) start(c, pause);
+            return;
+        }
+        if ("mais".equals(i.getAction())) {
+            long left = (endAt - System.currentTimeMillis()) / 1000;
+            if (left > 0) { start(c, (int) left + 30); Tela.js("self.maisDescanso&&maisDescanso(30)"); }
             return;
         }
         if ("pula".equals(i.getAction())) { start(c, 0); Zeca.work(c); Tela.js("self.skipRest&&skipRest()"); return; }

@@ -159,6 +159,10 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 </div>
 </main>
 <nav id="nav"></nav>
+<script>
+/* a última tela aparece na hora, enquanto o resto acorda; sai sozinha quando o app fica pronto */
+try{const c=JSON.parse(localStorage.getItem("zeca-capa")),t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");if(c&&c.d===k){const o=document.createElement("div"),s=o.attachShadow({mode:"open"});if(c.tema)document.documentElement.dataset.theme=c.tema;o.id="capa";o.setAttribute("aria-hidden","true");o.inert=true;o.style.cssText="position:fixed;inset:0;z-index:30;overflow:hidden;background:var(--bg);"+c.vars;s.innerHTML="<style>"+document.querySelector("style").textContent+"</style><style>"+c.css+"</style><main>"+c.h+"</main><nav>"+c.nav+"</nav>";document.body.append(o);setTimeout(()=>o.remove(),6000)}}catch{}
+</script>
 <div id="toast" hidden role="status"></div>
 <dialog id="dlg"></dialog>
 
@@ -185,7 +189,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=36;
+const TACO=591, VERSAO=37;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -563,7 +567,7 @@ const startApp=async()=>{
     }else{
       try{for(const k of Object.keys(localStorage))if(k.startsWith("dieta2:"))data[k.slice(7)]=JSON.parse(localStorage.getItem(k))}catch{}
     }
-    ready=true;fillForms();render();self.Android?.booted?.();self.afterReady?.();self.Android?.steps?.();checkShared();
+    document.getElementById("capa")?.remove();ready=true;fillForms();render();self.Android?.booted?.();self.afterReady?.();self.Android?.steps?.();checkShared();
     msg("");
   }catch(e){console.error(e);msg("Seus dados não carregaram. Feche e abra de novo.")}
 };
@@ -604,5 +608,6 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="trilha.js"></script>
 <script src="noite.js"></script>
 <script src="alma.js"></script>
+<script src="perto.js"></script>
 </body>
 </html>

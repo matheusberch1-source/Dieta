@@ -85,7 +85,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   // reação ao comer e volta a ficar parado
   await p.evaluate(() => { data[todayK()] = {items: [{n: 'x', k: 1, p: 1, meal: 'cafe'}]}; pref('festa', todayK()); render(); addItems([{n: 'Pizza', g: 100, k: 200, p: 9}]); });
   ok(await p.waitForFunction(() => { const z = $('zeca').querySelector('.pet').puppet; return z.now?.group === 'comer' && z.food === '🍕'; }, null, { timeout: 8000, polling: 60 }).then(() => true, () => false), 'ao registrar pizza ele come pizza');
-  await p.waitForFunction(() => !eating); await p.waitForTimeout(500); ok(await p.evaluate(() => !document.querySelector('#zeca .pet').puppet.now), 'depois volta a só respirar');
+  await p.waitForFunction(() => !eating); ok(await p.waitForFunction(() => !eating && !document.querySelector('#zeca .pet').puppet.now, null, { timeout: 9000, polling: 60 }).then(() => true, () => false), 'depois volta a só respirar');
   ok(!sentTo.some(u => !/versao\.json|open-meteo|generativelanguage|matheusberch1-source\/Dieta\/main\/offline\/(leitor|fotos)\.bin/.test(u)), 'não fala com nenhum outro servidor'); ok(errors.length === 0, 'sem erros de JavaScript ' + errors.join(' | '));
   await b.close(); process.exit(fails ? 1 : 0);
 })();

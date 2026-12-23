@@ -73,20 +73,105 @@ public class Alarms extends BroadcastReceiver {
         Body.resume(c); // se o sistema tiver fechado o contador, volta aqui
         if ("tomei".equals(i.getAction())) { answered(c, i.getStringExtra("id"), i.getLongExtra("mostrou", 0)); took(c, i.getStringExtra("id")); nm.cancel(i.getIntExtra("nota", 0)); return; }
         if ("bebi".equals(i.getAction())) { answered(c, i.getStringExtra("id"), i.getLongExtra("mostrou", 0)); Widget.drink(c, 250); nm.cancel(i.getIntExtra("nota", 0)); return; }
+        if ("dito".equals(i.getAction())) { wrote(c, i, nm); return; }
         Widget.refresh(c); // o Zeca do widget muda de pose com a hora
-        JSONObject s = list(c).optJSONObject(i.getIntExtra("n", -1));
-        if (s == null) return;
+        int n = i.getIntExtra("n", -1);
+        JSONArray all = list(c);
+        JSONObject s = all.optJSONObject(n);
+        if (s == null || !due(c, s)) return;
         String id = s.optString("id");
-        boolean always = s.optBoolean("sempre");
-        if (!on(c) && !always) return;
-        JSONArray days = s.optJSONArray("w");
-        if (days != null && !contains(days.toString(), String.valueOf(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1))) return;
-        SharedPreferences p = prefs(c);
-        if (Widget.today().equals(p.getString("doneDay", "")) && contains(p.getString("doneIds", "[]"), id)) return; // já registrado
-        if (Widget.today().equals(p.getString("takenDay", "")) && contains(p.getString("taken", "[]"), id)) return;
+        if (id.equals("manha")) { // com o contador ligado, espera a pessoa acordar de verdade
+            if (Widget.today().equals(prefs(c).getString("manha", "")) || Tela.showing()) return;
+            Night g = Body.on(c) ? Body.tonight() : null;
+            if (g == null && Body.on(c)) return;
+            prefs(c).edit().putString("manha", Widget.today()).apply();
+            morning(c, g == null ? "" : "😴 Você dormiu " + Body.hours(Body.mine(c, g)));
+            return;
+        }
         if (id.equals("pausa")) { pause(c, s); return; }
         if (id.equals("andar")) { walk(c, s); return; }
-        show(c, vary(s));
+        show(c, together(c, vary(s), all, n));
+    }
+
+    /** hoje é dia deste aviso e ele ainda faz falta */
+    private static boolean due(Context c, JSONObject s) {
+        String id = s.optString("id"), day = Widget.today();
+        if (!on(c) && !s.optBoolean("sempre")) return false;
+        JSONArray days = s.optJSONArray("w");
+        if (days != null && !contains(days.toString(), String.valueOf(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1))) return false;
+        SharedPreferences p = prefs(c);
+        return !(day.equals(p.getString("doneDay", "")) && contains(p.getString("doneIds", "[]"), id)) // já registrado
+            && !(day.equals(p.getString("takenDay", "")) && contains(p.getString("taken", "[]"), id))
+            && !(day.equals(p.getString("juntoDay", "")) && contains(p.getString("juntos", "[]"), id)); // já foi junto com outro
+    }
+
+    private static String words(JSONObject s) { return Widget.today().equals(s.optString("dia")) ? s.optString("hoje", s.optString("txt")) : s.optString("txt"); }
+
+    /** avisos que tocariam logo depois entram neste, e não tocam de novo */
+    private static synchronized JSONObject together(Context c, JSONObject s, JSONArray all, int n) {
+        String[] ids = new String[all.length()]; int[] t = new int[ids.length]; boolean[] ok = new boolean[ids.length];
+        for (int i = 0; i < ids.length; i++) { JSONObject o = all.optJSONObject(i); ids[i] = o == null ? "" : o.optString("id"); t[i] = o == null ? -1 : o.optInt("t"); ok[i] = o != null && !ids[i].equals("andar") && due(c, o); }
+        int[] with = Junta.com(n, ids, t, ok);
+        if (with.length == 0) return s;
+        SharedPreferences p = prefs(c);
+        try {
+            JSONArray a = Widget.today().equals(p.getString("juntoDay", "")) ? new JSONArray(p.getString("juntos", "[]")) : new JSONArray();
+            StringBuilder b = new StringBuilder(words(s));
+            for (int i : with) { JSONObject o = vary(all.getJSONObject(i)); b.append("\n").append(words(o)); a.put(ids[i]); if (ids[i].startsWith("agua")) s.put("comAgua", true); }
+            p.edit().putString("juntoDay", Widget.today()).putString("juntos", a.toString()).apply();
+            return s.put("dia", Widget.today()).put("hoje", b.toString());
+        } catch (JSONException e) { return s; }
+    }
+
+    // ---------- resumo da manhã: um aviso só ----------
+    /** devolve false se a página ainda não mandou o resumo */
+    static boolean morning(Context c, String sleep) {
+        JSONArray all = list(c); JSONObject s = null;
+        for (int i = 0; i < all.length(); i++) { JSONObject o = all.optJSONObject(i); if (o != null && "manha".equals(o.optString("id"))) s = o; }
+        if (s == null || !on(c)) return false;
+        StringBuilder b = new StringBuilder(sleep);
+        JSONObject days = s.optJSONObject("dias");
+        JSONArray l = days == null ? null : days.optJSONArray(Widget.today());
+        for (int i = 0; l != null && i < l.length(); i++) b.append(b.length() > 0 ? "\n" : "").append(l.optString(i));
+        JSONObject m = Money.table(c), next = m.optJSONObject("amanha");
+        double v = Widget.today().equals(m.optString("dia")) ? m.optDouble("resta", -1) : next != null && Widget.today().equals(next.optString("dia")) ? next.optDouble("v", -1) : -1;
+        if (v >= 0 && !prefs(c).getBoolean("escondeDin", false)) b.append(b.length() > 0 ? "\n" : "").append("💰 Dá para gastar ").append(Money.money(v)).append(" hoje");
+        if (b.length() == 0) return false;
+        boolean ate = Widget.today().equals(prefs(c).getString("doneDay", "")) && contains(prefs(c).getString("doneIds", "[]"), "cafe");
+        if (!ate) try { // o café já foi perguntado aqui
+            SharedPreferences p = prefs(c);
+            JSONArray a = Widget.today().equals(p.getString("juntoDay", "")) ? new JSONArray(p.getString("juntos", "[]")) : new JSONArray();
+            p.edit().putString("juntoDay", Widget.today()).putString("juntos", a.put("cafe").toString()).apply();
+        } catch (JSONException e) { /* o café avisa de novo */ }
+        try { show(c, new JSONObject().put("id", "manha").put("tit", "Bom dia! ☀️").put("txt", b.toString()).put("pergunta", !ate)); } catch (JSONException e) { return false; }
+        return true;
+    }
+
+    // ---------- responder direto no aviso ----------
+    private static synchronized void wrote(Context c, Intent i, NotificationManager nm) {
+        android.os.Bundle r = RemoteInput.getResultsFromIntent(i);
+        CharSequence x = r == null ? null : r.getCharSequence("dito");
+        String text = x == null ? "" : x.toString().trim(), id = String.valueOf(i.getStringExtra("id"));
+        int note = i.getIntExtra("nota", 1);
+        if (text.isEmpty()) { nm.cancel(note); return; }
+        if (text.length() > 400) text = text.substring(0, 400);
+        SharedPreferences p = prefs(c);
+        JSONArray a;
+        try { a = new JSONArray(p.getString("ditos", "[]")); } catch (JSONException e) { a = new JSONArray(); }
+        p.edit().putString("ditos", a.put(new JSONArray().put(System.currentTimeMillis()).put(id.equals("manha") ? "cafe" : id).put(text)).toString()).commit();
+        answered(c, id, i.getLongExtra("mostrou", 0));
+        boolean now = Tela.js("self.takeSaid&&takeSaid()");
+        // o Android só para de girar o "enviando" quando o aviso é trocado
+        Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, channel(c, true)).setTimeoutAfter(12000) : new Notification.Builder(c);
+        nm.notify(note, b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.face(c, "nt_festa")).setContentTitle("Anotado! 🍌").setAutoCancel(true)
+            .setContentText("“" + text + "”" + (now ? "" : ". Faço a conta quando você abrir o app.")).setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000)).build());
+    }
+    static synchronized String said(Context c) { SharedPreferences p = prefs(c); String s = p.getString("ditos", "[]"); p.edit().remove("ditos").commit(); return s; }
+    private static void reply(Notification.Builder b, Context c, String id, long at, int note) {
+        RemoteInput in = new RemoteInput.Builder("dito").setLabel(id.startsWith("agua") ? "Quanto você bebeu?" : "O que você comeu ou bebeu?").build();
+        PendingIntent p = PendingIntent.getBroadcast(c, 3000 + (id.hashCode() & 0xffff), new Intent(c, Alarms.class).setAction("dito").putExtra("id", id).putExtra("mostrou", at).putExtra("nota", note),
+            (android.os.Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0) | PendingIntent.FLAG_UPDATE_CURRENT); // o Android precisa poder pôr o texto dentro
+        b.addAction(new Notification.Action.Builder(null, "✍️ Responder", p).addRemoteInput(in).build());
     }
 
     /** passos: diz quanto falta agora; se a meta já foi, ou se não há contagem, fica quieto */
@@ -182,17 +267,17 @@ public class Alarms extends BroadcastReceiver {
 
     private static String face(String id) {
         return id.startsWith("agua") ? "nt_agua" : id.equals("cafe") ? "nt_cafe" : id.equals("almoco") || id.equals("lanche") || id.equals("janta") ? "nt_fome" : id.startsWith("treino") ? "nt_treino"
-            : id.equals("dormir") ? "nt_dormir" : id.equals("pausa") || id.equals("andar") ? "nt_passos" : id.equals("resumo") ? "nt_resumo" : "nt_remedio";
+            : id.equals("dormir") ? "nt_dormir" : id.equals("pausa") || id.equals("andar") ? "nt_passos" : id.equals("resumo") ? "nt_resumo" : id.equals("manha") ? "nt_cafe" : "nt_remedio";
     }
 
     private static void show(Context c, JSONObject s) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         String id = s.optString("id");
         boolean always = s.optBoolean("sempre");
-        String text = Widget.today().equals(s.optString("dia")) ? s.optString("hoje", s.optString("txt")) : s.optString("txt"); // o que falta só vale no dia em que foi calculado
+        String text = words(s); // o que falta só vale no dia em que foi calculado
         int note = always ? 1000 + (id.hashCode() & 0xffff) : 1;
         Notification.Builder b;
-        boolean calm = id.equals("dormir") || id.equals("resumo");
+        boolean calm = id.equals("dormir") || id.equals("resumo") || id.equals("manha");
         long at = System.currentTimeMillis();
         if (android.os.Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(c, channel(c, calm)); else b = new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.face(c, face(id)))
@@ -200,7 +285,8 @@ public class Alarms extends BroadcastReceiver {
             .setContentIntent(PendingIntent.getActivity(c, 400 + (id.hashCode() & 0xffff), new Intent(c, Tela.class).putExtra("aviso", id).putExtra("mostrou", at), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT));
         if (always && !id.equals("pausa") && !id.equals("dormir") && !id.equals("resumo") && !id.equals("andar")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
             new Intent(c, Alarms.class).setAction("tomei").putExtra("id", id).putExtra("mostrou", at).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
-        if (id.startsWith("agua")) b.addAction(new Notification.Action.Builder(null, "💧 Bebi 250 ml", PendingIntent.getBroadcast(c, 2000 + (id.hashCode() & 0xffff),
+        if (id.matches("cafe|almoco|lanche|janta|agua\\d*") || s.optBoolean("pergunta")) reply(b, c, id, at, note);
+        if (id.startsWith("agua") || s.optBoolean("comAgua")) b.addAction(new Notification.Action.Builder(null, "💧 Bebi 250 ml", PendingIntent.getBroadcast(c, 2000 + (id.hashCode() & 0xffff),
             new Intent(c, Alarms.class).setAction("bebi").putExtra("id", id).putExtra("mostrou", at).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         showed(c, id, at);
         nm.notify(note, b.build());

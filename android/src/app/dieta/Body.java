@@ -201,7 +201,9 @@ public class Body extends Service implements SensorEventListener {
         prefs(this).edit().putString("manha", Widget.today()).apply();
         Widget.refresh(this);
         if (Tela.showing()) return;
-        String t = "Você dormiu " + hours(mine(this, g)) + (g.peeks > 0 ? ", com " + g.peeks + (g.peeks == 1 ? " acordada" : " acordadas") : "") + ". Toque para conferir.";
+        String t = "Você dormiu " + hours(mine(this, g)) + (g.peeks > 0 ? ", com " + g.peeks + (g.peeks == 1 ? " acordada" : " acordadas") : "");
+        if (Alarms.morning(this, "😴 " + t)) return; // resumo completo: sono, treino, tempo e dinheiro
+        t += ". Toque para conferir.";
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) { b = new Notification.Builder(this, Alarms.channel(this, true)); } else b = new Notification.Builder(this);
         nm(this).notify(MORNING, b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.face(this, "nt_cafe")).setContentTitle("Bom dia! ☀️").setContentText(t).setStyle(new Notification.BigTextStyle().bigText(t)).setAutoCancel(true)

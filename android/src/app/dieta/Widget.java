@@ -15,6 +15,7 @@ public class Widget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         draw(c, m, m.getAppWidgetIds(new ComponentName(c, Widget.class)));
         WidgetZeca.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetZeca.class)));
+        WidgetDay.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetDay.class)));
         WidgetBody.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetBody.class)));
     }
 
@@ -26,7 +27,7 @@ public class Widget extends AppWidgetProvider {
     static void panel(Context c, String json) {
         try {
             JSONObject o = new JSONObject(json);
-            prefs(c).edit().putString("w1", o.optString("l")).putString("w2", o.optString("p")).putInt("ml", o.optInt("ml")).putString("frase", o.optString("f")).putString("wPose", o.optString("pose")).putInt("wPassos", o.optInt("passos")).putString("wSono", o.optString("sono")).putInt("passosMeta", o.optInt("meta", 8000)).putString("wd", today()).apply();
+            prefs(c).edit().putString("w1", o.optString("l")).putString("w2", o.optString("p")).putInt("ml", o.optInt("ml")).putString("frase", o.optString("f")).putString("wPose", o.optString("pose")).putInt("wPassos", o.optInt("passos")).putString("wSono", o.optString("sono")).putInt("passosMeta", o.optInt("meta", 8000)).putString("wDia", o.optString("dia", "{}")).putString("wd", today()).apply();
             refresh(c);
         } catch (JSONException e) { /* mantém o que estava */ }
     }

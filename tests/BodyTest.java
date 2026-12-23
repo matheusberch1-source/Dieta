@@ -96,6 +96,12 @@ public class BodyTest {
         ok(stir(new int[]{300}, 12) == 0, "virar uma vez na cama não acorda");
         ok(stir(new int[]{300, 420}, 13) == 1, "dois movimentos em 2 min: sono leve");
         ok(stir(new int[]{300, 1100}, 14) == 0, "movimentos longe um do outro não contam");
+
+        // avisos que tocariam quase juntos viram um só
+        String[] ids = {"cafe", "almoco", "agua1", "treino", "janta", "agua2"}; int[] tt = {480, 720, 745, 730, 1200, 1190}; boolean[] v = {true, true, true, true, true, true};
+        ok(Arrays.toString(Junta.com(1, ids, tt, v)).equals("[2]"), "almoço leva a água de 25 min depois, e o treino fica na hora dele");
+        ok(Arrays.toString(Junta.com(5, ids, tt, v)).equals("[4]") && Junta.com(4, ids, tt, v).length == 0 && Junta.com(3, ids, tt, v).length == 0, "quem toca primeiro leva o outro");
+        v[2] = false; ok(Junta.com(1, ids, tt, v).length == 0 && Junta.com(0, ids, tt, v).length == 0, "o que já foi feito não entra");
         if (bad > 0) System.exit(1);
     }
 

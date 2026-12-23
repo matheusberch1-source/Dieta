@@ -21,6 +21,7 @@ function tapados(){
   for(const root of roots){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),g=document.createRange();for(let n;n=w.nextNode();){if(!n.data.trim()||!n.parentElement.offsetParent)continue;g.selectNodeContents(n);for(const r of g.getClientRects())if(see(r))out.push([r,3])}
     for(const n of root.querySelectorAll("input,select,textarea,img,svg,canvas,button,.bar,.anel")){if(!n.offsetParent||n.closest("#zeca"))continue;const r=n.getBoundingClientRect();if(see(r))out.push([r,n.tagName==="BUTTON"?.9:2])}
     for(const n of root.querySelectorAll("summary,.seta")){if(!n.offsetParent)continue;const r=n.getBoundingClientRect();if(see(r))out.push([{left:r.right-42,right:r.right,top:r.top+r.height/2-14,bottom:r.top+r.height/2+14},3])}}
+  const mao=$("mao");if(mao&&!mao.hidden)out.push([mao.getBoundingClientRect(),3]);
   return out;
 }
 /* medida de uma unidade do desenho na tela, no tamanho s */
@@ -181,6 +182,11 @@ function solta(){
 let rolaT;addEventListener("scroll",()=>{clearTimeout(rolaT);rolaT=setTimeout(()=>confere(),260)},{passive:true});
 addEventListener("resize",()=>setTimeout(()=>{poe();confere()},200));
 setInterval(()=>confere(),700);
+/* a tela mudou de altura: ele vai junto com o lugar onde está, no mesmo instante, e depois vê se ainda cabe */
+if(self.ResizeObserver)new ResizeObserver(()=>{
+  const d=Solto.poleiro;if(!ready||!d||Solto.leva||Solto.some||d.lat||d.fora||document.documentElement.classList.contains("arrasta"))return;
+  const n=Solto.casa?ninho():null,r=!Solto.casa&&d.el?.offsetParent&&d.el.getBoundingClientRect(),y=n&&n.el===d.el?n.y+scrollY:r?r.top+2+scrollY:null;if(y==null||Math.abs(y-d.y)<=2)return;if(Solto.run||indo())return vai({...d,...(n||{}),y:y-scrollY,pose:d.pose});Solto.y=d.y=y;poe();confere();
+}).observe(document.querySelector("main"));
 const showSolto=show;show=id=>{const antes=tabNow(),sy=scrollY;showSolto(id);if(!ready||!$("zeca"))return;Solto.run=null;$("zfala").hidden=true;if(antes!==tabNow()||!Solto.poleiro){if(antes!==tabNow()&&antes>=0&&self.pulaAba?.(tabNow()>antes?1:-1,sy))return;setTimeout(()=>confere("entra"),60)}};
 document.addEventListener("visibilitychange",()=>{inclina();if(!document.hidden&&ready)setTimeout(()=>{ceu();confere()},150)});
 const renderSolto=self.renderIdeias;self.renderIdeias=()=>{renderSolto();ceu()};
