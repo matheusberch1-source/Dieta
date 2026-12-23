@@ -157,7 +157,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 33</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 34</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -430,11 +430,13 @@ function sessionView(box,s){
       inp.oninput=()=>{st[key]=num(inp.value);if(!st.ok&&key==="kg")for(const q of e.sets.slice(at+1))if(!q.ok)q.kg=st.kg;put()};inp.onfocus=()=>inp.select();
       const m=button("−",()=>set(num(st[key])-by)),p=button("+",()=>set(num(st[key])+by));m.setAttribute("aria-label",`Menos ${label}`);p.setAttribute("aria-label",`Mais ${label}`);r.lastChild.append(m,inp,p);return r};
     g.append(big("kg","kg",stepOf(e.id,num(st.kg)||20)===1?1:/Halteres/.test(exById(e.id)?.[3]||"")?2:2.5,"decimal"),big("reps","reps",1,"numeric"));
-    const go=button(st.ok?"Desmarcar esta série":"✓ Série feita",()=>{st.ok=!st.ok;delete e.ver;if(st.ok){s.cur=i;startRest(restFor(e,st))}redo()},"marcaS"+(st.ok?"":" primary"));c.append(go);
-    /* o esforço da última série feita, para acertar a próxima carga */
-    if(lastDone>=0){const q=e.sets[lastDone],f=node(`<div class="eff"><small>Como foi a série ${lastDone+1}?</small></div>`);["Leve","No ponto","Pesado"].forEach((t,k)=>f.append(button(t,()=>{const was=restFor(e,q);q.e=q.e===k+1?0:k+1;const dif=restFor(e,q)-was;if(dif&&restEnd>Date.now()){const l=Math.max(1,Math.ceil((restEnd-Date.now())/1000)+dif);restFull=Math.max(1,restFull+dif);restEnd=Date.now()+l*1000;self.Android?.rest?.(l)}redo()},q.e===k+1?"primary":"")));c.append(f)}
+    if(st.ok)c.append(button("Desmarcar esta série",()=>{st.ok=false;delete st.rec;delete e.ver;redo()},"marcaS"));
+    else{const t=node('<div class="trio"></div>');["Fácil","Certo","Difícil"].forEach((x,k)=>t.append(button("✓ "+x,()=>feitaSerie(s,e,st,k+1),k===1?"marcaS primary":"")));c.append(node('<p class="trioT">Fez a série? Toque em como foi</p>'),t)}
+    /* a resposta de uma série já feita: aparece se faltou responder ou se a pessoa quer mudar */
+    const daVez=st.ok?at:lastDone;if(daVez>=0&&(st.ok||!e.sets[daVez].e)){const q=e.sets[daVez],f=node(`<div class="eff"><small>Como foi a série ${daVez+1}?</small></div>`);["Fácil","Certo","Difícil"].forEach((t,k)=>f.append(button(t,()=>{const was=restFor(e,q);q.e=q.e===k+1?0:k+1;const dif=restFor(e,q)-was;if(dif&&restEnd>Date.now()){const l=Math.max(1,Math.ceil((restEnd-Date.now())/1000)+dif);restFull=Math.max(1,restFull+dif);restEnd=Date.now()+l*1000;self.Android?.rest?.(l)}delete e.ver;redo()},q.e===k+1?"primary":"")));c.append(f)}
+    else if(daVez>=0){const p=node(`<p class="foiS">Série ${daVez+1}: ${ESF[e.sets[daVez].e].toLowerCase()}</p>`);p.append(button("mudar",()=>{e.ver=daVez;redo()},"link"));c.append(p)}
     const more=node('<div class="acoes"></div>');
-    if(self.Android&&self.voiceSet)more.append(button("🎤 Falar",()=>{self.speechTo=voiceSet;if(!native("listen","Ex.: dez com quarenta quilos"))native("speak")}));
+    if(self.Android&&self.voiceSet)more.append(button("🎤 Falar a carga",()=>{self.speechTo=voiceSet;if(!native("listen","Ex.: 30 quilos, 10 repetições, foi fácil"))native("speak")}));
     more.append(button("🔄 Trocar",()=>swapEx(s,i,put)),button(e.dor?`🩹 Dor ${e.dor===2?"forte":"leve"}`:"🩹 Doeu?",()=>{e.dor=((e.dor||0)+1)%3;redo();if(e.dor===2)toast("Dor forte: pare este exercício. Se continuar, procure um profissional.")},e.dor?"primary":""),
       button("⋯ Mais",()=>{const a=dialog(exName(e.id)),go=f=>()=>{$("dlg").close();f()};a.append(button("➕ Mais uma série",go(()=>{e.sets.push({...e.sets.at(-1),ok:false,e:0});redo()})));if(self.Android?.reps&&e.sets.some(q=>!q.ok))a.append(button("🔢 Contar repetições sozinho<small>experimental</small>",go(()=>contador(s,e))));if(e.sets.length>1)a.append(button("Tirar uma série",go(()=>{e.sets.pop();delete e.ver;redo()})));if(self.usesBar?.(e.id))a.append(button("🏋️ Conta das anilhas",()=>platesBox(num(st.kg))));a.append(button("Remover este exercício",go(()=>{s.ex.splice(i,1);delete s.cur;redo()})));a.closeBtn()}));
     c.append(more);
@@ -1529,7 +1531,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=33;
+const TACO=591, VERSAO=34;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -2604,7 +2606,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)takePendin
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["💳 O Zeca avisa 2 dias antes de a fatura fechar e mostra em que mês cada parcela acaba", "⚠️ Cobrança repetida ou alta demais aparece para você conferir", "🐷 Ponha uma meta no cofrinho e veja quanto ele rendeu no mês", "📖 Todo começo de mês, o Zeca conta como o anterior fechou", "🍽️ Compare pedir e cozinhar: toque em Delivery, em “Para onde foi”"];
+const NEWS=["💪 Fez a série? Um toque em Fácil, Certo ou Difícil marca, descansa e acerta a próxima carga. Também dá para falar: “30 quilos, 10 repetições”", "🏆 Recorde na hora, com data, e o fim do treino em cena", "🗣️ Corrija falando: “não, foram 2 ovos”. Toque na comida para ver uma troca parecida", "⚖️ Comida por quilo, e prints de 99Food, Rappi, WhatsApp e nota do restaurante", "🍽️ No fim da tarde, três jantas que fecham o seu dia"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -5060,7 +5062,7 @@ function contador(s,e){
   const fim=()=>{clearInterval(iv);Android.reps(false,0);self.Android?.keepOn?.(false);conta=null},g=el("div","grid2"),muda=v=>{if(!conta||conta.espera)return;conta.mais+=v;conta.n=Math.max(0,conta.n+v);conta.poe()};let c=5;
   const iv=setInterval(()=>{if(!o.isConnected)return fim();if(!conta.espera)return;if(--c>0){big.textContent=c;return}conta.espera=false;conta.poe();vib(300);Android.reps(true,alvo)},1000);
   g.append(button("−1",()=>muda(-1)),button("+1",()=>muda(1)));Android.keepOn?.(true);
-  o.append(st,big,sub,g,button("✓ Marcar a série",()=>{const n=conta?.n;fim();closeLayer(o);if(!n)return toast("Não contei nenhuma repetição.");const z=session(),x=z&&curEx(z),y=x?.sets.find(q=>!q.ok);if(!y)return;Object.assign(y,{reps:n,ok:true});z.cur=z.ex.indexOf(x);mem.set("sessao",z);startRest(restFor(x,y));renderTreino()},"primary"),el("p","note","Experimental: conta melhor em movimentos grandes, como rosca, supino e agachamento."));
+  o.append(st,big,sub,g,button("✓ Marcar a série",()=>{const n=conta?.n;fim();closeLayer(o);if(!n)return toast("Não contei nenhuma repetição.");const z=session(),x=z&&curEx(z),y=x?.sets.find(q=>!q.ok);if(!y)return;y.reps=n;feitaSerie(z,x,y)},"primary"),el("p","note","Experimental: conta melhor em movimentos grandes, como rosca, supino e agachamento."));
 }
 
 /* ---- marcar a série pela notificação ---- */
@@ -5988,7 +5990,7 @@ const showQuadros=show;show=id=>{showQuadros(id);abaCor()};
 
 /* ---- cartões de Hoje pela hora do dia ---- */
 const CARTOES={manha:["reg","water","cre","meters","comer","comi"],almoco:["reg","comer","meters","water","cre","comi"],tarde:["reg","treinoHoje","water","meters","comer","cre","comi"],noite:["reg","comer","meters","treinoHoje","water","cre","comi"],fim:["reg","meters","water","cre","comi","comer"]};
-const parteDia=(m=nowMin())=>m<270?"fim":m<645?"manha":m<840?"almoco":m<1080?"tarde":m<1290?"noite":"fim",COLA={reg:["file","queueBox"],meters:["restoBox","compBox","feastBox"],water:[],cre:[],comer:[],comi:[],treinoHoje:[]};
+const parteDia=(m=nowMin())=>m<270?"fim":m<645?"manha":m<840?"almoco":m<1080?"tarde":m<1290?"noite":"fim",COLA={reg:["file","queueBox"],meters:["jantaBox","salBox","restoBox","compBox","feastBox"],water:[],cre:[],comer:[],comi:[],treinoHoje:[]};
 function ordena(){
   const v=$("v-hoje");if(!v||!ready)return;treinoHoje();const liga=pref("ordem")!=="0",filho=n=>{while(n&&n.parentNode!==v)n=n.parentNode;return n},no={reg:$("reg"),water:$("water"),cre:$("cre"),meters:$("meters"),comer:filho($("suggest")),comi:filho($("meals")),treinoHoje:$("treinoHoje")},key=liga?parteDia()+[...v.children].map(c=>c.id||c.className).join():"";if(v.dataset.o===key)return;const foco=v.contains(document.activeElement)&&document.activeElement.matches("input,textarea");if(foco&&v.dataset.o!=null)return;v.dataset.o=key;
   for(const c of v.children)c.style.order="";if(!liga)return;[...v.children].forEach(c=>c.style.order=["tourBox","calmBox","streak","resumoBox","cartaBox_"].includes(c.id)?0:900);CARTOES[parteDia()].forEach((id,i)=>{if(no[id])no[id].style.order=(i+1)*10;for(const q of COLA[id])if($(q))$(q).style.order=(i+1)*10+1});
@@ -6178,7 +6180,7 @@ function emCena(c,id,titulo,fim){
   pal.append(mundo,st);o.append(pal,t,dots,g);wear();
   const chega=()=>{const q=c[i];mundo.children[i].classList.add("aqui");t.textContent=q.fala;self.Android?.hush?.();speakOut(q.fala,p);p.play(ZECA.some(z=>z.id===q.a)?q.a:"oi")};
   const vai=d=>{const n=++anda;dots.innerHTML=c.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("");mundo.style.transform=`translateX(${-i*100}%)`;g.replaceChildren(button("Voltar",()=>i?(i--,vai(-1)):closeLayer(o)),button(i===c.length-1?"Combinado!":"Próximo",()=>{if(i<c.length-1){i++;return vai(1)}closeLayer(o);sfx("levelUp");fim?.()},"primary"));
-    if(!d||calm())return chega();p.now&&p.finish();p.lado=d>0?-1:1;p.postura("empe");p.passo=0;t.textContent="";const t0=performance.now();const f=x=>{if(n!==anda||!o.isConnected)return;const u=Math.min(1,(x-t0)/900);p.passo=-u*2.4;if(u<1)return requestAnimationFrame(f);p.passo=null;p.lado=1;p.postura(["sentado","cintura","empe","cruzado"][i%4]);chega()};requestAnimationFrame(f)};vai(0);
+    if(!d||calm())return chega();p.now&&p.finish();p.lado=d>0?-1:1;p.postura("empe");p.passo=0;t.textContent="";const t0=performance.now();const f=x=>{if(n!==anda||!o.isConnected)return;const u=Math.min(1,(x-t0)/900);p.passo=-u*2.4;if(u<1)return requestAnimationFrame(f);p.passo=null;p.lado=1;p.postura(["sentado","cintura","empe","cruzado"][i%4]);chega()};requestAnimationFrame(f)};vai(0);return o;
 };
 
 /* ---- carta do fim do mês ---- */
@@ -6843,6 +6845,266 @@ self.falasTes=()=>{
   const r=rendeuTudo(mesDe(todayK()));if(r>0)o.push(`Seu dinheiro guardado rendeu ${R$(r)} neste mês, sem você fazer nada.`);const p=parcelas()[0];if(p&&p.faltam<=2)o.push(`Falta pouco: ${p.n} acaba em ${mesTit(p.fim).toLowerCase()}.`);return o;
 };
 (()=>{const css=document.createElement("style");css.textContent=`.extraF{padding:0 0 10px;margin-top:-4px}.extraF small{display:block;color:var(--muted);font-size:14px;line-height:1.45}.extraF .barF{margin:6px 0}.extraF .link{padding:4px 0!important}.parcF .t{flex:1}.parcF .barF{margin-top:7px}.estrF+.estrF{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}.estrF .grid2{margin-top:4px}.card>.barF{margin:8px 0}`;document.head.append(css)})();
+</script>
+<script>
+/* ---------- treino que responde: um toque por série, carga falada, recorde na hora, fim em cena, melhor dia e água pelo suor ---------- */
+const ESF=["","Fácil","Certo","Difícil"];
+
+/* ---- um toque: marca a série, diz como foi e já acerta a carga da próxima ---- */
+function ajustaProxima(e,st){
+  const resta=e.sets.filter(q=>!q.ok);if(!resta.length||light())return"";const alvo=num(e.alvo)||10,kg=num(st.kg),reps=num(st.reps);
+  if(!kg){if(st.e===1&&reps>=alvo){for(const q of resta)q.reps=reps+2;return`Fácil? Na próxima, tente ${reps+2} repetições.`}return""}
+  const p=stepOf(e.id,kg),novo=reps<=alvo-4||st.e===3&&reps<alvo-1?Math.max(p,kg-p):st.e===1&&reps>=alvo&&!e.dor?kg+p:kg;for(const q of resta)q.kg=novo;
+  return novo===kg?"":novo>kg?`Sobrou força: a próxima vai com ${kgFmt(novo)} kg.`:`Para manter o movimento certo, a próxima vai com ${kgFmt(novo)} kg.`;
+}
+function feitaSerie(s,e,st,ef){
+  const antes=JSON.stringify(s),i=s.ex.indexOf(e);st.ok=true;if(ef)st.e=ef;delete e.ver;s.cur=i;const m=ef?ajustaProxima(e,st):"",r=recordeAgora(s,e,st);mem.set("sessao",s);startRest(restFor(e,st));renderTreino();
+  if(r)festaRecorde(e,st,r);if(m)toast(m,()=>{if(!session())return;mem.set("sessao",JSON.parse(antes));restEnd=0;self.Android?.rest?.(0);renderTreino()});
+}
+
+/* ---- recorde: de carga, ou de repetições com a mesma carga ---- */
+function recordeAgora(s,e,st){
+  const kg=num(st.kg),reps=num(st.reps);if(!kg||!reps)return null;const ant=tr().logs.flatMap(l=>l.ex.filter(x=>x.id===e.id).flatMap(x=>x.sets.map(q=>({...q,d:l.d})))),hoje=e.sets.filter(q=>q.ok&&q!==st);if(!ant.length)return null;
+  const top=ant.reduce((a,q)=>q.kg>a.kg?q:a),mh=Math.max(0,...hoje.map(q=>num(q.kg)));
+  if(top.kg>0&&kg>top.kg&&kg>mh)return st.rec={tp:"kg",de:top.kg,d:top.d};
+  const iguais=ant.filter(q=>q.kg>=kg),melhor_=iguais.reduce((a,q)=>q.reps>a.reps?q:a,{reps:0});
+  if(iguais.length>=3&&kg>=top.kg*.9&&reps>melhor_.reps&&!hoje.some(q=>num(q.kg)>=kg&&num(q.reps)>=reps))return st.rec={tp:"reps",de:melhor_.reps,d:melhor_.d};return null;
+}
+function festaRecorde(e,st,r){
+  $("recF")?.remove();const o=el("div","recF",`<b>🏆 Recorde!</b><span>${esc(exName(e.id))}: <b>${kgFmt(num(st.kg))} kg × ${num(st.reps)}</b></span><small>${r.tp==="kg"?`Antes: ${kgFmt(r.de)} kg`:`Antes: ${r.de} repetições com essa carga`}, em ${br(r.d)}</small>`);o.id="recF";o.setAttribute("role","status");document.body.append(o);
+  const p=document.querySelector(".buddy .pet")?.puppet;p?.play(one(["trofeu","d_medalha","d_forca"]));buddyNext=Date.now()+7000;sfx("levelUp");vib([60,50,60,50,140]);setTimeout(()=>{o.classList.add("sai");setTimeout(()=>o.remove(),350)},4200);
+}
+/* todos os recordes de carga, com a data de cada um */
+function recordes(){const o={},l=[];for(const g of tr().logs)for(const e of g.ex){const m=Math.max(0,...e.sets.map(q=>q.kg));if(!m)continue;const a=o[e.id];if(!a){o[e.id]={kg:m};continue}if(m>a.kg){l.push({id:e.id,kg:m,de:a.kg,d:g.d,reps:Math.max(...e.sets.filter(q=>q.kg===m).map(q=>q.reps))});a.kg=m}}return l.reverse()}
+function recordesCard(){
+  const l=recordes();if(!l.length)return null;const linha=r=>`<div class="item"><div class="t">${esc(exName(r.id))}<small>${br(r.d)} · antes ${kgFmt(r.de)} kg</small></div><b>${kgFmt(r.kg)} kg × ${r.reps}</b></div>`,c=node(`<div class="card"><h2>🏆 Últimos recordes</h2>${l.slice(0,3).map(linha).join("")}</div>`);
+  if(l.length>3)c.append(button(`Ver todos (${l.length})`,()=>{const a=dialog("Seus recordes",l.slice(0,60).map(linha).join(""));a.closeBtn()},"wide"));return c;
+}
+
+/* ---- anotar falando: "30 quilos, 10 repetições", "supino 40 por 8, foi difícil", "3 séries de 10 com 30", "não, foram 8" ---- */
+const FALTAE=[[3,/\b(dificil|pesad[oa]|sofrid[oa]|no limite|falhei|falha|quase nao)\b/],[1,/\b(facil|leve|tranquil[oa]|sobrou|mole)\b/],[2,/\b(certo|certinh[oa]|no ponto|bom|boa|normal)\b/]];
+function falaTreino(text,s){
+  const t=digits(text),nega=/^(nao|na verdade|errado|errei|corrig\w+|quer dizer|opa)\b/.test(t),ef=FALTAE.find(q=>q[1].test(t))?.[0]||0;let e=null,top=0;
+  for(const x of s.ex){const w=norm(exName(x.id)).split(/[^a-z]+/).filter(q=>q.length>3),n=w.filter(q=>new RegExp("\\b"+q.replace(/s$/,"")).test(t)).length,v=n?n/w.length+(x.sets.some(q=>!q.ok)?.3:0)+(x===curEx(s)?.2:0)+n:0;if(v>top){top=v;e=x}}
+  const m=t.match(/(\d+) series? (?:de )?(\d+)(?: (?:repeticoes |reps? |vezes )?(?:com|de|por) (\d+(?:\.\d+)?))?/),mais=!m&&t.match(/\b(mais|aumenta|sobe|coloca mais|menos|diminui|abaixa|baixa|tira) (?:mais )?(\d+(?:\.\d+)?) ?(?:kg|quilos?|kilos?)/);
+  if(m)return{e,ef,vezes:Math.min(6,+m[1]),p:{reps:+m[2],...(m[3]?{kg:+m[3]}:{})}};
+  if(mais)return{e,ef,dif:/^(menos|dimin|abaix|baix|tira)/.test(mais[1])?-mais[2]:+mais[2]};
+  const limpo=t.replace(/\b(falhei|parei) n[ao]s? /,""),p=parseSet(limpo.replace(/^(nao|na verdade|errado|errei|quer dizer|opa) /,"")),igual=/\b(igual|mesma|mesmo|repete|repeti)\b/.test(t);
+  if(!p&&!igual&&!ef)return e?{e,so:1}:null;return{e,ef,nega,p:p||{}};
+}
+voiceSet=function(text){
+  const s=session();if(!s)return;const r=falaTreino(text,s),e=r?.e||curEx(s);
+  if(!r)return toast(`Ouvi “${text}”. Diga, por exemplo: 30 quilos, 10 repetições, foi difícil.`);
+  if(r.nega){const x=r.e||s.ex.filter(x=>x.sets.some(q=>q.ok)).find(x=>x===s.ex[s.cur])||s.ex.findLast(x=>x.sets.some(q=>q.ok)),q=x?.sets.findLast(q=>q.ok);if(!q)return toast("Ainda não tem série marcada para corrigir.");Object.assign(q,r.p,r.ef?{e:r.ef}:{});mem.set("sessao",s);renderTreino();return toast(`Corrigi: ${exName(x.id)}, ${kgFmt(num(q.kg))} kg × ${q.reps}`)}
+  if(!e)return toast("Todas as séries já estão marcadas.");
+  if(r.so){s.cur=s.ex.indexOf(e);mem.set("sessao",s);renderTreino();return toast(`Agora: ${exName(e.id)}`)}
+  if(r.dif){for(const q of e.sets)if(!q.ok)q.kg=Math.max(0,num(q.kg)+r.dif);s.cur=s.ex.indexOf(e);mem.set("sessao",s);renderTreino();return toast(`Próxima com ${kgFmt(num(e.sets.find(q=>!q.ok)?.kg))} kg`)}
+  const l=e.sets.filter(q=>!q.ok).slice(0,r.vezes||1);if(!l.length)return toast(`${exName(e.id)} já está completo.`);const antes=JSON.stringify(s);
+  for(const q of l.slice(0,-1))Object.assign(q,r.p,{ok:true});const st=Object.assign(l.at(-1),r.p);if(r.p.kg!=null)for(const q of e.sets)if(!q.ok)q.kg=r.p.kg;feitaSerie(s,e,st,r.ef);
+  toast(`✓ ${exName(e.id)}: ${l.length>1?l.length+" séries de ":""}${kgFmt(num(st.kg))} kg × ${st.reps}${r.ef?", "+ESF[r.ef].toLowerCase():""}`,()=>{if(session()){mem.set("sessao",JSON.parse(antes));restEnd=0;self.Android?.rest?.(0);renderTreino()}});
+  if(!st.rec)speakOut(`${st.reps} com ${kgFmt(num(st.kg))} quilos. Marcado.`);
+};
+
+/* ---- água pelo suor: tempo, tipo de treino, peso e calor do dia ---- */
+function suorDe(k=todayK()){
+  const kg=clamp(bodyKg()/75,.6,1.7),t=xt().clima?.d===k?xt().clima.t:null,q=t==null?1:t>=32?1.4:t>=28?1.2:1,l=tr().logs.filter(x=>x.d===k),r=tr().runs.filter(x=>x.d===k);
+  const ml=l.reduce((s,x)=>s+Math.min(150,x.min||0)*6,0)+r.reduce((s,x)=>s+Math.min(240,(x.ms||0)/6e4)*(x.ms&&x.m/(x.ms/36e5)>6500?12:7),0);
+  return ml?clamp(Math.round(ml*kg*q/50)*50,100,1800):day(k).train?400:0;
+}
+waterBonus=function(){
+  const x=xt(),k=todayK(),t=x.clima?.d===k?x.clima.t:null,on=x.aguaAuto!==false,s=on?suorDe(k):0,h=on&&t!=null?heatMl(t):0,v=s+h;
+  if((x.agua?.[k]||0)!==v)setTimeout(()=>saveXt(y=>{y.agua={...y.agua};v?y.agua[k]=v:delete y.agua[k];for(const q of Object.keys(y.agua))if(q<dayAt(-400))delete y.agua[q]}),0);
+  if(v)$("water").append(el("p","note",`+${pt(v)} ml hoje${s&&h?`: ${pt(s)} pelo suor do treino e ${pt(h)} pelo calor (${Math.round(t)} °C)`:s?" pelo suor do treino":` pelo calor (${Math.round(t)} °C)`}`));
+};
+
+/* ---- fim de treino em cena ---- */
+function cenaTreino(l,was){
+  const iguais=tr().logs.filter(x=>x.name===l.name&&!x.leve).slice(-6),v=volume(l),o=was&&volume(was),d=o?Math.round((v/o-1)*100):null,c=[],sets=l.ex.reduce((s,e)=>s+e.sets.length,0);
+  c.push({a:"musculo",g:`${pt(v)}<i>kg</i>`,n:`levantados em ${l.min} min`,c:"--brand",v:iguais.map(volume),x:d?`${d>0?"▲":"▼"} ${Math.abs(d)}% ${d>0?"a mais":"a menos"} que em ${br(was.d)}`:"",fala:d==null?"Primeira vez neste treino. Agora tenho com o que comparar.":d>0?"Mais forte que da última vez!":d<0?"Hoje foi menos, e tudo bem. O que conta é voltar.":"Igual à última vez. Firme!"});
+  const r=recordes().filter(x=>x.d===l.d&&l.ex.some(e=>e.id===x.id));if(r.length)c.push({a:"trofeu",g:`${kgFmt(r[0].kg)}<i>kg</i>`,n:exName(r[0].id),c:"--leaf",x:r.length>1?`e mais ${r.length-1} ${r.length>2?"recordes":"recorde"} hoje`:`antes: ${kgFmt(r[0].de)} kg`,fala:"Recorde! Essa eu guardei com a data."});
+  const up=was?l.ex.map(e=>{const b=was.ex.find(x=>x.id===e.id),m=melhor(e.sets),n=b&&melhor(b.sets);return{e,kg:n?m.kg-n.kg:0,rp:b?e.sets.reduce((s,q)=>s+q.reps,0)-b.sets.reduce((s,q)=>s+q.reps,0):0}}).filter(x=>x.kg>0||x.kg===0&&x.rp>0).sort((a,b)=>b.kg-a.kg||b.rp-a.rp):[];
+  if(up.length&&!r.some(x=>x.id===up[0].e.id))c.push({a:"orgulho",g:up[0].kg>0?`+${kgFmt(up[0].kg)}<i>kg</i>`:`+${up[0].rp}<i>${up[0].rp===1?"repetição":"repetições"}</i>`,n:exName(up[0].e.id),c:"--leaf",x:up.length>1?`${up.length} exercícios melhoraram`:"",fala:"Olha a evolução aparecendo."});
+  const m={};for(const e of l.ex){const k=exById(e.id)?.[2];if(k)m[k]=(m[k]||0)+e.sets.length}const ms=Object.entries(m).sort((a,b)=>b[1]-a[1]);c.push({a:exMove(l.ex[0].id)==="agacha"?"agacha":"rosca",g:`${sets}<i>${sets===1?"série":"séries"}</i>`,n:ms.slice(0,3).map(x=>x[0].toLowerCase()).join(", ")||"completas",c:"--orange",fala:ms.length?`Hoje o trabalho pesado foi em ${ms[0][0].toLowerCase()}.`:"Trabalho feito."});
+  const prox=l.ex.map(e=>({id:e.id,a:advice(e.id,e.alvo||10)})).filter(x=>x.a.act==="subir"),falta=Math.max(0,Math.round(left().p)),su=suorDe(l.d);c.push({a:"beber",g:`${pt(su)}<i>ml</i>`,n:"de água para repor o suor",c:"--blue",x:prox.length?`Na próxima, ${prox.length===1?`${exName(prox[0].id)} sobe para ${kgFmt(prox[0].a.kg)} kg`:`${prox.length} exercícios sobem de carga`}`:"",fala:falta>10?`E ainda faltam ${falta} g de proteína hoje. Bora comer?`:"Proteína em dia. Agora é descansar."});
+  c.L=iguais.map(x=>x.d.slice(8));return c;
+}
+self.workoutSummary=(l,was)=>{
+  const alvo=Object.fromEntries((plansNow().flatMap(p=>p[2]).map(par))),k={...l,ex:l.ex.map(e=>({...e,alvo:alvo[e.id]}))},o=emCena(cenaTreino(k,was),"fimT_","Treino concluído",()=>toast("Treino guardado 💪")),vs=versus(l,was);
+  if(vs)o.append(button("Comparar com o último",()=>{const a=dialog("Hoje e o último");a.before(vs);a.closeBtn()},"link compT"));sound("festa");
+};
+
+/* ---- seu melhor dia e horário: quanto cada treino chegou perto do seu melhor recente ---- */
+function melhorDia(){
+  const L=tr().logs.filter(l=>!l.leve).slice(-120),hist={},n=[];
+  for(const l of L){const v=[];for(const e of l.ex){const y=rm1(e.sets),h=hist[e.id]??=[];if(!y)continue;const a=h.filter(q=>q.d>=maisDia(l.d,-42)&&q.d<l.d);if(a.length>=2)v.push(y/Math.max(...a.map(q=>q.y)));h.push({d:l.d,y})}if(v.length>=2)n.push({w:new Date(l.d+"T12:00:00").getDay(),p:l.h&&iso(new Date(l.h))===l.d?(h=>h<12?"de manhã":h<18?"à tarde":"à noite")(new Date(l.h).getHours()):null,v:mean(v)})}
+  const g=f=>{const o={};for(const x of n){const k=f(x);if(k!=null)(o[k]??=[]).push(x.v)}return Object.entries(o).filter(x=>x[1].length>=3).map(([k,l])=>({k,n:l.length,v:mean(l)*100})).sort((a,b)=>b.v-a.v)};
+  const d=g(x=>x.w),h=g(x=>x.p),vale=l=>l.length>1&&l[0].v-l.at(-1).v>=1;return{n:n.length,d,h,dia:n.length>=9&&vale(d)?+d[0].k:null,hora:n.length>=9&&vale(h)?h[0].k:null};
+}
+function melhorDiaCard(){
+  const r=melhorDia();if(r.n<9)return null;const nome=k=>["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][k],c=node(`<div class="card"><h2>📅 Seu melhor dia</h2></div>`),ls=[...r.d.map(x=>[nome(x.k),x]),...(r.h.length>1?r.h.map(x=>[x.k[0].toUpperCase()+x.k.slice(1),x]):[])],mn=Math.min(...ls.map(x=>x[1].v)),mx=Math.max(...ls.map(x=>x[1].v));
+  c.append(node(`<p style="margin:0 0 8px">${r.dia!=null||r.hora?`Você treina mais forte ${[r.dia!=null&&(r.dia%6?"na "+nome(r.dia).toLowerCase():"no "+nome(r.dia).toLowerCase()),r.hora].filter(Boolean).join(", ")}. Deixe o treino mais difícil para lá.`:"Você rende parecido em todos os dias. Isso é constância!"}</p>`));
+  for(const[t,x]of ls)c.append(node(`<div class="rowbar"><span>${t}</span><div class="bar"><i style="width:${mx-mn<.5?80:(35+60*(x.v-mn)/(mx-mn)).toFixed(0)}%"></i></div><small>${x.v.toFixed(0)}%</small></div>`));c.append(node('<p class="note">Quanto cada treino chegou perto do seu melhor das 6 semanas anteriores.</p>'));return c;
+}
+const histFerro=historico;historico=function(box){histFerro(box);const c=[recordesCard(),melhorDiaCard()].filter(Boolean);box.children[1]?.after(...c)};
+(()=>{const css=document.createElement("style");css.textContent=`
+.agora .dica3 .selo{display:inline-block;margin:0 4px 6px 0;line-height:1.3}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.trio button{min-height:62px;padding:6px 4px;font-size:17px;font-weight:800;border-radius:18px}.trioT{text-align:center;color:var(--muted);font-size:14px;margin:14px 0 0}.foiS{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0 0;color:var(--muted);font-size:14px}.foiS .link{padding:6px!important;margin:0}
+.recF{position:fixed;z-index:60;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));max-width:420px;margin:auto;padding:14px 18px;border-radius:22px;background:var(--brand);color:var(--ink);display:grid;gap:2px;text-align:center;pointer-events:none;box-shadow:0 12px 34px #0006;animation:recE .5s cubic-bezier(.2,1.5,.4,1)}.recF>b{font-size:20px}.recF.sai{opacity:0;transform:translateY(-20px);transition:.35s}@keyframes recE{from{opacity:0;transform:translateY(-40px) scale(.9)}}
+.compT{display:block;margin:4px auto!important}@media(prefers-reduced-motion:reduce){.recF{animation:none}}`;document.head.append(css)})();
+</script>
+<script>
+/* ---------- comida que entende: corrigir falando, print de qualquer app, por quilo, troca parecida, sal e açúcar, café, janta ---------- */
+
+/* ---- corrigir falando: "não, foram 2 ovos", "era macarrão, não arroz", "não comi o pão", "foi no almoço" ---- */
+const NEGA=/^(?:(?:nao|na verdade|errado|errei|corrigindo|corrige|quer dizer|opa|ops)[,.!: ]+)+/,FOI=/^(?:(?:e|so|eu|foi|foram|era|eram|comi|tomei|bebi)\s+)+/;
+const ultimos=(d=day(todayK()))=>{const l=d.items.filter(i=>itemTime(i));if(!l.length)return d.items.slice(-1);const m=Math.max(...l.map(itemTime));return l.filter(i=>m-itemTime(i)<4000)};
+function leCorrecao(texto,itens,ult){
+  const t=norm(texto).replace(/[.!?]+$/,"").trim();let m;
+  if(m=t.match(/^nao (?:comi|tomei|bebi|teve|tinha) (?:o |a |os |as |mais )?(.+)$/)){if(/^(nada|muito|tudo|bem|direito|ainda)\b/.test(m[1]))return null;const it=findItem(itens,m[1]);return it?{op:"tira",it}:{op:"nada",nome:m[1]}}
+  const nega=NEGA.test(t),c=t.replace(NEGA,"");if(!nega&&!/^(?:era|eram) (?!pra |para |uma vez|um dia|so )/.test(c)&&!/^(?:foi|era) (?:no|na) (?:cafe|almoco|lanche|jantar?)(?: da manha)?$/.test(c)&&!/^(?:foi|foram)\s.+[, ]+(?:e )?nao\s/.test(c))return null;
+  if((m=c.match(/^(?:foi |era |e )?(?:no|na|do|da|pro|pra) (cafe da manha|cafe|almoco|lanche|janta|jantar)$/)))return{op:"hora",meal:{"cafe da manha":"cafe",cafe:"cafe",almoco:"almoco",lanche:"lanche",janta:"janta",jantar:"janta"}[m[1]]};
+  if((m=c.match(/^(?:foi|foram|era|eram|comi|tomei)?\s*(.+?),?\s+(?:e )?nao (?:foi |era |o |a )?(.+)$/)))return troca_(m[2],m[1]);
+  if((m=t.match(/^nao (?:foi|era|foram|eram) (?:o |a )?(.+?)[, ]+(?:foi|era|foram|eram|e sim|mas) (.+)$/)))return troca_(m[1],m[2]);
+  const r=c.replace(FOI,"").trim();if(!r)return null;
+  if((m=r.match(/^(\d+(?:[.,]\d+)?|[a-z]+)\s*(g|gramas?|ml)?$/))){const n=/^\d/.test(m[1])?+m[1].replace(",","."):NUMS[m[1]];if(n>0){const it=ult.at(-1);return it?m[2]?{op:"peso",it,g:n}:{op:"conta",it,n}:{op:"nada",nome:"nada"}}}
+  const out=limpa(entende(r).out);if(!out.length)return{op:"nada",nome:r};
+  const pares=out.map(o=>[o,mesmo(itens,o,out.length===1?r:o.n)]);if(pares.some(p=>p[1]))return{op:"pares",pares};
+  return out.length===1&&ult.length===1?{op:"pares",pares:[[out[0],ult[0]]]}:{op:"pares",pares};
+  function troca_(de,por){const it=findItem(itens,de.replace(/^(?:\d+|um|uma|dois|duas) /,""))||mesmo(itens,limpa(entende(de).out)[0]||{n:de},de),o=limpa(entende(por).out);if(!it||!o.length)return{op:"nada",nome:it?por:de};const pesou=/\d|\b(um|uma|dois|duas|meia|meio)\b/.test(por);return{op:"pares",pares:o.map((x,i)=>[!pesou&&!i&&it.g&&x.g?reweigh(x,it.g):x,i?null:it])}}
+}
+/* é a mesma comida: nome igual na tabela, ou a primeira palavra em comum */
+function mesmo(itens,o,dito){const k=foodKey(o.n),w=k.split(" ")[0],d=norm(dito||"").split(/\W+/).filter(x=>x.length>2).map(x=>x.replace(/s$/,""));return itens.findLast(i=>foodKey(i.n)===k)||itens.findLast(i=>{const q=foodKey(i.n).split(" ")[0];return q===w||d.includes(q.replace(/s$/,""))})||null}
+function corrigeFala(texto){
+  const key=todayK(),d=day(key),ult=ultimos(d),r=leCorrecao(texto,d.items,ult);if(!r)return false;if(r.op==="nada"){msg(`Não achei “${r.nome}” no que você comeu hoje.`);return true}
+  const back=JSON.parse(JSON.stringify(d.items)),undo=()=>{const y=day(key);y.items=back;save(key,y)},poe=(f,t)=>{const y=day(key);y.items=f(y.items);save(key,y);$("text").value="";hints();msg("Corrigido.");toast(t,undo);zecaVivo()?.play("joinha",{quiet:1})};
+  const arr=(o,i)=>({...(i||{}),n:String(o.n).slice(0,80),g:Math.round(num(o.g)),k:Math.round(num(o.k)),p:r1(num(o.p)),c:r1(num(o.c)),l:r1(num(o.l)),...nut(o),id:i?.id||uid(),t:i?.t||Date.now(),meal:i?.meal||(MEALS[o.meal]?o.meal:$("meal").value)});
+  if(r.op==="tira")poe(l=>l.filter(i=>i.id!==r.it.id),"Tirei: "+r.it.n);
+  else if(r.op==="hora"){const q=new Set(ult.map(i=>i.id));poe(l=>l.map(i=>q.has(i.id)?{...i,meal:r.meal}:i),`Passei para ${refNome(r.meal)}`)}
+  else if(r.op==="peso"||r.op==="conta"){let g=r.g;if(r.op==="conta"){const nome=r.it.n.replace(/\(.*?\)/g,"").split(",").slice(0,2).join(" ").trim(),u=entende("1 "+nome).out[0]?.g||UNITS[norm(nome).split(/\W/)[0].replace(/s$/,"")]?.[0];if(!u){msg("Não sei quanto pesa um. Diga em gramas.");return true}g=u*r.n}if(!r.it.g||g>5000){msg("Não entendi o peso.");return true}poe(l=>l.map(i=>i.id===r.it.id?reweigh(i,g):i),`${r.it.n.split(",")[0]}: agora ${Math.round(g)} g`)}
+  else poe(l=>{let x=[...l];for(const[o,i]of r.pares)i?x=x.map(q=>q.id===i.id?arr(o,q):q):x.push(arr(o,ult.at(-1)&&{t:ult.at(-1).t,meal:ult.at(-1).meal}));return x},`Agora: ${r.pares.map(p=>`${p[0].n.split(",")[0]} (${Math.round(p[0].g)} g)`).join(", ")}`);
+  return true;
+}
+/* ---- comida por quilo ---- */
+const QUILO=/\b(por quilo|no quilo|a quilo|self ?-?service|balanca)\b/;
+function leQuilo(texto){
+  const t=norm(texto);if(!QUILO.test(t))return null;const m=t.match(/(\d+(?:[.,]\d+)?)\s*(kg|quilos?|g|gramas?)\b/),g=m?+m[1].replace(",",".")*(/^(kg|quilo)/.test(m[2])?1000:1):0,r=t.replace(m?.[0]||"\0"," ").replace(QUILO," ").replace(/\b(comi|almocei|jantei|peguei|prato|comida|restaurante|deu|pesou|de|do|no|na|com|tinha|foi)\b(?= |$)/g," ").replace(/[:.]/g," , ").replace(/\s+/g," ").trim();
+  return{g:g>=80&&g<=3000?g:0,itens:/[a-z]{3}/.test(r)?limpa(entende(r).out):[]};
+}
+const NOPRATO=["Arroz","Feijão","Frango grelhado","Bife","Peixe grelhado","Linguiça","Macarrão","Batata frita","Purê de batata","Salada","Legumes","Farofa","Maionese","Ovo","Lasanha","Strogonoff"];
+/* o peso da balança é exato; o quanto de cada um sai do pedaço que ele ocupa no prato */
+const divideQuilo=(l,g)=>{const s=l.reduce((a,i)=>a+i.g0*i.q,0);return s?l.map(i=>{const x=i.g0*i.q*g/s;return{...reweigh(i.it,x),n:i.it.n}}):[]};
+function quiloBox(o={}){
+  const cfg=xt().quilo||{},l=(o.itens||[]).map(i=>({it:i,g0:i.g||100,q:1})),st={g:o.g||0,pr:o.pr||cfg.pr||0},box=folha("quilo_","Comida por quilo"),top=el("div","card quiloT"),res=el("div","card soma"),quem=el("div","card"),lista=el("div"),ch=el("div","chips"),meal=o.meal||$("meal").value;
+  const campo=(t,v,f,s)=>{const b=el("label",null,t),i=el("input");i.type="number";i.min=0;i.step=s;i.inputMode="decimal";if(v)i.value=v;i.oninput=()=>{f(num(i.value));topo()};i.onfocus=()=>i.select();b.append(i);return b};
+  const g2=el("div","grid2");g2.append(campo("Peso na balança (g)",st.g,v=>{st.g=v<10&&v>0?v*1000:v},"any"),campo("Preço do quilo (R$)",st.pr,v=>st.pr=v,".01"));top.append(g2);
+  const topo=()=>{const d=divideQuilo(l,st.g),k=d.reduce((s,i)=>s+i.k,0),p=d.reduce((s,i)=>s+i.p,0);res.innerHTML=st.g&&d.length?`<b>${pt(k)} kcal · ${pt(p)} g prot</b>${st.pr?`<small>Prato: ${money(st.g/1000*st.pr)}</small>`:""}${sobraHtml(k,meal,o.day)}`:`<b>${st.g?"O que você pegou?":"Quanto deu na balança?"}</b><small>${st.g?"Toque no que está no prato.":"O número também sai no papelzinho."}</small>`;ok.disabled=!(st.g&&d.length);lista.querySelectorAll("[data-n]").forEach(b=>{const i=d[+b.dataset.n];b.textContent=i&&st.g?`${pt(i.g)} g · ${pt(i.k)} kcal`:""})};
+  const poe=n=>{const it=limpa(entende(n).out)[0];if(!it)return toast(`Não achei “${n}”.`);const j=l.findIndex(i=>i.it.n===it.n);j>=0?l.splice(j,1):l.push({it,g0:it.g||100,q:1});draw()};
+  const draw=()=>{lista.replaceChildren(...l.map((i,n)=>{const r=el("div","quiI",`<div class="cab"><b><span data-emoji>${foodIcon(i.it.n)}</span> ${esc(i.it.n.split(",")[0])}</b><small data-n="${n}"></small></div>`),f=el("div","fat");for(const[q,t]of[[.5,"Pouco"],[1,"Normal"],[2,"Bastante"]])f.append(button(t,()=>{i.q=q;draw()},i.q===q?"primary":""));const x=button("✕",()=>{l.splice(n,1);draw()});x.setAttribute("aria-label","Tirar "+i.it.n);f.append(x);r.append(f);return r}));
+    const tem=new Set(l.map(i=>i.it.n));ch.replaceChildren(...NOPRATO.filter(n=>!tem.has(nomeQ(n))).map(n=>button(n,()=>poe(n))),button("➕ Outro",()=>form("O que mais?",[["n","Comida","text"]],v=>poe(v.n))));topo()};
+  const ok=button("Vou comer",()=>{const d=divideQuilo(l,st.g).map(i=>({...i,meal}));if(st.pr)saveXt(x=>{x.quilo={pr:st.pr}});closeLayer(box);addItems(d,o.day);if(st.pr&&!o.day)self.onOrder?.(st.g/1000*st.pr,"Restaurante por quilo")},"primary wide");
+  quem.append(el("h2",null,"No prato"),lista,ch);box.append(res,top,quem,ok);draw();return box;
+}
+const nomeQ=n=>(nomeQ.m??={})[n]??=limpa(entende(n).out)[0]?.n;
+
+/* ---- o campo e o microfone de sempre entendem tudo isso ---- */
+const entendePrato=understand;understand=async(text,q)=>{
+  if(ready&&!q&&!busy&&String(text||"").trim()){if(day(todayK()).items.length&&corrigeFala(text))return"ok";const z=leQuilo(text);if(z){$("text").value="";hints();msg("");quiloBox(z);return"ok"}}
+  return entendePrato(text,q)};
+const conversaPrato=self.conversa;self.conversa=async t=>{if(ready&&day(todayK()).items.length&&/^(nao|na verdade|errei)\b[ ,]/.test(norm(t||""))&&corrigeFala(t))return self.zDiz("Aha! Já corrigi.");return conversaPrato(t)};
+
+/* ---- print de qualquer app, e a foto que faz uma pergunta só ---- */
+const promptPrato=self.promptFoto;self.promptFoto=()=>promptPrato()
+  .replace("(iFood, Rappi, WhatsApp)","(iFood, 99Food, Rappi, Keeta, aiqfome, Zé Delivery, app próprio de restaurante, conversa de WhatsApp, cardápio com itens no carrinho, comanda, cupom ou nota fiscal de restaurante e papel de comida por quilo)")
+  .replace("Pesos usuais de referência",`7) Em conversa de WhatsApp vale só o pedido final confirmado; ignore o que foi cancelado, trocado ou só perguntado. 8) Em nota ou cupom, cada linha tem código, nome, quantidade, unidade e preço: use nome e quantidade e ignore código, CNPJ, imposto, serviço e couvert artístico. 9) Nomes cortados ou abreviados ("X-SAL BAC", "REF LT") devem ser entendidos. 10) Em papel de comida por quilo, "tipo" é "quilo" e "balanca" é o peso líquido em gramas; em "itens" ponha o que der para ver, ou deixe vazio.
+Se UMA dúvida mudar as calorias de um item em mais de 15% (frito ou grelhado, com ou sem açúcar, integral ou desnatado, tamanho), preencha "duvida" com uma pergunta de até 6 palavras e 2 ou 3 opções, cada uma com os valores POR UNIDADE daquele item. Se o print já responde ou não há dúvida importante, use null.
+Pesos usuais de referência`)
+  .replace('{"tipo":"pedido","balanca":0,','{"tipo":"pedido","app":"nome do app ou nota","loja":"nome do restaurante, se aparecer","precoQuilo":0,"duvida":{"item":posição na lista começando em 0,"pergunta":"Frito ou grelhado?","opcoes":[{"t":"Grelhado","g":0,"k":0,"p":0,"c":0,"l":0}]},"balanca":0,');
+function duvidaDe(r,list){
+  const d=r?.duvida,i=list[d?.item];if(!d||!i||!d.pergunta||!Array.isArray(d.opcoes))return null;const ops=d.opcoes.filter(o=>o&&o.t&&num(o.k)>=0&&(num(o.k)||i.k<60)&&num(o.k)<=Math.max(i.k,60)*4).slice(0,3).map(o=>({...sane({g:num(o.g)||i.g,k:num(o.k),p:num(o.p),c:num(o.c),l:num(o.l)}),t:String(o.t).slice(0,28)}));
+  if(ops.length<2||i.sei)return null;const k=ops.map(o=>o.k);return Math.max(...k)-Math.min(...k)>=Math.max(20,i.k*.12)?{i,p:String(d.pergunta).slice(0,60),ops}:null;
+}
+const escolhePrato=choose;choose=(list,paid,q0)=>{
+  const r=ultimaFoto,segue=()=>{ultimaFoto=r;escolhePrato(list,paid,q0);const l=[r?.app,r?.loja].filter(x=>x&&typeof x==="string"&&!/^nome d/.test(x)).map(x=>x.slice(0,30)).join(" · ");if(l&&$("dlg").open&&$("verdict"))$("dlg").querySelector("h2").after(el("p","note deQual",esc(l)))},d=duvidaDe(r,list);
+  if(!d)return segue();
+  const a=dialog(esc(d.p),`<p class="note" style="margin-top:0"><span data-emoji>${foodIcon(d.i.n)}</span> ${esc(d.i.n)}</p>`);for(const o of d.ops)a.append(button(`${esc(o.t)}<small>${pt(o.k)} kcal · ${pt(o.p)} g prot</small>`,()=>{const{t,...v}=o;Object.assign(d.i,v,{n:d.i.n.toLowerCase().includes(t.toLowerCase())?d.i.n:`${d.i.n}, ${t.toLowerCase()}`});$("dlg").close();segue()},"plan"));a.append(button("Não sei",()=>{$("dlg").close();segue()},"link"));
+};
+/* papel de comida por quilo pode vir sem nenhum item */
+const lerPrato=lerImagem;lerImagem=async f=>{const r=await lerPrato(f);if(r&&(r.tipo==="quilo"||leCupomQuilo(r.texto))){const z=leCupomQuilo(r.texto)||{},g=num(r.balanca)||z.g||0;if(g>=80&&g<=3000){const itens=photoItems(r).map(i=>reweigh({...i,g:i.g*i.q||100,k:i.k*i.q,p:i.p*i.q,c:i.c*i.q,l:i.l*i.q,...nut(i,i.q)},i.g*i.q||100)).filter(i=>!QUILO.test(norm(i.n)));setTimeout(()=>{msg("");quiloBox({g,pr:num(r.precoQuilo)||z.pr||0,itens})},0);return{total:0,itens:[],quilo:1}}}return r};
+function leCupomQuilo(t){const s=norm(t||"").replace(/(\d)[,.](\d)/g,"$1.$2");const m=s.match(/(\d\.\d{3})\s*kg?\s*(?:x|\*)\s*(?:r\$ ?)?(\d+(?:\.\d+)?)/)||/\b(self ?service|por quilo|refeicao kg|buffet)\b/.test(s)&&s.match(/(\d\.\d{3})\s*kg/);return m?{g:Math.round(m[1]*1000),pr:num(m[2])}:null}
+
+/* ---- troca parecida: mesma função no prato, com menos calorias ou mais proteína ---- */
+const FAMILIA=[["proteina",/\b(frango|sobrecoxa|coxa|patinho|carne|bife|alcatra|contra.?file|picanha|acem|file|tilapia|peixe|salmao|atum|sardinha|ovos?|porco|lombo|pernil|linguica|hamburguer|salsicha|costela|cupim|almondega|peru|camarao)\b/,["Frango grelhado","Patinho grelhado","Tilápia grelhada","Ovo cozido","Lombo de porco assado","Atum em água","Alcatra grelhada"]],
+  ["carbo",/\b(arroz|macarrao|espaguete|batata|mandioca|aipim|pure|cuscuz|nhoque|farofa|lasanha|inhame|quinoa|milho|polenta)\b/,["Arroz integral","Batata cozida","Batata doce cozida","Mandioca cozida","Macarrão","Cuscuz","Arroz"]],
+  ["pao",/\b(pao|tapioca|torrada|bisnaguinha|croissant|biscoito|bolacha)\b/,["Pão integral","Tapioca","Cuscuz","Pão francês"]],["feijao",/\b(feijao|lentilha|grao de bico|ervilha|feijoada)\b/,["Feijão","Lentilha","Grão de bico","Ervilha"]],
+  ["bebida",/\b(refri\w*|coca|guarana|suco|cerveja|energetico|cha gelado|limonada)\b/,["Refrigerante zero","Suco de limão sem açúcar","Água de coco","Suco de laranja"]],["doce",/\b(chocolate|sorvete|bolo|brigadeiro|pudim|doce|acai|bombom|sobremesa|torta|leite condensado|goiabada)\b/,["Banana","Morango","Iogurte natural","Gelatina zero","Maçã"]],
+  ["leite",/\b(leite|iogurte|queijo|requeijao|mucarela|cottage|ricota|coalhada)\b/,["Iogurte natural desnatado","Queijo cottage","Leite desnatado","Queijo minas","Ricota"]],["fruta",/\b(banana|maca|laranja|mamao|manga|uva|melancia|melao|abacaxi|morango|pera|abacate|goiaba|kiwi)\b/,["Morango","Melancia","Mamão","Maçã","Laranja","Banana"]]];
+const COMPOSTO=/\b(pizza|x|lanche|sanduiche|esfiha|pastel|coxinha|lasanha|combo|burger|cheeseburger|marmita|hot ?dog|cachorro|empada|torta de|risoto|yakisoba|escondidinho|sushi|nuggets?)\b/;
+function trocas(it){
+  const nome=norm(it.n),f=FAMILIA.find(x=>x[1].test(nome));if(!f||!it.g||!it.k||COMPOSTO.test(nome))return[];const o=[],visto=new Set([foodKey(it.n)]),eu=comeMuito(),dens=it.k/it.g;
+  for(const n of f[2]){const x=limpa(entende(n).out)[0];if(!x?.g||visto.has(foodKey(x.n)))continue;visto.add(foodKey(x.n));if(f[0]!=="bebida"&&norm(x.n).split(/\W/)[0]===nome.split(/\W/)[0]&&Math.abs(x.k/x.g-dens)<dens*.1)continue;
+    /* proteína se troca por proteína; arroz, pão e feijão pelo mesmo peso; o resto pela porção comum. Nunca passa das calorias */
+    const pu=x.p/x.g,g=f[0]==="proteina"&&pu>.08&&it.p?clamp(it.p/pu,60,350):Math.min(/carbo|pao|feijao/.test(f[0])?it.g:f[0]==="bebida"?it.g:x.g,x.k?it.k/(x.k/x.g):x.g),y=reweigh(x,Math.max(20,Math.round(g/5)*5));o.push({...y,dk:Math.round(y.k-it.k),dp:Math.round(y.p-it.p),eu:eu.has(norm(y.n).split(/[ ,]/)[0].slice(0,5))})}
+  return o.filter(x=>x.dk<=it.k*.05).sort((a,b)=>(a.dk-a.dp*6-(a.eu?25:0))-(b.dk-b.dp*6-(b.eu?25:0))).slice(0,4);
+}
+const difTroca=x=>[x.dk<=-5?`${pt(-x.dk)} kcal a menos`:"mesmas calorias",x.dp>=2?`${x.dp} g de proteína a mais`:""].filter(Boolean).join(" · ");
+function trocaBox(key,it){
+  const l=trocas(it);if(!l.length)return toast("Não achei uma troca parecida para esse.");const a=dialog("Troca parecida",`<p class="note" style="margin-top:0">No lugar de ${esc(it.n.split(",")[0].toLowerCase())}, ${it.g} g</p>`);
+  for(const x of l)a.append(button(`<span data-emoji>${foodIcon(x.n)}</span> ${esc(x.n.split(",").slice(0,2).join(","))}, ${x.g} g<small>${difTroca(x)}${x.eu?" · você já come":""}</small>`,()=>{$("dlg").close();const d=day(key),i=d.items.findIndex(q=>q.id===it.id);if(i<0)return;const was=d.items[i],{dk,dp,eu,...v}=x;d.items[i]={...was,...Object.fromEntries(NUT.map(n=>[n,undefined])),...v,id:was.id,t:was.t,meal:was.meal};for(const n of NUT)if(d.items[i][n]==null)delete d.items[i][n];save(key,d);toast(`Troquei por ${x.n.split(",")[0].toLowerCase()}`,()=>{const y=day(key);y.items=y.items.map(q=>q.id===was.id?was:q);save(key,y)})},"plan"));a.closeBtn();
+}
+const editaPrato=edit;edit=function(key,it){editaPrato(key,it);if(trocas(it).length)$("dlg").querySelector("form .grid2").before(button("🔄 Troca parecida",()=>{$("dlg").close();trocaBox(key,it)},"wide"))};
+const LUGARDE=/(?:no lugar d[aeo]s?|em vez d[aeo]s?|troca(?: parecida)? (?:para|pra|d[aeo]s?|pel[ao])|substitu\w+ (?:o|a|do|da)) (?:meu |minha )?(.+?)\??$/;
+const falaPrato=zecaResponde;zecaResponde=async t=>{
+  const n=norm(t||"").trim(),m=n.match(LUGARDE);if(m){const it=findItem(day(todayK()).items,m[1])||limpa(entende(m[1]).out)[0],l=it&&trocas(it);if(l?.length)return{say:`No lugar de ${it.n.split(",")[0].toLowerCase()}: ${l.slice(0,3).map(x=>`${x.n.split(",")[0].toLowerCase()} (${x.g} g, ${difTroca(x)})`).join("; ")}.`,items:[]}}
+  if(/\b(sal|sodio)\b/.test(n)&&/\b(quanto|como|passei|muito)\b/.test(n)||/\bacucar\b/.test(n)&&/\b(quanto|como|passei)\b/.test(n)){const s=salDia();return{say:s.na==null&&s.su==null?"Ainda não tenho dados de sal e açúcar de hoje.":`Hoje: ${s.na==null?"sal sem dado":`${pt(s.na/400*1)} g de sal, de até 5 g`}, e ${s.su==null?"açúcar sem dado":`${pt(s.su)} g de açúcar adicionado, de até ${s.lsu} g`}.`,items:[]}}
+  if(/\bcafe\b/.test(n)&&/\b(ate que horas|ainda posso|posso tomar|ultimo|limite)\b/.test(n)){const c=caffeine();return{say:nowMin()<=c.late?`Pode, até ${c.stop}. Depois disso atrapalha dormir às ${c.bed}.`:`Melhor não: seu limite foi ${c.stop}. Vai de descafeinado ou chá de camomila.`,items:[]}}
+  return falaPrato(t)};
+
+/* ---- sal e açúcar: só aparece quando exagera ---- */
+function salDia(k=todayK()){const l=day(k).items,s=f=>l.some(i=>i[f]!=null)?l.reduce((a,i)=>a+num(i[f]),0):null,pior=f=>[...l].sort((a,b)=>num(b[f])-num(a[f]))[0];return{na:s("na"),su:s("su"),lna:2000,lsu:Math.round(goals(k).k*.1/4),pna:pior("na"),psu:pior("su")}}
+function salCard(){
+  let c=$("salBox");if(!c){c=el("div","card");c.id="salBox";$("meters").after(c)}const s=salDia(),a=s.na>s.lna*1.15,b=s.su>s.lsu*1.15,k=todayK()+(a?"s":"")+(b?"a":"");c.hidden=!(a||b)||pref("sal")===k;if(c.hidden)return;
+  const q=(t,v,m,u,p,dica)=>`<p style="margin:0 0 8px"><b>${t}: ${v} ${u}</b>, e o limite é ${m} ${u}. O que mais pesou foi ${esc(p.n.split(/[,(]/)[0].trim().toLowerCase())}. ${dica}</p>`;
+  c.innerHTML=`<h2>🧂 ${a&&b?"Sal e açúcar passaram":a?"Muito sal hoje":"Muito açúcar hoje"}</h2>${a?q("Sal",r1(s.na/400).toString().replace(".",","),5,"g",s.pna,"Beba mais água e deixe molho e embutido para outro dia."):""}${b?q("Açúcar",pt(s.su),s.lsu,"g",s.psu,"Se bater vontade de doce, vá de fruta."):""}`;c.append(button("Entendi",()=>{pref("sal",k);c.hidden=true}));
+}
+
+/* ---- café: conta sozinho o que foi registrado e usa a sua hora de dormir de verdade ---- */
+const camaReal=()=>{const l=Object.entries(xt().noite||{}).filter(([k,n])=>k>dayAt(-15)&&n?.de).map(([,n])=>{const d=new Date(n.de),m=d.getHours()*60+d.getMinutes();return m<720?m+1440:m}).filter(m=>m>1140&&m<1680);return l.length>=4?Math.round(median(l)/5)*5:bedMin()};
+const CAFEINA=[[/pre.?treino/,i=>200],[/espresso|expresso/,i=>i.g*1.6],[/descafeinado|cafe da manha|sem cafeina/,()=>0],[/cappuccino|capuccino/,i=>i.g*.3],[/\bcafe\b/,i=>i.g*(/leite|pingado/.test(norm(i.n))?.2:.5)],[/energetico|red bull|monster/,i=>i.g*.32],[/\bcoca\b|\bcola\b|pepsi|^refrigerante/,i=>i.g*.1],[/\bcha (preto|mate|verde)\b|\bmate\b/,i=>i.g*.15]];
+const cafDe=i=>{const n=norm(i.n),f=CAFEINA.find(x=>x[0].test(n));return f?Math.min(400,Math.round(f[1](i))):0};
+caffeine=function(){
+  const x=xt(),mao=x.cafe?.[todayK()]||[],b=camaReal(),list=[...mao];for(const i of day(todayK()).items){const mg=cafDe(i),w=itemTime(i);if(mg<15||!w)continue;const d=new Date(w),t=d.getHours()*60+d.getMinutes();if(!mao.some(c=>Math.abs(c.t-t)<25))list.push({t,mg,n:i.n,auto:1})}
+  list.sort((a,b)=>a.t-b.t);return{list,bed:hm(b),sum:list.reduce((s,c)=>s+c.mg,0),night:Math.round(caffLeft(list,b)),stop:hm(b-480),late:b-480};
+};
+const suplPrato=suplCard;suplCard=function(box){suplPrato(box);if(!(xt().cafe?.[todayK()]||[]).length)[...box.querySelectorAll("button")].find(b=>/Tirar o último café/.test(b.textContent))?.remove()};
+const poePrato=addItems;addItems=function(list,key=todayK()){poePrato(list,key);if(key!==todayK()||!list.some(i=>cafDe(i)>=15))return;const c=caffeine();if(nowMin()>c.late)toast(`☕ É tarde para cafeína: às ${c.bed} ainda terá uns ${c.night} mg no corpo.`)};
+const tomaCafeTarde=()=>{let n=0;for(let i=1;i<=14;i++){const k=dayAt(-i);if((xt().cafe?.[k]||[]).some(c=>c.t>=720)||day(k).items.some(q=>cafDe(q)>=30&&itemTime(q)&&new Date(itemTime(q)).getHours()>=12))n++}return n>=3};
+
+/* ---- janta mais cedo ---- */
+function jantaHora(){
+  const l=[];for(let i=1;i<=21;i++){const t=day(dayAt(-i)).items.filter(q=>q.meal==="janta"&&itemTime(q)&&iso(new Date(itemTime(q)))===dayAt(-i)).map(q=>{const d=new Date(itemTime(q));return d.getHours()*60+d.getMinutes()}).filter(m=>m>=1020);if(t.length)l.push(Math.min(...t))}
+  if(l.length<5)return null;const m=median(l),b=camaReal(),gap=b-m;return{m,b,gap,alvo:gap<150?Math.max(1080,Math.round(Math.max(m-20,b-180)/5)*5):null};
+}
+const jantaFrase=j=>`Você janta perto das ${hm(j.m)}, ${hText(Math.max(0,j.gap)/60)} antes de dormir. Tente às ${hm(j.alvo)} hoje: o sono fica melhor.`;
+const slotsPrato=planSlots;planSlots=function(){const r=slotsPrato(),j=jantaHora(),e=r.s.find(q=>q.id==="janta");if(e&&j?.alvo){e.t=Math.min(e.t,j.alvo-10);e.txt=`Bora jantar até ${hm(j.alvo)}? Comer mais cedo ajuda o sono.`;if(e.hoje)e.hoje=`${e.txt} ${e.hoje.match(/Cabem .*/)?.[0]||""}`.trim()}return r};
+const maisPrato=self.moreSlots;self.moreSlots=()=>{const s=maisPrato();if(tomaCafeTarde()){const c=caffeine();if(c.late>690)s.push({id:"cafe2",t:c.late-25,txt:`Último café até ${c.stop}, para dormir bem às ${c.bed} ☕`})}return s};
+const topicsPrato=topics;topics=s=>{const t=topicsPrato(s),m=nowMin(),j=m>=1020&&m<1260&&!day(todayK()).items.some(i=>i.meal==="janta")?jantaHora():null;if(j?.alvo&&m<j.alvo)t.push({id:"cedo",peso:44,say:[jantaFrase(j)]});return t};
+
+/* ---- quanto falta na janta: três opções com o que você já come ---- */
+function jantas(rest=left()){
+  if(rest.k<200)return[];const g=new Map();for(let i=1;i<=75;i++){const its=day(dayAt(-i)).items;for(const m of["janta","almoco"]){const l=its.filter(q=>q.meal===m&&q.g>0&&q.k>0);if(!l.length||l.length>7)continue;const k=l.map(q=>foodKey(q.n)).sort().join("|"),o=g.get(k);o?o.n++:g.set(k,{l,n:1,m})}}
+  const fit=(l,n)=>{const k0=l.reduce((s,q)=>s+q.k,0),p0=l.reduce((s,q)=>s+q.p,0);let b=null;for(const f of[.5,.6,.75,.9,1,1.15,1.3,1.4]){const k=k0*f,p=p0*f;if(k>rest.k*1.03||k<180)continue;const v=(rest.k-k)/rest.k*.7+Math.max(0,rest.p-p)/Math.max(rest.p,20)-Math.min(.25,n*.03)+Math.abs(f-1)*.1;if(!b||v<b.v)b={v,f,k,p}}return b&&{...b,l:l.map(q=>{const{id,t,meal,...x}=reweigh(q,Math.max(5,Math.round(q.g*b.f/5)*5));return{...x,meal:"janta"}})}};
+  const o=[...g.values()].map(x=>fit(x.l,x.n)).filter(Boolean);for(const d of rankDishes("janta",rest))o.push({v:1.1+d.bad*.2,k:d.k,p:d.p,l:d.it.map(q=>({...q,meal:"janta"})),novo:1});
+  o.sort((a,b)=>a.v-b.v);const s=[],cab=x=>x.l.map(q=>foodKey(q.n)).sort((a,b)=>a<b?-1:1).join("|"),visto=new Set();for(const x of o){const k=cab(x);if(visto.has(k))continue;visto.add(k);s.push(x);if(s.length===3)break}return s;
+}
+function jantaCard(){
+  let c=$("jantaBox");if(!c){c=el("div","card");c.id="jantaBox";$("meters").after(c)}const d=day(todayK()),m=nowMin(),on=m>=990&&m<1410&&d.items.length&&!d.items.some(i=>i.meal==="janta")&&pref("jantaX")!==todayK(),r=on?left():null,l=on?jantas(r):[];c.hidden=!l.length;if(c.hidden)return;
+  const falta=Math.max(0,Math.round(r.p));c.innerHTML=`<h2>🍽️ Para fechar na janta</h2><p class="note" style="margin:0 0 6px;text-align:left">Cabem ${pt(r.k)} kcal${falta?` e faltam ${falta} g de proteína`:", e a proteína já fechou"}</p>`;
+  for(const x of l)c.append(button(`${esc(x.l.map(q=>`${q.n.split(/[,(]/)[0].trim()} ${q.g} g`).join(", "))}<small>${pt(x.k)} kcal · ${pt(x.p)} g prot${falta?x.p>=falta*.95?" · fecha a proteína":` · ficam faltando ${pt(falta-x.p)} g`:""}</small>`,()=>confirmItems(x.l),"plan jantaO"));
+  c.append(button("Hoje não",()=>{pref("jantaX",todayK());c.hidden=true},"link"));if($("restoBox"))$("restoBox").hidden=true;
+}
+const renderPrato=self.renderIdeias;self.renderIdeias=()=>{renderPrato();if(!ready||!$("meters"))return;salCard();jantaCard()};
+const readyPrato=self.afterReady;self.afterReady=()=>{readyPrato();const g=document.querySelector(".ideias4");if(g&&!g.querySelector(".quiloB"))g.querySelector(".marmita")?.after(button("⚖️ Comida por quilo",()=>quiloBox(),"quiloB"))};
+const noitePrato=nightBox;nightBox=function(...a){const r=noitePrato(...a),j=jantaHora(),o=[...document.querySelectorAll(".jogao")].at(-1);if(j?.alvo&&o)o.append(el("div","card",`<h2>🍽️ Janta mais cedo</h2><p style="margin:0">${jantaFrase(j)}</p>`));return r};
+(()=>{const css=document.createElement("style");css.textContent=`.jantaO{width:100%;text-align:left;margin-top:8px}.jantaO small{display:block;margin-top:3px}#jantaBox .link{margin:6px auto 0;display:block}.quiI{padding:10px 0;border-top:1px solid var(--line)}.quiI:first-child{border:0}.quiI .cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}.quiI small{color:var(--muted)}.quiI .fat{display:grid;grid-template-columns:1fr 1fr 1fr 46px;gap:6px}.quiI .fat button{padding:10px 4px;font-size:14px}#quilo_ .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#quilo_ .chips button{width:auto;padding:9px 14px;border-radius:99px;font-size:14px}#quilo_ .soma b,#quilo_ .soma small{display:block}#quilo_ .soma b{font-size:22px}.deQual{margin:-4px 0 6px}`;document.head.append(css)})();
 </script>
 </body>
 </html>

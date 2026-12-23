@@ -81,8 +81,8 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(r.medals && r.party, 'medalhas e evolução contam uma vez'); ok(r.img, 'retrospectiva gera a imagem');
   await p.evaluate(() => { show('treino'); sub = 'musc'; startSession('T', [['Leg_Press', 10]]); });
   ok(await p.evaluate(() => JSON.parse(LIVE).x.startsWith('Série 1 de 3')), 'série atual vai para a tela bloqueada');
-  ok(await p.locator('.eff:visible').count() === 0, 'esforço só aparece depois de marcar a série');
-  await p.click('.marcaS'); await p.click('.eff >> text=Pesado'); await p.click('text=Doeu?');
+  ok(await p.locator('.eff:visible').count() === 0, 'pergunta de uma série feita só aparece quando falta responder');
+  await p.click('.trio >> text=Difícil'); await p.click('text=Doeu?');
   ok(await p.evaluate(() => session().ex[0].sets[0].e === 3 && session().ex[0].dor === 1 && JSON.parse(LIVE).x.startsWith('Série 2 de 3')), 'esforço e dor são guardados');
   await p.click('text=Finalizar treino');
   ok(await p.evaluate(() => tr().logs.at(-1).ex[0].dor === 1 && tr().logs.at(-1).ex[0].sets[0].e === 3 && LIVE === ''), 'treino salvo e aviso da tela bloqueada some');

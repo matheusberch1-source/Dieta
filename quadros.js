@@ -165,7 +165,7 @@ const showQuadros=show;show=id=>{showQuadros(id);abaCor()};
 
 /* ---- cartões de Hoje pela hora do dia ---- */
 const CARTOES={manha:["reg","water","cre","meters","comer","comi"],almoco:["reg","comer","meters","water","cre","comi"],tarde:["reg","treinoHoje","water","meters","comer","cre","comi"],noite:["reg","comer","meters","treinoHoje","water","cre","comi"],fim:["reg","meters","water","cre","comi","comer"]};
-const parteDia=(m=nowMin())=>m<270?"fim":m<645?"manha":m<840?"almoco":m<1080?"tarde":m<1290?"noite":"fim",COLA={reg:["file","queueBox"],meters:["restoBox","compBox","feastBox"],water:[],cre:[],comer:[],comi:[],treinoHoje:[]};
+const parteDia=(m=nowMin())=>m<270?"fim":m<645?"manha":m<840?"almoco":m<1080?"tarde":m<1290?"noite":"fim",COLA={reg:["file","queueBox"],meters:["jantaBox","salBox","restoBox","compBox","feastBox"],water:[],cre:[],comer:[],comi:[],treinoHoje:[]};
 function ordena(){
   const v=$("v-hoje");if(!v||!ready)return;treinoHoje();const liga=pref("ordem")!=="0",filho=n=>{while(n&&n.parentNode!==v)n=n.parentNode;return n},no={reg:$("reg"),water:$("water"),cre:$("cre"),meters:$("meters"),comer:filho($("suggest")),comi:filho($("meals")),treinoHoje:$("treinoHoje")},key=liga?parteDia()+[...v.children].map(c=>c.id||c.className).join():"";if(v.dataset.o===key)return;const foco=v.contains(document.activeElement)&&document.activeElement.matches("input,textarea");if(foco&&v.dataset.o!=null)return;v.dataset.o=key;
   for(const c of v.children)c.style.order="";if(!liga)return;[...v.children].forEach(c=>c.style.order=["tourBox","calmBox","streak","resumoBox","cartaBox_"].includes(c.id)?0:900);CARTOES[parteDia()].forEach((id,i)=>{if(no[id])no[id].style.order=(i+1)*10;for(const q of COLA[id])if($(q))$(q).style.order=(i+1)*10+1});

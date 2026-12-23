@@ -17,7 +17,7 @@ sh tests/corpo.sh & b=$!
 sh tests/banco.sh & n=$!
 node tests/financas.js & z=$!
 node tests/cartao.js & y=$!
-node tests/tesouro.js & x=$!
+for t in tesouro ferro prato; do node tests/$t.js || exit 1; done & x=$!
 for t in marmita vivaz corre evolui; do node tests/$t.js || exit 1; done & m=$!
 for t in quadros prosa avisos; do node tests/$t.js || exit 1; done & q=$!
 node tests/novo.js

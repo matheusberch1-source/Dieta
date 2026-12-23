@@ -84,7 +84,7 @@ function contador(s,e){
   const fim=()=>{clearInterval(iv);Android.reps(false,0);self.Android?.keepOn?.(false);conta=null},g=el("div","grid2"),muda=v=>{if(!conta||conta.espera)return;conta.mais+=v;conta.n=Math.max(0,conta.n+v);conta.poe()};let c=5;
   const iv=setInterval(()=>{if(!o.isConnected)return fim();if(!conta.espera)return;if(--c>0){big.textContent=c;return}conta.espera=false;conta.poe();vib(300);Android.reps(true,alvo)},1000);
   g.append(button("−1",()=>muda(-1)),button("+1",()=>muda(1)));Android.keepOn?.(true);
-  o.append(st,big,sub,g,button("✓ Marcar a série",()=>{const n=conta?.n;fim();closeLayer(o);if(!n)return toast("Não contei nenhuma repetição.");const z=session(),x=z&&curEx(z),y=x?.sets.find(q=>!q.ok);if(!y)return;Object.assign(y,{reps:n,ok:true});z.cur=z.ex.indexOf(x);mem.set("sessao",z);startRest(restFor(x,y));renderTreino()},"primary"),el("p","note","Experimental: conta melhor em movimentos grandes, como rosca, supino e agachamento."));
+  o.append(st,big,sub,g,button("✓ Marcar a série",()=>{const n=conta?.n;fim();closeLayer(o);if(!n)return toast("Não contei nenhuma repetição.");const z=session(),x=z&&curEx(z),y=x?.sets.find(q=>!q.ok);if(!y)return;y.reps=n;feitaSerie(z,x,y)},"primary"),el("p","note","Experimental: conta melhor em movimentos grandes, como rosca, supino e agachamento."));
 }
 
 /* ---- marcar a série pela notificação ---- */

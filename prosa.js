@@ -85,7 +85,7 @@ function emCena(c,id,titulo,fim){
   pal.append(mundo,st);o.append(pal,t,dots,g);wear();
   const chega=()=>{const q=c[i];mundo.children[i].classList.add("aqui");t.textContent=q.fala;self.Android?.hush?.();speakOut(q.fala,p);p.play(ZECA.some(z=>z.id===q.a)?q.a:"oi")};
   const vai=d=>{const n=++anda;dots.innerHTML=c.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("");mundo.style.transform=`translateX(${-i*100}%)`;g.replaceChildren(button("Voltar",()=>i?(i--,vai(-1)):closeLayer(o)),button(i===c.length-1?"Combinado!":"Próximo",()=>{if(i<c.length-1){i++;return vai(1)}closeLayer(o);sfx("levelUp");fim?.()},"primary"));
-    if(!d||calm())return chega();p.now&&p.finish();p.lado=d>0?-1:1;p.postura("empe");p.passo=0;t.textContent="";const t0=performance.now();const f=x=>{if(n!==anda||!o.isConnected)return;const u=Math.min(1,(x-t0)/900);p.passo=-u*2.4;if(u<1)return requestAnimationFrame(f);p.passo=null;p.lado=1;p.postura(["sentado","cintura","empe","cruzado"][i%4]);chega()};requestAnimationFrame(f)};vai(0);
+    if(!d||calm())return chega();p.now&&p.finish();p.lado=d>0?-1:1;p.postura("empe");p.passo=0;t.textContent="";const t0=performance.now();const f=x=>{if(n!==anda||!o.isConnected)return;const u=Math.min(1,(x-t0)/900);p.passo=-u*2.4;if(u<1)return requestAnimationFrame(f);p.passo=null;p.lado=1;p.postura(["sentado","cintura","empe","cruzado"][i%4]);chega()};requestAnimationFrame(f)};vai(0);return o;
 };
 
 /* ---- carta do fim do mês ---- */

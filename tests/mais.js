@@ -34,7 +34,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     startSession('T', [['Leg_Press', 10]]); voiceSet('doze com cem quilos'); const s1 = session().ex[0].sets; o.mark = s1[0].ok && s1[0].kg === 100 && s1[0].reps === 12 && !s1[1].ok && window.REST === restFor(session().ex[0], s1[0]) && window.REST === 105;
     // resumo e meta de carga
     data.treino = {plans: [], runs: [], logs: [28, 21, 14, 7].map((n, i) => ({d: at(-n), name: 'T', min: 50, ex: [{id: 'Leg_Press', sets: [{kg: 80 + i * 2, reps: 10}]}]}))};
-    show('treino'); finishSession(); o.sum = $('dlg').textContent.includes('1.200') && $('dlg').textContent.includes('+40%') && $('dlg').textContent.includes('Recorde'); $('dlg').close(); await wait(50);
+    show('treino'); finishSession(); { const f = $('fimT_').textContent; o.sum = f.includes('1.200') && f.includes('40% a mais') && !!$('fimT_').querySelector('.compT'); o.sumT = f; closeLayer($('fimT_')); } await wait(50);
     data.treino.logs.pop(); o.goal = loadForecast('Leg_Press', 90).includes('2,0 kg por semana') && loadForecast('Leg_Press', 85).includes('já chegou'); o.few = loadForecast('Butterfly', 85).includes('tenho 0');
     // corrida: melhores trechos e zonas
     data.treino.runs = [{d: at(-9), tipo: 'Rua', m: 5200, ms: 1900000, splits: [400000, 360000, 330000, 340000, 390000]}, {d: at(-3), tipo: 'Esteira', m: 1000, ms: 350000}];
@@ -69,9 +69,9 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(r.anims > 100 && !r.bad, r.anims + ' animações diferentes desenham sem erro ' + r.bad);
   ok(r.still && r.idle, 'parado ele não gira nem sai do lugar');
   ok(r.voice === '40/10 40/10 40/10 40/10 22.5/12 120/8 -/8 22.5/12 -/- x 35/15 20.5/10', 'entende a série falada: ' + r.voice); ok(r.mark, 'voz marca a série e começa o descanso');
-  ok(r.sum, 'resumo do treino compara com o anterior'); ok(r.goal && r.few, 'meta de carga com previsão');
+  ok(r.sum, 'resumo do treino compara com o anterior ' + (r.sum ? '' : r.sumT)); ok(r.goal && r.few, 'meta de carga com previsão');
   ok(r.run === '330000,1030000,1820000,false' && r.zone && r.tread, 'recordes e zonas de corrida (' + r.run + ')');
-  ok(r.water === '3700,2500,2500,2500', 'água extra só hoje e fora da meta base (' + r.water + ')'); ok(r.slots, 'avisos de dormir e levantar');
+  ok(r.water === '3600,2500,2500,2500', 'água extra só hoje e fora da meta base (' + r.water + ')'); ok(r.slots, 'avisos de dormir e levantar');
   ok(r.chest, 'baú abre uma vez por dia'); ok(r.easter === '2026-04-05,2027-03-28,2030-04-21' && r.fest === 'natal,carnaval,junina,bruxas,ano,-', 'datas especiais (' + r.fest + ')');
   ok(r.hard, 'dias mais difíceis'); ok(r.hungry && r.unhungry, 'fome ou vontade'); ok(r.league, 'liga semanal');
   ok(r.ask.includes('Média de 50 g') && r.ask.includes('Total: 100 g em 2') && r.ask2.startsWith('2 vez') && r.ask3.startsWith('2 litros') && r.ask4.startsWith('Não entendi') && r.ask5 === null, 'perguntas aos dados: ' + r.ask);

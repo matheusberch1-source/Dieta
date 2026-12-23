@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["💳 O Zeca avisa 2 dias antes de a fatura fechar e mostra em que mês cada parcela acaba", "⚠️ Cobrança repetida ou alta demais aparece para você conferir", "🐷 Ponha uma meta no cofrinho e veja quanto ele rendeu no mês", "📖 Todo começo de mês, o Zeca conta como o anterior fechou", "🍽️ Compare pedir e cozinhar: toque em Delivery, em “Para onde foi”"];
+const NEWS=["💪 Fez a série? Um toque em Fácil, Certo ou Difícil marca, descansa e acerta a próxima carga. Também dá para falar: “30 quilos, 10 repetições”", "🏆 Recorde na hora, com data, e o fim do treino em cena", "🗣️ Corrija falando: “não, foram 2 ovos”. Toque na comida para ver uma troca parecida", "⚖️ Comida por quilo, e prints de 99Food, Rappi, WhatsApp e nota do restaurante", "🍽️ No fim da tarde, três jantas que fecham o seu dia"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};

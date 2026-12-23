@@ -20,7 +20,7 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
       ok(h && Math.abs(h.r - 180) < 25 && !f.rabo && Math.abs(f.r) < 100 && f.pose !== 'rabo', 'pendura pelo rabo de cabeça para baixo e volta', { h, f }); await p.close()
     },
     async tela() {
-      const p = await abre(15); await p.evaluate(() => { data[todayK()].water = 1000; render() }); await p.waitForTimeout(700);
+      const p = await abre(15); await p.evaluate(() => { saveXt(x => { x.aguaAuto = false; x.agua = {}; }); data[todayK()].water = 1000; render() }); await p.waitForTimeout(700);
       await p.evaluate(() => $('water').scrollIntoView({ block: 'center' })); await p.waitForTimeout(1700);
       const r = await p.evaluate(async () => { const l = [], chip = []; data[todayK()].water = 1500; render(); for (let i = 0; i < 85; i++) { await new Promise(r => setTimeout(r, 90)); const w = parseFloat(document.querySelector('#water .bar i').style.width); if (Solto.poleiro?.agua) l.push([Math.round(Solto.x), w]) } return { l, fim: document.querySelector('#water .bar i').style.width, agua: !!Solto.poleiro?.agua } });
       ok(r.l.length > 8 && r.l.at(-1)[1] > r.l[3][1] && r.fim === '60%' && !r.agua, 'empurra a barra da água até o valor certo', { n: r.l.length, de: r.l[3], ate: r.l.at(-1), fim: r.fim });
