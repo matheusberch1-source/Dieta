@@ -83,10 +83,10 @@ function bodyMap(){
   const from=iso(new Date(Date.now()-6*864e5)),sets={},part={};
   for(const l of tr().logs)if(l.d>=from)for(const e of l.ex){const m=exById(e.id)?.[2];if(m)sets[m]=(sets[m]||0)+e.sets.length}
   for(const[m,n]of Object.entries(sets))for(const p of MUSCLES[m]||[])part[p]=(part[p]||0)+n;
-  const color=p=>{const n=part[p]||0;return n>=9?"#f97316":n>=5?"#fbbf24":n?"#4ade80":"#3a434e"};
+  const color=p=>{const n=part[p]||0;return n>=9?"#ff8a3d":n>=5?"#ffd23f":n?"#5fd38d":"#2f5245"};
   const draw=v=>`<svg viewBox="0 0 100 200" width="46%" aria-hidden="true">${BODY[v].map(([m,ps])=>ps.map(p=>`<polygon points="${p}" fill="${color(m)}"/>`).join("")).join("")}</svg>`;
   const main=["Peito","Costas","Dorsais","Ombros","Bíceps","Tríceps","Abdômen","Quadríceps","Posterior de coxa","Panturrilha"],miss=main.filter(m=>!sets[m]);
-  return node(`<div class="card"><h2>🗺️ Músculos nos últimos 7 dias</h2><div style="display:flex;justify-content:space-around">${draw("front")}${draw("back")}</div><p class="note"><span style="color:#4ade80">●</span> 1 a 4 séries <span style="color:#fbbf24">●</span> 5 a 8 <span style="color:#f97316">●</span> 9 ou mais</p><p class="note">${esc(Object.entries(sets).sort((a,b)=>b[1]-a[1]).map(([m,n])=>m+" "+n).join(" · ")||"Nenhuma série ainda.")}</p>${miss.length&&miss.length<main.length?`<p class="note">Sem treino direto: ${esc(miss.join(", "))}</p>`:""}</div>`);
+  return node(`<div class="card"><h2>🗺️ Músculos nos últimos 7 dias</h2><div style="display:flex;justify-content:space-around">${draw("front")}${draw("back")}</div><p class="note"><span style="color:#5fd38d">●</span> 1 a 4 séries <span style="color:#ffd23f">●</span> 5 a 8 <span style="color:#ff8a3d">●</span> 9 ou mais</p><p class="note">${esc(Object.entries(sets).sort((a,b)=>b[1]-a[1]).map(([m,n])=>m+" "+n).join(" · ")||"Nenhuma série ainda.")}</p>${miss.length&&miss.length<main.length?`<p class="note">Sem treino direto: ${esc(miss.join(", "))}</p>`:""}</div>`);
 }
 /* plano de 5 km: 8 semanas, 3 corridas por semana. [repetições, segundos correndo, segundos andando] */
 const RUN5K=[[8,60,90],[8,60,90],[8,75,90],[6,90,120],[6,90,90],[7,90,90],[6,120,90],[6,150,90],[5,180,90],[5,180,90],[4,300,120],[4,300,120],[4,300,90],[3,420,120],[3,480,120],[2,720,180],[3,600,120],[2,840,120],[2,960,120],[1,1200,0],[2,960,60],[1,1500,0],[1,1680,0],[1,1800,0]];
@@ -174,7 +174,7 @@ function route(points){
   let tiles="";
   for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+600)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+420)/256);ty++)
     tiles+=`<image href="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" x="${tx*256-x0}" y="${ty*256-y0}" width="256" height="256"/>`;
-  return`<svg viewBox="0 0 600 420" width="100%" style="border-radius:12px;background:var(--soft)" aria-label="Percurso no mapa">${tiles}<polyline fill="none" stroke="#f97316" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" points="${px.map(a=>`${(a[0]-x0).toFixed(1)},${(a[1]-y0).toFixed(1)}`).join(" ")}"/></svg><small>© OpenStreetMap</small>`;
+  return`<svg viewBox="0 0 600 420" width="100%" style="border-radius:12px;background:var(--soft)" aria-label="Percurso no mapa">${tiles}<polyline fill="none" stroke="#ff8a3d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" points="${px.map(a=>`${(a[0]-x0).toFixed(1)},${(a[1]-y0).toFixed(1)}`).join(" ")}"/></svg><small>© OpenStreetMap</small>`;
 }
 const stats=(a)=>`<div class="stats">${a.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>`;
 function saveRun(r){

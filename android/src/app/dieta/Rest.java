@@ -21,7 +21,7 @@ public class Rest extends BroadcastReceiver {
             b = new Notification.Builder(c);
             if (level >= 4) b.setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
         }
-        return b.setSmallIcon(R.drawable.icon).setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
+        return b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
     }
 
     static void start(Context c, int seconds) {

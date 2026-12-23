@@ -227,7 +227,7 @@ let talk=[];
 const speakOut=t=>{if(pref("som")==="0")return;const clean=t.replace(/\p{Extended_Pictographic}/gu,"");if(!native("say",clean)&&self.speechSynthesis){const u=new SpeechSynthesisUtterance(clean);u.lang="pt-BR";u.pitch=1.4;speechSynthesis.speak(u)}};
 function chat(){
   const a=dialog("Conversar com o macaco",'<div id="talk" style="max-height:45vh;overflow:auto;display:grid;gap:8px"></div><form class="row" id="talkF" style="margin-top:8px"><input id="talkI" placeholder="Ex.: posso comer pizza hoje?" autocomplete="off"><button class="primary">OK</button></form>');
-  const draw=()=>{const b=$("talk");if(!b)return;b.innerHTML=talk.map(m=>`<div style="padding:10px 12px;border-radius:14px;max-width:85%;${m.me?"justify-self:end;background:var(--green);color:var(--ink)":"background:var(--soft)"}">${esc(m.t)}</div>`).join("")||'<p class="note">Pergunte sobre sua dieta ou treino, ou conte o que comeu.</p>';b.scrollTop=b.scrollHeight};
+  const draw=()=>{const b=$("talk");if(!b)return;b.innerHTML=talk.map(m=>`<div style="padding:10px 12px;border-radius:14px;max-width:85%;${m.me?"justify-self:end;background:var(--brand);color:var(--ink)":"background:var(--soft)"}">${esc(m.t)}</div>`).join("")||'<p class="note">Pergunte sobre sua dieta ou treino, ou conte o que comeu.</p>';b.scrollTop=b.scrollHeight};
   const send=async t=>{
     t=t.trim();if(!t||asking)return;talk.push({me:1,t});talk=talk.slice(-12);draw();
     let say,items=[];

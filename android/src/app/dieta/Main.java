@@ -25,8 +25,8 @@ public class Main extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-12.html"); }
-    private File previous() { return new File(getFilesDir(), "app-12.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-13.html"); }
+    private File previous() { return new File(getFilesDir(), "app-13.anterior.html"); }
     private volatile boolean booted;
 
     private static byte[] bytes(InputStream in) throws IOException {

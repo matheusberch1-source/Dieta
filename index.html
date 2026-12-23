@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contador de Dieta</title>
-<meta name="claude:search" content="Diário alimentar em português: fale ou digite o que comeu e veja calorias, proteína e água do dia. Tem histórico em calendário, favoritos, receitas, alimentos próprios e metas calculadas. Visual escuro com destaque verde.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20108%20108%22%3E%3Crect%20width%3D%22108%22%20height%3D%22108%22%20rx%3D%2226%22%20fill%3D%22%23FFD23F%22/%3E%3Cg%20transform%3D%22translate%2854%2054%29%20scale%280.88%29%20translate%28-54%20-51%29%22%3E%3Cpath%20fill%3D%22%230F3B2E%22%20d%3D%22M50%2C21C48%2C13%2053%2C7%2060%2C7C57%2C10%2057%2C13%2058.5%2C16C62%2C12.5%2067%2C13%2069%2C16C64%2C16.5%2062%2C19%2062%2C23Z%22/%3E%3Cpath%20fill%3D%22%230F3B2E%22%20d%3D%22M6%2C52a13%2C13%200%201%2C0%2026%2C0a13%2C13%200%201%2C0%20-26%2C0Z%22/%3E%3Cpath%20fill%3D%22%230F3B2E%22%20d%3D%22M76%2C52a13%2C13%200%201%2C0%2026%2C0a13%2C13%200%201%2C0%20-26%2C0Z%22/%3E%3Cpath%20fill%3D%22%23FFF1D6%22%20d%3D%22M12.5%2C52a6.5%2C6.5%200%201%2C0%2013.0%2C0a6.5%2C6.5%200%201%2C0%20-13.0%2C0Z%22/%3E%3Cpath%20fill%3D%22%23FFF1D6%22%20d%3D%22M82.5%2C52a6.5%2C6.5%200%201%2C0%2013.0%2C0a6.5%2C6.5%200%201%2C0%20-13.0%2C0Z%22/%3E%3Cpath%20fill%3D%22%230F3B2E%22%20d%3D%22M20%2C51A34%2C34%200%200%2C1%2088%2C51V61A34%2C34%200%200%2C1%2020%2C61Z%22/%3E%3Cpath%20fill%3D%22%23FFF1D6%22%20d%3D%22M54%2C37C60%2C27%2082%2C30%2081%2C48C81%2C54%2084%2C57%2084%2C65C84%2C82%2071%2C91%2054%2C91S24%2C82%2024%2C65C24%2C57%2027%2C54%2027%2C48C26%2C30%2048%2C27%2054%2C37Z%22/%3E%3Cpath%20fill%3D%22%230B1F1A%22%20d%3D%22M37%2C50a5%2C6.5%200%201%2C0%2010%2C0a5%2C6.5%200%201%2C0%20-10%2C0Z%22/%3E%3Cpath%20fill%3D%22%230B1F1A%22%20d%3D%22M61%2C50a5%2C6.5%200%201%2C0%2010%2C0a5%2C6.5%200%201%2C0%20-10%2C0Z%22/%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M42.099999999999994%2C47.5a1.7%2C1.7%200%201%2C0%203.4%2C0a1.7%2C1.7%200%201%2C0%20-3.4%2C0Z%22/%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M66.1%2C47.5a1.7%2C1.7%200%201%2C0%203.4%2C0a1.7%2C1.7%200%201%2C0%20-3.4%2C0Z%22/%3E%3Cpath%20fill%3D%22%23FFB800%22%20d%3D%22M31%2C62.5C36%2C74%2045%2C79.5%2054%2C79.5S72%2C74%2077%2C62.5C78%2C60.5%2080.5%2C61.5%2080%2C64C78%2C78.5%2067.5%2C88%2054%2C88S30%2C78.5%2028%2C64C27.5%2C61.5%2030%2C60.5%2031%2C62.5Z%22/%3E%3Cpath%20fill%3D%22%230F3B2E%22%20d%3D%22M28%2C64c-0.5%2C-2.5%202%2C-3.5%203%2C-1.5l1.3%2C2.6l-3.5%2C1.6zM80%2C64c0.5%2C-2.5%20-2%2C-3.5%20-3%2C-1.5l-1.3%2C2.6l3.5%2C1.6z%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:search" content="Diário alimentar em português: fale ou digite o que comeu e veja calorias, proteína e água do dia. Tem histórico em calendário, favoritos, receitas, alimentos próprios e metas calculadas. Visual selva com destaque amarelo-banana.">
 <style>
-:root{--bg:#0c0f12;--card:#171b21;--soft:#222833;--line:#2a313c;--fg:#eef2f6;--muted:#97a1b3;--green:#4ade80;--ink:#08210f;--orange:#f59e0b;--blue:#38bdf8;--red:#fb7185}
-:root[data-theme=light]{--bg:#f2f4f7;--card:#fff;--soft:#eef1f5;--line:#dfe3ea;--fg:#121821;--muted:#5d6779;--green:#22c55e}
+/* paleta selva + banana */
+:root{--bg:#0a1814;--card:#12271f;--soft:#1b352b;--line:#28483b;--fg:#f4f7f0;--muted:#9db5a8;--brand:#ffd23f;--ink:#0f2a20;--leaf:#5fd38d;--orange:#ff8a3d;--blue:#4cc9f0;--red:#ff6b5e}
+:root[data-theme=light]{--bg:#f6f8f2;--card:#fff;--soft:#eaf0e6;--line:#d5dfd0;--fg:#10241c;--muted:#50695d;--brand:#ffc61a;--leaf:#1e9e5a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(900px 420px at 50% -120px,#4ade8022,transparent),var(--bg);min-height:100vh;color:var(--fg);font:16px/1.4 Inter,system-ui,sans-serif}
+body{margin:0;background:radial-gradient(900px 420px at 50% -120px,#ffd23f1c,transparent),var(--bg);min-height:100vh;color:var(--fg);font:16px/1.4 Inter,system-ui,sans-serif}
 main{max-width:480px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .view{display:grid;gap:12px;min-width:0;animation:in .25s ease}
 .view[hidden]{display:none}
@@ -21,22 +23,22 @@ input,select{width:100%}
 button{cursor:pointer;font-weight:600;transition:transform .1s}
 button:active{transform:scale(.96)}
 button:disabled{opacity:.4}
-:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.primary{background:var(--green);border-color:var(--green);color:var(--ink)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.primary{background:var(--brand);border-color:var(--brand);color:var(--ink)}
 .wide{width:100%}
 .row{display:flex;gap:8px;align-items:center}
 .row>input{flex:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
-#mic{display:block;margin:4px auto 14px;width:112px;height:112px;border-radius:50%;font-size:48px;background:var(--green);border:10px solid #4ade8030;background-clip:padding-box}
-#mic.on{animation:pulse 1.2s infinite;background-color:var(--red);border-color:#fb718540}
+#mic{display:block;margin:4px auto 14px;width:112px;height:112px;border-radius:50%;font-size:48px;background:var(--brand);border:10px solid #ffd23f33;background-clip:padding-box}
+#mic.on{animation:pulse 1.2s infinite;background-color:var(--red);border-color:#ff6b5e40}
 @keyframes pulse{50%{transform:scale(1.07)}}
 .note{font-size:13px;color:var(--muted);margin:8px 0 0;text-align:center}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .top b{font-size:40px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .top span{color:var(--muted);font-size:14px}
 .bar{height:11px;border-radius:9px;background:var(--soft);overflow:hidden;margin:2px 0 14px}
-.bar i{display:block;height:100%;border-radius:9px;transition:width .5s cubic-bezier(.2,.8,.2,1);background:var(--green)}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .5s cubic-bezier(.2,.8,.2,1);background:var(--brand)}
 .water{display:grid;grid-template-columns:2fr 2fr 1fr;gap:8px}
 .water .b{background:var(--blue);border-color:var(--blue);color:#04202e}
 .item{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
@@ -47,17 +49,17 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
 .cal button{padding:10px 0;font-weight:500}
 .cal span{color:var(--muted);font-size:13px}
-.cal .has{border-color:var(--green)}
+.cal .has{border-color:var(--leaf)}
 .chart{display:flex;align-items:flex-end;gap:2px;height:110px}
-.chart i{flex:1;background:var(--green);border-radius:4px 4px 0 0;min-height:2px}
-nav{position:fixed;inset:auto 0 0 0;background:#171b21ee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.chart i{flex:1;background:var(--brand);border-radius:4px 4px 0 0;min-height:2px}
+nav{position:fixed;inset:auto 0 0 0;background:#12271fee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 :root[data-theme=light] nav{background:#ffffffee}
 nav button{flex:1;max-width:120px;border:0;background:none;color:var(--muted);font-size:13px;padding:8px 2px}
-nav button[aria-selected=true]{color:var(--green)}
+nav button[aria-selected=true]{color:var(--brand)}
 nav b{display:block;font-size:20px}
 dialog{width:min(440px,94vw);max-height:85vh;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--fg);padding:18px}
 dialog::backdrop{background:#000a}
-#toast{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:452px;margin:auto;background:var(--soft);border:1px solid var(--green);border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;z-index:5}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:452px;margin:auto;background:var(--soft);border:1px solid var(--brand);border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;z-index:5}
 #toast[hidden]{display:none}
 #toast span{min-width:0;overflow-wrap:anywhere}#toast button{flex:none}
 #toast button{padding:6px 10px}
@@ -75,7 +77,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 .plan{text-align:left}.plan.primary small{color:var(--ink)}.plan small,summary small{display:block;color:var(--muted);font-weight:400;font-size:13px}
 .link{background:none;border:0;padding:0;text-align:left;font-size:17px}
 .set{display:grid;grid-template-columns:18px 1fr auto 1fr auto 46px;gap:6px;align-items:center;margin-top:6px}
-.set small{color:var(--muted)}.set.done button{background:var(--green);color:var(--ink)}
+.set small{color:var(--muted)}.set.done button{background:var(--leaf);color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;text-align:center}
 .stats b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.stats small{color:var(--muted)}
 .stepper span{flex:1;color:var(--muted)}.stepper b{min-width:90px}.stepper button{width:52px;font-size:22px}
@@ -136,7 +138,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 18</p></div>
+  <div class="card" id="upd" hidden><div style="width:72px;margin:0 auto 12px"><svg role="img" aria-label="Logo do Dieta" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" rx="26" fill="#FFD23F"/><g transform="translate(54 54) scale(0.88) translate(-54 -51)"><path fill="#0F3B2E" d="M50,21C48,13 53,7 60,7C57,10 57,13 58.5,16C62,12.5 67,13 69,16C64,16.5 62,19 62,23Z"/><path fill="#0F3B2E" d="M6,52a13,13 0 1,0 26,0a13,13 0 1,0 -26,0Z"/><path fill="#0F3B2E" d="M76,52a13,13 0 1,0 26,0a13,13 0 1,0 -26,0Z"/><path fill="#FFF1D6" d="M12.5,52a6.5,6.5 0 1,0 13.0,0a6.5,6.5 0 1,0 -13.0,0Z"/><path fill="#FFF1D6" d="M82.5,52a6.5,6.5 0 1,0 13.0,0a6.5,6.5 0 1,0 -13.0,0Z"/><path fill="#0F3B2E" d="M20,51A34,34 0 0,1 88,51V61A34,34 0 0,1 20,61Z"/><path fill="#FFF1D6" d="M54,37C60,27 82,30 81,48C81,54 84,57 84,65C84,82 71,91 54,91S24,82 24,65C24,57 27,54 27,48C26,30 48,27 54,37Z"/><path fill="#0B1F1A" d="M37,50a5,6.5 0 1,0 10,0a5,6.5 0 1,0 -10,0Z"/><path fill="#0B1F1A" d="M61,50a5,6.5 0 1,0 10,0a5,6.5 0 1,0 -10,0Z"/><path fill="#FFFFFF" d="M42.099999999999994,47.5a1.7,1.7 0 1,0 3.4,0a1.7,1.7 0 1,0 -3.4,0Z"/><path fill="#FFFFFF" d="M66.1,47.5a1.7,1.7 0 1,0 3.4,0a1.7,1.7 0 1,0 -3.4,0Z"/><path fill="#FFB800" d="M31,62.5C36,74 45,79.5 54,79.5S72,74 77,62.5C78,60.5 80.5,61.5 80,64C78,78.5 67.5,88 54,88S30,78.5 28,64C27.5,61.5 30,60.5 31,62.5Z"/><path fill="#0F3B2E" d="M28,64c-0.5,-2.5 2,-3.5 3,-1.5l1.3,2.6l-3.5,1.6zM80,64c0.5,-2.5 -2,-3.5 -3,-1.5l-1.3,2.6l3.5,1.6z"/></g></svg></div><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 19</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -356,7 +358,7 @@ function render(){
   const g=goals(), t=iso(new Date()), d=day(t);
   const sum=(x,f)=>x.items.reduce((s,i)=>s+i[f],0);
   const meter=(v,goal,unit,name,color)=>`<div class="top"><div><b>${Math.round(v)}</b> <span>/ ${goal} ${name}</span></div><span>${v<=goal?"faltam "+Math.round(goal-v):"passou "+Math.round(v-goal)} ${unit}</span></div><div class="bar"><i style="width:${Math.min(100,v/goal*100)}%;background:var(${color})"></i></div>`;
-  $("meters").innerHTML=meter(sum(d,"k"),g.k,"kcal","kcal",sum(d,"k")>g.k?"--red":"--green")+meter(sum(d,"p"),g.p,"g","g proteína","--orange");
+  $("meters").innerHTML=meter(sum(d,"k"),g.k,"kcal","kcal",sum(d,"k")>g.k?"--red":"--brand")+meter(sum(d,"p"),g.p,"g","g proteína","--leaf");
   $("water").innerHTML=`<div class="top"><div>💧 <b style="font-size:24px">${d.water}</b> <span>/ ${g.w} ml</span></div><span>${d.water<g.w?"faltam "+(g.w-d.water)+" ml":"meta batida 🎉"}</span></div><div class="bar"><i style="width:${Math.min(100,d.water/g.w*100)}%;background:var(--blue)"></i></div><div class="water"></div>`;
   for(const v of[250,500,-250]){const b=btn(v>0?"+"+v:"−250",(v>0?"Somar ":"Tirar ")+Math.abs(v)+" ml de água",()=>{const x=day(t);x.water=Math.max(0,x.water+v);save(t,x)});if(v>0)b.className="b";$("water").querySelector(".water").append(b)}
   $("meters").append(el("p","note",`Carboidrato ${Math.round(sum(d,"c"))} g · Gordura ${Math.round(sum(d,"l"))} g${d.train?" · 🏋️ dia de treino":""}`));
@@ -403,7 +405,7 @@ function renderMore(){
   listRows($("works"),d.workouts.map(w=>[w.n,w.m+" min"]).concat(d.steps?[["Passos",`${d.steps} · ~${Math.round(d.steps*.045)} kcal`]]:[]),"Nada registrado hoje.",null,i=>{const x=day(t);if(i<x.workouts.length)x.workouts.splice(i,1);else x.steps=0;save(t,x)});
   const log=data.corpo?.log||[];
   listRows($("body"),[...log].reverse().map(e=>[`${br(e.d)} · ${e.peso} kg`,[e.cintura&&`cintura ${e.cintura} cm`,e.braco&&`braço ${e.braco} cm`].filter(Boolean).join(" · ")]),"Sem registros.",null,i=>{const x=[...log];x.splice(log.length-1-i,1);save("corpo",{log:x})});
-  if(log.length>1){const w=log.map(e=>num(e.peso)),a=Math.min(...w),b=Math.max(...w);$("body").prepend(el("div",null,`<svg viewBox="-2 -4 304 68" width="100%" aria-label="Gráfico de peso"><polyline fill="none" stroke="var(--green)" stroke-width="3" points="${w.map((v,i)=>`${i*300/(w.length-1)},${60-(b===a?30:(v-a)/(b-a)*60)}`).join(" ")}"/></svg>`))}
+  if(log.length>1){const w=log.map(e=>num(e.peso)),a=Math.min(...w),b=Math.max(...w);$("body").prepend(el("div",null,`<svg viewBox="-2 -4 304 68" width="100%" aria-label="Gráfico de peso"><polyline fill="none" stroke="var(--leaf)" stroke-width="3" points="${w.map((v,i)=>`${i*300/(w.length-1)},${60-(b===a?30:(v-a)/(b-a)*60)}`).join(" ")}"/></svg>`))}
   listRows($("shop"),l.shop.map(s=>[(s.ok?"✅ ":"⬜ ")+s.n,s.ok?"comprado":"a comprar"]),"Lista vazia.",i=>{const x=lib();x.shop[i].ok=!x.shop[i].ok;save("lib",x)},i=>delFrom("shop",i));
   $("shop").querySelectorAll('[aria-label^="Adicionar"]').forEach(b=>b.textContent="✔");
   listRows($("prices"),[...l.prices].sort((a,b)=>a.r-b.r).map(p=>[p.n,`R$ ${p.r.toFixed(2).replace(".",",")} a cada 30 g de proteína`]),"Informe preço e proteína para comparar.",null,i=>{const x=lib();x.prices.sort((a,b)=>a.r-b.r).splice(i,1);save("lib",x)});

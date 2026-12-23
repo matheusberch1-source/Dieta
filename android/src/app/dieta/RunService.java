@@ -95,7 +95,7 @@ public class RunService extends Service implements LocationListener {
             nm.createNotificationChannel(new NotificationChannel("corrida", "Corrida", NotificationManager.IMPORTANCE_LOW));
             b = new Notification.Builder(this, "corrida");
         } else b = new Notification.Builder(this);
-        Notification n = b.setSmallIcon(R.drawable.icon).setContentTitle("Corrida em andamento").setContentText("Toque para ver").setOngoing(true)
+        Notification n = b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentTitle("Corrida em andamento").setContentText("Toque para ver").setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, Main.class), 0x04000000)).build();
         try {
             startForeground(2, n);

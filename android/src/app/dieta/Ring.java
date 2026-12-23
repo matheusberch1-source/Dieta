@@ -16,11 +16,11 @@ public class Ring extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setPadding(48, 48, 48, 48);
-        box.setBackgroundColor(0xFF0C0F12);
+        box.setBackgroundColor(0xFF0A1814);
         TextView title = new TextView(this);
         title.setText("💊\nHora da creatina");
         title.setTextSize(34);
-        title.setTextColor(0xFFEEF2F6);
+        title.setTextColor(0xFFF4F7F0);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 96);
         box.addView(title);
