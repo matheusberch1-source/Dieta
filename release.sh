@@ -14,6 +14,8 @@ node tests/offline.js & o=$!
 node tests/livre.js & l=$!
 node tests/jeito.js & j=$!
 sh tests/corpo.sh & b=$!
+for t in marmita vivaz corre evolui; do node tests/$t.js || exit 1; done & m=$!
+for t in quadros prosa avisos; do node tests/$t.js || exit 1; done & q=$!
 node tests/novo.js
 wait $a
 wait $c
@@ -27,6 +29,8 @@ wait $o
 wait $l
 wait $j
 wait $b
+wait $m
+wait $q
 ./build-apk.sh "$1" "$2" "$3"
 git add -A
 git commit -qm "$4"

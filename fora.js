@@ -2,20 +2,21 @@
 /* o visual criado vai para o widget, as notificações e o despertador */
 const novoApk28=()=>!!self.Android?.body;
 const LOOKS=()=>[...[0,1,2,3,4,5].map(i=>["zp_"+i,"",0,200,{breath:-Math.cos(i/6*2*Math.PI),bare:1}]),...[...Array(10)].map((_,i)=>["zeca_"+i,"correr",.125+i/10*.5,96,{bare:1}]),["mk_feliz","sorrisao",.5,160,{bare:1}],["mk_espera","olha",0,160,{bare:1}],["mk_dorme","cochilo",.5,160,{bare:1}],...[...Array(8)].map((_,i)=>["pulo_"+i,"polichinelo",.1+i/8*.4,300,{bare:1}]),...(novoApk28()?[["nt_agua","beber",.4],["nt_cafe","oi",.5],["nt_fome","fome",.4],["nt_treino","rosca",.35],["nt_dormir","cochilo",.5],["nt_passos","correr",.3],["nt_festa","confete",.45],["nt_remedio","joinha",.5]].map(([a,b,c])=>[a,b,c,160,{bare:1}]):[]),...(novoApk28()?[...Array(8)].map((_,i)=>["ola_"+i,"oi",.12+i/8*.7,360,{bare:1}]):[])];
-async function shot(name,u,size,o){const img=await petSnap(name,u,{size,...o}),c=document.createElement("canvas");c.width=c.height=size;c.getContext("2d").drawImage(img,0,0,size,size);return c}
-const lookKey=()=>JSON.stringify([look(),[...new Set(SHOP.map(q=>q[4]))].filter(k=>k!=="scene").map(k=>xt()[k]),phase(),myPet(streakInfo().best),VERSAO]);
+async function shot(name,u,size,o){if(o?.justo)o={...o,view:await enquadra(name,u,o)};const img=await petSnap(name,u,{size,...o}),c=document.createElement("canvas");c.width=c.height=size;c.getContext("2d").drawImage(img,0,0,size,size);return c}
+const lookKey=()=>JSON.stringify([look(),[...new Set(SHOP.map(q=>q[4]))].filter(k=>k!=="scene").map(k=>xt()[k]),phase(),Math.round(evo().g*25),Math.round(evo().m*8),Math.round(evo().f*8),myPet(streakInfo().best),VERSAO,!!self.Android?.avisos]);
 let lookBusy=false;
 async function sendLook(){
   if(!self.Android?.look||lookBusy||!ready||document.hidden)return;const k=lookKey();if(mem.get("visual")===k)return;lookBusy=true;
-  try{for(const[id,z,u,size,o]of LOOKS()){const c=await shot(z,u,size,o);Android.look(id,c.toDataURL("image/png").split(",")[1]);await new Promise(r=>setTimeout(r,30));if(lookKey()!==k)return}
+  try{for(const[id,z,u,size,o]of(self.looksNovos?.()||LOOKS())){const c=await shot(z,u,size,o);Android.look(id,c.toDataURL("image/png").split(",")[1]);await new Promise(r=>setTimeout(r,30));if(lookKey()!==k)return}
     if(Android.lookDone())mem.set("visual",k)}catch{/* tenta de novo na próxima abertura */}finally{lookBusy=false}
 }
 let lookTimer;const lookSoon=()=>{if(!self.Android?.look)return;clearTimeout(lookTimer);lookTimer=setTimeout(sendLook,6000)};
 
 /* figurinhas: contorno branco e frase, no formato que o WhatsApp pede (512 × 512, até 100 KB) */
 const STICK=[["oi",.5,"Oi!","👋"],["joinha",.5,"Fechou!","👍"],["sorrisao",.5,"Boa!","😁"],["beijinho",.5,"Beijo!","😘"],["rosca",.35,"Tá pago!","💪"],["supino",.4,"Bora treinar!","🏋️"],["correr",.3,"Correndo!","🏃"],["fome",.4,"Tô com fome","🍽️"],["morder",.3,"Nham!","🍌"],["beber",.4,"Beba água!","💧"],["facepalm",.5,"Eita…","🤦"],["cochilo",.5,"Boa noite","😴"],["confete",.45,"Parabéns!","🎉"],["coracaozinho",.5,"Te amo","❤️"],["careta",.5,"Não acredito","😜"],["rei",.5,"Sou o rei","👑"]];
-async function sticker([z,u,text]){
-  const img=await petSnap(z,u,{size:430,bare:1});await document.fonts.ready;const s=document.createElement("canvas"),q=s.getContext("2d");s.width=s.height=512;q.drawImage(img,41,8,430,430);
+async function sticker([z,u,text,,o]){
+  if(o)o={...o,view:await enquadra(z,u,o,.02)};
+  const img=await petSnap(z,u,{size:430,bare:1,...o});await document.fonts.ready;const s=document.createElement("canvas"),q=s.getContext("2d");s.width=s.height=512;q.drawImage(img,41,8,430,430);
   const w=document.createElement("canvas"),y=w.getContext("2d");w.width=w.height=512;y.drawImage(s,0,0);y.globalCompositeOperation="source-in";y.fillStyle="#fff";y.fillRect(0,0,512,512);
   const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=512;for(let i=0;i<20;i++)x.drawImage(w,Math.cos(i/20*6.283)*8,Math.sin(i/20*6.283)*8);x.drawImage(s,0,0);
   let f=74;x.textAlign="center";x.lineJoin="round";do x.font=`900 ${f}px Nunito,sans-serif`;while(x.measureText(text).width>470&&(f-=2)>24);x.lineWidth=24;x.strokeStyle="#fff";x.strokeText(text,256,488);x.lineWidth=9;x.strokeStyle="#0b1511";x.strokeText(text,256,488);x.fillStyle="#ffd23f";x.fillText(text,256,488);return c;

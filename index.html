@@ -154,7 +154,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 29</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 30</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -172,6 +172,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <script src="zeca_arte.js"></script>
 <script src="zeca.js"></script>
 <script src="poses.js"></script>
+<script src="exercicio.js"></script>
 <script src="macaco.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -183,7 +184,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=29;
+const TACO=591, VERSAO=30;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -587,6 +588,12 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="vendor/ufuzzy.min.js"></script>
 <script src="comida.js"></script><script src="cardapio.js"></script>
 <script src="progresso.js"></script><script src="offline.js"></script><script src="passos.js"></script><script src="vida.js"></script><script src="mesa.js"></script><script src="vendor/sortable.min.js"></script><script src="suor.js"></script><script src="livro.js"></script>
-<script src="jeito.js"></script>
+<script src="jeito.js"></script><script src="marmita.js"></script>
+<script src="vivaz.js"></script>
+<script src="corre.js"></script>
+<script src="quadros.js"></script>
+<script src="evolui.js"></script>
+<script src="prosa.js"></script>
+<script src="avisos.js"></script>
 </body>
 </html>

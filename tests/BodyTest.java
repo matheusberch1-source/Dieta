@@ -22,6 +22,23 @@ public class BodyTest {
         return c.count;
     }
 
+    /** passos por minuto na corrida */
+    static void cadence() {
+        Cadence q = new Cadence(); Random r = new Random(3); double w = 100000; int warned = 0, low = 0; long shown = 0;
+        for (long now = 100000; now < 100000 + 600000; now += 1000) {
+            int rate = now < 500000 ? 172 : 156;
+            while (w < now) { q.step((long) (w + r.nextGaussian() * 25)); w += 60000.0 / rate; }
+            if (now == 400000) low = q.now(now);
+            if (q.tick(now)) { warned++; if (shown == 0) shown = now; }
+        }
+        ok(Math.abs(low - 172) <= 5, "passos por minuto na corrida: " + low);
+        ok(warned == 1 && shown > 515000 && shown < 545000, "o ritmo caiu e ele avisou uma vez, " + (shown - 500000) / 1000 + " s depois");
+        ok(Math.abs(q.mean() - 170) <= 4, "média da corrida: " + q.mean());
+        ok(q.now(710000) == 0, "parado marca zero");
+        Cadence v = new Cadence(); for (long t0 = 0; t0 < 60000; t0 += 545) { v.step(t0); v.tick(t0); }
+        ok(Math.abs(v.now(60000) - 110) <= 3 && v.mean() == 0, "andar mostra o ritmo mas não entra na média");
+    }
+
     public static void main(String[] a) {
         // passos
         Steps s = new Steps(Z); long c = 5000, t = at(5, 8, 0), boot = at(1, 0, 0);
@@ -39,6 +56,8 @@ public class BodyTest {
         ok(s.today(tn) > 50 && s.today(tn) < 500 && s.today(t) + s.today(tn) == before + 1300, "sem leitura à noite, reparte entre os dois dias");
         ok(s.add(1300, tn - 5000, 0) == 0, "leitura atrasada é ignorada");
 
+        cadence();
+
         // sono
         List<long[]> n = new ArrayList<long[]>();
         n.add(u(at(5, 18, 0), 10)); n.add(u(at(5, 21, 0), 30)); n.add(u(at(5, 22, 40), 25)); n.add(u(at(6, 6, 45), 5)); n.add(u(at(6, 8, 0), 5));
@@ -47,6 +66,7 @@ public class BodyTest {
         n.add(3, u(at(6, 3, 0), 3));
         g = Night.find(n, at(6, 13, 0), at(6, 8, 10));
         ok(g != null && g.to == at(6, 6, 45) && g.peeks == 1 && g.sleep() == 447 * 60000L, "olhar a hora às 3h não quebra a noite");
+        ok(g.up.size() == 1 && g.up.get(0)[0] == at(6, 3, 0) && g.up.get(0)[1] == at(6, 3, 3), "guarda a hora em que o celular foi pego");
         n.set(3, u(at(6, 3, 0), 55));
         g = Night.find(n, at(6, 13, 0), at(6, 8, 10));
         ok(g != null && g.to - g.from < 5 * Night.HOUR, "uma hora no celular de madrugada separa a noite");

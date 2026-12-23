@@ -9,10 +9,10 @@ FOODS.unshift([/batata.*doce/i,"🍠"],[/chocolate/i,"🍫"],[/cenoura/i,"🥕"]
 /* foto: escolha a pose e o fundo; vira imagem para compartilhar */
 const POSES=[["","Normal",0],["oi","Oi",.5],["joinha","Joinha",.5],["beijinho","Beijo",.5],["sorrisao","Sorrisão",.5],["lingua","Língua",.5],["coracaozinho","Coração",.5],["rei","Rei",.5],["rosca","Halter",.35],["morder","Comendo",.3],["violao","Violão",.5],["confete","Festa",.45],["tchans","Tchãrã",.5]];
 /* o macaco do jeito que está vestido, como imagem com fundo transparente */
-async function petSnap(z,u=0,{size=1080,view="-70 -120 1164 1164",bare,breath}={}){
+async function petSnap(z,u=0,{size=1080,view="-70 -120 1164 1164",bare,breath,pose,traje,cara}={}){
   const box=el("div","pet"),p=puppet(box,"macaco");p.on=false;p.quiet=p.snap=1;box.style.cssText="position:fixed;left:-2000px;width:512px;height:512px";document.body.append(box);
   try{
-    wear();p.nextIdle=1e12;for(const k in p.sp)p.sp[k].v=p.sp[k].s=0;if(breath!=null){p.breath=()=>breath;p.blink=1e12}zecaStill(p,typeof z==="string"?ZECA.find(q=>q.id===z)||null:z,u);
+    wear();p.tired=false;p.q.bag?.setAttribute("opacity",0);if(pose)p.pose0=pose;if(traje)self.veste?.(p,traje);if(cara)p.cara=cara;p.nextIdle=1e12;for(const k in p.sp)p.sp[k].v=p.sp[k].s=0;if(breath!=null)p.breath=()=>breath;p.blink=1e12;zecaStill(p,typeof z==="string"?ZECA.find(q=>q.id===z)||null:z,u);/* o olho abre aos poucos ao trocar de cara; na imagem ele já sai aberto */p.eyeAt=p.mouthAt=0;p.draw(performance.now());
     const s=p.root.querySelector("svg").cloneNode(true),l=look();s.setAttribute("xmlns","http://www.w3.org/2000/svg");s.setAttribute("width",size);s.setAttribute("height",size);s.setAttribute("viewBox",view);s.setAttribute("style",p.root.getAttribute("style")||"");
     if(l.forma!=="branco")s.querySelectorAll(".esc").forEach(n=>n.remove());if(l.olho==="preto")s.querySelectorAll(".iris").forEach(n=>n.remove());if(bare)s.querySelectorAll(".z-extra,.z-shade").forEach(n=>n.remove());
     const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(s));await img.decode();return img;

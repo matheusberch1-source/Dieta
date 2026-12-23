@@ -54,6 +54,13 @@ class Look {
         return b != null ? b : BitmapFactory.decodeResource(c.getResources(), id);
     }
 
+    /** 4 quadros num vai e volta de 6 */
+    static boolean wave(Context c, android.widget.RemoteViews v, String prefix, int[] ids) {
+        for (int i = 0; i < 4; i++) if (get(c, prefix + i) == null) return false;
+        for (int i = 0; i < 6; i++) v.setImageViewBitmap(ids[i], get(c, prefix + (i < 4 ? i : 6 - i)));
+        return true;
+    }
+
     /** troca os quadros de um layout, só se todos existirem */
     static boolean frames(Context c, android.widget.RemoteViews v, String prefix, int[] ids) {
         for (int i = 0; i < ids.length; i++) if (get(c, prefix + i) == null) return false;

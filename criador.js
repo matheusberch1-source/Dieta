@@ -42,7 +42,7 @@ SHOP.push(["planeta","🪐","Planeta",0,"hat",[366,40,300,-8]],["unicornio","�
 /* só vêm dos desafios de 30 dias */
 const DE_DESAFIO=["golfinho","leao","raio"];
 SHOP.push(["golfinho","🐬","Golfinho",0,"hat",[368,34,290,-8]],["leao","🦁","Juba de leão",0,"hat",[368,40,270,-8]],["raio","⚡","Raio nas costas",0,"back",[690,560,360,10]]);
-const CREATE=["pelo","pele","olho","forma","cabelo","corcabelo","marca","sobr","boca","corpo","voz"];
+const CREATE=["pelo","pele","olho","forma","cabelo","corcabelo","marca","sobr","boca","voz"];
 const optionCount=()=>CREATE.reduce((s,k)=>s+Object.keys(LOOK[k][1]).length,0)+SHOP.length;
 
 /* aplica no desenho */
@@ -51,7 +51,7 @@ wear=function(){
   wearBase();const l=look(),v=self.vida?.(),f=phase();
   document.querySelectorAll(".pet").forEach(b=>{
     const p=b.puppet;if(!p?.rig)return;p.size=f;
-    const strong=Math.min(1,(v?.forca||0)*.75+(l.corpo==="forte"?.45:0)),key=JSON.stringify([l,f,v&&[v.forca,v.energia<.5].join()]);if(p.lookKey===key)return;p.lookKey=key;
+    const key=JSON.stringify([l,f,v&&v.energia<.5]);if(p.lookKey===key)return;p.lookKey=key;
     const st=p.root.style,pl=LOOK.pelo[1][l.pelo]||LOOK.pelo[1].castanho,pe=LOOK.pele[1][l.pele]||LOOK.pele[1].clara,set=(k,c)=>c?st.setProperty(k,c):st.removeProperty(k);
     set("--pelo",pl[1]);set("--pelo2",pl[2]);set("--barriga",pl[3]);set("--pele",pe[1]);set("--pele2",pe[2]);set("--olho",LOOK.olho[1][l.olho]?.[1]);set("--boca",LOOK.boca[1][l.boca]?.[1]);
     p.root.classList.toggle("iris-on",l.olho!=="preto");p.root.classList.toggle("esc-on",l.forma==="branco");
@@ -59,9 +59,7 @@ wear=function(){
     p.q.hair0.innerHTML=paint(HAIR0[l.cabelo]);p.q.hair.innerHTML=paint(HAIR[l.cabelo]);p.q.mark0.innerHTML=l.marca==="corado"?MARK.corado:"";p.q.mark.innerHTML=l.marca==="corado"?"":paint(MARK[l.marca]);
     p.q.brow.innerHTML=BROW[l.sobr]?`<g fill="none" stroke="${c}" stroke-linecap="round">${BROW[l.sobr]}</g>`:"";
     p.eyeScale={grande:1.28,pequeno:.74}[l.forma]||1;p.lash=l.forma==="cilios"?LASH:"";p.eyes="";
-    p.wide={magro:.92,fofo:1.1,forte:1.05}[l.corpo]||1;const w=Math.round(74*({magro:.88,fofo:1.08}[l.corpo]||1)+strong*24);
-    for(const k of["a","b"]){p.q[k].children[0].setAttribute("stroke-width",w);p.q[k].children[1].setAttribute("stroke-width",w-6-Math.round(strong*10))}
-    p.tired=!!v&&v.energia<.5;p.q.bag.setAttribute("opacity",p.tired?1:0);
+        p.tired=!!v&&v.energia<.5;p.q.bag.setAttribute("opacity",p.tired?1:0);
   });
 };
 self.wear=wear;

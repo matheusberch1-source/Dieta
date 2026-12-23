@@ -9,6 +9,7 @@ import org.json.*;
 /** Grava a corrida pelo GPS, mesmo com a tela apagada. */
 public class RunService extends Service implements LocationListener, android.hardware.SensorEventListener {
     private static boolean on, paused;
+    private static Cadence cad; // null = o celular não conta passos ou falta a permissão
     private static long activeMs, since, kmStart;
     private static double meters;
     private static int accuracy = -1;
@@ -24,7 +25,7 @@ public class RunService extends Service implements LocationListener, android.har
     private static int phase = -1, ticks;
     private static long[] ghost = new long[0]; // tempo do seu melhor em cada km
     private final Handler clock = new Handler(Looper.getMainLooper());
-    private final Runnable tick = new Runnable() { public void run() { guide(); if (++ticks % 5 == 0) live(); clock.postDelayed(this, 1000); }};
+    private final Runnable tick = new Runnable() { public void run() { guide(); rhythm(); if (++ticks % 5 == 0) live(); clock.postDelayed(this, 1000); }};
 
     static synchronized void plan(String json) {
         try { nextPlan = new JSONArray(json); } catch (JSONException e) { nextPlan = new JSONArray(); }
@@ -45,6 +46,8 @@ public class RunService extends Service implements LocationListener, android.har
             km = String.format(new Locale("pt", "BR"), "%.2f km", meters / 1000);
             long pace = meters > 50 ? (long) (ms / meters) : 0; // segundos por km
             detail = !going && on ? "Pausado" : pace == 0 ? "Vamos lá!" : String.format(Locale.US, "Ritmo %d:%02d /km", pace / 60, pace % 60);
+            int beat = cad == null || !going ? 0 : cad.now(SystemClock.elapsedRealtime());
+            if (beat > 0) detail += " · " + beat + " passos/min";
             int done = splits.length();
             if (done > 0 && done <= ghost.length) {
                 long mine = 0;
@@ -86,6 +89,18 @@ public class RunService extends Service implements LocationListener, android.har
         return d == 0 ? " Empatado com o seu melhor." : " Você está " + spoken(Math.abs(d)) + (d < 0 ? " na frente" : " atrás") + " do seu melhor.";
     }
 
+    /** o ritmo dos passos caiu: avisa na voz */
+    private void rhythm() {
+        int n;
+        synchronized (RunService.class) {
+            if (cad == null || !on || paused || auto()) return;
+            long now = SystemClock.elapsedRealtime();
+            if (!cad.tick(now)) return;
+            n = cad.now(now);
+        }
+        if (voiceOn(this)) Voice.say(this, "Seus passos caíram para " + n + " por minuto. Passo mais curto e rápido.");
+    }
+
     private void guide() {
         String text;
         synchronized (RunService.class) {
@@ -113,6 +128,7 @@ public class RunService extends Service implements LocationListener, android.har
                 int[] w = where();
                 o.put("fase", w[0] < plan.length() ? plan.optJSONArray(w[0]).optString(1) : "Concluído").put("falta", w[1]);
             }
+            if (cad != null) o.put("passos", cad.total).put("cad", paused ? 0 : cad.now(SystemClock.elapsedRealtime())).put("cadm", cad.mean());
             return o.put("on", on).put("paused", paused).put("auto", auto()).put("ms", elapsed()).put("m", meters)
                 .put("acc", accuracy).put("points", points).put("splits", splits).put("sobe", Math.round(climb.up)).put("desce", Math.round(climb.down)).toString();
         } catch (JSONException e) { return "null"; }
@@ -149,12 +165,19 @@ public class RunService extends Service implements LocationListener, android.har
         android.hardware.Sensor p = sm.getDefaultSensor(android.hardware.Sensor.TYPE_PRESSURE);
         synchronized (RunService.class) { air = p != null; climb = new Climb(air ? 2 : 6); altitude = Double.NaN; }
         if (p != null) sm.registerListener(this, p, 1000000);
+        android.hardware.Sensor foot = Body.allowed(this) ? sm.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_DETECTOR) : null;
+        synchronized (RunService.class) { cad = foot == null ? null : new Cadence(); }
+        if (foot != null) sm.registerListener(this, foot, android.hardware.SensorManager.SENSOR_DELAY_FASTEST);
         clock.post(tick);
         return START_NOT_STICKY;
     }
 
     public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
     public void onSensorChanged(android.hardware.SensorEvent e) {
+        if (e.sensor.getType() == android.hardware.Sensor.TYPE_STEP_DETECTOR) {
+            synchronized (RunService.class) { if (cad != null && !paused) cad.step(Cadence.when(e.timestamp, SystemClock.elapsedRealtime())); }
+            return;
+        }
         synchronized (RunService.class) { if (!paused) altitude = climb.add(android.hardware.SensorManager.getAltitude(1013.25f, e.values[0]), .15); }
     }
 

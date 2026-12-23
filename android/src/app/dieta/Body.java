@@ -86,7 +86,7 @@ public class Body extends Service implements SensorEventListener {
         Collections.sort(u, new Comparator<long[]>() { public int compare(long[] a, long[] b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; }});
         Night g = Night.find(u, n.getTimeInMillis(), now);
         if (g != null) try {
-            nights.put(steps.day(now), new JSONObject().put("de", g.from).put("ate", g.to).put("acordado", g.awake).put("vezes", g.peeks));
+            nights.put(steps.day(now), new JSONObject().put("de", g.from).put("ate", g.to).put("acordado", g.awake).put("vezes", g.peeks).put("pegou", list(g.up)));
             while (nights.length() > 21) { String first = null; for (Iterator<String> k = nights.keys(); k.hasNext(); ) { String q = k.next(); if (first == null || q.compareTo(first) < 0) first = q; } nights.remove(first); }
         } catch (JSONException e) { /* impossível */ }
         return g;
@@ -201,12 +201,14 @@ public class Body extends Service implements SensorEventListener {
         prefs(this).edit().putString("manha", Widget.today()).apply();
         Widget.refresh(this);
         if (Tela.showing()) return;
-        String t = "Você dormiu " + hours(g.sleep()) + (g.peeks > 0 ? ", com " + g.peeks + (g.peeks == 1 ? " acordada" : " acordadas") : "") + ". Toque para conferir.";
+        String t = "Você dormiu " + hours(mine(this, g)) + (g.peeks > 0 ? ", com " + g.peeks + (g.peeks == 1 ? " acordada" : " acordadas") : "") + ". Toque para conferir.";
         Notification.Builder b;
-        if (Build.VERSION.SDK_INT >= 26) { nm(this).createNotificationChannel(new NotificationChannel("lembretes", "Lembretes", NotificationManager.IMPORTANCE_DEFAULT)); b = new Notification.Builder(this, "lembretes"); } else b = new Notification.Builder(this);
+        if (Build.VERSION.SDK_INT >= 26) { b = new Notification.Builder(this, Alarms.channel(this, true)); } else b = new Notification.Builder(this);
         nm(this).notify(MORNING, b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.face(this, "nt_cafe")).setContentTitle("Bom dia! ☀️").setContentText(t).setStyle(new Notification.BigTextStyle().bigText(t)).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, Tela.class), 0x04000000)).build());
     }
+    /** o que a pessoa costuma corrigir na noite, em minutos; a página já desconta do lado dela */
+    static long mine(Context c, Night g) { return Math.max(0, g.sleep() + (prefs(c).getInt("sonoAte", 0) - prefs(c).getInt("sonoDe", 0)) * 60000L); }
     static String hours(long ms) { long m = Math.round(ms / 60000.0); return m / 60 + "h" + (m % 60 < 10 ? "0" : "") + m % 60; }
 
     // ---------- despertador na hora leve: só escuta o balanço nos minutos antes do horário ----------

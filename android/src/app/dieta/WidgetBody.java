@@ -18,7 +18,7 @@ public class WidgetBody extends AppWidgetProvider {
         v.setTextViewText(R.id.wcSteps, Body.pt(n));
         v.setTextViewText(R.id.wcGoal, n >= goal ? "meta batida! 🎉" : "de " + Body.pt(goal) + " passos");
         v.setProgressBar(R.id.wcBar, goal, Math.min(goal, n), false);
-        v.setTextViewText(R.id.wcSleep, "😴 " + (!sleep.isEmpty() ? sleep : g != null ? Body.hours(g.sleep()) : "sem noite ainda"));
+        v.setTextViewText(R.id.wcSleep, "😴 " + (!sleep.isEmpty() ? sleep : g != null ? Body.hours(Body.mine(c, g)) : "sem noite ainda"));
         v.setOnClickPendingIntent(R.id.wcAll, PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000));
         for (int id : ids) m.updateAppWidget(id, v);
     }

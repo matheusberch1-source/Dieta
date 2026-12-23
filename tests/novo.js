@@ -61,7 +61,8 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     saveXt(x => { x.mood = {}; x.sleep = {}; for (let n = 0; n < 10; n++) { x.mood[at(-n)] = n % 2 ? {h: 4, e: 4} : {h: 2, e: 2}; x.sleep[at(-n)] = n % 2 ? 8 : 5; } }); o.moodFx = moodEffect();
     // medalhas e evolução: contam uma vez
     clean(); data.extra = {fase: 0}; for (let n = 0; n < 30; n++) data[at(-n)] = {water: 2500, items: [food(1900, 150, 'almoco')]};
-    render(); await wait(80); const n1 = Object.keys(xt().medals).length, b1 = xt().bonus; o.party = !!$('party'); render(); await wait(60); o.medals = n1 >= 5 && b1 === n1 * 3 && xt().bonus === b1 && xt().fase === phaseOf(progress().level); $('party')?.remove();
+    data.treino = {...tr(), logs: [...Array(24)].map((_, i) => ({d: at(-2 * (24 - i)), ex: []}))};
+    render(); await wait(80); const n1 = Object.keys(xt().medals).length, b1 = xt().bonus; o.party = !!$('party'); render(); await wait(60); o.medals = n1 >= 5 && b1 === n1 * 3 && xt().bonus === b1 && xt().fase === evo().fase; $('party')?.remove();
     o.img = (await recapImage(at(0).slice(0, 7), true)).length > 50000;
     return o;
   });

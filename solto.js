@@ -11,7 +11,7 @@ function ninho(){
   return r.bottom>(casa?150:110)&&r.bottom<$("nav").getBoundingClientRect().top+4?{el:s,x:r.left+r.width/2,y:r.bottom+3,s:casa?1:SMALL,casa:true,grande:casa,lado:r.left+r.width/2>innerWidth/2?1:-1}:null;
 }
 function poe(){
-  const z=$("zeca");if(!z)return;const b=zecaBox_();z.style.width=b+"px";z.style.transform=`translate(${(Solto.x-b/2).toFixed(1)}px,${(Solto.y-b*FEET).toFixed(1)}px) rotate(${Solto.r.toFixed(2)}deg) scale(${Solto.s.toFixed(3)})`;
+  const z=$("zeca");if(!z)return;self.passinho?.();const b=zecaBox_();z.style.width=b+"px";z.style.transform=`translate(${(Solto.x-b/2).toFixed(1)}px,${(Solto.y-b*FEET).toFixed(1)}px) rotate(${Solto.r.toFixed(2)}deg) scale(${Solto.s.toFixed(3)})`;
   const f=$("zfala");if(f&&!f.hidden){const w=f.offsetWidth,x=clamp(Solto.x-w/2,8,innerWidth-w-8),alto=Math.abs(Solto.r)>45?zUn(Solto.s)*400:-CAIXA[zecaVivo()?.pose0||"sentado"][0][1]*zUn(Solto.s)+4;f.style.transform=`translate(${x}px,${Solto.y-alto-f.offsetHeight-4<scrollY+6?Solto.y+12:Solto.y-alto-f.offsetHeight-4}px)`;f.style.setProperty("--p",clamp(Solto.x-x-(zecaVivo()?.lado<0?-1:1)*zUn(Solto.s)*100,16,w-16)+"px")}
 }
 
@@ -50,7 +50,7 @@ function lateral(){
 }
 /* no cantinho dele há várias poses que cabem; não repete as últimas */
 function posePara(n){
-  const l=tapados(),fim=navTopo(),J=jeitoAgora(),P=zecaMode()==="sono"?{brucos:1,deitado:1,sentado:.5}:J.poses,k=Object.entries(P).filter(([id])=>id!=="espia"&&id!=="pendura").map(([id,g])=>{const oc=ocupa(n.x,n.y,n.s,id,n.lado);return{id,ok:oc.every(q=>q.left>=0&&q.right<=innerWidth)&&custo(l,oc)<=LIVRE,n:g-(Solto.uso.includes(id)?1:0)+Math.random()*.7}}).filter(q=>q.ok).sort((a,b)=>b.n-a.n);
+  const l=tapados(),fim=navTopo(),J=jeitoAgora(),P=zecaMode()==="sono"?{brucos:1,deitado:1,sentado:.5}:J.poses,k=Object.entries(P).filter(([id])=>id!=="espia"&&id!=="pendura").map(([id,g])=>{const oc=ocupa(n.x,n.y,n.s,id,n.lado);return{id,ok:oc.every(q=>q.left>=0&&q.right<=innerWidth)&&custo(l,oc)<=LIVRE*(id==="beira"?.15:1),n:g-(Solto.uso.includes(id)?1:0)+Math.random()*.7}}).filter(q=>q.ok).sort((a,b)=>b.n-a.n);
   return k[0]?.id||"sentado";
 }
 const usou=id=>{Solto.uso=[id,...Solto.uso.filter(q=>q!==id)].slice(0,3)};
@@ -65,19 +65,19 @@ function anda(ms,f,fim){const run={t:performance.now()};Solto.run=run;const q=t=
 /* área que responde ao toque: só o corpo, na pose em que ele está */
 function zona(){const z=$("zeca"),p=zecaVivo();if(!z||!p)return;const[l,t,r,b]=CAIXA[p.pose0||"sentado"][0],i=p.lado<0,q=v=>(4+(v)*92/1024).toFixed(1)+"%";z.style.setProperty("--zl",q(480+(i?-r:l)));z.style.setProperty("--zt",q(960+t));z.style.setProperty("--zw",((r-l)*92/1024).toFixed(1)+"%");z.style.setProperty("--zh",((Math.min(b,60)-t)*92/1024).toFixed(1)+"%")}
 /* chegou: vira para o lado certo, assume a pose do lugar e, se foi por um motivo, mostra qual é */
-const pousa=(d,forte=5)=>{const p=zecaVivo();if(!p)return;p.passo=null;p.hold_=null;p.lado=d.lado||1;p.apertado=!d.casa;p.postura(d.pose||"sentado");usou(d.pose||"sentado");Solto.r=d.giro||0;p.kick("q",forte);p.kick("t",160);p.aim(null);zona();poe();if(d.motivo)setTimeout(()=>{if(Solto.poleiro===d)chegouPor(d)},700)};
+const pousa=(d,forte=5)=>{const p=zecaVivo();if(!p)return;p.passo=null;p.hold_=null;p.lado=d.lado||1;p.apertado=!d.casa;p.postura(d.pose||"sentado");usou(d.pose||"sentado");Solto.r=d.giro||0;p.kick("q",forte);p.kick("t",160);p.aim(null);zona();poe();if(forte>=5)self.somMov?.(forte>=7?"queda":"pouso");if(d.motivo)setTimeout(()=>{if(Solto.poleiro===d)chegouPor(d)},700)};
 function pula(d,fim){
   const p=zecaVivo(),x=Solto.x,y=Solto.y,s=Solto.s,far=Math.hypot(d.x-x,d.y-y),ms=clamp(260+far*.75,340,820),alto=clamp(60+far*.22,50,170),r0=Solto.r;p?.now&&p.finish();p?.kick("q",3);p?.postura("empe");pose(p,{a:HAND.alto3,b:HAND.esq3,e:"grande",m:"o"});
-  if(far>90)sfxZ("chama",.35);anda(ms,u=>{Solto.x=x+(d.x-x)*u;Solto.y=y+(d.y-y)*u-alto*4*u*(1-u);Solto.s=s+(d.s-s)*u;Solto.r=r0*(1-u)+(d.x>x?1:-1)*Math.sin(u*Math.PI)*-9},()=>{Solto.y=d.y;Solto.s=d.s;pousa(d);fim?.()});
+  self.somMov?.("pulo");if(far>90)sfxZ("chama",.35);anda(ms,u=>{Solto.x=x+(d.x-x)*u;Solto.y=y+(d.y-y)*u-alto*4*u*(1-u);Solto.s=s+(d.s-s)*u;Solto.r=r0*(1-u)+(d.x>x?1:-1)*Math.sin(u*Math.PI)*-9},()=>{Solto.y=d.y;Solto.s=d.s;pousa(d);fim?.()});
 }
 /* anda de verdade: cada passo cobre o chão que ele percorre. Cada jeito tem o seu andar */
 function caminha(d,fim){
-  const p=zecaVivo(),x=Solto.x,y=Solto.y,s=Solto.s,far=Math.abs(d.x-x),quatro=jeitoAgora().anda==="quatro"&&zecaMode()!=="sono",ciclo=4*(quatro?70*CORPOS.quatro.k:80*CORPOS.empe.k)*zUn(d.s),ms=clamp(far/ciclo/(jeitoAgora().ritmo||2.1)*1000,420,3600);
+  const p=zecaVivo(),x=Solto.x,y=Solto.y,s=Solto.s,far=Math.abs(d.x-x),quatro=jeitoAgora().anda==="quatro"&&zecaMode()!=="sono",ciclo=4*(quatro?70*CORPOS.quatro.k:80*CORPOS.empe.k)*zUn(d.s),ms=clamp(far/ciclo/(d.ritmo||jeitoAgora().ritmo||2.1)*1000,420,3600);
   p?.now&&p.finish();if(p){p.hold_=null;p.lado=d.x>x?-1:1;p.postura(quatro?"quatro":"empe");p.passo=0}
   anda(ms,u=>{const f=u<.12?u*u/.24/.88:u>.88?1-(1-u)**2/.24/.88:(u-.06)/.88;Solto.x=x+(d.x-x)*f;Solto.y=y+(d.y-y)*f;Solto.s=s+(d.s-s)*f;Solto.r=0;if(p)p.passo=-far*f/ciclo},()=>{Solto.x=d.x;Solto.y=d.y;Solto.s=d.s;pousa(d,2);fim?.()});
 }
 function cipo(d,fim){
-  const p=zecaVivo(),l=$("cipo"),lado=d.x>innerWidth/2?1:-1,top=docY()-30,L=Math.max(160,d.y-top-zecaBox_()*d.s*.72),px=d.x-lado*L*.12,a0=-lado*62*Math.PI/180,a1=lado*Math.asin(.12);Solto.s=d.s;p?.postura("empe");if(p)p.lado=lado;pose(p,{a:HAND.alto3,b:HAND.esq3,e:"feliz",m:"ri"});sfxZ("chama",.6);l.style.display="";
+  const p=zecaVivo(),l=$("cipo"),lado=d.x>innerWidth/2?1:-1,top=docY()-30,L=Math.max(160,d.y-top-zecaBox_()*d.s*.72),px=d.x-lado*L*.12,a0=-lado*62*Math.PI/180,a1=lado*Math.asin(.12);Solto.s=d.s;p?.postura("empe");if(p)p.lado=lado;pose(p,{a:HAND.alto3,b:HAND.esq3,e:"feliz",m:"ri"});self.somMov?.("cipo");sfxZ("chama",.6);l.style.display="";
   const b=zecaBox_()*d.s;anda(1050,u=>{const v=easeIO(Math.min(1,u*1.02)),a=a0+(a1-a0)*v,hx=px+Math.sin(a)*L,hy=top+Math.cos(a)*L;Solto.x=hx-b*.18;Solto.y=hy+b*.62;Solto.r=-a*28;l.setAttribute("d",`M${px},${top-20}Q${(px+hx)/2+lado*26*(1-v)},${(top+hy)/2} ${hx},${hy}L${hx+4},${hy+34}`)},
     ()=>{const x=Solto.x,y=Solto.y,r=Solto.r;const t0=performance.now(),volta=()=>{const u=(performance.now()-t0)/500;l.style.opacity=1-u;if(u<1)requestAnimationFrame(volta);else{l.style.display="none";l.style.opacity=1}};volta();anda(230,u=>{Solto.x=x+(d.x-x)*u;Solto.y=y+(d.y-y)*u*u;Solto.r=r*(1-u)},()=>{Solto.x=d.x;Solto.y=d.y;pousa(d,7);fim?.()})});
 }
@@ -102,7 +102,7 @@ function vai(d,como){
   if(como==="entra"){entrada=(entrada+1)%4;return ENTRADAS[entrada](d,()=>setTimeout(()=>{if(!eating)atividade()},900))}
   const dy=Math.abs(d.y-Solto.y),dx=Math.abs(d.x-Solto.x);if(dx<6&&dy<6)return pousa(d,2);
   if(p){p.now&&p.finish();if(dx>12)p.lado=d.x>Solto.x?-1:1;p.aim([60,d.y>Solto.y+30?640:d.y<Solto.y-30?160:420]);if(p.pose0!=="quatro"&&dy>=14)p.postura("agachado")}
-  const passo=()=>{if(Solto.poleiro!==d)return;p?.aim(null);dy<14&&dx>24&&Math.abs(Solto.r)<45?caminha(d):pula(d)};if(como==="ja")return passo();Solto.sai=performance.now()+420;setTimeout(passo,380);
+  const passo=()=>{if(Solto.poleiro!==d)return;p?.aim(null);dy<14&&dx>24&&Math.abs(Solto.r)<45?caminha(d):self.escalar?.(d)||pula(d)};if(como==="ja")return passo();Solto.sai=performance.now()+420;setTimeout(passo,380);
 }
 /* o que ele faz em cada aba */
 const FAZ={treino:["rosca","supino","agacha","corda","musculo","along"],hist:["lupa","professor","calculo","anotar"],meta:["joinha","queixo","ajeitar"],hoje:["oi","farejar","cheirar","olhapraca"]};
@@ -126,7 +126,7 @@ function confere(forca){
     if(now-Solto.mexeu>8000+Math.random()*5000&&!p?.now&&!eating){Solto.mexeu=now;dorme||Math.random()<.65?trocaPose():atividade()}return}
   if(Solto.casa||!d)return vai(escolhe());
   if(d.lat||d.fora){if(now-Solto.desde>3500){Solto.desde=now;const q=poleiros()[0];if(q)return vai(q,"entra");if(d.fora||custo(tapados(),ocupa(Solto.x,Solto.y-scrollY,d.s,"espia",1,d.giro))>LIVRE*2)vai(espia(),"entra")}return}
-  const r=d.el?.offsetParent&&d.el.getBoundingClientRect();if(!r||r.top<40||r.top>navTopo()-12)return vai(escolhe());
+  const r=d.el?.offsetParent&&d.el.getBoundingClientRect();if(!r||r.top<40||r.top>navTopo()-12)return self.alcanca?.()||vai(escolhe());
   const tapa=()=>custo(tapados(),ocupa(r.left+r.width*d.f,r.top+2,d.s,d.pose,d.lado))>LIVRE*2;
   if(Math.abs(r.top+2+scrollY-Solto.y)>2){if(tapa())return vai(escolhe());const y0=Solto.y,y=r.top+2+scrollY;d.y=y;return anda(180,u=>{Solto.y=y0+(y-y0)*u})}
   if(now-Solto.desde>2500){Solto.desde=now;if(!eating&&tapa())return vai(escolhe())}

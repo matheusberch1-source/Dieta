@@ -111,7 +111,7 @@ function lePedido(texto){
 async function lerImagem(file){
   const aqui=async()=>{const r=lePedido(await textoDe(file));if(!r.itens.length)throw 0;return{...r,aqui:1}};
   if(!sample||semNet()){try{return await aqui()}catch{throw{code:sample?"offline":"sem_chave"}}}
-  const ia=sample.json(photoPrompt(),{images:[file]});ia.catch(()=>{});
+  const ia=sample.json((self.promptFoto||photoPrompt)(),{images:[file]});ia.catch(()=>{});
   const demora=new Promise(ok=>setTimeout(ok,25000)).then(()=>temLeitor()?aqui():Promise.reject());
   try{return await Promise.race([ia,demora.catch(()=>new Promise(()=>{}))])}
   catch(e){if(!temLeitor())throw e;try{return await aqui()}catch{throw e}}

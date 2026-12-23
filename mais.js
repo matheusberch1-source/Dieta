@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🐵 O Zeca tem corpo novo: fica em pé, deita, senta na beirada, espia, anda com as pernas e vira para o lado aonde vai", "📍 Ele escolhe onde ficar. Parado, não tapa texto nem botão; se não couber, só espia pela borda", "🎭 Um jeito em cada aba: fofo em Hoje, personal no Treino, corredor na Corrida, de óculos no Progresso e mecânico nos Ajustes", "💬 Em cada aba ele tem um cantinho e diz algo dos seus dados. Toque no balão para ouvir outra", "🔊 Os sons de macaco mudam com o jeito dele e quase nunca se repetem"];
+const NEWS=["🌱 O Zeca cresce com os seus treinos: de bebê até 1,93 m. Treinando ele fica forte; parando, fica gordinho", "🍱 Marmita dividida: a foto separa a sua parte, com calorias e proteína. Pesando, fica quase exato", "💬 Ele lembra das conversas e do que você conta, faz a sua semana em cena e escreve uma carta por mês", "🏃 Zeca correndo no mapa, percurso pintado pelo ritmo, plano de 5 km que se adapta e teste do mês", "📈 Metas com prazo, previsão do peso, noite desenhada e gráficos que explicam quando você toca"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -134,7 +134,7 @@ self.trainBuddy=()=>{const c=node('<div class="buddy"></div>'),st=stage(myPet(st
 self.buddyRest=()=>{const p=document.querySelector(".buddy .pet")?.puppet;if(p){p.play(p.pick("treino"));buddyNext=Date.now()+5000}};
 self.trainTick=(s,rest)=>{
   const p=document.querySelector(".buddy .pet")?.puppet;if(!p)return;const e=curEx(s);
-  if(Date.now()<buddyNext)return;const l=rest?["suor","cansado","garrafa","suspiro"]:[e?exMove(e.id):"trofeu"],id=l[Math.floor(Math.random()*l.length)],z=ZECA.find(q=>q.id===id);p.play(z);buddyNext=Date.now()+z.ms+(rest?3500:1200);
+  if(Date.now()<buddyNext)return;const l=rest?["suor","cansado","garrafa","suspiro"]:[e?exMove(e.id):"trofeu"],id=l[Math.floor(Math.random()*l.length)],z=!rest&&e&&exGesto(e.id)||ZECA.find(q=>q.id===id);p.play(z,{quiet:z.group==="exercicio"});buddyNext=Date.now()+z.ms+(rest?3500:z.vai?0:1200);
 };
 
 /* ---- resumo do treino ---- */

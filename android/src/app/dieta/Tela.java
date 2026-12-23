@@ -184,6 +184,9 @@ public class Tela extends Activity {
             }
             @JavascriptInterface public void tilt(final boolean on) { runOnUiThread(new Runnable() { public void run() { moves.tilt(on && front); }}); }
             @JavascriptInterface public void reps(final boolean on, final int goal) { runOnUiThread(new Runnable() { public void run() { moves.reps(on, goal); }}); }
+            @JavascriptInterface public void cadence(final boolean on) { runOnUiThread(new Runnable() { public void run() { moves.cadence(on); }}); }
+            @JavascriptInterface public void sonoAj(int from, int to) { getSharedPreferences("app", 0).edit().putInt("sonoDe", Math.max(-90, Math.min(90, from))).putInt("sonoAte", Math.max(-90, Math.min(90, to))).apply(); }
+            @JavascriptInterface public String avisos() { return Alarms.log(Tela.this); }
             @JavascriptInterface public String sets() {
                 android.content.SharedPreferences p = getSharedPreferences("app", 0);
                 String s = "{\"n\":" + p.getInt("series", 0) + ",\"at\":" + p.getLong("seriesAt", 0) + "}";
@@ -479,6 +482,7 @@ public class Tela extends Activity {
 
     // imagem recebida pelo "Compartilhar": reduz e entrega para a página buscar
     private void receive(Intent i) {
+        if (i != null && i.hasExtra("aviso") && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) Alarms.answered(this, i.getStringExtra("aviso"), i.getLongExtra("mostrou", 0));
         if (locked) { held = i; return; }
         String a = i == null || i.getAction() == null ? "" : i.getAction();
         // botões do widget e atalhos do ícone; reabrir pelos recentes não repete

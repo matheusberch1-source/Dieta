@@ -24,6 +24,7 @@ A pessoa usa o app no celular Android, não programa e lê pelo telefone. O resu
 - **Rápido e estável.** Sem piscar, sem travar, sem animação girando à toa. O Zeca fica respirando e reage quando algo acontece: come e bebe junto com o que foi registrado.
 - **O Zeca é livre.** Ele anda pelas telas (`solto.js`), sem quadrado em volta. Parado, nunca tapa texto nem botão: o lugar e a pose saem do espaço livre medido na hora (`poleiros`, `custo`). Fala com som de macaco e balão, nunca com voz de gente.
 - **Um jeito em cada aba** (`jeito.js`): fofo em Hoje, personal no Treino, corredor na Corrida, visionário de óculos no Progresso, mecânico nos Ajustes. Aba nova ganha um item em `JEITO`: poses, traje, animações, sons, voz e frases tiradas dos registros. Pose nova entra em `CORPOS` e tem o espaço medido em `CAIXA` (`poses.js`). Ele não pode parecer sempre igual.
+- **Ele cresce com os treinos** (`evolui.js`): bebê até 1,93 m em cerca de um ano treinando 3 vezes por semana; o músculo sobe com treino e cai com pausa, a barriga aparece depois de 9 dias parado, a altura nunca diminui. O corpo sai só dos registros: não volte a pôr "Corpo" no criador.
 - **Bonito.** Paleta selva e banana, ícones Phosphor, arte profissional. Nada de desenho genérico feito à mão nem arte de personagem de outra marca.
 - **Saiu e não volta, a menos que peçam:** jogos, casa e cuidados do macaco (banho e parecidos), aquecimento guiado, modo economia, fotos do corpo, versão para PC.
 
@@ -36,7 +37,9 @@ A pessoa usa o app no celular Android, não programa e lê pelo telefone. O resu
 - Dados pesados vão como JSON na página (`dado()` no `build.py`) e só são lidos ao usar.
 - `offline/` guarda as fotos dos exercícios e o leitor de prints. O app só aceita se o SHA-256 for o do `offline/pacote.json`; para refazer, `offline.py`.
 - Comida: `cardapio.js` entende a frase no celular; a IA só entra no que ele não conhece. Prato que faltou: acrescente em `PRATOS` e um caso em `tests/offline.js`.
-- Passos, sono, repetições e subidas são contados em Java puro (`Steps`, `Night`, `Reps`, `Climb`, `Stir`) e testados sem celular em `tests/corpo.sh`. A página lê por `Android.body()` e recebe avisos em `self.onBody`, `onRep`, `takeSets`.
+- Passos, sono, repetições e subidas são contados em Java puro (`Steps`, `Night`, `Reps`, `Climb`, `Stir`, `Cadence`) e testados sem celular em `tests/corpo.sh`. A página lê por `Android.body()` e recebe avisos em `self.onBody`, `onRep`, `takeSets`.
+- Arquivos da versão 30: `marmita.js` (foto dividida), `exercicio.js` (o Zeca faz o exercício certo), `vivaz.js` (corpo e sons), `corre.js` (mapa, replay, cadência, 5 km, teste do mês), `quadros.js` (gráficos, metas, sono, ordem dos cartões), `evolui.js`, `prosa.js` (conversa com memória, semana em cena, carta) e `avisos.js` (avisos, widget, figurinhas). O último da lista embrulha os outros.
+- Avisos: frases em `AVISOS`; o celular guarda quando cada um apareceu e foi tocado (`Android.avisos()`) e `avisoHora` acerta o horário. Imagem para fora do app sai de `petSnap`, com `pose`, `traje` e `cara`.
 - Nomes que não mudam, senão a pessoa perde dados ou a atualização falha: repositório `Dieta`, pacote `app.dieta`, a entrada `Main` no manifesto e os bancos `cyberchomp` do navegador.
 - Dados da pessoa ficam só no celular. Nunca mude o formato sem ler também o antigo.
 

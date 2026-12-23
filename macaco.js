@@ -141,7 +141,7 @@ function act(text,kind,group,opts){
 }
 const petFor=s=>myPet(s.best);
 function tapPet(){act(speak(streakInfo()),"toque","toque")}
-const poke=(st,group="toque",opts)=>{const p=st.querySelector(".pet").puppet;p.play(ZECA.some(z=>z.id===group)?group:p.pick(group),opts)};
+let poke=(st,group="toque",opts)=>{const p=st.querySelector(".pet").puppet;p.play(ZECA.some(z=>z.id===group)?group:p.pick(group),opts)};
 function streakInfo(){
   const active=new Set(Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&data[k].items?.length));
   for(const l of[...(data.treino?.logs||[]),...(data.treino?.runs||[])])active.add(l.d);

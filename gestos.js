@@ -1,5 +1,5 @@
 /* ---------- tocar no Zeca: cada parte do corpo responde de um jeito ---------- */
-const sfx=(n,o)=>{if(pref("som")==="0")return;try{return VOZ.tem(n)?VOZ.som(n,o):SFX.fx(n,o)}catch{}};
+const sfx=(n,o)=>{if(pref("som")==="0")return;try{return VOZ.tem(n)?VOZ.som(n,o):SFX.fx(n,{...o,volume:Math.min(1,(o?.volume??1)*(self.volAgora?.()??1))})}catch{}};
 /* sons do app: efeitos do plinkfx no lugar dos bipes antigos */
 sound=kind=>({toque:()=>sfx("toque",{volume:.8}),comer:()=>sfx("mastiga"),agua:()=>sfx("potionDrink",{volume:.7}),forca:()=>sfx("land",{volume:.7}),festa:()=>{sfx("levelUp",{volume:.45});sfx("chama")},ops:()=>sfx("triste")})[kind]?.();
 /* voz do Zeca: pela animação ou, se não houver, pelo grupo */

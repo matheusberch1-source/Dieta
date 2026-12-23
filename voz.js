@@ -8,7 +8,7 @@ const VOZ=(()=>{
   /* cada som é uma sequência: [grito, quando começa, altura, altura no fim, volume, vogal] */
   const q=(t,n,r0,r1,passo,v=.8)=>[...Array(n)].map((_,i)=>{const f=n>1?i/(n-1):0;return[t[i%t.length],i*passo*(1+Math.random()*.12),r0+(r1-r0)*f,null,v*(.8+.2*f)]});
   const junta=(a,b,t)=>[...a,...b.map(g=>[g[0],g[1]+t,...g.slice(2)])];
-  const MACACO=[()=>junta(q("u",2,.95,1.05,.15),q("a",2,1.05,1.2,.16),.32),()=>q("uau",3,.95,1.2,.15),()=>q("ua",4,1,1.25,.13),()=>q("u",3,1.1,.92,.17),()=>junta(q("a",1,1.25,1.1,.1),q("u",3,.95,1.1,.12),.22),()=>q("au",5,1.2,1,.11),()=>junta(q("u",4,.85,1.2,.1,.6),[["a",0,1.3,1.6,.95]],.44)];
+  const MACACO=[()=>junta(q("u",2,.95,1.05,.15),q("a",2,1.05,1.2,.16),.32),()=>q("uau",3,.95,1.2,.15),()=>q("ua",4,1,1.25,.13),()=>q("u",3,1.1,.92,.17),()=>junta(q("a",1,1.25,1.1,.1),q("u",3,.95,1.1,.12),.22),()=>q("au",5,1.2,1,.11),()=>junta(q("u",4,.85,1.2,.1,.6),[["a",0,1.3,1.6,.95]],.44),()=>[["h",0,1.25,1.15,.8]],()=>[["c",0,1.2,1.35,.7],["h",.2,1.4,1.25,.75]]];
   const RISO=[()=>q("a",6,1.35,1.12,.092,.7),()=>q("a",4,1.2,1.4,.11,.7),()=>q("au",7,1.45,1.15,.085,.65),()=>junta(q("a",3,1.4,1.3,.09,.7),q("a",4,1.3,1.05,.1,.6),.42)];
   const ORDEM=[()=>[["g",0,1.35,1.15,.8],["g",.24,1.5,1.2,.9]],()=>[["b",0,1.6,1.35,.75]],()=>[["g",0,1.2,1.1,.7],["g",.2,1.3,1.2,.8],["b",.42,1.7,1.4,.8]],()=>q("a",2,.9,.86,.2,.9),()=>[["g",0,1.6,1.3,.9]]];
   const HMM=[()=>[["u",0,.7,.8,.6,"u"],["u",.17,.8,1,.55,"u"]],()=>[["u",0,.86,.7,.55,"u"],["u",.22,.7,.66,.45,"u"]],()=>[["u",0,.66,.72,.5,"o"],["u",.24,.72,.7,.45,"u"],["u",.48,.85,1.05,.55,"u"]]];
@@ -19,6 +19,9 @@ const VOZ=(()=>{
     riso:()=>sorte(RISO)(),
     /* um para cada jeito dele */
     ordem:()=>sorte(ORDEM)(),hmm:()=>sorte(HMM)(),manha:()=>sorte(MANHA)(),curioso:()=>sorte(CURIOSO)(),
+    /* chamado longo e resmungo: gravações de babuíno */
+    wahoo:()=>sorte([()=>[["h",0,1.1,1,.85]],()=>[["h",0,1.3,1.2,.8],["u",.5,1,1.2,.5]],()=>[["h",0,.95,.9,.85],["h",.72,1.05,1,.6]]])(),
+    resmunga:()=>sorte([()=>[["c",0,.95,.85,.7]],()=>[["c",0,1.1,1,.6],["c",.3,.95,.8,.7]],()=>[["c",0,1.25,1.05,.6],["g",.26,1,.85,.6]]])(),
     ofega:()=>[...Array(4+Math.floor(Math.random()*3))].map((_,i)=>[i%2?"u":"a",i*.15,i%2?.8:1.02,i%2?.7:.95,.34]),
     aha:()=>[["u",0,.9,1.05,.55],["a",ac(.18,.26),1.25,ac(1.45,1.75),.85]],
     oba:()=>Math.random()<.5?[...q("ua",4,1.05,1.5,.12,.75),["a",.52,1.6,1.25,.85]]:[...q("u",3,.95,1.3,.11,.7),["a",.36,1.35,1.6,.95],["a",.52,1.55,1.75,.9],["a",.67,1.7,1.35,.85]],
@@ -37,6 +40,9 @@ const VOZ=(()=>{
     esforco:()=>[["g",0,.95,1.15,.7]],
     chama:()=>[["u",0,.9,1,.7],["u",.16,.95,1.05,.75],["a",.33,1.1,1.45,.95],["a",.52,1.2,1.55,.95],["a",.72,1.3,1.1,.9]]
   };
+  /* passos, pulos e quedas: não são voz, tocam por baixo dela */
+  const PISO={passo:["p",.95,1.15,.2],mao:["p",1.25,1.5,.13],pouso:["m",.9,1.1,.5],queda:["q",.95,1.1,.65],batida:["w",.9,1.15,.35]};
+  const nivel=()=>self.volAgora?.()??1;
   const abre=()=>{ctx=SFX.context();if(!ctx||buf||pronto)return pronto;
     const b=atob(GRAV.split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
     return pronto=ctx.decodeAudioData(u.buffer).then(x=>{buf=x}).catch(()=>{})};
@@ -51,7 +57,7 @@ const VOZ=(()=>{
   }
   /* jeito de falar da aba: altura, ritmo, tipo de grito e melodia */
   let estilo={alt:1,ritmo:1,grao:"ua",curva:0};
-  const altura=()=>(.86+((voiceRate())-.65)*.24)*estilo.alt*(.96+Math.random()*.08);
+  const altura=()=>(.86+((voiceRate())-.65)*.24)*estilo.alt*(self.evoVoz?.()||1)*(.96+Math.random()*.08);
   const mudo=()=>pref("som")==="0"||document.hidden;
   /* sílabas do texto: a vogal manda na boca, a pontuação manda na melodia */
   function silabas(texto){
@@ -64,13 +70,14 @@ const VOZ=(()=>{
   return{
     set estilo(e){estilo={...estilo,...e}},get estilo(){return estilo},tem:n=>!!SOM[n],nomes:Object.keys(SOM),silabas,falaSeq,
     /* n = nome do som */
-    som(n,{volume=.8,rate=1}={}){if(mudo()||!SOM[n])return false;const go=()=>{if(!buf||mudo())return;out??=saida(ctx);const t=ctx.currentTime+.01;if(t<fim-.12)return;fim=poe(ctx,out,SOM[n](),t,altura()*rate,volume)};abre();if(ctx?.state!=="running")ctx?.resume?.();buf?go():pronto?.then(go);return true},
+    som(n,{volume=.8,rate=1}={}){if(mudo()||!SOM[n])return false;const go=()=>{if(!buf||mudo())return;out??=saida(ctx);const t=ctx.currentTime+.01;if(t<fim-.12)return;fim=poe(ctx,out,SOM[n](),t,altura()*rate,volume*nivel())};abre();if(ctx?.state!=="running")ctx?.resume?.();buf?go():pronto?.then(go);return true},
     /* fala o texto em macaquês e mexe a boca do boneco junto */
     fala(texto,p,{volume=.75,rate=1}={}){
       if(mudo()||!texto)return 0;const f=falaSeq(texto);if(!f.seq.length)return 0;
-      const go=()=>{if(!buf||mudo())return;out??=saida(ctx);const now=ctx.currentTime,t=Math.max(now+.02,Math.min(fim+.03,now+.5));fim=poe(ctx,out,f.seq,t,altura()*rate,volume);
+      const go=()=>{if(!buf||mudo())return;out??=saida(ctx);const now=ctx.currentTime,t=Math.max(now+.02,Math.min(fim+.03,now+.5));fim=poe(ctx,out,f.seq,t,altura()*rate,volume*nivel());
         if(p?.root?.isConnected){const t0=performance.now()+(t-now)*1000,m=x=>{const s=(x-t0)/1000;if(s>f.dur){if(p.talk===m)p.talk=null;return 0}let v=0;for(const[at,a]of f.boca)if(s>=at&&s<at+.12)v=a*Math.sin((s-at)/.12*3.14);return Math.max(.06,v)};p.talk=m;setTimeout(()=>{if(p.talk===m)p.talk=null},f.dur*1000+700)}};
       abre();if(ctx?.state!=="running")ctx?.resume?.();buf?go():pronto?.then(go);return f.dur*1000},
+    efeito(n){const e=PISO[n];if(!e||mudo())return;abre();if(!buf||ctx.state!=="running")return;out??=saida(ctx);const r=ac(e[1],e[2]);poe(ctx,out,[[e[0],0,r,r,e[3]]],ctx.currentTime+.005,1,nivel())},efeitos:Object.keys(PISO),
     abre,async grava(o,rate=44100){await abre();const seq=typeof o==="string"&&SOM[o]?SOM[o]():falaSeq(o).seq,c=new OfflineAudioContext(1,rate*4,rate);poe(c,saida(c),seq,0,altura(),.8);return(await c.startRendering()).getChannelData(0)}
   };
 })();

@@ -1,0 +1,48 @@
+// Versão 30: marmita dividida, redes e padaria, sugestão que aprende, aviso antes do exagero. node tests/marmita.js [pasta para fotos]
+const {chromium} = require('playwright'), path = require('path'), D = process.argv[2]; let fails = 0; const ok = (c, n) => { if (!c) fails++; console.log((c ? 'ok    ' : 'FALHA ') + n); };
+(async () => {
+  const b = await chromium.launch(), errors = [], p = await b.newPage({viewport: {width: 390, height: 844}, hasTouch: true, deviceScaleFactor: D ? 2 : 1}); p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
+  await p.route(/^https:/, r => r.abort()); await p.clock.install({time: new Date('2026-10-14T12:20:00')}); await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.runFor(1200);
+  const e = (f, a) => p.evaluate(f, a), foto = async n => { if (D) { await p.clock.runFor(700); await p.screenshot({path: `${D}/${n}.png`}); } };
+  await e(() => { serve = () => {}; data.metas = {k: 2000, p: 150, w: 2500}; data.extra = {fase: 3, medals: Object.fromEntries(MEDALS.map(m => [m[0], dayAt(-1)]))}; for (const [k, v] of [['festa', todayK()], ['tour', '1'], ['vista', '99']]) pref(k, v); $('party')?.remove(); if ($('dlg').open) $('dlg').close(); render(); self.afterReady(); });
+  // a conta
+  const c = await e(() => {
+    const M = (n, g, k, p) => porTabela({n, g, k, p, c: 0, l: 0}), l = [M('Arroz branco cozido', 300, 390, 8), M('Bife grelhado', 200, 440, 70), M('Comida que não existe xyz', 100, 150, 10)], meio = divide(l, {parte: .5}), t = l.map(i => i.src);
+    l[1].s = 1; const carne = divide(l, {parte: .5}), bal = divide(l, {parte: .5, meu: 350}); l[1].s = null; ajustaPeso(l, 1200); const cheio = l.map(i => i.g); l[0].med = true; l[0].g = 200; ajustaPeso(l, 800);
+    return {t, soma: [meio.k + meio.dele.k, l.length], meio: [meio.g, meio.p], carne: [carne.it[1].g, carne.it[0].g], bal: [Math.round(bal.g), bal.it[1].g, Math.round(bal.it[0].g)], cheio, med: l.map(i => i.g), erro: [margem(l, {foto: true}), margem(l, {foto: true, liq: 800, meu: 350})]};
+  });
+  ok(c.t.join() === 'tabela,tabela,ia', 'arroz e bife usam o valor da tabela; o que não conhece fica como estimado ' + c.t);
+  ok(c.meio[0] === 300 && c.carne.join() === '200,150' && c.bal.join() === '350,200,113', 'metade, item todo meu e parte pesada na balança ' + JSON.stringify([c.meio, c.carne, c.bal]));
+  ok(c.cheio.join() === '600,400,200' && c.med.join() === '200,400,200', 'peso da marmita acerta todas as comidas e respeita a que foi pesada ' + [c.cheio, c.med]);
+  ok(c.erro[0] > .15 && c.erro[1] < .12, 'com a balança a margem de erro cai ' + c.erro.map(x => x.toFixed(2)));
+  // foto da marmita → tela da divisão
+  await e(() => { self.pedidos = []; sample = {json: async (q, o) => { pedidos.push([q, o?.images?.length]); return /marmita(s)? por foto/.test(q) ? {balanca: 0, itens: [{n: 'arroz branco', g: 250, gmin: 200, gmax: 300, k: 320, p: 6, c: 70, l: 1}, {n: 'feijão carioca', g: 120, gmin: 90, gmax: 150, k: 92, p: 6, c: 16, l: 1}, {n: 'bife grelhado', g: 160, gmin: 130, gmax: 190, k: 350, p: 52, c: 0, l: 15}]} : {tipo: self.tipoF || 'marmita', balanca: 0, total: 0, itens: [{n: 'Arroz branco', unidade: 'porção', qtd: 1, g: 260, k: 333, p: 6, c: 73, l: 1}, {n: 'Frango grelhado', unidade: 'porção', qtd: 1, g: 180, k: 290, p: 57, c: 0, l: 5}]}; }}; return readPhoto(new Blob(['x'], {type: 'image/jpeg'})); });
+  const t1 = await e(() => ({tela: !!document.querySelector('.marm'), linhas: document.querySelectorAll('.mmi').length, sum: document.querySelector('.marm .soma').textContent, tipo: /"tipo"/.test(pedidos[0][0]), larg: document.documentElement.scrollWidth}));
+  ok(t1.tela && t1.linhas === 2 && t1.tipo && /Entre/.test(t1.sum) && /Mãe/.test(t1.sum) && t1.larg <= 390, 'foto de marmita abre a divisão, com faixa e a parte da outra pessoa: ' + t1.sum); await foto('mm_foto');
+  await e(() => { document.querySelectorAll('.mmi')[1].querySelectorAll('.fat button')[4].click(); }); await foto('mm_item');
+  const t2 = await e(() => { const f = [...document.querySelectorAll('.marm .chips button')].find(b => b.textContent === 'Pai'); f.click(); [...document.querySelectorAll('.marm button')].find(b => b.textContent === 'Vou comer').click(); const l = day(todayK()).items; return {n: l.map(i => [i.n, i.g, i.k, i.p]), aberto: !!document.querySelector('.marm'), mm: xt().marmita}; });
+  ok(!t2.aberto && t2.n.length === 2 && t2.n[0][1] === 130 && t2.n[1][1] === 180 && t2.mm.com === 'Pai' && t2.mm.ult.length === 2, 'registra só a minha parte e lembra com quem dividi ' + JSON.stringify(t2.n));
+  await p.clock.runFor(7000);
+  // balança e igual à última
+  const t3 = await e(() => { data[todayK()].items = []; save(todayK(), data[todayK()]); marmitaBox(); [...document.querySelectorAll('.marm button')].find(b => /Igual/.test(b.textContent)).click(); const set = (id, v) => { const i = $(id); i.value = v; i.dispatchEvent(new Event('input')); }; set('mm-cheia', 700); set('mm-pote', 100); set('mm-minha', 300); const s = document.querySelector('.marm .soma').textContent; document.querySelector('.marm details').open = true; return {s, ok: /300 g/.test(s) && /Quase exato/.test(s)}; });
+  ok(t3.ok, 'peso na balança deixa a conta quase exata: ' + t3.s); await foto('mm_balanca'); await e(() => closeLayer($('prato')));
+  // escrita e fala
+  const t4 = await e(async () => { await understand('dividi a marmita com a minha mãe: arroz, feijão, bife e salada'); const r = {n: document.querySelectorAll('.mmi').length, s: document.querySelector('.marm .soma small:last-of-type')?.textContent, itens: day(todayK()).items.length}; const i = document.querySelector('.marm input[aria-label="O que tem na marmita"]'); i.value = 'banana'; i.dispatchEvent(new Event('input')); r.add = document.querySelectorAll('.marm .item, .marm .plan.primary').length; closeLayer($('prato')); return {...r, m: [lePartilha('rachei um terço da comida com meu pai'), lePartilha('comi arroz')]}; });
+  ok(t4.n >= 4 && t4.itens === 0 && t4.add > 0 && t4.m[0].com === 'Pai' && Math.abs(t4.m[0].parte - 1 / 3) < .01 && t4.m[1] === null, 'escrever "dividi a marmita com…" já abre a divisão ' + JSON.stringify(t4));
+  // foto de prato: tela normal com botão para dividir; print continua igual
+  const t5 = await e(async () => { tipoF = 'prato'; await readPhoto(new Blob(['x'], {type: 'image/jpeg'})); const r = {t: $('dlg').querySelector('h2').textContent, sobra: $('sobraV').textContent, b: [...$('dlg').querySelectorAll('button')].some(b => /Dividi com/.test(b.textContent))}; [...$('dlg').querySelectorAll('button')].find(b => /Dividi com/.test(b.textContent)).click(); r.m = !!document.querySelector('.marm') && !$('dlg').open; closeLayer($('prato')); return r; });
+  ok(t5.t === 'Vai comer?' && t5.b && t5.m && /janta/.test(t5.sobra), 'foto de prato pergunta normal, mostra o que sobra e oferece dividir: ' + t5.sobra);
+  // aviso antes do exagero
+  const t6 = await e(async () => { const D = {id: 'q', n: 'x', g: 100, k: 1200, p: 60, c: 0, l: 0, meal: 'cafe', t: 1}; data[todayK()].items = [D]; save(todayK(), data[todayK()]); $('meal').value = 'almoco'; await understand('1 pizza de calabresa inteira'); const a = {t: $('dlg').open && $('dlg').querySelector('h2').textContent, x: $('dlg').querySelector('.previa')?.textContent, n: day(todayK()).items.length}; [...$('dlg').querySelectorAll('button')].find(b => /Só metade/.test(b.textContent))?.click(); a.dep = day(todayK()).items.at(-1).k; await understand('comi 1 pizza de calabresa inteira'); a.fim = day(todayK()).items.length; a.aberto = $('dlg').open; return a; });
+  ok(t6.t === 'Antes de registrar' && t6.n === 1 && t6.fim === 3 && !t6.aberto, 'avisa antes do exagero, aceita metade e não atrapalha o que já foi comido ' + JSON.stringify(t6));
+  const t7 = await e(() => { data[todayK()].items = []; save(todayK(), data[todayK()]); confirmItems([{n: 'Arroz', g: 200, k: 256, p: 5, meal: 'almoco'}]); const a = $('dlg').querySelector('.previa').textContent, i = $('dlg').querySelector('[data-g]'); i.value = 1400; i.dispatchEvent(new Event('input', {bubbles: true})); const d = $('dlg').querySelector('.previa').textContent; $('dlg').close(); return [a, d]; });
+  ok(/janta sobram/.test(t7[0]) && /só/.test(t7[1]), 'na conferência a sobra da janta muda com as gramas ' + t7);
+  // sugestão que aprende
+  const t8 = await e(() => { data[todayK()].items = []; save(todayK(), data[todayK()]); $('meal').value = 'janta'; showDishes(); const l = () => [...$('sugg').querySelectorAll('.t')].map(x => x.firstChild.textContent.replace('⭐ ', '')), a = l(); $('sugg').querySelector('[aria-label^="Não quero"]').click(); const d = l(); const alvo = d.at(-1); daGosto(alvo, 2); daGosto(alvo, 2); showDishes(); return {tirou: !d.includes(a[0]), subiu: l().indexOf(alvo), n: d.length}; });
+  ok(t8.tirou && t8.subiu < 2 && t8.n >= 3, 'prato recusado some e o aceito sobe ' + JSON.stringify(t8));
+  // padaria e redes
+  const t9 = await e(() => ['2 sonhos', 'um churros', '3 pasteis de queijo', '5 coxinhas do ragazzo', '10 hot roll', 'crepe de frango', '1 brutus', 'pão de queijo da casa do pão de queijo', 'acai oakberry', 'yakisoba do china in box', '2 coxinhas', '3 pães de queijo', 'milk shake de chocolate', '20 peças de combinado japonês'].map(t => { const r = entende(t); return [t, r.out.map(i => `${i.n} ${i.g}g ${Math.round(i.k)}`).join('+'), r.certo]; }));
+  console.log(t9.map(x => '      ' + x.join(' | ')).join('\n')); ok(t9.filter(x => x[2]).length >= 13, 'padaria, japonês e redes entram pela frase, sem internet');
+  await e(() => { redesBox(); }); await foto('mm_redes'); await e(() => $('dlg').close());
+  ok(!errors.length, 'sem erro na página ' + errors); await b.close(); process.exit(fails ? 1 : 0);
+})();

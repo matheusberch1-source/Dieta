@@ -6,7 +6,7 @@
 .boss{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;padding-bottom:12px}.boss .art{width:104px;height:104px;position:relative}.boss.hit .art{animation:hit .5s}.boss.dead .art{filter:grayscale(1);opacity:.45;transform:rotate(-12deg)}
 .boss .bar i{background:var(--red)}
 @keyframes hit{20%,60%{transform:translateX(-9px);filter:brightness(1.8)}40%,80%{transform:translateX(9px)}}
-.stage[data-fase="0"]>.pet{inset:30% 17% 4%}.stage[data-fase="1"]>.pet{inset:18% 11% 4%}.stage[data-fase="3"]>.pet{inset:0}
+.stage[data-fase]>.pet{inset:0}
 .stage>.mama{position:absolute;right:2%;bottom:4%;width:26%}
 .room{position:relative;width:100%;max-width:340px;height:300px;flex:none;border-radius:26px;overflow:hidden;background:linear-gradient(#2f5b7c 0 66%,#7a4a2b 66% 67.5%,#a8683c 67.5%)}
 .room>img{position:absolute}.room>.stage{position:absolute;left:50%;bottom:6px;width:190px!important;margin-left:-95px}.room .stage>.scene{display:none}
@@ -176,9 +176,9 @@ function takePending(){
 }
 
 /* fases do Zeca */
-const PHASES=[["Bebê",1],["Criança",3],["Jovem",7],["Adulto",12]];
-const phaseOf=level=>PHASES.findLastIndex(p=>level>=p[1]);
-const phase=()=>Math.max(phaseOf(progress().level),data.extra?.fase||0);
+const PHASES=[["Bebê"],["Criança"],["Jovem"],["Adulto"]];
+let phaseEvo=()=>0; /* evolui.js: vem dos treinos */
+const phase=()=>phaseEvo();
 function dressPhase(){
   const f=phase();
   document.querySelectorAll(".stage").forEach(s=>{s.dataset.fase=f;let m=s.querySelector(".mama");if(f)m?.remove();else if(!m){m=el("img","mama");m.src=MOVEL.mamadeira;m.alt="";s.append(m)}});
@@ -186,7 +186,7 @@ function dressPhase(){
 function evolve(f){
   $("party")?.remove();const p=el("div");p.id="party";const boom=el("div","fire");boom.style.cssText="position:absolute;inset:0;pointer-events:none;opacity:.7";
   const ok=button("Continuar",()=>closeLayer(p),"primary");
-  p.append(boom,stage(myPet(streakInfo().best),true),el("div","big",PHASES[f][0]),el("p",null,"O Zeca evoluiu!"),ok);p.querySelector(".big").style.fontSize="44px";
+  p.append(boom,stage(myPet(streakInfo().best),true),el("div","big",PHASES[f][0]),el("p",null,`O Zeca cresceu com os seus treinos! Agora ele tem ${alturaTxt(evo().cm)}.`),ok);p.querySelector(".big").style.fontSize="44px";
   anim(boom,"festa");document.body.append(p);wear();sound("festa");
 }
 
@@ -255,7 +255,7 @@ async function recapImage(month,weight){
   cells.forEach(([v,l],i)=>{const cx=290+(i%2)*500,cy=680+Math.floor(i/2)*280;x.fillStyle="#1f322a";x.beginPath();x.roundRect(cx-230,cy,460,250,40);x.fill();text(String(v),cy+130,100,"#ffd23f",cx,410);text(l,cy+196,34,"#a6bbb0",cx,410)});
   if(r.top)text("Mais comi: "+r.top,1610,48,"#e8f4ec");
   if(weight&&r.peso!=null)text(`Peso: ${r.peso>0?"+":""}${r.peso.toFixed(1).replace(".",",")} kg`,1690,48,"#7dd666");
-  text(`Zeca ${PHASES[phase()][0].toLowerCase()} · nível ${progress().level}`,1800,40,"#a6bbb0");
+  text(`Zeca ${PHASES[phase()][0].toLowerCase()} · ${alturaTxt(evo().cm)}`,1800,40,"#a6bbb0");
   return c.toDataURL("image/png");
 }
 function recapCard(box){
@@ -267,15 +267,6 @@ function recapCard(box){
 }
 
 /* evolução por exercício: uma linha, com toque para ver cada ponto */
-function lineChart(points,unit){
-  const box=node('<div class="lchart"></div>'),W=320,H=150,L=34,R=14,T=26,B=22,v=points.map(p=>p.v);let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<5){lo=Math.max(0,lo-3);hi+=3}
-  const X=i=>L+(points.length<2?.5:i/(points.length-1))*(W-L-R),Y=n=>T+(hi-n)/(hi-lo)*(H-T-B),grid=[lo,(lo+hi)/2,hi];
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução de ${v[0]} para ${v.at(-1)} ${unit}">${grid.map(n=>`<line x1="${L}" x2="${W-R}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(n)+3}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(n)}</text>`).join("")}<polyline fill="none" stroke="var(--leaf)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${points.map((p,i)=>X(i)+","+Y(p.v)).join(" ")}"/><line class="x" y1="${T}" y2="${H-B}" stroke="var(--muted)" visibility="hidden"/><circle class="d" r="5" fill="var(--leaf)" stroke="var(--card)" stroke-width="2" cx="${X(points.length-1)}" cy="${Y(v.at(-1))}"/><text class="last" x="${W-R}" y="${Y(v.at(-1))-10}" text-anchor="end" font-size="12" font-weight="800" fill="var(--fg)">${pt(v.at(-1))} ${unit}</text><text x="${L}" y="${H-5}" font-size="10" fill="var(--muted)">${br(points[0].d)}</text><text x="${W-R}" y="${H-5}" font-size="10" text-anchor="end" fill="var(--muted)">${br(points.at(-1).d)}</text></svg><output hidden></output>`;
-  const svg=box.firstChild,tip=box.lastChild,at=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let i=0;points.forEach((_,n)=>{if(Math.abs(X(n)-x)<Math.abs(X(i)-x))i=n});
-    svg.querySelector(".x").setAttribute("visibility","visible");for(const a of["x1","x2"])svg.querySelector(".x").setAttribute(a,X(i));svg.querySelector(".d").setAttribute("cx",X(i));svg.querySelector(".d").setAttribute("cy",Y(points[i].v));svg.querySelector(".last").setAttribute("visibility","hidden");
-    tip.hidden=false;tip.textContent=`${br(points[i].d)}: ${pt(points[i].v)} ${unit}`;tip.style.left=Math.max(20,Math.min(80,X(i)/W*100))+"%"};
-  svg.onpointerdown=svg.onpointermove=at;return box;
-}
 function exEvolution(id){
   const logs=tr().logs.filter(l=>!l.leve).map(l=>({d:l.d,sets:l.ex.find(e=>e.id===id)?.sets})).filter(l=>l.sets),pts=logs.map(l=>({d:l.d,v:rm1(l.sets)})).filter(p=>p.v),box=node("<div></div>");
   if(pts.length)box.append(node(`<p class="note" style="text-align:left">Máximo estimado em 1 repetição (1RM): <b>${pt(pts.at(-1).v)} kg</b>. É uma conta feita pelas suas séries, não precisa testar.</p>`));

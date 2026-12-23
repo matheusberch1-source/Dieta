@@ -71,7 +71,9 @@ public class Alarms extends BroadcastReceiver {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Creatina.resume(c); Wake.resume(c); Body.resume(c); return; }
         Body.resume(c); // se o sistema tiver fechado o contador, volta aqui
-        if ("tomei".equals(i.getAction())) { took(c, i.getStringExtra("id")); nm.cancel(i.getIntExtra("nota", 0)); return; }
+        if ("tomei".equals(i.getAction())) { answered(c, i.getStringExtra("id"), i.getLongExtra("mostrou", 0)); took(c, i.getStringExtra("id")); nm.cancel(i.getIntExtra("nota", 0)); return; }
+        if ("bebi".equals(i.getAction())) { answered(c, i.getStringExtra("id"), i.getLongExtra("mostrou", 0)); Widget.drink(c, 250); nm.cancel(i.getIntExtra("nota", 0)); return; }
+        Widget.refresh(c); // o Zeca do widget muda de pose com a hora
         JSONObject s = list(c).optJSONObject(i.getIntExtra("n", -1));
         if (s == null) return;
         String id = s.optString("id");
@@ -83,14 +85,70 @@ public class Alarms extends BroadcastReceiver {
         if (Widget.today().equals(p.getString("doneDay", "")) && contains(p.getString("doneIds", "[]"), id)) return; // já registrado
         if (Widget.today().equals(p.getString("takenDay", "")) && contains(p.getString("taken", "[]"), id)) return;
         if (id.equals("pausa")) { pause(c, s); return; }
-        show(c, s);
+        if (id.equals("andar")) { walk(c, s); return; }
+        show(c, vary(s));
+    }
+
+    /** passos: diz quanto falta agora; se a meta já foi, ou se não há contagem, fica quieto */
+    private static void walk(Context c, JSONObject s) {
+        int n = Body.on(c) ? Body.today(c) : 0, goal = prefs(c).getInt("passosMeta", 0), left = goal - n;
+        if (n <= 0 || goal <= 0 || left <= 0) return;
+        try { s.put("dia", Widget.today()).put("hoje", s.optString("txt", "Bora andar?") + " Faltam " + Body.pt(left) + " passos, uns " + Math.max(5, Math.round(left / 100f / 5) * 5) + " min."); } catch (JSONException e) { return; }
+        show(c, vary(s));
+    }
+
+    /** a frase muda a cada dia, mesmo sem abrir o app */
+    static JSONObject vary(JSONObject s) {
+        JSONArray v = s.optJSONArray("var");
+        if (v == null || v.length() == 0) return s;
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            long days = Math.round((f.parse(Widget.today()).getTime() - f.parse(s.optString("vd", Widget.today())).getTime()) / 864e5);
+            String was = s.optString("txt"), now = v.optString((int) (Math.max(0, days) % v.length()), was);
+            s.put("txt", now).put("hoje", s.optString("hoje", now).replace(was, now));
+        } catch (Exception e) { /* fica com a frase do dia */ }
+        return s;
+    }
+
+    // ---------- o que a pessoa fez com cada aviso: a página usa para acertar o horário ----------
+    static synchronized String log(Context c) { return prefs(c).getString("avisos", "[]"); }
+    private static synchronized void showed(Context c, String id, long at) {
+        try {
+            JSONArray old = new JSONArray(log(c)), a = new JSONArray();
+            for (int i = Math.max(0, old.length() - 59); i < old.length(); i++) a.put(old.get(i));
+            prefs(c).edit().putString("avisos", a.put(new JSONArray().put(id).put(at).put(0)).toString()).apply();
+        } catch (JSONException e) { prefs(c).edit().remove("avisos").apply(); }
+    }
+    static synchronized void answered(Context c, String id, long at) {
+        try {
+            JSONArray a = new JSONArray(log(c));
+            for (int i = a.length() - 1; i >= 0; i--) {
+                JSONArray q = a.getJSONArray(i);
+                if (q.optLong(1) == at && q.optString(0).equals(id) && q.optLong(2) == 0) { q.put(2, System.currentTimeMillis()); prefs(c).edit().putString("avisos", a.toString()).apply(); return; }
+            }
+        } catch (JSONException e) { /* sem registro */ }
+    }
+
+    /** canal com o som do Zeca; o calmo não faz barulho. Quem tinha desligado os avisos antigos continua com eles desligados. */
+    static String channel(Context c, boolean calm) {
+        String id = calm ? "zeca_calmo" : "zeca_oi";
+        if (android.os.Build.VERSION.SDK_INT < 26) return id;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm.getNotificationChannel(id) != null) return id;
+        NotificationChannel old = nm.getNotificationChannel("lembretes");
+        int level = calm ? NotificationManager.IMPORTANCE_LOW : NotificationManager.IMPORTANCE_DEFAULT;
+        NotificationChannel n = new NotificationChannel(id, calm ? "Avisos calmos do Zeca" : "Avisos do Zeca", old == null ? level : Math.min(level, old.getImportance()));
+        if (!calm) n.setSound(android.net.Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.oi), new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build());
+        nm.createNotificationChannel(n);
+        if (nm.getNotificationChannel("zeca_oi") != null && nm.getNotificationChannel("zeca_calmo") != null) nm.deleteNotificationChannel("lembretes");
+        return id;
     }
 
     /** levantar: se o contador de passos mostrar que a pessoa já andou, não avisa */
     private void pause(final Context c, final JSONObject s) {
         final android.hardware.SensorManager sm = (android.hardware.SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
         android.hardware.Sensor step = sm.getDefaultSensor(19);
-        if (step == null || (android.os.Build.VERSION.SDK_INT >= 29 && c.checkSelfPermission("android.permission.ACTIVITY_RECOGNITION") != android.content.pm.PackageManager.PERMISSION_GRANTED)) { show(c, s); return; }
+        if (step == null || (android.os.Build.VERSION.SDK_INT >= 29 && c.checkSelfPermission("android.permission.ACTIVITY_RECOGNITION") != android.content.pm.PackageManager.PERMISSION_GRANTED)) { show(c, vary(s)); return; }
         final PendingResult wait = goAsync();
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         final boolean[] ended = {false};
@@ -99,7 +157,7 @@ public class Alarms extends BroadcastReceiver {
             if (ended[0]) return;
             ended[0] = true;
             sm.unregisterListener(ear[0]);
-            show(c, s); // sem leitura (o Android pode negar em segundo plano): avisa mesmo assim
+            show(c, vary(s)); // sem leitura (o Android pode negar em segundo plano): avisa mesmo assim
             wait.finish();
         }};
         ear[0] = new android.hardware.SensorEventListener() {
@@ -124,7 +182,7 @@ public class Alarms extends BroadcastReceiver {
 
     private static String face(String id) {
         return id.startsWith("agua") ? "nt_agua" : id.equals("cafe") ? "nt_cafe" : id.equals("almoco") || id.equals("lanche") || id.equals("janta") ? "nt_fome" : id.startsWith("treino") ? "nt_treino"
-            : id.equals("dormir") ? "nt_dormir" : id.equals("pausa") ? "nt_passos" : id.equals("resumo") ? "nt_festa" : "nt_remedio";
+            : id.equals("dormir") ? "nt_dormir" : id.equals("pausa") || id.equals("andar") ? "nt_passos" : id.equals("resumo") ? "nt_resumo" : "nt_remedio";
     }
 
     private static void show(Context c, JSONObject s) {
@@ -134,15 +192,17 @@ public class Alarms extends BroadcastReceiver {
         String text = Widget.today().equals(s.optString("dia")) ? s.optString("hoje", s.optString("txt")) : s.optString("txt"); // o que falta só vale no dia em que foi calculado
         int note = always ? 1000 + (id.hashCode() & 0xffff) : 1;
         Notification.Builder b;
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(new NotificationChannel("lembretes", "Lembretes", NotificationManager.IMPORTANCE_DEFAULT));
-            b = new Notification.Builder(c, "lembretes");
-        } else b = new Notification.Builder(c);
+        boolean calm = id.equals("dormir") || id.equals("resumo");
+        long at = System.currentTimeMillis();
+        if (android.os.Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(c, channel(c, calm)); else b = new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.face(c, face(id)))
-            .setContentTitle("Zeca").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
-            .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000));
-        if (always && !id.equals("pausa") && !id.equals("dormir") && !id.equals("resumo")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
-            new Intent(c, Alarms.class).setAction("tomei").putExtra("id", id).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+            .setContentTitle(s.optString("tit", "Zeca")).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(c, 400 + (id.hashCode() & 0xffff), new Intent(c, Tela.class).putExtra("aviso", id).putExtra("mostrou", at), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT));
+        if (always && !id.equals("pausa") && !id.equals("dormir") && !id.equals("resumo") && !id.equals("andar")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
+            new Intent(c, Alarms.class).setAction("tomei").putExtra("id", id).putExtra("mostrou", at).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+        if (id.startsWith("agua")) b.addAction(new Notification.Action.Builder(null, "💧 Bebi 250 ml", PendingIntent.getBroadcast(c, 2000 + (id.hashCode() & 0xffff),
+            new Intent(c, Alarms.class).setAction("bebi").putExtra("id", id).putExtra("mostrou", at).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+        showed(c, id, at);
         nm.notify(note, b.build());
     }
 }

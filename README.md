@@ -31,6 +31,6 @@ Sem internet: `offline/leitor.bin` junta [tesseract.js](https://github.com/napth
 
 Nomes e instruções dos exercícios em português: [exercicios-bd-ptbr](https://github.com/joao-gugel/exercicios-bd-ptbr) (CC0), com ajustes. Medidas caseiras e pratos de `cardapio.js`: valores médios escritos aqui, com a TACO como base quando o alimento existe nela.
 
-Voz do Zeca: gravações de macacos de Jordan Irwin (CC0) e de Frédéric Berthommier (MIT), tratadas por `vozes.py`; origem e licença de cada arquivo em `vozes/`.
+Voz do Zeca: gravações de macacos de Jordan Irwin (CC0) e de Frédéric Berthommier (MIT), tratadas por `vozes.py`; passos, pousos e batidas na madeira: [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) (CC0); origem e licença de cada arquivo em `vozes/`.
 
 Ordem dos exercícios: [SortableJS](https://github.com/SortableJS/Sortable) (MIT, `vendor/sortable-LICENSE`). Lanches das redes (`mesa.js`): valores aproximados reunidos de cadastros públicos do [FatSecret Brasil](https://www.fatsecret.com.br); não são tabelas oficiais das lojas. Passos, sono, repetições e subidas são calculados no próprio celular, por código escrito aqui.

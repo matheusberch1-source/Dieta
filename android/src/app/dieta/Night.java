@@ -5,7 +5,7 @@ import java.util.*;
 class Night {
     static final long MIN = 60000L, HOUR = 60 * MIN;
     private static final long NAP = 3 * HOUR, FALL = 10 * MIN, PEEK = 6 * MIN, BACK = 25 * MIN;
-    long from, to, awake; int peeks;
+    long from, to, awake; int peeks; final List<long[]> up = new ArrayList<long[]>(); // up = quando pegou o celular, {começo, fim}
 
     /**
      * use = {começo, fim} de cada uso do celular ou caminhada, em ordem; noon = 13h do dia em que acordou; now = agora.
@@ -35,7 +35,7 @@ class Night {
                 long up = quiet.get(j)[0] - n.to, more = quiet.get(j)[1] - quiet.get(j)[0];
                 if (more < (n.to < noon - 8 * HOUR ? 40 : 90) * MIN) break; // depois das 5h, um cochilo curto já é a manhã
                 if (!(up <= PEEK || up <= BACK && more >= 90 * MIN && n.to - n.from >= 90 * MIN)) break;
-                n.awake += up; n.peeks++; n.to = quiet.get(j)[1];
+                n.awake += up; n.peeks++; n.up.add(new long[]{n.to, quiet.get(j)[0]}); n.to = quiet.get(j)[1];
             }
             if (best == null || n.sleep() > best.sleep()) best = n;
         }
