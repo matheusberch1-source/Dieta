@@ -19,13 +19,43 @@ public class RunService extends Service implements LocationListener {
     private PowerManager.WakeLock lock;
     // plano guiado: cada trecho tem segundos e o que falar
     private static JSONArray plan = new JSONArray(), nextPlan = new JSONArray();
-    private static int phase = -1;
+    private static int phase = -1, ticks;
+    private static long[] ghost = new long[0]; // tempo do seu melhor em cada km
     private final Handler clock = new Handler(Looper.getMainLooper());
-    private final Runnable tick = new Runnable() { public void run() { guide(); clock.postDelayed(this, 1000); }};
+    private final Runnable tick = new Runnable() { public void run() { guide(); if (++ticks % 5 == 0) live(); clock.postDelayed(this, 1000); }};
 
     static synchronized void plan(String json) {
         try { nextPlan = new JSONArray(json); } catch (JSONException e) { nextPlan = new JSONArray(); }
     }
+    static synchronized void ghost(String json) {
+        try {
+            JSONArray a = new JSONArray(json);
+            ghost = new long[a.length()];
+            for (int i = 0; i < ghost.length; i++) ghost[i] = a.optLong(i);
+        } catch (JSONException e) { ghost = new long[0]; }
+    }
+
+    private Notification note() {
+        String km, detail; long ms; boolean going;
+        synchronized (RunService.class) {
+            ms = elapsed();
+            going = on && !paused && !auto();
+            km = String.format(new Locale("pt", "BR"), "%.2f km", meters / 1000);
+            long pace = meters > 50 ? (long) (ms / meters) : 0; // segundos por km
+            detail = !going && on ? "Pausado" : pace == 0 ? "Vamos lá!" : String.format(Locale.US, "Ritmo %d:%02d /km", pace / 60, pace % 60);
+            int done = splits.length();
+            if (done > 0 && done <= ghost.length) {
+                long mine = 0;
+                for (int i = 0; i < done; i++) mine += splits.optLong(i);
+                long d = Math.abs(mine - ghost[done - 1]) / 1000;
+                detail += " · 👻 " + d + (mine <= ghost[done - 1] ? " s na frente" : " s atrás");
+            }
+        }
+        return Zeca.build(this, km, detail, SystemClock.elapsedRealtime() - ms, false, going);
+    }
+
+    private void live() { if (on) ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(2, note()); }
+
     static boolean voiceOn(android.content.Context c) { return c.getSharedPreferences("app", 0).getBoolean("runVoice", true); }
 
     /** trecho atual: {índice, segundos que faltam} */
@@ -43,6 +73,15 @@ public class RunService extends Service implements LocationListener {
         long m = seconds / 60, s = seconds % 60;
         String a = m == 0 ? "" : m + (m == 1 ? " minuto" : " minutos"), b = s == 0 ? "" : s + " segundos";
         return a.isEmpty() ? b : b.isEmpty() ? a : a + " e " + b;
+    }
+
+    /** diferença para o seu melhor neste km */
+    private static String versus(int km) {
+        if (km > ghost.length) return "";
+        long mine = 0;
+        for (int i = 0; i < km; i++) mine += splits.optLong(i);
+        long d = (mine - ghost[km - 1]) / 1000;
+        return d == 0 ? " Empatado com o seu melhor." : " Você está " + spoken(Math.abs(d)) + (d < 0 ? " na frente" : " atrás") + " do seu melhor.";
     }
 
     private void guide() {
@@ -89,16 +128,8 @@ public class RunService extends Service implements LocationListener {
 
     public int onStartCommand(Intent i, int flags, int id) {
         if (on) return START_NOT_STICKY;
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        Notification.Builder b;
-        if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(new NotificationChannel("corrida", "Corrida", NotificationManager.IMPORTANCE_LOW));
-            b = new Notification.Builder(this, "corrida");
-        } else b = new Notification.Builder(this);
-        Notification n = b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentTitle("Corrida em andamento").setContentText("Toque para ver").setOngoing(true)
-            .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, Main.class), 0x04000000)).build();
         try {
-            startForeground(2, n);
+            startForeground(2, Zeca.build(this, "0,00 km", "Procurando o GPS…", SystemClock.elapsedRealtime(), false, true));
             ((LocationManager) getSystemService(LOCATION_SERVICE)).requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, this);
         } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
         lock = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dieta:corrida");
@@ -133,7 +164,7 @@ public class RunService extends Service implements LocationListener {
                     splits.put(lap);
                     kmStart = elapsed();
                     int km = splits.length();
-                    if (voiceOn(this)) Voice.say(this, km + (km == 1 ? " quilômetro. " : " quilômetros. ") + "Último em " + spoken(lap / 1000) + ". Tempo total, " + spoken(elapsed() / 1000) + ".");
+                    if (voiceOn(this)) Voice.say(this, km + (km == 1 ? " quilômetro. " : " quilômetros. ") + "Último em " + spoken(lap / 1000) + ". Tempo total, " + spoken(elapsed() / 1000) + "." + versus(km));
                 }
             }
             last = l;

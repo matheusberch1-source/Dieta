@@ -23,7 +23,7 @@ function renderSolid(){
   add("📱 Testar no meu celular",checklist);
 }
 function checklist(){
-  const tests=["Creatina: Testar em 10 s com a tela bloqueada","GPS: caminhar 5 min com a tela apagada e conferir a distância","Widget: adicionar na tela inicial","Voz: falar o que comeu","Print: compartilhar um pedido com o app","Backup: ligar e ver a data do último","Lembretes: ligar e esperar um"];
+  const tests=["Creatina: Testar em 10 s com a tela bloqueada","GPS: caminhar 5 min com a tela apagada e conferir a distância","Widget: adicionar na tela inicial","Voz: falar o que comeu","Print: compartilhar um pedido com o app","Backup: ligar e ver a data do último","Lembretes: ligar e esperar um","Widget: botões de água, voz e creatina","Zeca na tela bloqueada durante treino e corrida"];
   let done={};try{done=JSON.parse(localStorage.getItem("testes")||"{}")}catch{}
   const d=$("dlg");d.innerHTML=`<h2>Testes no celular</h2>${tests.map((t,i)=>`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-t="${i}" style="width:22px" ${done[i]?"checked":""}>${esc(t)}</label>`).join("")}<button class="wide" style="margin-top:12px">Fechar</button>`;
   d.onchange=e=>{if(e.target.dataset.t){done[e.target.dataset.t]=e.target.checked;localStorage.setItem("testes",JSON.stringify(done))}};

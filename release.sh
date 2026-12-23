@@ -2,7 +2,9 @@
 # Testa, monta, assina e só então publica: ./release.sh android.jar chave.keystore saida.apk "mensagem"
 set -e
 python3 -I build.py
-node tests/test.js
+node tests/test.js & a=$!
+node tests/novo.js
+wait $a
 ./build-apk.sh "$1" "$2" "$3"
 git add -A
 git commit -qm "$4"

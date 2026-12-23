@@ -178,7 +178,7 @@ function den(){
   const s=streakInfo(),g=progress(),pet=myPet(s.best),p=el("div");p.id="den";
   const st=stage(pet,s.done),bubble=el("div","say",g.bananas?`Você tem ${g.bananas} banana(s). Me dá uma?`:"Bata metas e treinos para ganhar bananas.");
   st.onclick=()=>{st.classList.remove("boing");void st.offsetWidth;st.classList.add("boing");sound("toque")};
-  const title=el("h2",null,`${FRIENDS.find(f=>f[0]===pet)[1]} · nível ${g.level}`);title.style.cssText="color:#e8f4ec;font-size:20px";
+  const title=el("h2",null,`${FRIENDS.find(f=>f[0]===pet)[1]} · ${PHASES[phase()][0]} · nível ${g.level}`);title.style.cssText="color:#e8f4ec;font-size:20px";
   const feed=el("button","primary",`🍌 Dar banana (${g.bananas})`);feed.disabled=!g.bananas;
   feed.onclick=()=>{pref("bananas",(+pref("bananas")||0)+1);fly("🍌",st);sound("comer");st.classList.remove("boing");void st.offsetWidth;st.classList.add("boing");const left=progress().bananas;feed.textContent=`🍌 Dar banana (${left})`;feed.disabled=!left;bubble.textContent=["Nham nham! 😋","Que banana boa!","Uh uh ah ah!"][left%3]};
   const friends=el("div","friends");
@@ -190,8 +190,8 @@ function den(){
   const mute=el("button",null,pref("som")==="0"?"🔇 Som desligado":"🔊 Som ligado");mute.onclick=()=>{pref("som",pref("som")==="0"?"1":"0");sound("toque");den()};
   const close=el("button",null,"Voltar");close.onclick=()=>closeLayer(p);
   const extra=el("div","grid2");extra.style.cssText="width:100%;max-width:340px;flex:none";
-  extra.append(button("💬 Conversar",()=>chat()),button("🛍️ Loja",()=>shop()));
-  p.append(st,title,bubble,feed,extra,friends,mute,close,el("small","note","Animações: Google Noto Emoji (CC BY 4.0)"));
+  extra.append(button("💬 Conversar",()=>chat()),button("🛍️ Loja",()=>shop()),button("🛋️ Decorar",()=>houseShop()),button("🏅 Medalhas",()=>album()));
+  p.append(room(st),title,bubble,feed,extra,friends,mute,close,el("small","note","Animações: Google Noto Emoji (CC BY 4.0). Móveis: Microsoft Fluent Emoji (MIT)"));
   /* a tela nova entra por baixo da antiga, que sai logo depois */
   if(old){old.before(p);setTimeout(()=>closeLayer(old),120)}else document.body.append(p);
   p.scrollTop=scroll;

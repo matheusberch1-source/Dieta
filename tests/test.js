@@ -129,6 +129,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!document.querySelector('#streak .mkhead .mkhat') && !!document.querySelector('#streak .scene')), 'chapéu e cenário aparecem no macaco');
   await p.evaluate(() => { show('treino'); sub = 'musc'; startSession('T', [['Leg_Press', 10]]); });
+  await p.evaluate(() => $('party')?.remove());
   await p.click('.set button'); ok(await p.evaluate(() => window.REST === 90), 'descanso vai para a notificação');
   await p.click('text=Trocar'); await p.locator('dialog .plan').first().click();
   ok(await p.evaluate(() => session().ex[0].id !== 'Leg_Press' && exById(session().ex[0].id)[2] === 'Quadríceps'), 'troca por exercício do mesmo músculo');

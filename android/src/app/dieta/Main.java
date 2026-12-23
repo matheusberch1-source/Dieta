@@ -25,9 +25,10 @@ public class Main extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-14.html"); }
-    private File previous() { return new File(getFilesDir(), "app-14.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-15.html"); }
+    private File previous() { return new File(getFilesDir(), "app-15.anterior.html"); }
     private volatile boolean booted;
+    private String heard; // fala recebida antes de a página ficar pronta
 
     private static byte[] bytes(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -157,7 +158,25 @@ public class Main extends Activity {
                     readSteps();
                 }});
             }
-            @JavascriptInterface public void booted() { booted = true; }
+            @JavascriptInterface public void booted() {
+                booted = true;
+                runOnUiThread(new Runnable() { public void run() { if (heard != null) { String t = heard; heard = null; speech(t); } }});
+            }
+            @JavascriptInterface public void panel(final String json) { runOnUiThread(new Runnable() { public void run() { Widget.panel(Main.this, json); }}); }
+            @JavascriptInterface public String pending() { return Alarms.pending(Main.this); }
+            @JavascriptInterface public void slots(final String json) { runOnUiThread(new Runnable() { public void run() { Alarms.slots(Main.this, json); }}); }
+            @JavascriptInterface public void slotsDone(String day, String ids) { Alarms.done(Main.this, day, ids); }
+            @JavascriptInterface public void notifyAsk() {
+                runOnUiThread(new Runnable() { public void run() { if (android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10); }});
+            }
+            @JavascriptInterface public void workout(final String json) {
+                runOnUiThread(new Runnable() { public void run() {
+                    if (!json.isEmpty() && android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10);
+                    Zeca.workout(Main.this, json);
+                }});
+            }
+            @JavascriptInterface public void ghost(String json) { RunService.ghost(json); }
+            @JavascriptInterface public void shareImage(final String png) { new Thread(new Runnable() { public void run() { share(png); }}).start(); }
             @JavascriptInterface public boolean canRollback() { return previous().exists(); }
             @JavascriptInterface public void rollback() { runOnUiThread(new Runnable() { public void run() { rollbackNow(); }}); }
             @JavascriptInterface public boolean secretSet(String v) { return Safe.put(Main.this, v); }
@@ -166,7 +185,7 @@ public class Main extends Activity {
             @JavascriptInterface public void backupWrite(String json) { writeBackup(json); }
             @JavascriptInterface public void backupChoose() {
                 runOnUiThread(new Runnable() { public void run() {
-                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, "dieta-backup.json");
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, "cyberchomp-backup.json");
                     try { startActivityForResult(i, 4); } catch (Exception e) { Toast.makeText(Main.this, "Não há app de arquivos.", Toast.LENGTH_LONG).show(); }
                 }});
             }
@@ -228,6 +247,8 @@ public class Main extends Activity {
 
     // imagem recebida pelo "Compartilhar": reduz e entrega para a página buscar
     private void receive(Intent i) {
+        // botão de voz do widget; reabrir pelos recentes não repete
+        if (i != null && "voz".equals(i.getAction()) && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) { listen("O que você comeu?"); return; }
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
         Uri uri = i.getParcelableExtra(Intent.EXTRA_STREAM);
         // só conteúdo de outros apps, nunca um caminho de arquivo (poderia apontar para dados do próprio app)
@@ -249,6 +270,30 @@ public class Main extends Activity {
             shared = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
             if (web.getUrl() != null) web.evaluateJavascript("self.checkShared&&checkShared()", null);
         } catch (Exception e) { Toast.makeText(this, "Não consegui abrir a imagem", Toast.LENGTH_LONG).show(); }
+    }
+
+    private void speech(String text) {
+        if (!booted) { heard = text; return; }
+        web.evaluateJavascript("onSpeech(" + JSONObject.quote(text) + ")", null);
+    }
+
+    /** salva a imagem em Imagens/Cyberchomp e abre o compartilhar */
+    private void share(String png) {
+        String error = null;
+        if (android.os.Build.VERSION.SDK_INT < 29) error = "Compartilhar precisa do Android 10 ou mais novo.";
+        else try {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put("_display_name", "cyberchomp-" + System.currentTimeMillis() + ".png");
+            v.put("mime_type", "image/png");
+            v.put("relative_path", "Pictures/Cyberchomp");
+            Uri uri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            OutputStream out = getContentResolver().openOutputStream(uri);
+            out.write(Base64.decode(png, Base64.DEFAULT));
+            out.close();
+            startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Compartilhar"));
+        } catch (Exception e) { error = "Não consegui salvar a imagem."; }
+        final String msg = error;
+        if (msg != null) runOnUiThread(new Runnable() { public void run() { Toast.makeText(Main.this, msg, Toast.LENGTH_LONG).show(); }});
     }
 
     private void listen(String prompt) {
@@ -275,7 +320,7 @@ public class Main extends Activity {
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         if (code == 14) {
             if (Health.any(this)) readHealth(true);
-            else Toast.makeText(this, "Sem permissão. Libere em Configurações → Health Connect → Permissões de apps → Dieta.", Toast.LENGTH_LONG).show();
+            else Toast.makeText(this, "Sem permissão. Libere em Configurações → Health Connect → Permissões de apps → Cyberchomp.", Toast.LENGTH_LONG).show();
             return;
         }
         if (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED) return;
@@ -338,6 +383,6 @@ public class Main extends Activity {
         if (req == 3) { if (picker != null) picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); picker = null; return; }
         if (req != 1 || res != RESULT_OK || data == null) return;
         ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-        if (r != null && !r.isEmpty()) web.evaluateJavascript("onSpeech(" + JSONObject.quote(r.get(0)) + ")", null);
+        if (r != null && !r.isEmpty()) speech(r.get(0));
     }
 }

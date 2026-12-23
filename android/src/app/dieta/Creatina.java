@@ -65,6 +65,7 @@ public class Creatina extends BroadcastReceiver {
         prefs(c).edit().putString("creTaken", yes ? Widget.today() : "").apply();
         if (yes) cancelNotification(c);
         schedule(c);
+        Widget.refresh(c);
     }
 
     static void test(Context c) { at(c, System.currentTimeMillis() + 10000); prefs(c).edit().putBoolean("creTest", true).apply(); }

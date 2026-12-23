@@ -1,4 +1,4 @@
-# Dieta
+# Cyberchomp
 
 Publicar uma atualização: `./release.sh` (roda os testes, assina `app.html` e envia). A chave de assinatura nunca entra no repositório.
 
@@ -16,3 +16,5 @@ Animações: [Google Noto Animated Emoji](https://googlefonts.github.io/noto-emo
 Mapa do corpo: [react-body-highlighter](https://github.com/giavinh79/react-body-highlighter) (MIT). O APK é compilado com o android.jar do Android 14 (API 34), necessário para o Health Connect.
 
 Visual: ícones [Phosphor](https://github.com/phosphor-icons/core) (MIT), fonte [Nunito](https://github.com/googlefonts/nunito) (OFL-1.1, via Fontsource), cores geradas com [material-color-utilities](https://github.com/material-foundation/material-color-utilities) (Apache-2.0). A logo é uma adaptação do macaco do [Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/) (CC BY 4.0), com novas cores, topete e sorriso de banana.
+
+Móveis da casa do Zeca: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Chefões: Noto Animated Emoji (CC BY 4.0). Ideias inspiradas em OpenNutriTracker, wger, FoodYou e SparkyFitness (nenhum código copiado).

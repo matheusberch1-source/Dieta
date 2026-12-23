@@ -5,40 +5,83 @@ import android.content.*;
 import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import org.json.*;
 
 public class Widget extends AppWidgetProvider {
     static String today() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("app", 0); }
 
-    static void save(Context c, String a, String b) {
-        c.getSharedPreferences("app", 0).edit().putString("w1", a).putString("w2", b).putString("wd", today()).apply();
+    static void refresh(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         draw(c, m, m.getAppWidgetIds(new ComponentName(c, Widget.class)));
     }
 
+    static void save(Context c, String a, String b) {
+        prefs(c).edit().putString("w1", a).putString("w2", b).putInt("ml", -1).putString("wd", today()).apply();
+        refresh(c);
+    }
+
+    static void panel(Context c, String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            prefs(c).edit().putString("w1", o.optString("l")).putString("w2", o.optString("p")).putInt("ml", o.optInt("ml")).putString("wd", today()).apply();
+            refresh(c);
+        } catch (JSONException e) { /* mantém o que estava */ }
+    }
+
     static void mascot(Context c, String mood, int days) {
-        c.getSharedPreferences("app", 0).edit().putString("mk", mood).putInt("mkDays", days).putString("mkDate", today()).apply();
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-        draw(c, m, m.getAppWidgetIds(new ComponentName(c, Widget.class)));
+        prefs(c).edit().putString("mk", mood).putInt("mkDays", days).putString("mkDate", today()).apply();
+        refresh(c);
+    }
+
+    private static JSONObject water(Context c) {
+        try { return new JSONObject(prefs(c).getString("water", "{}")); } catch (JSONException e) { return new JSONObject(); }
+    }
+
+    /** água somada pelo botão, por dia, até o app abrir e registrar */
+    private static synchronized void addWater(Context c, int ml) {
+        JSONObject w = water(c);
+        try { w.put(today(), w.optInt(today()) + ml); } catch (JSONException e) { return; }
+        prefs(c).edit().putString("water", w.toString()).apply();
+    }
+
+    static synchronized JSONObject takeWater(Context c) {
+        JSONObject w = water(c);
+        prefs(c).edit().remove("water").apply();
+        return w;
     }
 
     /** macaco de hoje: se o dia virou, ele volta a esperar */
     static int icon(Context c) {
-        SharedPreferences s = c.getSharedPreferences("app", 0);
+        SharedPreferences s = prefs(c);
         String mood = s.getString("mk", "dorme");
         if (mood.equals("feliz") && !today().equals(s.getString("mkDate", ""))) mood = "espera";
         return mood.equals("feliz") ? R.drawable.mk_feliz : mood.equals("espera") ? R.drawable.mk_espera : R.drawable.mk_dorme;
     }
 
     static void draw(Context c, AppWidgetManager m, int[] ids) {
-        SharedPreferences s = c.getSharedPreferences("app", 0);
+        SharedPreferences s = prefs(c);
         boolean current = today().equals(s.getString("wd", ""));
+        int saved = s.getInt("ml", -1), ml = (current ? Math.max(0, saved) : 0) + water(c).optInt(today());
+        String line = current ? s.getString("w2", "") : "";
+        if (saved >= 0 || ml > 0) line += (line.isEmpty() ? "" : " · ") + ml + " ml";
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setImageViewResource(R.id.monkey, icon(c));
         v.setTextViewText(R.id.streak, "🔥 " + s.getInt("mkDays", 0));
         v.setTextViewText(R.id.line1, current ? s.getString("w1", "") : "Toque para registrar");
-        v.setTextViewText(R.id.line2, current ? s.getString("w2", "") : "Nada hoje");
-        v.setOnClickPendingIntent(R.id.box, PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
+        v.setTextViewText(R.id.line2, line.isEmpty() ? "Nada hoje" : line);
+        v.setTextViewText(R.id.wPill, Creatina.taken(c) ? "💊 ✓" : "💊");
+        v.setContentDescription(R.id.wPill, Creatina.taken(c) ? "Creatina tomada" : "Já tomei a creatina");
+        v.setOnClickPendingIntent(R.id.info, PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
+        v.setOnClickPendingIntent(R.id.wWater, PendingIntent.getBroadcast(c, 300, new Intent(c, Widget.class).setAction("agua"), 0x04000000));
+        v.setOnClickPendingIntent(R.id.wVoice, PendingIntent.getActivity(c, 301, new Intent(c, Main.class).setAction("voz"), 0x04000000));
+        v.setOnClickPendingIntent(R.id.wPill, PendingIntent.getBroadcast(c, 302, new Intent(c, Creatina.class).setAction("took"), 0x04000000));
         for (int id : ids) m.updateAppWidget(id, v);
+    }
+
+    public void onReceive(Context c, Intent i) {
+        if ("agua".equals(i.getAction())) { addWater(c, 250); refresh(c); return; }
+        super.onReceive(c, i);
     }
 
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c, m, ids); }

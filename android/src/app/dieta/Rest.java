@@ -31,13 +31,15 @@ public class Rest extends BroadcastReceiver {
         nm.cancel(7);
         if (seconds <= 0) return;
         long at = System.currentTimeMillis() + seconds * 1000L;
-        nm.notify(7, build(c, "descanso", "Contagem do descanso", 2).setContentTitle("Descansando").setOngoing(true)
+        if (Zeca.training) Zeca.rest(c, seconds);
+        else nm.notify(7, build(c, "descanso", "Contagem do descanso", 2).setContentTitle("Descansando").setOngoing(true)
             .setWhen(at).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true).build());
         try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, end(c)); }
         catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, end(c)); }
     }
 
     public void onReceive(Context c, Intent i) {
+        Zeca.work(c);
         Notification.Builder b = build(c, "descanso_fim", "Fim do descanso", 4).setContentTitle("Descanso acabou 💪").setContentText("Próxima série!").setAutoCancel(true);
         if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(60000);
         ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(7, b.build());
