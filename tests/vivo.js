@@ -19,7 +19,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   const tab = () => $e(() => TABS.filter(t => !$('v-' + t[0]).hidden).map(t => t[0]).join());
   const seq = []; const y = await $e(() => { const r = $('streak').querySelector('.status').getBoundingClientRect(); return r.top + 5; });
   await drag(330, y, 60, y); seq.push(await tab()); await drag(330, 400, 60, 410); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(200, 600, 190, 300); seq.push(await tab()); await drag(200, 400, 160, 400); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(60, y, 330, y); seq.push(await tab());
-  ok(seq.join('>') === 'treino>hist>treino>treino>treino>hoje>hoje', 'arrastar troca de aba (' + seq.join('>') + ')');
+  ok(seq.join('>') === 'treino>fin>treino>treino>treino>hoje>hoje', 'arrastar troca de aba (' + seq.join('>') + ')');
   ok(await $e(() => TABS.every(t => !$('v-' + t[0]).style.transform && !$('v-' + t[0]).style.position) && $('t-hoje').getAttribute('aria-selected') === 'true'), 'abas voltam ao normal depois de arrastar');
   // tocar em cada parte, no ateliê
   await $e(() => { self.homePet = () => $('studio')?.querySelector('.pet')?.puppet; });

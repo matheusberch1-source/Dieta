@@ -79,7 +79,7 @@ const speakJeito=speak;speak=s=>tabNow()>0&&zecaMode()==="normal"?proxima():spea
 
 /* ---- o cantinho dele no alto de cada aba: ele de um lado, a frase do outro ---- */
 function cantos(){
-  for(const[v,lado]of[["treino","e"],["hist","d"],["meta","e"]]){
+  for(const[v,lado]of[["treino","e"],["fin","d"],["hist","e"],["meta","d"]]){
     const box=$("v-"+v);if(!box)continue;let c=box.querySelector(":scope>.canto");
     if(!c){c=el("div","canto "+lado);const t=el("button","diz");t.type="button";t.setAttribute("aria-label","Ouvir outra do Zeca");t.onclick=()=>{self.zDiz(proxima(),{doCanto:true});const p=zecaVivo();if(p&&!p.now)p.play(one(["falar","sim","aponta"].filter(q=>ZECA.some(z=>z.id===q))),{quiet:1})};c.append(el("div","spot"),t)}
     if(box.firstElementChild!==c)box.prepend(c);const quieto=v==="treino"&&!!(session()||gps()||tread());c.hidden=quieto;

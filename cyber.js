@@ -81,7 +81,7 @@ function feastCard(){
 }
 
 /* gasto com delivery */
-const addSpend=(v,n)=>{if(v>0)saveXt(x=>{(x.gasto??=[]).push({d:todayK(),v:Math.round(v*100)/100,n:String(n||"Pedido").slice(0,50)});x.gasto=x.gasto.slice(-400)})};
+const addSpend=(v,n)=>{if(v>0)saveXt(x=>{(x.gasto??=[]).push({d:todayK(),v:Math.round(v*100)/100,n:String(n||"Pedido").slice(0,50)});x.gasto=x.gasto.slice(-400)});self.gastoComida?.(v,n)};
 self.onOrder=addSpend;
 function spendCard(box){
   const all=xt().gasto||[],now=todayK().slice(0,7),d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const old=iso(d).slice(0,7),of=m=>all.filter(g=>g.d.startsWith(m)),sum=l=>l.reduce((s,g)=>s+g.v,0),a=of(now),b=of(old);

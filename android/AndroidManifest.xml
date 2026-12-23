@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="20" android:versionName="20.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="21" android:versionName="21.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -18,11 +18,13 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <!-- só o app ajudante, com a mesma assinatura, pode mandar os avisos de banco -->
+  <permission android:name="app.dieta.GASTO" android:protectionLevel="signature"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
   <uses-permission android:name="android.permission.health.READ_STEPS"/>
   <uses-permission android:name="android.permission.health.READ_SLEEP"/>
   <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
-  <queries><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+  <queries><package android:name="app.dieta.avisos"/><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
   <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
   <application android:label="Zeca" android:icon="@drawable/icon" android:theme="@style/App">
     <activity android:name=".Tela" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize">
@@ -67,5 +69,10 @@
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_corpo"/>
     </receiver>
+    <receiver android:name=".WidgetMoney" android:exported="true" android:label="Dinheiro do dia">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dinheiro"/>
+    </receiver>
+    <receiver android:name=".Heard" android:exported="true" android:permission="app.dieta.GASTO"><intent-filter><action android:name="app.dieta.GASTO"/></intent-filter></receiver>
   </application>
 </manifest>

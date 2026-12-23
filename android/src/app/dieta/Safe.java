@@ -34,6 +34,35 @@ class Safe {
         return (SecretKey) ks.getKey("dieta", null);
     }
 
+    /** o mesmo cofre para textos de qualquer tamanho: guarda num arquivo que só este celular abre */
+    static synchronized boolean seal(Context c, String name, String value) {
+        try {
+            Cipher x = Cipher.getInstance("AES/GCM/NoPadding");
+            x.init(Cipher.ENCRYPT_MODE, key());
+            byte[] iv = x.getIV(), body = x.doFinal(value.getBytes("UTF-8"));
+            java.io.File tmp = new java.io.File(c.getFilesDir(), name + ".tmp");
+            java.io.FileOutputStream f = new java.io.FileOutputStream(tmp);
+            f.write(iv.length);
+            f.write(iv);
+            f.write(body);
+            f.close();
+            return tmp.renameTo(new java.io.File(c.getFilesDir(), name));
+        } catch (Exception e) { return false; }
+    }
+
+    static synchronized String unseal(Context c, String name) {
+        try {
+            java.io.File f = new java.io.File(c.getFilesDir(), name);
+            byte[] all = new byte[(int) f.length()];
+            java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f));
+            in.readFully(all);
+            in.close();
+            Cipher x = Cipher.getInstance("AES/GCM/NoPadding");
+            x.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, all, 1, all[0]));
+            return new String(x.doFinal(all, 1 + all[0], all.length - 1 - all[0]), "UTF-8");
+        } catch (Exception e) { return ""; }
+    }
+
     static boolean put(Context c, String value) {
         try {
             Cipher x = Cipher.getInstance("AES/GCM/NoPadding");

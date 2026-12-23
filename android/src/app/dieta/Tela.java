@@ -26,8 +26,8 @@ public class Tela extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-19.html"); }
-    private File previous() { return new File(getFilesDir(), "app-19.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-21.html"); }
+    private File previous() { return new File(getFilesDir(), "app-21.anterior.html"); }
     private volatile boolean booted;
     // trava: digital, rosto ou senha do próprio celular
     private static final long LOCK_AFTER = 5 * 60 * 1000;
@@ -264,6 +264,30 @@ public class Tela extends Activity {
             @JavascriptInterface public void rollback() { runOnUiThread(new Runnable() { public void run() { rollbackNow(); }}); }
             @JavascriptInterface public boolean secretSet(String v) { return Safe.put(Tela.this, v); }
             @JavascriptInterface public String secretGet() { return Safe.get(Tela.this); }
+            // dinheiro: a página pede leitura e nunca vê a chave dos bancos
+            @JavascriptInterface public boolean bankOn() { return Money.on(Tela.this); }
+            @JavascriptInterface public void bankLogin(String id, String secret) { Money.login(getApplicationContext(), id, secret); }
+            @JavascriptInterface public void bankGet(int n, String path) { Money.ask(getApplicationContext(), n, path); }
+            @JavascriptInterface public String bankTake(int n) { return Money.take(n); }
+            @JavascriptInterface public void bankClear(boolean all) { Money.clear(Tela.this, all); }
+            @JavascriptInterface public String moneyKept() { return Money.kept(Tela.this); }
+            @JavascriptInterface public void moneyKeep(String json) { Money.keep(getApplicationContext(), json); }
+            @JavascriptInterface public void moneyTable(String json) { Money.table(getApplicationContext(), json); }
+            @JavascriptInterface public String heard() { return Money.heard(Tela.this); }
+            @JavascriptInterface public void heardDone(String until) { try { Money.heardDone(Tela.this, Long.parseLong(until)); } catch (NumberFormatException e) { /* nada a apagar */ } }
+            @JavascriptInterface public boolean moneyHide(boolean set, boolean yes) {
+                android.content.SharedPreferences p = getSharedPreferences("app", 0);
+                if (set) { p.edit().putBoolean("escondeDin", yes).commit(); WidgetMoney.refresh(Tela.this); }
+                return p.getBoolean("escondeDin", false);
+            }
+            /** "" sem o ajudante, "parado" sem a permissão, "on" ouvindo */
+            @JavascriptInterface public String helper() {
+                if (getPackageManager().getLaunchIntentForPackage("app.dieta.avisos") == null) return "";
+                return getSharedPreferences("app", 0).getBoolean("ajudante", false) ? "on" : "parado";
+            }
+            @JavascriptInterface public void helperOpen() { runOnUiThread(new Runnable() { public void run() { Intent i = getPackageManager().getLaunchIntentForPackage("app.dieta.avisos"); if (i != null) startActivity(i); }}); }
+            /** só as páginas do serviço dos bancos abrem no navegador */
+            @JavascriptInterface public void site(String url) { if (url.matches("https://(meu|passport)\\.pluggy\\.ai(/[\\w/-]*)?")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { /* sem navegador */ } }
             @JavascriptInterface public String backupState() { return Tela.this.backupState(""); }
             @JavascriptInterface public void backupWrite(String json) { writeBackup(json); }
             @JavascriptInterface public void backupChoose() {
@@ -486,7 +510,7 @@ public class Tela extends Activity {
         if (locked) { held = i; return; }
         String a = i == null || i.getAction() == null ? "" : i.getAction();
         // botões do widget e atalhos do ícone; reabrir pelos recentes não repete
-        if (a.equals("voz") || a.equals("foto") || a.equals("treino") || a.equals("corrida")) {
+        if (a.equals("voz") || a.equals("foto") || a.equals("treino") || a.equals("corrida") || a.equals("fin")) {
             if ((i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
             if (a.equals("voz")) listen("O que você comeu?");
             else if (a.equals("foto")) {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wdAll" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:background="@drawable/painel">
+  <ImageView android:id="@+id/wdPet" android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/mk_feliz"/>
+  <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="10dp">
+    <TextView android:id="@+id/wdBig" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFD23F" android:textSize="24sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/wdSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#e8f4ec" android:textSize="13sp"/>
+    <TextView android:id="@+id/wdRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="3dp" android:maxLines="1" android:ellipsize="end" android:textColor="#b9cbc0" android:textSize="13sp"/>
+  </LinearLayout>
+  <TextView android:id="@+id/wdEye" android:layout_width="44dp" android:layout_height="48dp" android:gravity="center" android:textSize="18sp"/>
+</LinearLayout>

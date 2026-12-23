@@ -23,7 +23,7 @@ const {chromium} = require('playwright'), path = require('path'); let fails = 0;
   ok(['treino', 'corrida', 'hist', 'meta'].every(t => abas[t].diz.length > 8) && new Set(Object.values(abas).map(a => a.alt)).size === 5, 'fala e tom de voz próprios em cada aba');
   // não fica sempre igual e, parado, não tapa nada: cada aba em uma página
   const vistas = {}, tapou = []; let parado = 0, saiu = 0;
-  await Promise.all(['hoje', 'treino', 'hist', 'meta'].map(async t => {
+  await Promise.all(['hoje', 'treino', 'fin', 'hist', 'meta'].map(async t => {
     const p = await abre(), e = (f, a) => p.evaluate(f, a), s = new Set(); await e(t => show(t), t);
     for (let i = 0; i < 8; i++) { await p.clock.runFor(7000); s.add(await e(() => zecaVivo().pose0 || 'sentado')); } vistas[t] = s.size;
     for (let i = 0; i < 5; i++) {

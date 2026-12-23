@@ -59,9 +59,9 @@ self.looksNovos=()=>{
   if(!apkAvisos())return LOOKS();
   const serie=(pre,z,u,o)=>[0,1,2,3].map(i=>[pre+"_"+i,z,u,200,{breath:-Math.cos(i/3*Math.PI),bare:1,justo:1,...o}]),P={
     mk_feliz:["sorrisao",.5,{pose:"cintura"}],mk_espera:["olha",0,{pose:"beira"}],mk_dorme:["",0,{pose:"brucos",cara:{e:"fecha"}}],
-    nt_cafe:["oi",.5,{pose:"empe"}],nt_fome:["fome",.4,{pose:"empe"}],nt_treino:["",0,{pose:"cruzado",traje:"treino"}],nt_dormir:["cochilo",.5,{pose:"deitado"}],nt_passos:["",0,{pose:"cintura",traje:"corrida"}],nt_festa:["",0,{pose:"mostra",cara:{m:"ri"}}],nt_resumo:["",0,{pose:"cruzado",traje:"hist"}]};
+    nt_cafe:["oi",.5,{pose:"empe"}],nt_fome:["fome",.4,{pose:"empe"}],nt_treino:["",0,{pose:"cruzado",traje:"treino"}],nt_dormir:["cochilo",.5,{pose:"deitado"}],nt_passos:["",0,{pose:"cintura",traje:"corrida"}],nt_festa:["",0,{pose:"mostra",cara:{m:"ri"}}],nt_resumo:["",0,{pose:"cruzado",traje:"hist"}],nt_cofre:["",0,{pose:"sentado",traje:"fin"}]};
   const l=LOOKS().map(q=>P[q[0]]?[q[0],P[q[0]][0],P[q[0]][1],q[3],{...q[4],justo:1,...P[q[0]][2]}]:q);
-  l.push(["nt_resumo",...P.nt_resumo.slice(0,2),160,{bare:1,justo:1,...P.nt_resumo[2]}],...serie("zs","",0,{pose:"brucos",cara:{e:"fecha"}}),...serie("zt","",0,{pose:"cintura",traje:"treino"}),...serie("zf","",0,{pose:"mostra",cara:{m:"ri"}}),...serie("zc","",0,{pose:"beira",cara:{e:"triste",m:"onda"}}));
+  l.push(["nt_resumo",...P.nt_resumo.slice(0,2),160,{bare:1,justo:1,...P.nt_resumo[2]}],...(self.Android?.moneyTable?[["nt_cofre","",0,160,{bare:1,justo:1,...P.nt_cofre[2]}]]:[]),...serie("zs","",0,{pose:"brucos",cara:{e:"fecha"}}),...serie("zt","",0,{pose:"cintura",traje:"treino"}),...serie("zf","",0,{pose:"mostra",cara:{m:"ri"}}),...serie("zc","",0,{pose:"beira",cara:{e:"triste",m:"onda"}}));
   return l;
 };
 /* qual delas o widget usa hoje; de noite o celular troca sozinho para ele dormindo */

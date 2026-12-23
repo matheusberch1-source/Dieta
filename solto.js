@@ -123,7 +123,7 @@ function confere(forca){
   const n=ninho(),d=Solto.poleiro,now=performance.now(),dorme=zecaMode()==="sono",p=zecaVivo();
   if(n){if(!Solto.casa||d?.el!==n.el)return vai({...n,pose:posePara(n)},Solto.poleiro?.lat||Solto.poleiro?.fora?"entra":"");const y=n.y+scrollY;if(Math.abs(y-Solto.y)>1||Math.abs(n.x-Solto.x)>1){if(Math.abs(y-Solto.y)>90||Math.abs(n.x-Solto.x)>60)return vai({...n,pose:d.pose});const y0=Solto.y,x0=Solto.x;Object.assign(d,{x:n.x,y});return anda(180,u=>{Solto.y=y0+(y-y0)*u;Solto.x=x0+(n.x-x0)*u})}
     if(dorme!==!!Solto.dorme){Solto.dorme=dorme;return trocaPose()}
-    if(now-Solto.mexeu>8000+Math.random()*5000&&!p?.now&&!eating){Solto.mexeu=now;dorme||Math.random()<.65?trocaPose():atividade()}return}
+    if(now-Solto.mexeu>8000+Math.random()*5000&&!p?.now&&!eating){Solto.mexeu=now;if(dorme||Solto.agiu||Math.random()<.65){Solto.agiu=0;trocaPose()}else{Solto.agiu=1;atividade()}}return}
   if(Solto.casa||!d)return vai(escolhe());
   if(d.lat||d.fora){if(now-Solto.desde>3500){Solto.desde=now;const q=poleiros()[0];if(q)return vai(q,"entra");if(d.fora||custo(tapados(),ocupa(Solto.x,Solto.y-scrollY,d.s,"espia",1,d.giro))>LIVRE*2)vai(espia(),"entra")}return}
   const r=d.el?.offsetParent&&d.el.getBoundingClientRect();if(!r||r.top<40||r.top>navTopo()-12)return self.alcanca?.()||vai(escolhe());

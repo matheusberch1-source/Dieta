@@ -33,4 +33,6 @@ Nomes e instruções dos exercícios em português: [exercicios-bd-ptbr](https:/
 
 Voz do Zeca: gravações de macacos de Jordan Irwin (CC0) e de Frédéric Berthommier (MIT), tratadas por `vozes.py`; passos, pousos e batidas na madeira: [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) (CC0); origem e licença de cada arquivo em `vozes/`.
 
+Finanças: leitura dos bancos pelo [Meu Pluggy](https://www.pluggy.ai/meu-pluggy), só consulta, com a chave de cada pessoa guardada no próprio celular. O caminho foi estudado em [pluggy-mcp-server](https://github.com/brunopedrazza/pluggy-mcp-server), [simplefinance-app](https://github.com/hadagalberto/simplefinance-app) e [open-finance-plugin-mcp](https://github.com/Moreti2002/open-finance-plugin-mcp) (MIT). Moeda, saco de dinheiro e ábaco: Fluent Emoji (MIT). `ajudante/` é o app opcional Zeca Avisos, que lê só os avisos dos apps de banco.
+
 Ordem dos exercícios: [SortableJS](https://github.com/SortableJS/Sortable) (MIT, `vendor/sortable-LICENSE`). Lanches das redes (`mesa.js`): valores aproximados reunidos de cadastros públicos do [FatSecret Brasil](https://www.fatsecret.com.br); não são tabelas oficiais das lojas. Passos, sono, repetições e subidas são calculados no próprio celular, por código escrito aqui.

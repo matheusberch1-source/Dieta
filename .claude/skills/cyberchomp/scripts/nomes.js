@@ -1,0 +1,6 @@
+// Nomes globais que um arquivo novo repete sem querer: node nomes.js novo.js [outro.js]
+const fs=require('fs'),path=require('path'),R=path.resolve(__dirname,'../../../..'),vm=require('vm');
+const html=fs.readFileSync(R+'/index.html','utf8'),ord=[...html.matchAll(/<script src="([^"]+)">/g)].map(m=>m[1]).filter(f=>!f.startsWith('vendor')),novos=process.argv.slice(2);
+const tops=t=>{const o=new Set();for(const l of t.split('\n')){let m=/^(?:async )?function\*? ([\w$]+)/.exec(l)||/^class ([\w$]+)/.exec(l);if(m)o.add('f '+m[1]);if(/^(const|let) /.test(l)){let s=l.replace(/^(const|let) /,''),d=0,q='',at=true,nome='';for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='\\')i++;else if(c===q)q='';continue}if('"\'`'.includes(c)){q=c;continue}if('([{'.includes(c))d++;else if(')]}'.includes(c))d--;if(d===0){if(at&&/[\w$]/.test(c))nome+=c;else if(at&&nome){o.add('c '+nome);nome='';at=false}if(c===','){at=true;nome=''}if(c===';')break}}}}return o};
+const T=Object.fromEntries([...ord.map(f=>[f,fs.readFileSync(R+'/'+f,'utf8')]),['index.html',[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n')]]);
+let n=0;for(const f of novos)for(const x of tops(T[f]))for(const g in T)if(g!==f)for(const y of tops(T[g]))if(y.slice(2)===x.slice(2)){console.log(f,'repete',x.slice(2),'de',g);n++}process.exit(n?1:0);
