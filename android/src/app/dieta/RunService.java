@@ -14,7 +14,7 @@ public class RunService extends Service implements LocationListener {
     private static int accuracy = -1;
     private static long movedAt;
     private static final long STILL = 8000; // parado há 8 s: o tempo não conta
-    private static Location last;
+    private static Track track = new Track();
     private static JSONArray points = new JSONArray(), splits = new JSONArray();
     private PowerManager.WakeLock lock;
     // plano guiado: cada trecho tem segundos e o que falar
@@ -121,7 +121,7 @@ public class RunService extends Service implements LocationListener {
         if (p) activeMs = elapsed(); else since = SystemClock.elapsedRealtime();
         paused = p;
         movedAt = 0;
-        last = null; // não conta o deslocamento feito durante a pausa
+        track.cut(); // não conta o deslocamento feito durante a pausa
     }
 
     public IBinder onBind(Intent i) { return null; }
@@ -135,7 +135,7 @@ public class RunService extends Service implements LocationListener {
         lock = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dieta:corrida");
         lock.acquire(6 * 60 * 60 * 1000L);
         synchronized (RunService.class) {
-            on = true; paused = false; activeMs = 0; kmStart = 0; meters = 0; accuracy = -1; last = null; movedAt = 0;
+            on = true; paused = false; activeMs = 0; kmStart = 0; meters = 0; accuracy = -1; track = new Track(); movedAt = 0;
             since = SystemClock.elapsedRealtime();
             points = new JSONArray(); splits = new JSONArray();
             plan = nextPlan; nextPlan = new JSONArray(); phase = -1;
@@ -147,12 +147,10 @@ public class RunService extends Service implements LocationListener {
     public void onLocationChanged(Location l) {
         synchronized (RunService.class) {
             accuracy = Math.round(l.getAccuracy());
-            if (paused || l.getAccuracy() > 25) return;
-            if (last != null) {
-                float d = last.distanceTo(l);
-                double seconds = (l.getElapsedRealtimeNanos() - last.getElapsedRealtimeNanos()) / 1e9;
-                if (d < 4) return;                                  // tremida do GPS parado
-                if (seconds > 0 && d / seconds > 12) return;        // salto impossível correndo
+            if (paused) return;
+            double d = track.add(l.getLatitude(), l.getLongitude(), l.getAccuracy(), l.getElapsedRealtimeNanos() / 1000000, l.hasSpeed() ? l.getSpeed() : -1);
+            if (d < 0 || d == 0 && points.length() > 0) return; // leitura ruim ou parado
+            if (d > 0) {
                 if (auto()) { // voltou a se mexer: fecha o trecho parado sem contar
                     activeMs = elapsed();
                     since = SystemClock.elapsedRealtime();
@@ -167,8 +165,7 @@ public class RunService extends Service implements LocationListener {
                     if (voiceOn(this)) Voice.say(this, km + (km == 1 ? " quilômetro. " : " quilômetros. ") + "Último em " + spoken(lap / 1000) + ". Tempo total, " + spoken(elapsed() / 1000) + "." + versus(km));
                 }
             }
-            last = l;
-            try { points.put(new JSONArray().put(Double.parseDouble(String.format(Locale.US, "%.5f", l.getLatitude()))).put(Double.parseDouble(String.format(Locale.US, "%.5f", l.getLongitude())))); }
+            try { points.put(new JSONArray().put(Math.round(track.lat * 1e5) / 1e5).put(Math.round(track.lon * 1e5) / 1e5).put(elapsed() / 1000)); }
             catch (JSONException e) { /* ponto ignorado */ }
         }
     }

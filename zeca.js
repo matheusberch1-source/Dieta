@@ -1,7 +1,7 @@
 /* ---------- Zeca vivo: parado ele respira, pisca e mexe o rabo; cada acontecimento dispara uma animação ---------- */
 const ZSVG="http://www.w3.org/2000/svg",REST=[338,785],REST2=[285,745];
 /* onde a mão pode ir (coordenadas do desenho, 1024 × 1024) */
-const HAND={"-":null,boca:[385,545],boca2:[400,590],barriga:[440,770],barriga2:[400,740],cabeca:[430,150],cabeca2:[470,190],queixo:[400,610],olhos:[350,390],olhos2:[330,365],alto:[790,330],alto2:[850,400],alto3:[740,290],frente:[170,650],frente2:[210,600],peito:[455,680],peito2:[440,650],orelha:[640,310],orelha2:[625,340],nariz:[365,450],testa:[470,300],lado:[800,560],baixo:[300,880],costas:[680,640],forte:[770,520],forte2:[750,470],esq:[120,430],esq2:[90,360],esq3:[150,300],meio:[250,700]};
+const HAND={"-":null,boca:[385,545],boca2:[400,590],boca3:[300,590],barriga:[440,770],barriga2:[400,740],cabeca:[430,150],cabeca2:[470,190],queixo:[400,610],olhos:[350,390],olhos2:[330,365],alto:[790,330],alto2:[850,400],alto3:[740,290],frente:[170,650],frente2:[210,600],peito:[455,680],peito2:[440,650],orelha:[640,310],orelha2:[625,340],nariz:[365,450],testa:[470,300],lado:[800,560],baixo:[300,880],costas:[680,640],forte:[770,520],forte2:[750,470],esq:[120,430],esq2:[90,360],esq3:[150,300],meio:[250,700]};
 /* olhos e bocas, desenhados no eixo do rosto */
 const eye=(d,w=15)=>`<path d="${d}" fill="none" stroke="#0b0b0b" stroke-width="${w}" stroke-linecap="round"/>`;
 const ball=(rx=31,ry=46)=>`<ellipse class="esc" rx="${rx*1.6}" ry="${ry*1.32}" fill="#fff" stroke="#0002" stroke-width="5"/><ellipse rx="${rx}" ry="${ry}" fill="#0b0b0b"/><ellipse class="iris" rx="${rx*.8}" ry="${ry*.8}" fill="var(--olho,#0b0b0b)"/><ellipse class="iris" rx="${rx*.4}" ry="${ry*.42}" fill="#0b0b0b"/><ellipse cx="9" cy="-${ry*.4}" rx="${rx*.3}" ry="${ry*.24}" fill="#fff"/>`;
@@ -13,7 +13,8 @@ const MOUTHS={sorriso:"",o:'<ellipse rx="24" ry="30" fill="#8a2f12"/>',triste:li
 /* catálogo: [id, nome, grupo, duração em ms, canais]
    a/b = mãos · x,y,r,sx,sy = corpo · h,hx,hy = cabeça · t = rabo · l = olhar · e,m = olhos e boca · p = objetos · f = partículas · c = movimento do animate.css · n = repetições */
 const ZECA=[];
-const Z=(id,name,group,ms,k)=>ZECA.push({id,name,group,ms,...k});
+/* os canais são preparados na primeira vez que a animação toca; vale para as que chegam de outros arquivos também */
+const Z=(id,name,group,ms,k)=>{const z={id,name,group,ms,...k};Object.defineProperty(z,"ch",{configurable:true,get(){const v=channels(z);Object.defineProperty(z,"ch",{value:v});return v}});ZECA.push(z)};
 /* parado: gestos pequenos que aparecem de vez em quando */
 Z("olha","Olhar em volta","parado",3200,{l:"0,0 -14,0 -14,0 14,0 14,0 0,0",h:"0 -5 -5 6 6 0"});
 Z("cocar","Coçar a cabeça","parado",2600,{a:"- cabeca cabeca2 cabeca cabeca2 cabeca -",h:"0 7 5 7 5 7 0",m:"onda"});
@@ -61,7 +62,6 @@ Z("guloso","Ficar de olho grande","comer",2000,{e:"estrela",m:"lingua",p:"FOOD t
 Z("barrigudo","Alisar a barriga cheia","comer",2500,{a:"- barriga barriga2 barriga barriga2 -",e:"fecha",m:"sorrisinho",sx:"1 1.07 1.07 1.05 1",f:"😋"});
 /* água */
 Z("beber","Beber um copo","agua",2400,{a:"- boca boca boca -",h:"0 -10 -16 -16 0",e:"fecha",m:"o",p:"🥤 mao",f:"💧"});
-Z("chuveirada","Tomar uma chuveirada","agua",2400,{p:"🚿 topo",e:"feliz",m:"ri",f:"💧💧",a:"- cabeca cabeca2 cabeca -"});
 Z("guardachuva","Abrir o guarda-chuva","agua",2400,{p:"☂️ cobre",f:"💧",a:"- alto3 alto3 alto3 -",m:"sorrisinho"});
 Z("mergulho","Mergulhar","agua",2200,{y:"0 -40 130 130 0",sy:"1 1.05 .9 .9 1",p:"🤿 topo",f:"🫧🫧",e:"grande"});
 Z("refrescou","Ahhh, refrescou","agua",1900,{e:"fecha",m:"ri",f:"❄️💧",sy:"1 1.04 1.04 1",hy:"0 -10 -10 0"});
@@ -186,26 +186,25 @@ Z("cantarolar","Cantarolar","parado",2800,{m:"o sorrisinho o sorrisinho o",h:"0 
 Z("ajeitar","Ajeitar o cabelo","parado",2200,{a:"- cabeca cabeca2 cabeca -",e:"pisca feliz",m:"sorrisinho"});
 Z("estalar","Alongar o pescoço","parado",2600,{h:"0 -14 -14 14 14 0",e:"fecha",m:"reta reta sorrisinho"});
 Z("soluco","Soluçar","parado",2400,{sy:"1 1.05 1 1 1.05 1 1 1.05 1",hy:"0 -12 0 0 -12 0 0 -12 0",m:"sorriso o sorriso o sorriso o",e:"normal grande normal"});
-/* banho e brincadeira */
-Z("banhofeliz","Curtir o banho","banho",2400,{a:"- barriga peito barriga -",e:"feliz",m:"ri",f:"🫧",h:"0 6 -6 6 0"});
-Z("sacudir","Sacudir a água","banho",1500,{x:"0 -12 12 -12 12 -12 12 0",h:"0 -14 14 -14 14 0",e:"fecha",f:"💧💦",t:"0 20 -20 20 0"});
-Z("cheiroso","Ficar cheiroso","banho",2300,{e:"fecha feliz",m:"sorrisinho",hy:"0 -16 -10 0",f:"✨🌸",a:"- peito peito -"});
-Z("nojinho","Reclamar do sabão","banho",1800,{e:"xis",m:"lingua onda",a:"- olhos olhos2 -",f:"🫧"});
-Z("cabecada","Cabecear a bola","brincar",1300,{hy:"0 26 -46 0",y:"0 0 -46 0",e:"fecha feliz",m:"dentes ri",p:"⚽ topo"});
-Z("chute","Chutar a bola","brincar",1500,{r:"0 7 -12 0",x:"0 10 -18 0",e:"bravo feliz",m:"reta ri",a:"- lado esq -",f:"⚽"});
-Z("pega","Pegar no ar","brincar",1600,{a:"- alto alto barriga -",y:"0 -60 0 0",e:"grande estrela feliz",m:"o ri"});
-Z("quase","Quase peguei","brincar",1700,{a:"- alto3 alto3 cabeca -",y:"0 -40 0 0",e:"grande triste",m:"o triste onda"});
-Z("batera","Tocar tambor","brincar",1300,{a:"- meio alto3 meio alto3 -",b:"- esq3 meio esq3 meio -",e:"feliz",m:"dentes",h:"0 8 -8 8 0"});
-Z("pousar","Cair em pé","brincar",900,{sy:"1 .8 1.08 .97 1",sx:"1 1.14 .95 1.01 1",e:"xis grande normal",m:"dentes ri"});
+/* bola e afins */
+Z("cabecada","Cabecear a bola","truque",1300,{hy:"0 26 -46 0",y:"0 0 -46 0",e:"fecha feliz",m:"dentes ri",p:"⚽ topo"});
+Z("chute","Chutar a bola","truque",1500,{r:"0 7 -12 0",x:"0 10 -18 0",e:"bravo feliz",m:"reta ri",a:"- lado esq -",f:"⚽"});
+Z("pega","Pegar no ar","truque",1600,{a:"- alto alto barriga -",y:"0 -60 0 0",e:"grande estrela feliz",m:"o ri"});
+Z("pousar","Cair em pé","truque",900,{sy:"1 .8 1.08 .97 1",sx:"1 1.14 .95 1.01 1",e:"xis grande normal",m:"dentes ri"});
 Z("orgulho","Mostrar os músculos","premio",2200,{a:"- forte forte2 forte -",e:"pisca estrela",m:"dentes",sx:"1 1.05 1.05 1",f:"💪"});
 Z("joinha","Fazer joinha","fala",1700,{a:"- frente frente frente -",e:"pisca feliz",m:"dentes",f:"👍"});
 Z("gracas","Agradecer","premio",2000,{hy:"0 40 40 0",h:"0 -10 -10 0",e:"fecha feliz",m:"sorrisinho",a:"- peito peito -"});
 
 const ease=t=>t*t*(3-2*t);
+/* aparece passando um pouco do tamanho e volta */
+const pop_=q=>{q=Math.max(0,Math.min(1,q))-1;return+(1+2.4*q**3+1.4*q*q).toFixed(3)};
 /* valor no instante u (0 a 1) de uma lista de quadros espaçados igualmente */
-const track=(s,read)=>{const v=s.trim().split(/\s+/).map(read);return(u,hard)=>{if(v.length===1)return v[0];const q=Math.min(.99999,u)*(v.length-1),i=Math.floor(q),f=hard?0:ease(q-i),a=v[i],b=v[i+1];return Array.isArray(a)?a.map((n,k)=>n+(b[k]-n)*f):a+(b-a)*f}};
+/* curva cúbica monótona (a mesma ideia do curveMonotoneX do d3-shape, ISC): passa pelos quadros sem frear em cada um e sem estourar os extremos */
+const slopes=v=>{const d=v.slice(1).map((n,i)=>n-v[i]);return v.map((_,i)=>{if(!i||i===v.length-1)return 0;const a=d[i-1],b=d[i];return a*b<=0?0:Math.sign(a)*Math.min(3*Math.abs(a),3*Math.abs(b),Math.abs(a+b)/2)})};
+const curve=(a,b,ma,mb,f)=>{const g=f*f,h=g*f;return(2*h-3*g+1)*a+(h-2*g+f)*ma+(3*g-2*h)*b+(h-g)*mb};
+const track=(s,read)=>{const v=s.trim().split(/\s+/).map(read),arr=Array.isArray(v[0]),m=arr?[0,1].map(k=>slopes(v.map(n=>n[k]))):slopes(v);return(u,hard)=>{if(v.length===1)return v[0];const q=Math.min(.99999,Math.max(0,u))*(v.length-1),i=Math.floor(q),f=hard?0:q-i,a=v[i],b=v[i+1];return arr?a.map((n,k)=>curve(n,b[k],m[k][i],m[k][i+1],f)):curve(a,b,m[i],m[i+1],f)}};
 const step_=(s,u)=>{const v=s.split(" ");return v[Math.min(v.length-1,Math.floor(u*v.length))]};
-for(const z of ZECA){z.ch={};for(const k of["x","y","r","sx","sy","h","hx","hy","t","o1","o2"])if(z[k])z.ch[k]=track(z[k],Number);if(z.l)z.ch.l=track(z.l,s=>s.split(",").map(Number));if(z.a)z.ch.a=track(z.a,s=>HAND[s]||REST);if(z.b)z.ch.b=track(z.b,s=>HAND[s]||REST2)}
+function channels(z){const ch={};for(const k of["x","y","r","sx","sy","h","hx","hy","t","o1","o2"])if(z[k])ch[k]=track(z[k],Number);if(z.l)ch.l=track(z.l,s=>s.split(",").map(Number));if(z.a)ch.a=track(z.a,s=>HAND[s]||REST);if(z.b)ch.b=track(z.b,s=>HAND[s]||REST2);return ch}
 const zGroup=g=>ZECA.filter(z=>z.group===g);
 /* braço com cotovelo: acha a dobra entre o ombro e a mão */
 function limb([sx,sy],[hx,hy],l1,l2,side){
@@ -232,7 +231,7 @@ MOUTHS.sorriso=SMILE;
 const glyph=(e,size,x=0,y=0)=>`<text x="${x}" y="${y+size*.35}" font-size="${size}" text-anchor="middle">${e}</text>`;
 const GEAR={HALTER:'<g><rect x="-70" y="-11" width="140" height="22" rx="9" fill="#9aa4ad"/><rect x="-98" y="-46" width="36" height="92" rx="12" fill="#39434c"/><rect x="62" y="-46" width="36" height="92" rx="12" fill="#39434c"/></g>'};
 /* o que está sendo comido, pelo nome do alimento */
-const FOODS=[[/banana/,"🍌"],[/pizza/,"🍕"],[/hamb|burg|x-/,"🍔"],[/ovo|omelete/,"🍳"],[/frango|galinha/,"🍗"],[/carne|bife|patinho|churras|alcatra|picanha/,"🥩"],[/arroz|feij|marmita/,"🍛"],[/macarr|massa|lasanha/,"🍝"],[/peixe|til[aá]pia|atum|salm/,"🐟"],[/salada|alface|br[oó]col|legume|verdura/,"🥗"],[/p[aã]o|torrada|sandu/,"🥪"],[/caf[eé]/,"☕"],[/leite|whey|vitamina|shake/,"🥛"],[/iogurte/,"🥣"],[/ma[cç][aã]/,"🍎"],[/uva/,"🍇"],[/laranja|suco/,"🍊"],[/morango/,"🍓"],[/chocolate|brigadeiro/,"🍫"],[/bolo|torta/,"🍰"],[/sorvete|a[cç]a[ií]/,"🍨"],[/batata/,"🍟"],[/queijo/,"🧀"],[/sushi|temaki/,"🍣"],[/tapioca|cuscuz/,"🫓"],[/castanha|amendoim|noz/,"🥜"],[/aveia|granola/,"🥣"],[/cerveja/,"🍺"]];
+const FOODS=[[/banana/,"🍌"],[/pizza/,"🍕"],[/hamb|burg|x-/,"🍔"],[/\bovos?\b|omelete/,"🍳"],[/frango|galinha/,"🍗"],[/carne|bife|patinho|churras|alcatra|picanha/,"🥩"],[/arroz|feij|marmita/,"🍛"],[/macarr|massa|lasanha/,"🍝"],[/peixe|til[aá]pia|atum|salm/,"🐟"],[/salada|alface|br[oó]col|legume|verdura/,"🥗"],[/p[aã]o|torrada|sandu/,"🥪"],[/caf[eé]/,"☕"],[/leite|whey|vitamina|shake/,"🥛"],[/iogurte/,"🥣"],[/ma[cç][aã]/,"🍎"],[/uva/,"🍇"],[/suco/,"🧃"],[/laranja|tangerina|mexerica/,"🍊"],[/refri|coca|guaran|soda|energ[ée]tico/,"🥤"],[/\bch[áa]\b|mate/,"🍵"],[/morango/,"🍓"],[/chocolate|brigadeiro/,"🍫"],[/bolo|torta/,"🍰"],[/sorvete|a[cç]a[ií]/,"🍨"],[/batata/,"🍟"],[/queijo/,"🧀"],[/sushi|temaki/,"🍣"],[/tapioca|cuscuz/,"🫓"],[/castanha|amendoim|noz/,"🥜"],[/aveia|granola/,"🥣"],[/cerveja/,"🍺"]];
 const foodIcon=n=>FOODS.find(f=>f[0].test(String(n).toLowerCase()))?.[1]||"🍽️";
 
 /* boneco: vale para o Zeca (em partes) e para os amigos (animação inteira) */
@@ -240,7 +239,7 @@ class Puppet{
   constructor(box,name){
     this.box=box;this.name=name;this.rig=name==="macaco";this.root=el("div","layer puppet");this.root.dataset.emoji="";this.t0=performance.now()-Math.random()*3000;this.blink=2e3+Math.random()*2e3;this.nextIdle=5000+Math.random()*4000;this.now=null;this.recent=[];this.eyes=this.mouth="";
     /* molas: cada parte persegue o alvo com atraso e balanço próprios [rigidez, amortecimento] */
-    this.sp={};for(const[k,a,b]of[["x",150,13],["y",190,13],["r",120,9],["q",260,11],["lx",170,20],["ly",170,20],["hr",110,12],["hx",120,14],["hy",120,14],["t",42,5],["o1",240,9],["o2",240,9]])this.sp[k]={v:0,s:0,to:0,a,b};
+    this.sp={};for(const[k,a,b]of[["x",150,13],["y",190,13],["r",120,9],["q",260,11],["lx",170,20],["ly",170,20],["hr",110,12],["hx",120,14],["hy",120,14],["t",42,5],["o1",240,9],["o2",240,9],["fy",210,12],["fr",120,9]])this.sp[k]={v:0,s:0,to:0,a,b};
     this.size=3;this.last_={};this.from=null;this.switchAt=0;this.aura=[];this.gazeAt=0;
     if(this.rig)this.root.innerHTML=rigSvg();
     else{const art=JSON.parse(JSON.stringify(ANIM[name]));for(const l of[...art.layers,...(art.assets||[]).flatMap(x=>x.layers||[])])if(/^head $/i.test(l.nm))l.cl="mkhead";
@@ -262,8 +261,8 @@ class Puppet{
   set(node,k,v){if(node&&node["_"+k]!==v){node["_"+k]=v;node.setAttribute(k,v)}}
   face(e,m){
     if(!this.rig)return;
-    if(e!==this.eyes){this.eyes=e;const w=h=>(this.eyeScale||1)!==1||this.lash?`<g transform="scale(${this.eyeScale||1})">${h}${/normal|grande|brilho/.test(e)?this.lash||"":""}</g>`:h;this.q.e1.innerHTML=w(EYES[e](-1));this.q.e2.innerHTML=w(EYES[e](1))}
-    if(m!==this.mouth){this.mouth=m;this.q.m.innerHTML=MOUTHS[m]}
+    if(e!==this.eyes){this.eyes=e;this.eyeAt=this.live?this.tn:0;const w=h=>(this.eyeScale||1)!==1||this.lash?`<g transform="scale(${this.eyeScale||1})">${h}${/normal|grande|brilho/.test(e)?this.lash||"":""}</g>`:h;this.q.e1.innerHTML=w(EYES[e](-1));this.q.e2.innerHTML=w(EYES[e](1))}
+    if(m!==this.mouth){this.mouth=m;this.mouthAt=this.live?this.tn:0;this.q.m.innerHTML=MOUTHS[m]}
   }
   /* empurrão numa parte: a mola faz o resto */
   kick(k,s){if(!calm())this.sp[k].s+=s}
@@ -283,11 +282,13 @@ class Puppet{
   draw(t){
     const s=(t-this.t0)/1000,mode=this.mode(),slow=mode==="sono"?.6:1,br=this.breath?this.breath(t):Math.sin(s*1.85*slow),z=this.now;let u=0;
     if(z){u=Math.max(0,(t-z.start)/z.ms);if(u>=1){this.finish();return this.draw(t)}}
-    this.physics(t);const S=this.sp,H=this.hold_,deep=this.deep||0;
+    this.live=t-(this.tn||0)<90;this.tn=t;this.physics(t);const S=this.sp,H=this.hold_,deep=this.deep||0;
     /* ao trocar de animação, parte de onde estava em vez de pular */
-    const mix=this.from?Math.min(1,(t-this.switchAt)/230):1,c=z?.ch||{};if(mix>=1)this.from=null;
+    const mix=this.from?Math.min(1,(t-this.switchAt)/300):1,c=z?.ch||{};if(mix>=1)this.from=null;
     const v=(k,d)=>{let n=H?.[k]??(c[k]?c[k](u,z.q):d);const o=this.from?.[k];if(o!=null&&n!=null&&mix<1&&!(z?.v&&k==="r")){const f=ease(mix);n=Array.isArray(n)?n.map((q,i)=>o[i]+(q-o[i])*f):o+(n-o)*f}this.last_[k]=n;return n};
     const x=v("x",0),y=v("y",0),r=v("r",0);this.pose={r,x,y};
+    /* orelhas e rabo chegam depois do corpo */
+    if(this.live&&this.was){const d=Math.max(8,t-this.was[2]);if(t>this.was[2]){S.fy.to=Math.max(-26,Math.min(26,(y-this.was[0])/d*70));S.fr.to=z?.v?0:Math.max(-16,Math.min(16,(r-this.was[1])/d*260))}}else S.fy.to=S.fr.to=0;this.was=[y,r,t];
     const q=Math.max(-.32,Math.min(.32,S.q.v)),sy=v("sy",1)*(1+(.014+deep*.05)*br)*(1-q),sx=v("sx",1)*(1-(.006+deep*.02)*br)*(1+q*.7),X=x+S.x.v,Y=y+S.y.v,R=r+S.r.v;
     if(!this.rig)this.hold.style.transform=`translate(${X/10.24}%,${Y/10.24}%) rotate(${n1(R)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
     else{
@@ -295,19 +296,21 @@ class Puppet{
       this.set(this.q.all,"transform",`translate(${n1(480+X)} ${n1(960+Y)}) scale(${(sx*G).toFixed(3)} ${(sy*G).toFixed(3)}) `+(z?.v?`translate(0 -400) rotate(${n1(R)}) translate(-480 -560)`:`rotate(${n1(R)}) translate(-480 -960)`));
       const up=Math.min(1,Math.max(0,-Y)/420);this.set(this.q.shade,"transform",`translate(${n1(470+X)} 972) scale(${((1-up*.55)*G).toFixed(2)}) translate(-470 -972)`);
       this.set(this.q.body,"transform",`translate(${n1(470+S.hx.v*.25)} 960) scale(${(W*(1+.008*br)).toFixed(3)} 1) translate(-470 -960)`);
-      this.q.tail.setAttribute("d",bendTail(v("t",0)+S.t.v+5*Math.sin(s*1.1)+2.5*Math.sin(s*2.3)));
+      this.q.tail.setAttribute("d",bendTail(v("t",0)+S.t.v-S.fr.v+S.fy.v*.6+5*Math.sin(s*1.1)+2.5*Math.sin(s*2.3)));
       const down=mode==="sono"&&!z?14:0,look=v("l",[0,0]),h=v("h",0)+S.hr.v+1.6*Math.sin(s*.9)+down*.5;
       this.set(this.q.head,"transform",`translate(${n1(v("hx",0)+S.hx.v)} ${n1(v("hy",0)+S.hy.v+down-5*br)}) rotate(${n1(h)} 470 590)`+(K!==1?` translate(440 612) scale(${K}) translate(-440 -612)`:""));
-      const e1=v("o1",0)+S.o1.v-h*.35,e2=v("o2",0)+S.o2.v-h*.35;this.set(this.q.o1,"transform",`rotate(${n1(e1)} 145 465)`+(this.pull1?` translate(145 0) scale(${this.pull1.toFixed(2)} 1) translate(-145 0)`:""));this.set(this.q.o2,"transform",`rotate(${n1(e2)} 600 335)`+(this.pull2?` translate(600 0) scale(${this.pull2.toFixed(2)} 1) translate(-600 0)`:""));
+      const e1=v("o1",0)+S.o1.v-h*.35+S.fy.v,e2=v("o2",0)+S.o2.v-h*.35-S.fy.v;this.set(this.q.o1,"transform",`rotate(${n1(e1)} 145 465)`+(this.pull1?` translate(145 0) scale(${this.pull1.toFixed(2)} 1) translate(-145 0)`:""));this.set(this.q.o2,"transform",`rotate(${n1(e2)} 600 335)`+(this.pull2?` translate(600 0) scale(${this.pull2.toFixed(2)} 1) translate(-600 0)`:""));
       /* piscar, às vezes duas vezes seguidas */
       let lid=1;if(t>this.blink){const q=(t-this.blink)/170;if(q>=1)this.blink=t+(Math.random()<.18?120:1800+Math.random()*4200);else lid=Math.max(.08,Math.abs(1-2*q))}
       const calmE=mode==="sono"?"fecha":mode==="fome"||mode==="sede"?"triste":this.tired?"sono":"normal",e=H?.e||(z?.e?step_(z.e,u):calmE),m=H?.m||(z?.m?step_(z.m,u):mode==="sono"?"sorrisinho":mode==="sede"?"lingua":mode==="fome"?"onda":"sorriso");
       this.face(e,m);if(!/normal|grande|brilho|triste|bravo/.test(e))lid=1;
+      /* olho e boca trocam com uma piscada rápida em vez de pular */
+      const eye_=this.eyeAt?ease(Math.min(1,(t-this.eyeAt)/120)):1,mo=this.mouthAt?.72+.28*ease(Math.min(1,(t-this.mouthAt)/130)):1;lid*=.2+.8*eye_;
       this.set(this.q.look,"transform",`translate(${n1(look[0]+(/normal|grande|brilho|bravo|triste|desconfia/.test(e)?S.lx.v:0))} ${n1(look[1]+(/normal|grande|brilho|bravo|triste|desconfia/.test(e)?S.ly.v:0))})`);for(const k of["e1","e2"])this.set(this.q[k],"transform",`scale(1 ${lid.toFixed(2)})`);
       this.set(this.q.brow,"transform",`translate(${n1(S.lx.v*.6)} ${n1((/grande|estrela|brilho/.test(e)?-16:/fecha|desconfia/.test(e)?9:0)+S.ly.v*.5)})`);this.set(this.q.brow,"opacity",/bravo|triste|choro/.test(e)?"0":"1");
       const open=this.talk?this.talk(t):null;
       if(open!=null){this.face(e,open>.12?"aberta":"sorrisinho");this.set(this.q.m,"transform",`translate(2 ${n1(66)}) scale(${(.72+open*.2).toFixed(2)} ${Math.max(.2,open).toFixed(2)})`)}
-      else if(m==="mastiga")this.set(this.q.m,"transform",`translate(2 68) scale(${(1+.12*Math.sin(s*22)).toFixed(2)} ${(1+.35*Math.sin(s*22)).toFixed(2)})`);else this.set(this.q.m,"transform","translate(2 68)");
+      else if(m==="mastiga")this.set(this.q.m,"transform",`translate(2 68) scale(${(1+.12*Math.sin(s*22)).toFixed(2)} ${(1+.35*Math.sin(s*22)).toFixed(2)})`);else this.set(this.q.m,"transform",`translate(2 68)`+(mo<1?` scale(${mo.toFixed(2)})`:""));
       this.set(this.q.blush,"opacity",z?.k||H?.k||/feliz|coracao/.test(e)?".55":"0");
       const ha=v("a",REST),hb=v("b",null),A=limb([592,735],[ha[0],ha[1]-4*br],172,176,1);
       this.q.a.children[0].setAttribute("d",A.arm);this.q.a.children[1].setAttribute("d",A.hand);this.hand=A.at;
@@ -315,24 +318,32 @@ class Puppet{
       this.q.b.style.display=hb?"":"none";this.q.b0.style.display=hb?"none":"";
       if(hb){const B=limb([345,700],hb,170,170,-1);this.q.b.children[0].setAttribute("d",B.arm);this.q.b.children[1].setAttribute("d",B.hand);this.hand2=B.at}
     }
-    if(this.q.aura&&(this.aura.length||this.aired)){this.aura=this.aura.filter(p=>t-p.t<1300);this.aired=this.aura.length;this.q.aura.innerHTML=this.aura.map(p=>{const f=(t-p.t)/1300;return`<g transform="translate(${n1(p.x+p.dx*f)} ${n1(p.y-260*f)}) scale(${Math.min(1,f*7).toFixed(2)})" opacity="${Math.min(1,(1-f)*2.4).toFixed(2)}">${glyph(p.e,p.size)}</g>`}).join("")}
+    if(this.q.aura&&(this.aura.length||this.aired)){this.aura=this.aura.filter(p=>t-p.t<1300);this.aired=this.aura.length;this.paint(this.q.aura,this.aura.map(p=>{const f=(t-p.t)/1300;return[p.e,p.size,`translate(${n1(p.x+p.dx*f+14*Math.sin(f*7))} ${n1(p.y-260*(1-(1-f)**2))}) scale(${pop_(f*6)})`,Math.min(1,(1-f)*2.4)]}))}
     if(z)this.props(z,u);
     if(!z&&!this.breath&&!H&&!this.held&&!this.quiet&&t-this.t0>this.nextIdle&&!calm()){this.nextIdle=t-this.t0+7000+Math.random()*7000;const g=mode==="sono"?"sono":/fome|sede/.test(mode)&&Math.random()<.5?mode:"parado";if(this.root.isConnected&&mode!=="quieto"&&!document.hidden)this.play(this.pick(g),{quiet:1})}
   }
   props(z,u){
-    const g=this.q.prop,h=this.rig?this.hand:[512,760],h2=this.hand2||[230,600];let out="";
-    if(z.o==="HALTER")out+=`<g transform="translate(${n1(h[0])} ${n1(h[1])}) rotate(12)">${GEAR.HALTER}</g>`;
-    if(z.o==="BARRA"&&this.rig){const an=Math.atan2(h[1]-h2[1],h[0]-h2[0])*180/Math.PI;out+=`<g transform="translate(${n1((h[0]+h2[0])/2)} ${n1((h[1]+h2[1])/2-10)}) rotate(${n1(an)})"><rect x="-440" y="-10" width="880" height="20" rx="10" fill="#9aa4ad"/><rect x="-440" y="-95" width="42" height="190" rx="16" fill="#e0434f"/><rect x="398" y="-95" width="42" height="190" rx="16" fill="#e0434f"/></g>`}
-    if(z.o==="CORDA"&&this.rig){const w=Math.sin(u*Math.PI*8);out+=`<path d="M${h2[0]},${h2[1]}C${h2[0]-60},${n1(560+w*620)} ${h[0]+60},${n1(560+w*620)} ${h[0]},${h[1]}" fill="none" stroke="#ff8a3d" stroke-width="13"/>`}
-    const[i,at,mod]=(z.p||"").split(" ");
-    if(i&&at!=="nada"){const e=i==="FOOD"?this.food||"🍌":i,pop=Math.min(1,u*7,(1-u)*7),S={mao:210,topo:200,lado:220,chao:280,frente:300,colo:330,cobre:620,cabeca:330,rosto:300,rosto2:220,voa:170,pensa:190,cai:230,malabares:130}[at];
-      const P={mao:[h[0]-10,h[1]-20],topo:[400,40-20*Math.sin(u*9)],lado:[870,330],chao:[480,930],frente:[170,760],colo:[380,790],cobre:[430,60],cabeca:[375,at==="cabeca"&&i==="👑"?70:240],rosto:[365,365],rosto2:[300,380],voa:[130+u*780,110+60*Math.sin(u*14)],pensa:[790,150],cai:[380,-60+Math.min(1,u*2.6)*560]}[at];
-      const k=at==="cai"?(u<.38?1:0):mod==="some"?Math.max(0,pop*(1-Math.max(0,u-.2)*1.25)):pop;
-      if(at==="pensa")out+=`<g opacity="${pop}"><circle cx="640" cy="260" r="17" fill="#fff"/><circle cx="680" cy="220" r="26" fill="#fff"/><ellipse cx="790" cy="150" rx="150" ry="118" fill="#fff"/></g>`;
-      if(at==="malabares")for(let n=0;n<4;n++){const q=(u*3+n/4)%1;out+=glyph(e,S,n1(180+q*620),n1(420-Math.sin(q*Math.PI)*400))}
-      else if(k>.02)out+=`<g transform="translate(${n1(P[0])} ${n1(P[1])}) scale(${k.toFixed(2)})">${glyph(e,S)}</g>`}
-    if(g._h!==out){g._h=out;g.innerHTML=out}
-    if(z.f){let f="";const l=[...new Intl.Segmenter("pt",{granularity:"grapheme"}).segment(z.f)].map(s=>s.segment);for(let n=0;n<7;n++){const q=u*1.5-n*.09;if(q<=0||q>=1)continue;const side=n%2?1:-1,px=390+side*(300+n%3*55+q*70),py=430-n%4*60-q*300;f+=`<g transform="translate(${n1(px)} ${n1(py)}) scale(${Math.min(1,q*5).toFixed(2)})" opacity="${Math.min(1,(1-q)*2.5).toFixed(2)}">${glyph(l[n%l.length],100+n%3*22)}</g>`}this.q.fx.innerHTML=f}
+    const g=this.q.prop,h=this.rig?this.hand:[512,760],h2=this.hand2||[230,600];const out=[],raw=(h,t="",o=1)=>out.push([h,0,t,o]);
+    if(z.o==="HALTER")raw(GEAR.HALTER,`translate(${n1(h[0])} ${n1(h[1])}) rotate(12)`);
+    if(z.o==="BARRA"&&this.rig){const an=Math.atan2(h[1]-h2[1],h[0]-h2[0])*180/Math.PI;raw('<rect x="-440" y="-10" width="880" height="20" rx="10" fill="#9aa4ad"/><rect x="-440" y="-95" width="42" height="190" rx="16" fill="#e0434f"/><rect x="398" y="-95" width="42" height="190" rx="16" fill="#e0434f"/>',`translate(${n1((h[0]+h2[0])/2)} ${n1((h[1]+h2[1])/2-10)}) rotate(${n1(an)})`)}
+    if(z.o==="CORDA"&&this.rig){const w=Math.sin(u*Math.PI*8);raw(`<path d="M${h2[0]},${h2[1]}C${h2[0]-60},${n1(560+w*620)} ${h[0]+60},${n1(560+w*620)} ${h[0]},${h[1]}" fill="none" stroke="#ff8a3d" stroke-width="13"/>`)}
+    if(z.o==="QUEIJO"&&this.rig&&u>.3&&u<.66){const d=Math.hypot(h[0]-375,h[1]-560),w=Math.max(4,22-d/16),sag=30+d*.12;raw(`<path d="M352,558Q${n1((352+h[0])/2)},${n1((558+h[1])/2+sag)} ${n1(h[0]-34)},${n1(h[1]-60)}M396,556Q${n1((396+h[0])/2)},${n1((556+h[1])/2+sag*.6)} ${n1(h[0]+20)},${n1(h[1]-64)}" fill="none" stroke="#ffd45e" stroke-width="${n1(w)}" stroke-linecap="round"/>`)}
+    for(const part of(z.p||"").split(" + ")){
+      const[i,at,mod]=part.split(" ");if(!i||at==="nada")continue;
+      const e=i==="FOOD"?this.food||"🍌":i,pop=pop_(Math.min(u*7,(1-u)*7)),S={mao:210,boca:270,topo:200,lado:220,chao:280,frente:300,colo:330,cobre:620,cabeca:330,rosto:300,rosto2:220,voa:170,pensa:190,cai:230,malabares:130}[at];
+      const P={mao:[h[0]-10,h[1]-20],boca:[372,600],topo:[400,40-20*Math.sin(u*9)],lado:[870,330],chao:[480,930],frente:[170,760],colo:[380,790],cobre:[430,60],cabeca:[375,at==="cabeca"&&i==="👑"?70:240],rosto:[365,365],rosto2:[300,380],voa:[130+u*780,110+60*Math.sin(u*14)],pensa:[790,150],cai:[380,-60+Math.min(1,u*2.6)**2*560]}[at];
+      const k=at==="cai"?(u<.38?1:0):mod==="some"?pop*Math.max(0,1-ease(Math.min(1,Math.max(0,(u-.2)/.65)))):pop;
+      if(at==="pensa")raw('<circle cx="640" cy="260" r="17" fill="#fff"/><circle cx="680" cy="220" r="26" fill="#fff"/><ellipse cx="790" cy="150" rx="150" ry="118" fill="#fff"/>',"",Math.min(1,pop));
+      if(at==="malabares")for(let n=0;n<4;n++){const q=(u*3+n/4)%1;out.push([e,S,`translate(${n1(180+q*620)} ${n1(420-Math.sin(q*Math.PI)*400)}) rotate(${n1(q*360)})`,1])}
+      else if(k>.02)out.push([e,S,`translate(${n1(P[0])} ${n1(P[1])}) scale(${k.toFixed(2)})`,1]);
+    }
+    this.paint(g,out);
+    if(z.f){const l=z.fl??=[...new Intl.Segmenter("pt",{granularity:"grapheme"}).segment(z.f)].map(s=>s.segment),f=[];for(let n=0;n<7;n++){const q=u*1.5-n*.09;if(q<=0||q>=1)continue;const side=n%2?1:-1,px=390+side*(300+n%3*55+q*70)+18*Math.sin(q*6+n),py=430-n%4*60-300*(1-(1-q)**1.7);f.push([l[n%l.length],100+n%3*22,`translate(${n1(px)} ${n1(py)}) scale(${pop_(q*5)})`,Math.min(1,(1-q)*2.5)])}this.paint(this.q.fx,f)}
+  }
+  /* reaproveita as peças da tela: só muda a posição, sem redesenhar o emoji a cada quadro */
+  paint(g,l){
+    while(g.children.length>l.length)g.lastChild.remove();
+    l.forEach(([e,size,tf,o],i)=>{let n=g.children[i];if(!n){n=document.createElementNS(ZSVG,"g");g.append(n)}if(n._e!==e||n._z!==size){n._e=e;n._z=size;n.innerHTML=size?glyph(e,size):e}this.set(n,"transform",tf);this.set(n,"opacity",(+o).toFixed(2))});
   }
   pick(group){const all=zGroup(group),free=all.filter(z=>!this.recent.includes(z.id)&&(this.rig||!z.lottie)),z=(free.length?free:all)[Math.floor(Math.random()*(free.length||all.length))];this.recent.push(z.id);this.recent=this.recent.slice(-Math.min(6,all.length-1));return z}
   play(z,{food,quiet}={}){
@@ -348,7 +359,7 @@ class Puppet{
   }
   finish(){
     this.from={...this.last_};this.switchAt=performance.now();this.now=null;this.css?.cancel();this.css=null;this.root.style.visibility="";this.cart?.destroy();this.cartBox?.remove();this.cart=this.cartBox=null;
-    if(this.q.prop){this.q.prop.innerHTML="";this.q.prop._h="";this.q.fx.innerHTML=""}if(!this.rig)this.lot.goToAndStop(0,true);
+    if(this.q.prop){this.q.prop.innerHTML="";this.q.fx.innerHTML=""}if(!this.rig)this.lot.goToAndStop(0,true);
     this.nextIdle=Math.max(this.nextIdle,performance.now()-this.t0+5000);
   }
 }
@@ -359,4 +370,4 @@ function puppet(box,name){
   requestAnimationFrame(()=>self.wear?.());return p;
 }
 /* quadros parados para a notificação e o segundo widget */
-const zecaStill=(p,z,u)=>{p.now=z&&Object.assign(Object.create(z),{start:performance.now()-z.ms*u});p.draw(performance.now())};
+const zecaStill=(p,z,u)=>{p.tn=0;p.now=z&&Object.assign(Object.create(z),{start:performance.now()-z.ms*u});p.draw(performance.now())};

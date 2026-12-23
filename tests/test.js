@@ -24,10 +24,11 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await p.evaluate(() => window.BOOTED), 'o app abre e avisa que abriu');
   ok(await p.evaluate(() => !!$('quick') && !!$('report') && !$('solid').hidden), 'todas as partes carregam ao abrir');
   await p.fill('#text', 'arroz');
-  await p.click('#say button');
-  await p.waitForSelector('dialog [data-g]');
-  ok(await p.locator('#meals .item').count() === 0, 'a IA não salva sem confirmação');
-  await p.fill('dialog [data-g="0"]', '200');
+  await p.click('#send');
+  await p.waitForFunction(() => day(todayK()).items.length === 1 && !$('toast').hidden);
+  ok((await p.textContent('#toast')).includes('Desfazer'), 'digitou, registrou: dá para desfazer ou ajustar');
+  await p.click('#toast >> text=Ajustar');
+  for (let i = 0; i < 4; i++) await p.click('dialog .passo >> text=+');
   await p.click('dialog .primary');
   ok((await p.textContent('#meals')).includes('256 kcal'), 'peso corrigido recalcula as calorias');
   if (await p.locator('#party').count()) await p.click('#party button');
@@ -62,8 +63,8 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   for (const t of ['treino', 'hist', 'meta']) await p.click('#t-' + t);
   await p.click('#t-treino');
   ok(await p.locator('#treinoBody .plan').count() >= 3, 'os três treinos aparecem');
-  await p.click('#treinoBody >> text=Segunda');
-  ok(await p.locator('.set').count() === 21, 'treino de segunda tem 21 séries');
+  await p.evaluate(() => document.querySelectorAll('#treinoBody details').forEach(d => d.open = true)); await p.click('#treinoBody .plan >> text=Segunda');
+  ok(await p.locator('.pts i').count() === 21, 'treino de segunda tem 21 séries');
   await p.click('#t-hist');
   ok((await p.textContent('#report')).includes('Relatório'), 'relatório semanal aparece');
   /* ---- as 20 ideias ---- */
@@ -126,7 +127,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await p.evaluate(() => !!document.querySelector('#streak .mkhead .mkhat') && !!document.querySelector('#streak .scene')), 'chapéu e cenário aparecem no macaco');
   await p.evaluate(() => { show('treino'); sub = 'musc'; startSession('T', [['Leg_Press', 10]]); });
   await p.evaluate(() => $('party')?.remove());
-  await p.click('.set button'); ok(await p.evaluate(() => window.REST === 90), 'descanso vai para a notificação');
+  await p.click('.marcaS'); ok(await p.evaluate(() => window.REST === 90), 'descanso vai para a notificação');
   await p.click('text=Trocar'); await p.locator('dialog .plan').first().click();
   ok(await p.evaluate(() => session().ex[0].id !== 'Leg_Press' && exById(session().ex[0].id)[2] === 'Quadríceps'), 'troca por exercício do mesmo músculo');
   ok(await p.evaluate(() => document.querySelectorAll('nav .ic').length === 4 && !!document.querySelector('#top #logo svg') && document.fonts.check('800 16px Nunito')), 'logo, ícones e fonte carregam sem internet');

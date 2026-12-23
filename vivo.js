@@ -6,7 +6,7 @@ const tabNow=()=>TABS.findIndex(t=>!$("v-"+t[0]).hidden);
   const scrolls=n=>{for(;n&&n!==m;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4&&/auto|scroll/.test(getComputedStyle(n).overflowX))return true}return false};
   const clear=()=>{for(const[t]of TABS){const v=$("v-"+t);v.style.transform=v.style.transition=v.style.position=v.style.left=v.style.right=v.style.top="";v.classList.remove("desliza")}document.documentElement.classList.remove("arrasta")};
   addEventListener("touchstart",e=>{
-    if(s?.lock||e.touches.length>1){if(s&&!s.done)finish(0);return}s=null;if($("dlg").open||document.querySelector("body>.jogao,#studio,#party,#tour,#jogo,#zen"))return;
+    if(s?.lock||e.touches.length>1){if(s&&!s.done)finish(0);return}s=null;if($("dlg").open||document.querySelector("body>.jogao,#studio,#party,#tour,#zen"))return;
     if(!e.target.closest("main")||e.target.closest("input,textarea,select,.stage,svg[data-drag]")||scrolls(e.target))return;s={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now(),i:tabNow(),dx:0,lock:false};
   },{passive:true});
   addEventListener("touchmove",e=>{
@@ -24,35 +24,34 @@ const tabNow=()=>TABS.findIndex(t=>!$("v-"+t[0]).hidden);
   addEventListener("touchend",()=>finish(s?s.dx/Math.max(1,performance.now()-s.t):0));addEventListener("touchcancel",()=>finish(0));
 })();
 
-/* tela inicial: Zeca grande em cima, o essencial embaixo e o resto recolhido */
+/* tela inicial: Zeca, registrar, calorias, proteína e água. O resto fica recolhido embaixo */
 function cleanHome(){
   if($("maisHoje"))return;
-  const f=el("details","fold",'<summary>➕ Mais de hoje</summary><div class="miolo" id="maisHoje"></div>'),box=()=>f.querySelector("#maisHoje"),v=$("v-hoje");v.append(f);
-  const foldOf=id=>$(id)?.closest("details");
-  const eat=el("details","fold",'<summary>🍽️ O que comi hoje <small id="nComi"></small></summary><div class="miolo" id="comiBox"></div>');$("water").after(eat);eat.querySelector("#comiBox").append($("meals"));eat.open=pref("comi")!=="0";eat.addEventListener("toggle",()=>pref("comi",eat.open?"1":"0"));
-  eat.after(foldOf("sugg"));$("sugg").closest(".card").prepend(button("🍽️ Montar meu prato",plateBox,"wide primary montar"));
+  const f=el("details","fold",'<summary>➕ Mais de hoje</summary><div class="miolo" id="maisHoje"></div>'),box=()=>f.querySelector("#maisHoje"),v=$("v-hoje"),foldOf=id=>$(id)?.closest("details");v.append(f);
+  const eat=el("details","fold",'<summary>🍽️ O que comi hoje <small id="nComi"></small></summary><div class="miolo" id="comiBox"></div>');$("water").after(eat);eat.querySelector("#comiBox").append($("meals"));eat.open=pref("comi")==="1";eat.addEventListener("toggle",()=>pref("comi",eat.open?"1":"0"));
+  eat.after(foldOf("sugg"));
+  const g=el("div","grid2 ideias4"),s=$("suggest");s.className="primary";s.replaceWith(g);g.append(s,button("🍽️ Montar meu prato",plateBox,"montar"),button("🔮 E se eu comer…?",()=>askSim()),button("✨ Ideias da IA",aiDishes),button("📖 Foto do cardápio",menuPhoto),button("🧊 Foto da geladeira",fridge));
+  const m=el("div","grid2");m.append(button("🏷️ Ler rótulo",label),button("🍕 Reservar para um dia",feast));box().append(m,$("hungry"));
   for(const n of[foldOf("missBox"),$("moodBox"),foldOf("suplBox")])if(n)box().append(n);
-  const h=$("photo");h.after($("quick"));
-  
 }
 function homeZeca(){
   const st=$("streak")?.querySelector(".stage");if(!st)return;
-  if(!st.dataset.toque){st.dataset.toque=1;st.onclick=null;let n=0;touchPet(st,{home:1,say:t=>{const b=$("streak").querySelector(".say"),l=phrase(streakInfo());b.textContent=n++%2?l[(n>>1)%l.length]:t;b.style.animation="none";void b.offsetWidth;b.style.animation=""}})}
-  const box=$("streak");let h=box.querySelector(".casa");if(!h){h=button("👕 Roupas, jogos e mais",()=>zecaBox(),"wide casa");box.append(h)}
-  let g=box.querySelector(".gift");if(giftWeek()){if(!g){g=button("🎁 Presente da semana!",openGift,"wide primary gift");box.append(g)}}else g?.remove();
+  if(!st.dataset.toque){st.dataset.toque=1;st.onclick=null;let n=0;touchPet(st,{home:1,say:t=>{const b=$("streak").querySelector(".say");b.textContent=n++%2?t:speak(streakInfo());b.style.animation="none";void b.offsetWidth;b.style.animation=""}})}
+  const box=$("streak");let h=box.querySelector(".casa");if(!h){h=button("👕",()=>zecaBox(),"casa");h.setAttribute("aria-label","Roupas, medalhas e mais do Zeca");box.append(h)}
+  let g=box.querySelector(".gift");if(giftWeek()){if(!g){g=button("🎁 Presente da semana",openGift,"wide gift");box.append(g)}}else g?.remove();
   const c=day(todayK()).items.length;$("nComi")&&($("nComi").textContent=c?`${c} ${c===1?"item":"itens"}`:"nada ainda");
 }
 /* conversa puxada por ele, uma por vez, também na tela inicial */
 let papoKey="";
 function homePapo(){
-  let b=$("papo");if(!b){b=el("div","card");b.id="papo";$("streak").after(b)}
-  const t=papo(),k=t?t.id+todayK():"";if(!t){b.hidden=true;papoKey="";return}if(k===papoKey)return;papoKey=k;b.hidden=false;
-  b.innerHTML=`<p><b>${esc(zName())}:</b> ${esc(t.q)}</p><div class="chat"></div>`;for(const o of t.opts)b.lastChild.append(button(o.label,()=>{const r=o.run();act(r,"toque","fala");homePapo()}));
+  let b=$("papo");if(!b){b=el("div");b.id="papo";$("streak").querySelector(".say").after(b)}
+  const t=papo(),k=t?t.id+todayK():"";$("streak").classList.toggle("papeia",!!t&&!eating);if(!t){b.hidden=true;papoKey="";return}if(k===papoKey)return;papoKey=k;b.hidden=false;
+  b.innerHTML=`<p>${esc(t.q)}</p><div class="chat"></div>`;for(const o of t.opts)b.lastChild.append(button(o.label,()=>{const r=o.run();act(r,"toque","fala");homePapo()}));
 }
 /* botão voltar do Android: fecha o que estiver aberto antes de sair */
 self.onBack=()=>{
   if($("dlg").open){$("dlg").close();return true}
-  for(const id of["tour","fotoz","cipo","memoria","tambor","prato","jogo","zen","party","studio"]){const n=$(id);if(n){const b=n.querySelector(".sair");b?b.click():id==="tour"?(pref("tour","1"),closeLayer(n)):[...n.querySelectorAll("button")].at(-1)?.click();if($(id)===n)closeLayer(n);return true}}
+  for(const id of["tour","fotoz","prato","zen","party","studio"]){const n=$(id);if(n){const b=n.querySelector(".sair");b?b.click():id==="tour"?(pref("tour","1"),closeLayer(n)):[...n.querySelectorAll("button")].at(-1)?.click();if($(id)===n)closeLayer(n);return true}}
   if(tabNow()>0){show("hoje");return true}return false;
 };
 const vivoBefore=self.renderIdeias;self.renderIdeias=()=>{vivoBefore();if(!$("maisHoje"))return;homeZeca();homePapo();meters2()};
@@ -62,9 +61,11 @@ self.afterReady=()=>{readyMais();cleanHome();homeZeca();homePapo();refundHouse()
 document.addEventListener("click",e=>{const b=e.target.closest?.("button");if(b&&!b.closest(".jogao"))vib(6)},true);
 (()=>{const css=document.createElement("style");css.textContent=`
 html{overflow-x:clip}main{overflow-x:clip}.desliza{animation:none!important}.arrasta main .view{will-change:transform}
-#streak .top{display:block;text-align:center}#streak .spot{display:grid;place-items:center}#streak .stage{width:min(62vw,250px)}#streak .top>div:last-child{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:left;margin-top:4px}#streak .n{font-size:34px}#streak .status{grid-row:2;grid-column:1/3}#streak .week{margin:0}
-#streak .say{text-align:center}#streak .say::before{left:50%}#streak{padding-top:34px}#streak .casa,#streak .gift{margin-top:10px}
-#papo p{margin:0;text-align:center}.miolo{display:grid;gap:12px;padding:0 10px 12px}summary small{margin-left:8px}
-#v-hoje #mic{width:92px;height:92px;margin-bottom:10px}
+#streak{position:relative;padding:34px 14px 14px}#streak .top{display:block}#streak .spot{display:grid;place-items:center}#streak .stage{width:min(48vw,190px)}
+#streak .top>div:last-child{display:flex;gap:12px;align-items:center;margin-top:8px}#streak .n{font-size:26px;white-space:nowrap}#streak .status,#streak .lv{display:none}#streak .week{margin:0;flex:1}
+#streak .say{text-align:center}#streak .say::before,#papo p::before{left:50%}#streak .gift,#streak .chest{margin-top:10px;padding:9px;font-size:14px}#streak .chest~.gift{display:none}#streak .casa{position:absolute;right:12px;top:12px;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}#streak .casa .ic{margin:0;width:24px;height:24px}
+#streak.papeia .say{display:none}#papo p{margin:10px 0 8px;text-align:center;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;position:relative}#papo p::before{content:"";position:absolute;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--soft)}#streak:not(.papeia) #papo{display:none}
+.miolo{display:grid;gap:12px;padding:0 10px 12px}.miolo>.card,.miolo .fold{background:var(--soft);border:0}.miolo>.view{gap:8px}summary small{margin-left:8px}.ideias4 button{font-size:14px;padding:12px 6px}
+.nutr{margin:10px 0 0}.nutr>summary{color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;list-style:none;text-align:center}.nutr>summary::after{content:"›";display:inline-block;margin-left:6px;transform:rotate(90deg)}
 `;document.head.append(css)})();
 if(ready)self.afterReady();

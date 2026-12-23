@@ -6,7 +6,7 @@ import org.json.*;
 
 /** Lembretes: refeições, água, treino e suplementos, nos horários que o app aprendeu. */
 public class Alarms extends BroadcastReceiver {
-    private static final String DEFAULT = "[{\"id\":\"cafe\",\"t\":480,\"txt\":\"Registre o café da manhã\"},{\"id\":\"almoco\",\"t\":720,\"txt\":\"Registre o almoço\"},{\"id\":\"lanche\",\"t\":960,\"txt\":\"Registre o lanche\"},{\"id\":\"janta\",\"t\":1200,\"txt\":\"Registre o jantar\"},{\"id\":\"agua\",\"t\":600,\"txt\":\"Hora de beber água 💧\"},{\"id\":\"agua\",\"t\":840,\"txt\":\"Hora de beber água 💧\"},{\"id\":\"agua\",\"t\":1080,\"txt\":\"Hora de beber água 💧\"}]";
+    private static final String DEFAULT = "[{\"id\":\"cafe\",\"t\":480,\"txt\":\"Registre o café da manhã\"},{\"id\":\"almoco\",\"t\":720,\"txt\":\"Registre o almoço\"},{\"id\":\"lanche\",\"t\":960,\"txt\":\"Registre o lanche\"},{\"id\":\"janta\",\"t\":1200,\"txt\":\"Registre o jantar\"},{\"id\":\"agua1\",\"t\":890,\"txt\":\"Hora de beber água 💧\"},{\"id\":\"agua2\",\"t\":1110,\"txt\":\"Hora de beber água 💧\"}]";
     private static final int FIRST = 200, MAX = 40;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("app", 0); }
@@ -125,6 +125,7 @@ public class Alarms extends BroadcastReceiver {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         String id = s.optString("id");
         boolean always = s.optBoolean("sempre");
+        String text = Widget.today().equals(s.optString("dia")) ? s.optString("hoje", s.optString("txt")) : s.optString("txt"); // o que falta só vale no dia em que foi calculado
         int note = always ? 1000 + (id.hashCode() & 0xffff) : 1;
         Notification.Builder b;
         if (android.os.Build.VERSION.SDK_INT >= 26) {
@@ -132,7 +133,7 @@ public class Alarms extends BroadcastReceiver {
             b = new Notification.Builder(c, "lembretes");
         } else b = new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.mood(c))
-            .setContentTitle("Cyberchomp").setContentText(s.optString("txt")).setAutoCancel(true)
+            .setContentTitle("Cyberchomp").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
         if (always && !id.equals("pausa") && !id.equals("dormir") && !id.equals("resumo")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
             new Intent(c, Alarms.class).setAction("tomei").putExtra("id", id).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());

@@ -37,7 +37,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   await wait(1500); ok(await $e(() => !homePet().held && Math.abs(homePet().sp.y.v) < 12), 'ele cai e volta para o lugar');
   await $e(() => onBack());
   // voltar do Android
-  ok(await $e(() => { gamesBox(); const a = onBack() && !$('dlg').open; studio(); const c = onBack() && !$('studio'); const d = !$('t-zeca') && !$('den'); zecaBox(); const z = $('dlg').textContent; if (!/Roupas|roupas/.test(z) || /Banho|Horta|Decorar/i.test(z)) return false; onBack(); show('meta'); const e = onBack() && !$('v-hoje').hidden; return a && c && d && e && onBack() === false; }), 'botão voltar fecha uma coisa de cada vez');
+  ok(await $e(() => { animList(); const a = onBack() && !$('dlg').open; studio(); const c = onBack() && !$('studio'); const d = !$('t-zeca') && !$('den'); zecaBox(); const z = $('dlg').textContent; if (!/Roupas|roupas/.test(z) || /Banho|Horta|Decorar/i.test(z)) return false; onBack(); show('meta'); const e = onBack() && !$('v-hoje').hidden; return a && c && d && e && onBack() === false; }), 'botão voltar fecha uma coisa de cada vez');
   const r = await $e(async () => {
     const o = {}, at = dayAt;
     // criador: tudo aplica sem erro e fica salvo
@@ -54,18 +54,15 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     const a = JSON.stringify(diaryOf(mon)); o.diary = a === JSON.stringify(diaryOf(mon)) && diaryOf(mon)[0].includes('arroz') && diaryOf(at(-20)) === null;
     // prato
     const f = search('arroz tipo 1 cozido', 1)[0]; o.plate = plateSum([{f, g: 200}]).k === Math.round(f[1] * 2); plate = [{f, g: 200}]; const n0 = day(todayK()).items.length; plateBox(); [...$('prato').querySelectorAll('button')].at(-1).click(); o.ate = day(todayK()).items.length === n0 + 1 && !$('prato') && !plate.length;
-    // jogos: cipó dá para jogar, tambor julga o tempo, prêmio uma vez por dia
-    let best = 0; for (let g = 0; g < 6; g++) { const G = new Vines(650); let last = 0; for (let t = 0; t < 7200 && !G.dead; t++) { G.step(1 / 60); if (G.on >= 0 && G.t - last > .5) { const c = Object.assign(Object.create(Vines.prototype), JSON.parse(JSON.stringify(G))); c.jump(); let hit = false; for (let i = 0; i < 150 && !c.dead; i++) if (c.step(1 / 60) === 'pega') { hit = true; break; } if (hit) { G.jump(); last = G.t; } } } best = Math.max(best, G.n); } o.vines = best;
-    const N = [{t: 1, k: 0}, {t: 2, k: 1}]; o.drum = [judge(N, 0, 1.05), judge(N, 0, 1.05), judge(N, 1, 2.15), judge([{t: 1, k: 0}], 0, 1.5)].join(); const b0 = xt().bonus; prize('cipo', 9, 3); prize('cipo', 12, 4); o.prize = xt().bonus - b0 === 3 && xt().jogos.cipo.best === 12;
     // conversa
-    saveXt(x => { x.papo = null; x.sleep = {}; }); const q = []; for (let i = 0; i < 9; i++) { const t = papo(); if (!t) break; q.push(t.id); t.opts.at(-1).run(); } o.papo = q.length <= 4 && new Set(q).size === q.length;
+    saveXt(x => { x.papo = null; x.sleep = {}; }); const q = []; for (let i = 0; i < 9; i++) { const t = papo(); if (!t) break; q.push(t.id); t.opts.at(-1).run(); } o.papo = q.length <= 2 && new Set(q).size === q.length;
     o.img = (await petImage(POSES[1], 'arcoiris', 540)).length; return o;
   });
   ok(r.n >= 100 && r.dup, `${r.n} opções para o macaco`); ok(!r.bad && r.fur, 'todas as opções desenham ' + r.bad);
   ok(r.life && r.tired, 'treino deixa forte e sono ruim cansa'); ok(r.noGift && r.gift && r.once, 'presente da semana só com a meta e uma vez'); ok(r.diary, 'diário do Zeca');
-  ok(r.plate && r.ate, 'montar o prato soma e registra'); ok(r.vines >= 8, `cipó dá para jogar (${r.vines} cipós)`); ok(r.drum === '2,0,1,0', 'tambor julga o tempo (' + r.drum + ')'); ok(r.prize, 'prêmio do jogo uma vez por dia'); ok(r.papo, 'conversa sem repetir e com limite'); ok(r.img > 30000, 'foto do Zeca');
-  // telas dos jogos abrem e fecham
-  for (const g of ['vines', 'memory', 'drums', 'photoBox', 'plateBox']) { await p.evaluate(g => eval(g)(), g); await wait(250); ok(await $e(() => onBack() && !document.querySelector('.jogao')), 'abre e fecha: ' + g); }
+  ok(r.plate && r.ate, 'montar o prato soma e registra'); ok(r.papo, 'conversa sem repetir e com limite'); ok(r.img > 30000, 'foto do Zeca');
+  // telas cheias abrem e fecham
+  for (const g of ['photoBox', 'plateBox']) { await p.evaluate(g => eval(g)(), g); await wait(250); ok(await $e(() => onBack() && !document.querySelector('.jogao')), 'abre e fecha: ' + g); }
   ok(!errors.length, 'nenhum erro na página ' + errors.slice(0, 3).join('\n'));
   await b.close(); process.exit(fails ? 1 : 0);
 })();

@@ -281,19 +281,16 @@ Se na última mensagem a pessoa contar que JÁ comeu algo, liste em "itens" para
 #party .stage>.scene{display:none}`;document.head.append(css)})();
 const fold=(title,id)=>{const f=el("details","fold",`<summary>${title}</summary><div class="card" id="${id}"></div>`);return f};
 function buildIdeias(){
-  if($("quick"))return;
-  const q=el("div");q.id="quick";$("photo").before(q);
+  if($("compBox"))return;
   const comp=el("div","card");comp.id="compBox";comp.hidden=true;$("meters").after(comp);
   $("streak").after(fold("🎯 Missões de hoje","missBox"));
   const s=$("suggest");s.textContent="Ver pratos que cabem";s.onclick=showDishes;
-  const g=el("div","grid2");g.style.marginTop="8px";g.append(button("🧊 Foto da geladeira",fridge),button("✨ Ideias da IA",aiDishes));s.after(g);
   $("addShop").after(button("🧾 Montar lista da semana",weekShop,"wide"));
   const w=fold("🔮 Previsão e meta automática","weightBox"),z=fold("😴 Sono","sleepBox"),h=fold("⌚ Relógio (Health Connect)","healthBox");
   $("v-hist").append(w,z,h);
 }
 function renderIdeias(){
-  if(!ready||!$("quick"))return;
-  $("quick").replaceChildren(...favs().map(m=>button("⭐ "+esc(m.n),()=>favMenu(m))),button("↩️ Repetir",repeat),button("🏷️ Ler rótulo",label));
+  if(!ready||!$("compBox"))return;
   const e=excess(),c=$("compBox"),cut=xt().cuts[todayK()];c.hidden=!e&&!cut;
   if(e){c.innerHTML=`<p style="margin-top:0">${e.k===todayK()?"Hoje":"Dia "+br(e.k)} passou ${e.over} kcal. Um dia não estraga nada. Quer diluir nos próximos dias?</p><div class="grid2"></div>`;c.lastChild.append(button("Diluir",()=>compensate(e),"primary"),button("Deixar assim",()=>saveXt(x=>{x.comp[e.k]=1})))}
   else if(cut){c.innerHTML=`<p class="note" style="margin:0">Meta de hoje ${cut} kcal menor, para compensar.</p>`;c.append(button("Voltar à meta normal",()=>saveXt(x=>{for(const k of Object.keys(x.cuts))if(k>=todayK())delete x.cuts[k]}),"wide"))}

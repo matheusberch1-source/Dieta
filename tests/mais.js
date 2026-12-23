@@ -63,7 +63,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     lookCard($('lookBox')); [...$('lookBox').querySelectorAll('button')].find(x => x.textContent.includes('Trancar')).click(); o.lock = LOCK === 'on';
     tour(); for (let i = 0; i < 9 && $('tour'); i++) [...$('tour').querySelectorAll('button')].at(-1).click(); o.tour = !$('tour') && pref('tour') === '1';
     breathe(1); await wait(1500); o.breathe = $('zen').textContent.includes('Inspire'); $('zen').querySelector('button').click(); o.breatheEnd = !$('zen');
-    game(); await wait(400); o.game = !!$('jogo'); [...$('jogo').querySelectorAll('button')].at(-1).click(); o.gameEnd = !$('jogo') && !xt().jogo;
+    o.game = typeof game === 'undefined' && typeof gamesBox === 'undefined' && !ZECA.some(z => /banho|brincar/.test(z.group));
     clean(); render(); show('hoje'); return o;
   });
   ok(r.anims > 100 && !r.bad, r.anims + ' animações diferentes desenham sem erro ' + r.bad);
@@ -75,7 +75,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(r.chest, 'baú abre uma vez por dia'); ok(r.easter === '2026-04-05,2027-03-28,2030-04-21' && r.fest === 'natal,carnaval,junina,bruxas,ano,-', 'datas especiais (' + r.fest + ')');
   ok(r.hard, 'dias mais difíceis'); ok(r.hungry && r.unhungry, 'fome ou vontade'); ok(r.league, 'liga semanal');
   ok(r.ask.includes('Média de 50 g') && r.ask.includes('Total: 100 g em 2') && r.ask2.startsWith('2 vez') && r.ask3.startsWith('2 litros') && r.ask4.startsWith('Não entendi') && r.ask5 === null, 'perguntas aos dados: ' + r.ask);
-  ok(r.theme && r.lock, 'tema e trava'); ok(r.tour, 'tour termina'); ok(r.breathe && r.breatheEnd, 'respiração guiada'); ok(r.game && r.gameEnd, 'jogo abre e sair não dá prêmio');
+  ok(r.theme && r.lock, 'tema e trava'); ok(r.tour, 'tour termina'); ok(r.breathe && r.breatheEnd, 'respiração guiada'); ok(r.game, 'os jogos saíram');
   // sem internet: vai para a fila; quando volta, pede confirmação e entra no dia certo
   await p.evaluate(() => understand('uma banana')); await p.waitForTimeout(300);
   ok(await p.evaluate(async () => (await waiting()).length === 1 && !$('queueBox').hidden && day(todayK()).items.length === 0), 'sem internet a fala fica na fila');

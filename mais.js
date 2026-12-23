@@ -2,17 +2,15 @@
 (()=>{const css=document.createElement("style");css.textContent=`
 #hungry{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}#hungry button{font-size:13px;padding:8px 4px;color:var(--fg)}#hungry .primary{color:var(--ink)}
 .rowbar{display:grid;grid-template-columns:84px 1fr 78px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.rowbar .bar{margin:0;height:9px}.rowbar span:last-child{text-align:right;color:var(--muted)}
-#zen,#jogo{position:fixed;inset:0;z-index:20;background:#0b1511fa;color:#e8f4ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
-#zen .stage{width:min(280px,76vw)}#zen .big{font-size:38px;font-weight:900;color:#7dd666}#zen button,#jogo>button{width:100%;max-width:340px}
-#jogo{background:linear-gradient(#123a5c,#1c5a3c 75%,#0f3a26);justify-content:space-between;touch-action:none;overflow:hidden;user-select:none}
-#jogo .stage{position:absolute;left:0;bottom:90px;width:120px}#jogo .stage>.scene,#jogo .stage>.mama{display:none}#jogo>i{position:absolute;left:0;top:0;font-style:normal;font-size:38px;will-change:transform}
+#zen{position:fixed;inset:0;z-index:20;background:#0b1511fa;color:#e8f4ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#zen .stage{width:min(280px,76vw)}#zen .big{font-size:38px;font-weight:900;color:#7dd666}#zen button{width:100%;max-width:340px}
 .buddy{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.buddy .stage{width:120px}.buddy .stage>.scene{display:none}
 .anims{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.anims button{font-size:13px;padding:9px 6px}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.themes button{font-size:12px;padding:8px 2px}.themes i{display:block;height:26px;border-radius:8px;margin-bottom:5px}
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🍗 O Zeca sente fome e sede com o passar do dia. Quando você registra, ele come e bebe junto, na tela principal","🏠 A casa e os cuidados (banho, dormir, horta, bichinho) saíram. As bananas dos móveis voltaram","👕 Roupas, jogos, medalhas e figurinhas ficam no botão do Zeca, na tela principal","⚡ App mais leve"];
+const NEWS=["🍽️ Tela Hoje mais limpa: um campo só para comida, água, voz e foto. Falou, registrou","🔎 A busca acha mesmo com erro de digitação e mostra primeiro o que você mais come","🧾 Print do iFood: corrija uma vez e eu aprendo para a próxima","🏋️ Treino com uma série por vez, em letras grandes, e o aviso de quando subir o peso e quanto","🏃 Corrida com ritmo de agora e mapa mais limpo. O GPS novo vem no APK 18","📊 Progresso mês a mês, com um gráfico só para tudo","🐵 O Zeca come cada comida de um jeito, se mexe mais suave e fala do seu dia","🔔 Menos avisos: só do que falta","⚡ App mais rápido, sem os jogos"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -123,24 +121,19 @@ function parseSet(t){
   return{...(k!=null&&k<=600?{kg:k}:{}),...(r!=null&&r>0&&r<=100?{reps:r}:{})};
 }
 function voiceSet(text){
-  const s=session();if(!s)return;const e=s.ex.find(x=>x.sets.some(q=>!q.ok));if(!e)return toast("Todas as séries já estão marcadas.");
+  const s=session();if(!s)return;const e=curEx(s);if(!e)return toast("Todas as séries já estão marcadas.");
   const p=parseSet(text);if(!p)return toast(`Ouvi “${text}”. Diga, por exemplo: dez com quarenta quilos.`);
-  const st=e.sets.find(q=>!q.ok);Object.assign(st,p,{ok:true});mem.set("sessao",s);const sec=mem.get("descanso")||90;restEnd=Date.now()+sec*1000;self.Android?.rest?.(sec);renderTreino();buddyRest();
+  const st=e.sets.find(q=>!q.ok);Object.assign(st,p,{ok:true});s.cur=s.ex.indexOf(e);mem.set("sessao",s);startRest();renderTreino();buddyRest();
   toast(`✓ ${exName(e.id)}: ${st.reps} × ${num(st.kg)} kg`,()=>{const z=session(),q=z?.ex.find(x=>x.id===e.id)?.sets.findLast(q=>q.ok);if(q){q.ok=false;mem.set("sessao",z);renderTreino()}});speakOut(`${st.reps} com ${String(num(st.kg)).replace(".",",")} quilos. Marcado.`);
 }
 
 /* ---- Zeca treina junto ---- */
 const exMove=id=>/Leg_Curl|Squat|Leg_Press|Lunge|Leg_Ext|Calf/i.test(id)?"agacha":/Crunch|Sit|Plank/i.test(id)?"along":/Curl/i.test(id)?"rosca":/Press|Bench|Push/i.test(id)?"supino":/Raise|Butterfly|Fly/i.test(id)?"polichinelo":/Row|Pull|Deadlift/i.test(id)?"peso":"musculo";
 let buddyNext=0;
-self.trainBuddy=s=>{
-  const c=node('<div class="card buddy"></div>'),st=stage(myPet(streakInfo().best),false),r=el("div",null,'<b id="budT"></b>');st.onclick=()=>poke(st,"treino");
-  if(self.Android)r.append(button("🎤 Marcar série falando",()=>{self.speechTo=voiceSet;if(!native("listen","Ex.: dez com quarenta quilos"))native("speak")},"primary wide"),el("small","note","“Dez com quarenta quilos” ou só “feito”."));
-  c.append(st,r);buddyNext=0;return c;
-};
+self.trainBuddy=()=>{const c=node('<div class="buddy"></div>'),st=stage(myPet(streakInfo().best),false);st.onclick=()=>poke(st,"treino");c.append(st);buddyNext=0;return c};
 self.buddyRest=()=>{const p=document.querySelector(".buddy .pet")?.puppet;if(p){p.play(p.pick("treino"));buddyNext=Date.now()+5000}};
 self.trainTick=(s,rest)=>{
-  const p=document.querySelector(".buddy .pet")?.puppet,t=$("budT");if(!p)return;const e=s.ex.find(x=>x.sets.some(q=>!q.ok));
-  t.textContent=rest?"Descansa que eu também tô cansado":e?"Vamos juntos: "+exName(e.id):"Acabou! Pode finalizar 🎉";
+  const p=document.querySelector(".buddy .pet")?.puppet;if(!p)return;const e=curEx(s);
   if(Date.now()<buddyNext)return;const l=rest?["suor","cansado","garrafa","suspiro"]:[e?exMove(e.id):"trofeu"],id=l[Math.floor(Math.random()*l.length)],z=ZECA.find(q=>q.id===id);p.play(z);buddyNext=Date.now()+z.ms+(rest?3500:1200);
 };
 
@@ -234,24 +227,6 @@ function routineCard(box){
   box.append(el("p","note","Se o celular contar que você já andou, o aviso não aparece."));
 }
 
-/* ---- jogo da banana ---- */
-function game(){
-  if(xt().jogo?.d===todayK())return toast(`Hoje você já jogou: ${xt().jogo.n} bananas. Volte amanhã!`);
-  const o=overlay("jogo"),st=stage(myPet(streakInfo().best),false),p=st.querySelector(".pet").puppet,head=el("h2",null,"🍌 0 · 30 s");head.style.color="#fff";head.dataset.emoji="";o.dataset.emoji="";
-  const quit=button("Sair",()=>stop(false));o.append(head,st,quit);wear();
-  let x=innerWidth/2,to=x,got=0,t0=performance.now(),last=t0,next=0,items=[],on=true;const move=e=>{to=e.clientX};o.addEventListener("pointerdown",move);o.addEventListener("pointermove",move);
-  const stop=done=>{if(!on)return;on=false;closeLayer(o);if(!done)return;const win=Math.min(6,Math.ceil(got/5));saveXt(y=>{if(y.jogo?.d===todayK())return;y.jogo={d:todayK(),n:got,best:Math.max(got,y.jogo?.best||0)};y.bonus+=win});sound("festa");dialog("Fim de jogo!",`<p>Você pegou <b>${got}</b>. Prêmio: <b>${win} 🍌</b><br>Seu recorde: ${xt().jogo.best}</p>`).closeBtn();};
-  const loop=t=>{
-    if(!on||!o.isConnected)return;const dt=Math.min(50,t-last)/1000;if(t-last>1500)t0+=t-last;last=t;const e=(t-t0)/1000;if(e>=30)return stop(true);
-    x+=(to-x)*Math.min(1,dt*12);st.style.transform=`translateX(${Math.max(0,Math.min(innerWidth-120,x-60))}px)`;
-    if(t>next){next=t+Math.max(330,850-e*17);const bad=Math.random()<.18,i=el("i",null,bad?"🌶️":Math.random()<.08?"⭐":"🍌");o.append(i);items.push({i,bad,star:i.textContent==="⭐",x:20+Math.random()*(innerWidth-70),y:-40,v:210+e*8+Math.random()*90})}
-    const floor=innerHeight-215;
-    items=items.filter(b=>{b.y+=b.v*dt;b.i.style.transform=`translate(${b.x}px,${b.y}px)`;
-      if(b.y>floor&&b.y<floor+80&&Math.abs(b.x+19-x)<58){b.i.remove();got=Math.max(0,got+(b.bad?-3:b.star?5:1));sound(b.bad?"ops":"toque");if(!p.now)p.play(b.bad?"espirro":"morder",{food:"🍌"});return false}
-      if(b.y>innerHeight){b.i.remove();return false}return true});
-    head.textContent=`🍌 ${got} · ${Math.ceil(30-e)} s`;requestAnimationFrame(loop)};
-  requestAnimationFrame(loop);
-}
 /* ---- baú diário ---- */
 function chest(){
   let win=0;saveXt(x=>{if(x.bau===todayK()||!streakInfo().done)return;win=Math.random()<.1?10:1+Math.floor(Math.random()*4);x.bau=todayK();x.bonus+=win});if(!win)return;
@@ -259,10 +234,10 @@ function chest(){
 }
 function chestButton(){
   const box=$("streak");let b=box.querySelector(".chest");const can=streakInfo().done&&xt().bau!==todayK();
-  if(!can)return b?.remove();if(!b){b=button("🎁 Abrir o baú de hoje",chest,"wide primary chest");b.style.marginTop="10px";box.querySelector(".lv").after(b)}
+  if(!can)return b?.remove();if(!b){b=button("🎁 Abrir o baú de hoje",chest,"wide chest");box.querySelector(".lv").after(b)}
 }
 /* ---- lista de animações ---- */
-const GROUPS={truque:"Acrobacias",parado:"Parado",toque:"Carinho e toque",comer:"Comendo",agua:"Água",treino:"Treino",corrida:"Corrida",festa:"Festa e dança",ops:"Passou da meta",fome:"Com fome",sede:"Com sede",sono:"Sono",fala:"Conversa",premio:"Prêmios",clima:"Clima e datas",nariz:"Nariz",olho:"Olhos",boca:"Boca",orelha:"Orelhas",carinho:"Cafuné",barriga:"Cócegas na barriga",rabo:"Rabo",mao:"Mãos",pe:"Pés",banho:"Banho",brincar:"Brincadeiras"};
+const GROUPS={truque:"Acrobacias",parado:"Parado",toque:"Carinho e toque",comer:"Comendo",agua:"Água",treino:"Treino",corrida:"Corrida",festa:"Festa e dança",ops:"Passou da meta",fome:"Com fome",sede:"Com sede",sono:"Sono",fala:"Conversa",premio:"Prêmios",clima:"Clima e datas",nariz:"Nariz",olho:"Olhos",boca:"Boca",orelha:"Orelhas",carinho:"Cafuné",barriga:"Cócegas na barriga",rabo:"Rabo",mao:"Mãos",pe:"Pés",brincar:"Brincadeiras"};
 function animList(){
   const a=dialog(`Animações do Zeca · ${ZECA.length}`,'<div id="anPet" style="display:grid;place-items:center;position:sticky;top:-18px;background:var(--card);z-index:1;padding:14px 0 6px"></div>'),st=stage("macaco",false);$("anPet").append(st);wear();
   for(const[g,t]of Object.entries(GROUPS)){a.append(el("h2",null,t));const d=el("div","anims");for(const z of zGroup(g))d.append(button(z.name,()=>{st.querySelector(".pet").puppet.play(z);sound("toque")}));a.append(d)}
@@ -323,7 +298,7 @@ function lookCard(box){
   const now=pref("tema")||"selva",g=el("div","themes");box.replaceChildren(g);
   for(const[k,[n,a,b]]of Object.entries(THEMES)){const x=button(`<i style="background:linear-gradient(90deg,${a} 60%,${b} 60%);border:1px solid var(--line)"></i>${n}`,()=>{pref("tema",k);theme();lookCard(box)},k===now?"primary":"");g.append(x)}
   const s=self.Android?.lockState?.(),l=button(s==="on"?"✅ Trancado com digital ou senha":"🔒 Trancar com digital ou senha",()=>{if(!s)return toast("Precisa do APK novo.");if(s==="sem")return toast("Primeiro ative um bloqueio de tela no celular.");Android.lockSet(s!=="on");setTimeout(()=>lookCard(box),300)},"wide");l.style.marginTop="10px";
-  const r=el("div","grid2");r.style.marginTop="8px";r.append(button("🧭 Tour rápido",tour),button("✨ Novidades",news));box.append(l,r);
+  const r=el("div","grid2");r.style.marginTop="8px";r.append(button(pref("som")==="0"?"🔇 Som desligado":"🔊 Som ligado",()=>{pref("som",pref("som")==="0"?"1":"0");sound("toque");lookCard(box)}),button(pref("vibra")==="0"?"📳 Vibração desligada":"📳 Vibração ligada",()=>{pref("vibra",pref("vibra")==="0"?"1":"0");vib(30);lookCard(box)}),button("🧭 Tour rápido",tour),button("✨ Novidades",news),button("🎂 Meu aniversário",()=>form("Quando é seu aniversário?",[["d","Data (o ano não importa)","date",""]],v=>{if(v.d)saveXt(x=>{x.niver=v.d.slice(5)});toast("Vou lembrar 🎂")})));box.append(l,r);
 }
 function news(){const a=dialog("Novidades da versão "+VERSAO,NEWS.map(n=>`<p style="margin:8px 0">${esc(n)}</p>`).join(""));a.append(button("🎭 Ver as animações do Zeca",animList,"primary"),button("🧭 Fazer o tour",()=>{$("dlg").close();tour()}));a.closeBtn()}
 async function checkVersion(){
@@ -331,7 +306,7 @@ async function checkVersion(){
   try{const j=await(await fetch("https://raw.githubusercontent.com/matheusberch1-source/Dieta/main/versao.json?t="+Date.now(),{signal:AbortSignal.timeout(12000)})).json();newer(+j.v)}catch{}
 }
 function newer(v){const t=$("t-meta");t.querySelector(".dot")?.remove();if(!(v>VERSAO))return;const d=el("span","dot");d.setAttribute("aria-label","Atualização disponível");t.append(d);$("update").textContent=`🔄 Atualizar para a versão ${v}`;$("updMsg").textContent="Você está na versão "+VERSAO}
-const TOUR=[["hoje","#streak","Oi! Eu sou o Zeca. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#corpoz","Eu sinto fome e sede com você. Quando você registra, eu como e bebo junto."],["hoje","#say","Fale ou digite o que comeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#week","Seu progresso, gráficos e perguntas aos seus dados."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
+const TOUR=[["hoje","#streak","Oi! Eu sou o Zeca. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#corpoz","Eu sinto fome e sede com você. Quando você registra, eu como e bebo junto."],["hoje","#say","Fale ou digite o que comeu ou bebeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#mesBox","Seu mês em números, com gráficos logo abaixo."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
 function tour(){
   $("tour")?.remove();const o=overlay("tour"),hole=el("div","hole"),tip=el("div","tip"),st=stage(myPet(streakInfo().best),false),txt=el("div"),g=el("div","grid2");o.append(hole,tip);tip.append(st,txt,g);wear();let i=0;
   const end=()=>{closeLayer(o);pref("tour","1");$("tourBox").hidden=true;show("hoje")};
@@ -354,7 +329,7 @@ function buildMais(){
   if($("queueBox"))return;
   const card=(id,before)=>{const c=el("div","card");c.id=id;c.hidden=true;before.before(c)};
   card("tourBox",$("streak"));card("calmBox",$("streak"));card("queueBox",$("meters"));
-  const h=el("div");h.id="hungry";$("meal").after(h);$("meal").addEventListener("change",hungryRow);
+  const h=el("div");h.id="hungry";$("meters").after(h);$("meal").addEventListener("change",hungryRow);
   const q=button("🔎 Perguntar aos meus dados",askData,"wide");$("v-hist").prepend(q);
   $("v-hist").append(fold("🏆 Liga: você contra você","ligaBox"),fold("🧭 Dias mais difíceis","hardBox"),fold("🍽️ Fome ou vontade","fomeBox"));
   $("v-meta").prepend(fold("🎨 Aparência, trava e tour","lookBox"),fold("🌙 Rotina: água, pausas e sono","rotBox"));

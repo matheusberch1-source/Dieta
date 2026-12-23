@@ -24,8 +24,7 @@ const feel=(k,v)=>FEEL[k].find(q=>v<q[0])[1];
 function meters2(){
   const box=$("streak");if(!box?.firstChild||!ready)return;let b=$("corpoz");
   if(!b){b=el("div");b.id="corpoz";box.querySelector(".say").after(b);
-    for(const[k,e,t,go]of[["fome","🍗","Comi",()=>{const n=$("text");n.scrollIntoView({block:"center",behavior:calm()?"auto":"smooth"});n.focus({preventScroll:true})}],["sede","💧","Bebi 250 ml",()=>{const t=todayK(),d=day(t);d.water+=250;save(t,d);toast("+250 ml de água",()=>{const x=day(t);x.water=Math.max(0,x.water-250);save(t,x)})}]]){
-      const n=el("div","sente",`<div><span data-emoji>${e}</span><b></b></div><div class="bar"><i></i></div>`);n.dataset.k=k;n.append(button(t,go));b.append(n)}}
+    for(const[k,e]of[["fome","🍗"],["sede","💧"]]){const n=el("div","sente",`<span data-emoji>${e}</span><div><b></b><div class="bar"><i></i></div></div>`);n.dataset.k=k;b.append(n)}}
   const v=vida();for(const n of b.children){const k=n.dataset.k,q=v[k],t=feel(k,q);if(n.querySelector("b").textContent!==t)n.querySelector("b").textContent=t;const i=n.querySelector("i");i.style.width=Math.max(4,Math.round(q*100))+"%";i.style.background=q<.2?"var(--red)":q<.45?"var(--orange)":k==="sede"?"var(--blue)":"var(--leaf)"}
 }
 
@@ -38,7 +37,7 @@ function lunchPet(){
   let o=$("lanche");if(!o){o=overlay("lanche");o.append(el("p","say"),stage(myPet(streakInfo().best),false));wear()}return{st:o.querySelector(".stage"),say:o.querySelector(".say")};
 }
 function nextBite(){
-  const s=table.shift();if(!s){eating=false;const o=$("lanche");if(o)closeLayer(o);return}
+  const s=table.shift();$("streak")?.classList.remove("papeia");if(!s){eating=false;homePapo();const o=$("lanche");if(o)closeLayer(o);return}
   if(document.hidden||calm()){if(s.text){const b=$("streak")?.querySelector(".say");if(b)b.textContent=s.text}s.then?.();return void setTimeout(nextBite,0)}
   if(s.then){s.then();return void setTimeout(nextBite,s.ms||0)}
   const{st,say}=lunchPet(),p=st.querySelector(".pet").puppet;
@@ -47,16 +46,32 @@ function nextBite(){
   setTimeout(()=>{if(p.root.isConnected){p.play(s.play,{food:s.food,quiet:1});if(s.sound)sound(s.sound);vib(s.food?[15,120,15]:20)}},s.fly?380:0);
   setTimeout(nextBite,s.ms+(s.fly?380:0));
 }
+/* cada comida tem o seu jeito de comer: [emojis, animação, o que ele diz] */
+const BITES=[["🍌","c_banana",["Banana! A minha favorita.","Descasca que eu divido.","Banana nunca é demais."]],["🍎🍇🍊🍓🥭🍉🍍🥑🍋🍑🍈🍐🥥","c_fruta",["{x} docinha assim, eu quero mais.","Fruta fresquinha!","Que suco bom, escorreu tudo."]],["🍕","c_pizza",["Olha esse queijo esticando!","Pizza! Puxa, puxa…","Essa borda é minha."]],["🍔🥪🫓","c_lanche",["Com as duas mãos, que nem cabe!","Mordida grande.","Esse eu seguro firme."]],["🥩🍗","c_carne",["Grrr, essa eu puxo no dente!","Carne é força.","Suculenta!"]],["🐟🍣🍤","c_peixe",["De pauzinho eu mando bem.","Peixinho leve.","Fresco do mar!"]],["🍫🍰","c_doce",["Docinho! Meus olhos até brilham.","Só mais um pedacinho…","Açúcar! Tô elétrico."]],["🍨","c_gelado",["Ai, gelou o cérebro!","Lambida boa.","Brrr, que delícia."]],["☕🍵","c_cafe",["Cuidado que tá quente… ahhh!","Agora sim eu acordei.","Cheirinho bom de {x}."]],["🥛🍺🧃🥤","c_copo",["Glub glub… bigodinho!","Virei tudo.","{x} geladinho."]],["🥗🥬🥦🥕🍅🥒🌽","c_folha",["Verde? Hmm… até que é bom!","Croc croc!","Isso aí, comida de campeão."]],["🥜🍟","c_crocante",["Peguei no ar!","Croc! Mais um.","Joga outro!"]]];
+const biteOf=e=>BITES.find(b=>b[0].includes(e))||["","c_prato",["Comidinha de verdade!","Raspei o prato.","{x} quentinho, que bom."]];
+let bites=Math.floor(Math.random()*3);
 function petEats(items){
   const l=items.slice(-4),p=Math.round(items.reduce((s,i)=>s+i.p,0)),last=l.length-1;
-  serve(l.map((i,n)=>{const e=foodIcon(i.n);return{play:"mordida",food:e,fly:e,sound:"comer",ms:1500,text:`Nham! ${i.n.split(",")[0]}${n===last&&p>=20?`. ${p} g de proteína!`:""}`}}));
-  serve([{play:vida().fome>.75?"barrigudo":"delicia",food:foodIcon(l[last].n),ms:2200,text:vida().fome>.75?"Ufa, enchi a barriga!":vida().fome<.45?"Ainda cabe mais um pouco…":"Tava bom!"}]);
+  serve(l.map((i,n)=>{const e=foodIcon(i.n),b=biteOf(e),x=i.n.split(",")[0],z=ZECA.find(q=>q.id===b[1]),wet=/c_c(afe|opo)/.test(b[1]);return{play:b[1],food:e,fly:e,sound:wet?"agua":"comer",ms:z.ms,text:n===last&&p>=20?`${x}: ${p} g de proteína!`:l.length>1?`Nham! ${x}`:b[2][bites++%b[2].length].replace("{x}",x)}}));
+  const f=vida().fome;serve([{play:f>.75?"barrigudo":"delicia",food:foodIcon(l[last].n),ms:2200,text:f>.75?"Ufa, enchi a barriga!":f<.45?"Ainda cabe mais um pouco…":"Tava bom!"}]);
 }
+Z("c_banana","Comer banana","comer",2300,{a:"- barriga2 peito2 boca boca2 boca2 -",b:"- meio meio meio - - -",m:"sorrisinho sorrisinho aberta mastiga mastiga ri",e:"normal brilho feliz feliz",hy:"0 10 8 0 6 0",p:"🍌 mao some"});
+Z("c_fruta","Morder a fruta","comer",2000,{a:"- boca boca boca2 boca -",m:"aberta dentes mastiga mastiga sorrisinho",e:"grande fecha feliz feliz",h:"0 -5 4 -3 0",p:"FOOD mao some",f:"💦"});
+Z("c_pizza","Puxar o queijo","comer",2700,{a:"- boca boca frente2 frente boca -",o:"QUEIJO",m:"aberta dentes dentes o mastiga ri",e:"feliz fecha grande grande feliz",h:"0 0 6 10 0 0",hy:"0 4 -8 -16 0 0",p:"FOOD mao some"});
+Z("c_lanche","Lanche com as duas mãos","comer",2300,{a:"- boca2 boca2 boca2 boca2 -",b:"- boca3 boca3 boca3 boca3 -",m:"aberta aberta mastiga mastiga ri",e:"grande fecha feliz feliz",hy:"0 10 0 8 0",p:"FOOD boca some"});
+Z("c_carne","Puxar no dente","comer",2400,{a:"- boca boca2 frente2 boca boca2 -",m:"dentes dentes dentes mastiga mastiga ri",e:"bravo bravo grande feliz feliz",h:"0 0 -10 12 -6 0",hx:"0 0 -8 16 0 0",p:"FOOD mao some"});
+Z("c_peixe","Comer de pauzinho","comer",2500,{a:"- frente2 boca frente2 boca -",m:"sorriso sorriso aberta mastiga aberta mastiga ri",e:"normal fecha feliz",hy:"0 8 0 8 0",p:"FOOD frente some + 🥢 mao"});
+Z("c_prato","Comer de colher","comer",2600,{a:"- frente2 boca frente2 boca frente2 -",m:"sorriso sorriso aberta mastiga aberta mastiga ri",e:"normal fecha feliz feliz",hy:"0 10 0 10 0",p:"FOOD frente some + 🥄 mao"});
+Z("c_doce","Comer um doce","comer",2300,{a:"- boca boca2 boca peito -",m:"aberta mastiga mastiga lingua ri",e:"brilho estrela estrela coracao feliz",x:"0 0 0 -5 5 -5 5 0",t:"0 0 24 -24 24 -24 0",p:"FOOD mao some",f:"✨"});
+Z("c_gelado","Gelar o cérebro","comer",2700,{a:"- boca2 boca boca2 testa testa -",m:"lingua lingua lingua dentes dentes sorrisinho",e:"feliz feliz fecha xis xis feliz",h:"0 -5 5 -4 9 0",p:"FOOD mao some",f:"❄️"});
+Z("c_cafe","Tomar algo quente","comer",2600,{a:"- boca2 boca boca boca2 -",m:"o o mastiga mastiga ri ri",e:"fecha fecha fecha grande estrela",h:"0 0 -10 -12 0 0",t:"0 0 0 0 30 -26 0",o1:"0 0 0 0 22 -14 0",o2:"0 0 0 0 -22 14 0",p:"FOOD mao",f:"💨"});
+Z("c_copo","Virar o copo","comer",2300,{a:"- boca boca boca boca2 -",h:"0 -10 -16 -16 0 0",m:"o o o lingua ri",e:"fecha fecha fecha feliz",p:"FOOD mao"});
+Z("c_folha","Provar a salada","comer",2600,{a:"- frente boca boca2 boca -",m:"reta reta aberta mastiga mastiga sorrisinho",e:"desconfia desconfia fecha normal feliz",h:"0 8 0 -4 4 0",p:"FOOD mao some"});
+Z("c_crocante","Pegar no ar","comer",2000,{p:"FOOD cai",m:"bocejo bocejo mastiga mastiga ri",h:"0 -14 -8 3 0",hy:"0 -10 6 0 0",e:"grande grande feliz feliz"});
 function petDrinks(ml){const v=vida().sede;serve([{play:"beber",fly:"💧",sound:"agua",ms:2300,text:day(todayK()).water>=goals().w?"Meta de água batida! 💧":v>.75?"Ahhh, matou a sede!":v<.45?"Glub glub! Mais um copo?":"Glub glub!"}])}
 setInterval(()=>{if(ready&&!document.hidden)meters2()},30000);
 
 /* fome e sede aparecem no jeito dele */
-Z("mordida","Uma mordida","comer",1500,{a:"- boca boca boca2 -",m:"aberta aberta mastiga mastiga ri",e:"grande feliz feliz",p:"FOOD mao some"});
 Z("sede1","Língua de fora","sede",2500,{m:"lingua",e:"triste",hy:"0 8 0 8 0 8 0",a:"- testa testa -",f:"☀️"});
 Z("sede2","Copo vazio","sede",2500,{a:"- frente frente frente -",p:"🥛 mao",e:"triste",m:"triste"});
 Z("sede3","Sonhar com água","sede",2800,{l:"0,0 12,-16 12,-16 0,0",m:"lingua",p:"💧 pensa",e:"brilho"});
@@ -75,9 +90,9 @@ Z("t_rockstar","Astro do rock","truque",3600,{p:"🎸 colo",a:"- barriga2 barrig
 Z("t_ninja","Golpe ninja","truque",2800,{a:"- frente lado frente2 alto -",b:"- esq3 frente esq -",x:"0 -90 60 -90 0",r:"0 -14 12 -14 0",e:"bravo",m:"dentes",f:"💥"});
 Z("t_foguetao","Voo de super-herói","truque",3200,{y:"0 40 -380 -380 -380 0",r:"0 0 18 -18 18 0",a:"- alto3 alto3 alto3 -",e:"bravo estrela",m:"dentes",f:"💨⭐"});
 
-/* ele puxa conversa, no máximo 4 vezes por dia */
+/* ele puxa conversa, no máximo 2 vezes por dia */
 function papo(){
-  if(!ready)return null;const t=todayK(),x=xt(),m=nowMin(),d=day(t),g=goals(),done=x.papo?.d===t?x.papo.ids:[],wd=new Date().getDay();if(done.length>=4||m<330)return null;
+  if(!ready)return null;const t=todayK(),x=xt(),m=nowMin(),d=day(t),g=goals(),done=x.papo?.d===t?x.papo.ids:[],wd=new Date().getDay();if(done.length>=2||m<330)return null;
   const mark=(id,f)=>()=>{saveXt(y=>{const q=y.papo?.d===t?y.papo.ids:[];y.papo={d:t,ids:[...new Set([...q,id])]};f?.(y)})},keep=(k,v)=>y=>{y.ditos={...y.ditos,[t]:{...y.ditos?.[t],[k]:v}};for(const q of Object.keys(y.ditos))if(q<dayAt(-40))delete y.ditos[q]};
   const trained=[...tr().logs,...tr().runs].some(l=>l.d===t),part=clamp((m-420)/840,.1,1),L=[
    m<840&&!x.sleep[t]&&["sono","Bom dia! Quantas horas você dormiu?",[5,6,7,8].map(h=>[h===8?"8 ou mais":h+" h",y=>{y.sleep={...y.sleep,[t]:h}},h>=7?"Boa! Tô cheio de energia.":"Pouco, hein? Hoje a gente deita mais cedo."])],
@@ -119,8 +134,8 @@ function friendsBox(){
 const closeAnims=n=>n.querySelectorAll("*").forEach(q=>{if(q.lottieItem){seen?.unobserve(q);q.lottieItem.destroy()}});
 /* tudo do Zeca num lugar só */
 function zecaBox(){
-  const a=dialog(esc(zName())),go=f=>()=>{$("dlg").close();f()};a.style.gridTemplateColumns="1fr 1fr";
-  a.append(button("👕 Visual e roupas",go(()=>studio()),"primary"),button("🎮 Jogos",()=>gamesBox()),button("🎁 Presente"+(giftWeek()?" ❗":""),openGift),button("🏅 Medalhas",()=>album()),button("📔 Diário",diary),button("📷 Foto dele",go(()=>photoBox())),button("💬 Figurinhas",go(()=>stickerBox())),button("🐵 Trocar de amigo",friendsBox),button("🎭 Animações",animList),button("🎂 Aniversário",()=>form("Quando é seu aniversário?",[["d","Data (o ano não importa)","date",""]],v=>{if(v.d)saveXt(x=>{x.niver=v.d.slice(5)});toast("Vou lembrar 🎂")})),button(pref("som")==="0"?"🔇 Som desligado":"🔊 Som ligado",()=>{pref("som",pref("som")==="0"?"1":"0");sound("toque");zecaBox()}),button(pref("vibra")==="0"?"📴 Vibração desligada":"📳 Vibração ligada",()=>{pref("vibra",pref("vibra")==="0"?"1":"0");vib(30);zecaBox()}));
+  const g=progress(),a=dialog(esc(zName()),`<p style="margin:0">Nível ${g.level} · 🍌 ${g.bananas}</p><div class="xp"><i style="width:${g.pct}%"></i></div><small class="note">Faltam ${g.left} pontos para o próximo nível</small>`),go=f=>()=>{$("dlg").close();f()};a.style.gridTemplateColumns="1fr 1fr";
+  a.append(button("👕 Visual e roupas",go(()=>studio()),"primary"),button("🎁 Presente"+(giftWeek()?" ❗":""),openGift),button("🏅 Medalhas",()=>album()),button("📔 Diário",diary),button("📷 Foto dele",go(()=>photoBox())),button("💬 Figurinhas",go(()=>stickerBox())),button("🐵 Trocar de amigo",friendsBox),button("🎭 Animações",animList));
   a.closeBtn();a.lastChild.style.gridColumn="1/-1";a.append(el("small","note","Arte: Google Noto Emoji (CC BY 4.0) e Microsoft Fluent Emoji (MIT). Sons: plinkfx (CC0)."));a.lastChild.style.gridColumn="1/-1";
 }
 /* a casa saiu na versão 25: as bananas gastas em móveis, paredes e pisos voltam */
@@ -131,6 +146,6 @@ function refundHouse(){
   toast(`A casa do ${zName()} saiu. Suas ${n} bananas voltaram 🍌`);return n;
 }
 (()=>{const css=document.createElement("style");css.textContent=`
-#corpoz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.sente{background:var(--soft);border-radius:16px;padding:10px;text-align:center}.sente>div:first-child{display:flex;gap:6px;align-items:center;justify-content:center;font-size:14px;min-height:36px;line-height:1.15}.sente span{font-size:22px}.sente .bar{height:10px;margin:6px 0 10px;background:#0004}.sente .bar i{transition:width 1.2s cubic-bezier(.2,.8,.2,1),background .6s}.sente button{width:100%;padding:9px 4px;font-size:14px}
+#corpoz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.sente{display:flex;gap:8px;align-items:center}.sente>div{flex:1;min-width:0}.sente b{font-size:13px;line-height:1.1}.sente span{font-size:22px}.sente .bar{height:8px;margin:4px 0 0}.sente .bar i{transition:width 1.2s cubic-bezier(.2,.8,.2,1),background .6s}
 #lanche{position:fixed;right:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:15;width:150px;pointer-events:none;animation:entra .25s ease-out}#lanche .stage{width:130px;margin:0 0 0 auto}#lanche .stage>.scene,#lanche .mama{display:none}#lanche .say{margin:0 0 8px;background:#fff;color:#1c2a22;border-radius:14px;padding:8px 10px;font-weight:700;font-size:13px;text-align:center;max-width:none}#lanche .say::before{display:none}@keyframes entra{from{opacity:0;transform:translateY(24px)}}
 `;document.head.append(css)})();

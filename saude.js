@@ -134,7 +134,7 @@ function weekStory(f=weekFacts()){
   s.push(["professor",`Foco da próxima semana: ${focus[0].toLowerCase()}. ${focus[1]}`]);s.focus=focus[0];return s;
 }
 function weekBox(){
-  const o=gameLayer("semana_","Resumo da semana"),st=stage(myPet(streakInfo().best),false),p=st.querySelector(".pet").puppet,t=el("p","fala"),dots=el("div","pontos"),g=el("div","grid2"),l=weekStory();let i=0;o.append(st,t,dots,g);wear();touchPet(st,{full:1});
+  const o=fullLayer("semana_","Resumo da semana"),st=stage(myPet(streakInfo().best),false),p=st.querySelector(".pet").puppet,t=el("p","fala"),dots=el("div","pontos"),g=el("div","grid2"),l=weekStory();let i=0;o.append(st,t,dots,g);wear();touchPet(st,{full:1});
   const step=()=>{const[a,s]=l[i];t.textContent=s;dots.innerHTML=l.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("");p.play(ZECA.some(z=>z.id===a)?a:"oi");self.Android?.hush?.();speakOut(s);g.replaceChildren(button("Voltar",()=>i?(i--,step()):closeLayer(o)),button(i===l.length-1?"Combinado!":"Próximo",()=>{if(i<l.length-1){i++;return step()}saveXt(x=>{x.foco={d:todayK(),t:l.focus};x.resumo=weekKey()});closeLayer(o);sfx("levelUp");toast("Foco da semana: "+l.focus)},"primary"))};step();
 }
 /* aparece no domingo e fica até segunda, se não foi visto */

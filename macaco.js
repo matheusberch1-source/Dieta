@@ -90,31 +90,46 @@ function progress(){
   return{xp,level,pct:Math.round((xp-base)/(next-base)*100),left:next-xp,bananas:Math.max(0,goalsMet+(data.extra?.bonus||0)-(data.extra?.spent||0)-(+pref("bananas")||0))};
 }
 
-/* o que o macaco fala: sempre sobre o dia de hoje */
-function phrase(s){
-  const d=data[iso(new Date())]||{},g=goals(),k=Math.round(total({items:d.items||[]},"k")),p=Math.round(total({items:d.items||[]},"p")),w=d.water||0,day=new Date().getDay();
-  const list=[];
-  if(!d.items?.length)list.push("Uh uh! Ainda não me contou o que comeu.","Tô com fome de saber: o que foi o café?");
+/* o que ele fala vem dos registros: cada assunto tem um peso e mais de um jeito de dizer */
+function topics(s=streakInfo()){
+  const t=todayK(),d=day(t),g=goals(),k=Math.round(total(d,"k")),p=Math.round(total(d,"p")),w=d.water,m=nowMin(),wd=new Date().getDay(),L=[],put=(id,peso,...say)=>L.push({id,peso,say}),pl=(n,a,b)=>`${n} ${n===1?a:b}`,liters=ml=>ml>=1000?kgFmt(Math.round(ml/100)/10)+" L":ml+" ml";
+  const logs=tr().logs,runs=tr().runs,today=logs.filter(l=>l.d===t).at(-1),run=runs.filter(r=>r.d===t).at(-1),last=d.items.at(-1),name=last&&last.n.split(",")[0].toLowerCase(),gap=last?.t?(Date.now()-last.t)/36e5:0,eat=self.often?[...often(45).values()]:[];
+  if(self.zecaSays)zecaSays().forEach(x=>put("modo",100,x));
+  if(!d.items.length){if(m<660)put("cafe",80,"Bom dia! O que teve de café?","Dormiu bem? Me conta o café da manhã.");else put("nada",80,`Já são ${Math.floor(m/60)} h e eu não sei o que você comeu.`,"Hoje ainda tá em branco. O que você já comeu?","Conta pra mim: o que teve hoje?")}
   else{
-    if(p<g.p)list.push(`Faltam ${g.p-p} g de proteína. Bora de ovo ou frango?`);else list.push("Proteína batida! Tá ficando forte 💪");
-    list.push(k>g.k?`Passamos ${k-g.k} kcal hoje. Amanhã a gente ajusta.`:`Ainda cabem ${g.k-k} kcal.`);
+    if(gap>4.5&&m<bedMin()-60)put("intervalo",70,`Faz ${Math.floor(gap)} h que a gente comeu ${name}. Bateu fome?`,`Do último lanche pra cá já foram ${Math.floor(gap)} h.`);
+    const lp=Math.round(g.p-p),lk=Math.round(g.k-k),src=eat.filter(f=>f.c>1&&f.g>=30&&f.f[2]>=12&&f.f[1]<300).sort((a,b)=>b.c*b.f[2]-a.c*a.f[2])[0];
+    if(lp>8){if(src)put("prot",lp>g.p*.5&&m>1020?68:55,`Faltam ${lp} g de proteína: dá uns ${Math.round(lp/src.f[2]*10)*10} g de ${src.n.split(",")[0].toLowerCase()}.`);put("prot2",40,`Proteína em ${p} de ${g.p} g.`,`Mais ${lp} g de proteína e a gente fecha.`)}else put("provaok",50,"Proteína batida!",`${p} g de proteína hoje. Assim o músculo agradece.`);
+    if(lk<0)put("passou",60,`Passamos ${pt(-lk)} kcal. Um dia só não estraga nada.`,"Passou um pouco hoje. Amanhã a gente volta pro plano.");else if(lk<250)put("quase",52,`Só cabem mais ${lk} kcal hoje.`,`Tá quase no limite: ${lk} kcal.`);else put("cabe",38,`Ainda cabem ${pt(lk)} kcal.`,`${pt(k)} kcal até agora, sobra ${pt(lk)}.`);
   }
-  list.push(w<g.w?`Um gole d'água? Faltam ${g.w-w} ml.`:"Água em dia. Refrescado!");
-  if([1,3,5].includes(day))list.push("Hoje é dia de treino! 🏋️ Uma hora e pronto.");
-  if(s.n)list.push(`${s.n} dia(s) seguidos. Não me deixa apagar o fogo!`);
-  if(self.zecaSays)list.unshift(...zecaSays());
-  list.push("Toca de novo que eu faço outra gracinha.");
-  return list;
+  const due=g.w*clamp((m-420)/Math.max(300,bedMin()-480));
+  if(w>=g.w)put("aguaok",44,"Água do dia completa!",`${liters(w)} de água. Tô refrescado.`);else if(due-w>400)put("agua",62,`Pra essa hora faltam ${liters(Math.round((due-w)/50)*50)} de água.`,`A água ficou pra trás: ${liters(w)} de ${liters(g.w)}.`);else if(w)put("agua2",34,`Água no ritmo: ${liters(w)}.`,`Faltam ${liters(g.w-w)} de água até a noite.`);
+  if(today){const v=today.ex.reduce((a,e)=>a+e.sets.reduce((b,q)=>b+num(q.kg)*num(q.reps),0),0);put("treinou",58,v?`Hoje a gente levantou ${pt(v)} kg no total!`:"Treino de hoje: feito!","Treino feito. Agora é comer bem e dormir.")}
+  else if(run)put("correu",58,`${kgFmt(Math.round(run.m/100)/10)} km corridos hoje. Boa!`);
+  else{const plan=(self.plansNow?.()||PLANS).find(q=>q[0]===wd);if(plan&&m<1290){const up=plan[2].map(q=>Array.isArray(q)?q:[q,10]).map(q=>[q[0],advice(...q)]).find(q=>q[1].act==="subir");put("treino",64,`Hoje é ${plan[1].split("·").at(-1).trim()}. Bora?`,...(up?[`No treino de hoje, ${exName(up[0]).toLowerCase()} sobe para ${kgFmt(up[1].kg)} kg.`]:[]))}
+    else if(logs.at(-1)?.d===dayAt(-1))put("folga",36,"Ontem teve treino. Hoje o corpo tá construindo.")}
+  if(s.n&&!s.done&&m>1080)put("fogo",85,`O fogo de ${pl(s.n,"dia","dias")} ainda não tá garantido hoje.`);
+  if(s.done&&s.n>2){const next=[7,14,30,50,100,150,200,300,365].find(q=>q>s.n);put("ofensiva",30,...(next&&next-s.n<=5?[`Faltam ${pl(next-s.n,"dia","dias")} para ${next} seguidos!`]:[]),`${s.n} dias seguidos comigo.`)}
+  const sleep=xt().sleep[t];if(sleep&&sleep<6.5)put("sono",48,`Você dormiu ${kgFmt(sleep)} h. Hoje a cama vem mais cedo.`);
+  const mk=t.slice(0,7),n=logs.filter(l=>l.d.startsWith(mk)).length;if(n>2)put("mes",24,`Já são ${n} treinos neste mês.`);
+  const pr=dayAt(-1),yd=day(pr);if(yd.items.length&&m<840){const yp=Math.round(total(yd,"p")),yg=goals(pr).p;put("ontem",32,yp>=yg*.95?`Ontem batemos a proteína: ${yp} g.`:`Ontem ficaram faltando ${yg-yp} g de proteína.`)}
+  const W=(data.corpo?.log||[]).filter(e=>num(e.peso)&&e.d>=dayAt(-35)).sort((a,b)=>a.d<b.d?-1:1);if(W.length>1){const f=num(W.at(-1).peso)-num(W[0].peso);if(Math.abs(f)>=.4)put("peso",22,`${f<0?"Menos":"Mais"} ${kgFmt(Math.round(Math.abs(f)*10)/10)} kg na balança em um mês.`)}
+  if(m>=bedMin()-60)put("noite",46,"Tá ficando tarde. Já já é hora de dormir.");
+  return L.sort((a,b)=>b.peso-a.peso);
 }
+/* primeiro o que importa agora e ainda não foi dito; a mesma frase só volta quando as outras acabam */
+const told=()=>{const q=mem.get("falas");return q?.d===todayK()?q:{d:todayK(),n:0,l:{}}};
+function phrase(s){const q=told().l,all=topics(s).map(t=>{const say=t.say.slice().sort((a,b)=>(q[a]||0)-(q[b]||0))[0];return{say,seen:q["#"+t.id]||0,peso:t.peso}});return all.sort((a,b)=>a.seen-b.seen||b.peso-a.peso).map(x=>x.say)}
+function speak(s){const text=phrase(s)[0]||"Oi! Me conta o que comeu.",q=told(),id=topics(s).find(t=>t.say.includes(text))?.id;q.n++;q.l[text]=q.n;if(id)q.l["#"+id]=q.n;mem.set("falas",q);return text}
 
-/* comida, água e treino voando até o macaco */
+/* comida e água voam em arco até a boca dele */
 function fly(emoji,target){
   if(calm()||!target?.offsetParent)return;
-  const to=target.getBoundingClientRect();
-  for(let i=0;i<5;i++){
-    const f=el("span","fly",emoji);f.style.left=Math.random()*80+10+"vw";f.style.top="78vh";document.body.append(f);
-    setTimeout(()=>{const r=f.getBoundingClientRect();f.style.transform=`translate(${to.left+to.width/2-r.left-17}px,${to.top+to.height/2-r.top}px) scale(.4) rotate(360deg)`;f.style.opacity=".2"},30+i*90);
-    setTimeout(()=>f.remove(),900+i*90);
+  const to=target.getBoundingClientRect(),x1=to.left+to.width*.38,y1=to.top+to.height*.56;
+  for(let i=0;i<3;i++){
+    const f=el("span","fly",emoji),x0=innerWidth*(.3+.2*i),y0=innerHeight*.8,mid=[(x0+x1)/2+(i-1)*50,Math.min(y0,y1)-60];f.style.cssText="left:0;top:0;transition:none";document.body.append(f);
+    const at=(x,y,k)=>`translate(${x-17}px,${y-17}px) scale(${k})`,p=[...Array(9)].map((_,n)=>{const q=n/8,a=(1-q)**2,b=2*q*(1-q),c=q*q;return{transform:at(a*x0+b*mid[0]+c*x1,a*y0+b*mid[1]+c*y1,1.15-.75*q*q),opacity:q>.85?.3:1}});
+    f.animate(p,{duration:520,delay:i*80,easing:"cubic-bezier(.35,.1,.6,1)",fill:"both"}).onfinish=()=>f.remove();
   }
 }
 /* só se anima quando acontece algo: grupo é o tipo de acontecimento (ver ZECA em zeca.js) */
@@ -125,8 +140,7 @@ function act(text,kind,group,opts){
   if(kind){sound(kind);vib(30)}
 }
 const petFor=s=>myPet(s.best);
-let said=0;
-function tapPet(){const list=phrase(streakInfo());act(list[said++%list.length],"toque","toque")}
+function tapPet(){act(speak(streakInfo()),"toque","toque")}
 const poke=(st,group="toque",opts)=>{const p=st.querySelector(".pet").puppet;p.play(ZECA.some(z=>z.id===group)?group:p.pick(group),opts)};
 function streakInfo(){
   const active=new Set(Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&data[k].items?.length));
@@ -182,7 +196,7 @@ function renderMacaco(){
         const f=st.querySelector(".fire");f.hidden=!fire;if(fire)anim(f,"fogo");
         st.querySelector(".zzz")?.remove();if(asleep)st.append(el("span","zzz","Zz"));
       }
-      box.querySelector(".say").textContent=s.done?"Uh uh! Dia garantido. Toca em mim!":s.n?"Ei, hoje ainda não vi nada. O fogo tá baixando!":"Oi! Me conta o que comeu e a gente acende o fogo.";
+      if(!eating)box.querySelector(".say").textContent=s.n?speak(s):"Oi! Me conta o que comeu e a gente acende o fogo.";
     }
     box.querySelector(".n").textContent="🔥 "+s.n;
     box.querySelector(".status").textContent=s.done?"Ofensiva garantida hoje!":s.n?"Falta registrar hoje":"Ofensiva apagada";

@@ -2,15 +2,40 @@
 h = open('index.html', encoding='utf-8').read()
 read = lambda f: open(f, encoding='utf-8').read().replace('</', '<\\/')
 h = h.replace('<link rel="stylesheet" href="fonte.css">', '<style>' + open('fonte.css', encoding='utf-8').read() + '</style>', 1)
-for js in ('icones.js', 'corpo.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'jogos.js', 'vivo.js', 'mundo_arte.js', 'jogos2.js', 'saude.js', 'fora.js'):
+import json, re
+# o que é pesado vira dado dentro da página e só é lido quando for usado: assim o app abre mais rápido
+DADOS = []
+def dado(id, valor):
+    DADOS.append('<script type="application/json" id="d-%s">%s</script>' % (id, json.dumps(valor, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+def enxuga(v):
+    """desenho com 1024 pontos de lado: três casas decimais nas curvas e duas nas posições já é mais do que a tela mostra"""
+    if isinstance(v, float):
+        v = round(v, 3 if abs(v) < 10 else 2)
+        return int(v) if v == int(v) else v
+    if isinstance(v, list): return [enxuga(x) for x in v]
+    if isinstance(v, dict): return {k: enxuga(x) for k, x in v.items() if k not in ('ix', 'mn', 'cix')}
+    return v
+def arte(texto):
+    """tira de ANIM as animações prontas e deixa no lugar um leitor sob demanda"""
+    for abre, troca in (('const ANIM={', 'const ANIM={};'), ('Object.assign(ANIM,{', '')):
+        i = texto.find(abre)
+        if i < 0: continue
+        obj, fim = json.JSONDecoder().raw_decode(texto, i + len(abre) - 1)
+        for nome, a in obj.items(): dado('anim-' + nome, enxuga(a))
+        texto = texto[:i] + troca + 'for(const k of %s)Object.defineProperty(ANIM,k,{configurable:true,enumerable:true,get(){const v=JSON.parse(document.getElementById("d-anim-"+k).textContent);Object.defineProperty(ANIM,k,{value:v,enumerable:true});return v}})' % json.dumps(list(obj)) + texto[fim + (0 if troca else 1):]
+    return texto
+for js in ('icones.js', 'corpo.js', 'vendor/simplify.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'foto.js', 'vivo.js', 'mundo_arte.js', 'saude.js', 'fora.js', 'vendor/ufuzzy.min.js', 'comida.js', 'progresso.js'):
     tag = '<script src="%s"></script>' % js
     assert tag in h
-    h = h.replace(tag, '<script>\n' + open(js, encoding='utf-8').read() + '</script>', 1)
-for call, var, name, after in (('  fetch("exercicios.json")', 'exs', 'exercicios.json', 'renderTreino();'),
-                               ('  fetch("alimentos.json")', 'taco', 'alimentos.json', '')):
+    h = h.replace(tag, '<script>\n' + arte(open(js, encoding='utf-8').read()) + '</script>', 1)
+exs = json.load(open('exercicios.json', encoding='utf-8'))
+dado('como', {e[0]: e[5] for e in exs})
+dado('exs', [e[:5] + [None] + e[6:] for e in exs])
+dado('taco', json.load(open('alimentos.json', encoding='utf-8')))
+for call, var, after in (('  fetch("exercicios.json")', 'exs', 'renderTreino();'), ('  fetch("alimentos.json")', 'taco', '')):
     start = h.index(call)
     end = h.index('\n', start)
-    h = h[:start] + '  ' + var + '=' + read(name) + ';' + after + h[end:]
-import json, re
+    h = h[:start] + '  %s=JSON.parse(document.getElementById("d-%s").textContent);%s' % (var, var, after) + h[end:]
+h = h.replace('<script>', '\n'.join(DADOS) + '\n<script>', 1)
 json.dump({'v': int(re.search(r'VERSAO=(\d+)', h).group(1))}, open('versao.json', 'w'))
 open('app.html', 'w', encoding='utf-8').write(h)

@@ -42,7 +42,7 @@ function editShare(){
 }
 function mealHint(){
   const m=$("meal").value,used=day(todayK()).items.filter(i=>i.meal===m).reduce((s,i)=>s+i.k,0),l=mealGoal(m)-used;
-  once("mealHint",()=>{const p=el("p","note");p.id="mealHint";$("meal").after(p);return p}).textContent=l===0?"Esta refeição fechou a parte dela.":l>0?`Cabem ${pt(l)} kcal nesta refeição.`:`Esta refeição já passou ${pt(-l)} kcal da parte dela.`;
+  $("mealHint").textContent=l===0?"Refeição fechada.":l>0?`Cabem ${pt(l)} kcal`:`Passou ${pt(-l)} kcal da parte dela`;
 }
 
 /* modo restaurante */
@@ -148,19 +148,25 @@ function learned(){
   return out;
 }
 let slotKey="",doneKey="";
+/* só o que falta: refeições que a pessoa costuma registrar, no máximo 2 avisos de água (se estiver atrasada) e o treino */
+function planSlots(){
+  const l=learned(),def={cafe:480,almoco:720,lanche:960,janta:1200},text={cafe:"Já tomou café? Me conta o que foi 🍌",almoco:"Hora do almoço. O que vai ser?",lanche:"E o lanche? Registra aí",janta:"Bora registrar o jantar"},s=[],t=todayK(),d=day(t),g=goals(),x=xt();
+  let n=0;const seen={};for(let i=1;i<=28;i++){const q=day(dayAt(-i)).items;if(!q.length)continue;n++;for(const m of new Set(q.map(y=>y.meal)))seen[m]=(seen[m]||0)+1}
+  const lk=Math.round(g.k-total(d,"k")),lp=Math.round(g.p-total(d,"p")),lw=g.w-d.water;
+  for(const m of Object.keys(MEALS))if(n<5||(seen[m]||0)>=Math.max(2,n*.3)){const e={id:m,t:l[m]??def[m],txt:text[m]};if(m!=="cafe"&&d.items.length&&lk>100){e.dia=t;e.hoje=`${text[m].split(/[.?]/)[0]}${text[m].includes("?")&&!text[m].includes(".")?"?":"."} Cabem ${pt(lk)} kcal${lp>5?` e faltam ${lp} g de proteína`:""}.`}s.push(e)}
+  const wake=420,bed=Math.min(1320,bedMin()-60);
+  for(const[id,at]of[["agua1",890],["agua2",1110]]){let q=at;while(s.some(y=>Math.abs(y.t-q)<45)&&q<bed)q+=15;const e={id,t:q,txt:"Como está a água de hoje? Bebe um copo comigo 💧"};if(lw>0&&d.water){e.dia=t;e.hoje=`Faltam ${pt(lw)} ml de água hoje. Bebe um copo comigo 💧`}e.par=g.w*(q-wake)/(bed-wake);s.push(e)}
+  if(l.treino)s.push({id:"treino",t:l.treino.m,w:l.treino.w,txt:"Daqui a 30 min é seu horário de treino 💪"});
+  for(const y of x.supl||[])s.push({id:y.id,t:toMin(y.h),txt:"Hora de tomar: "+y.n,sempre:true});
+  s.push(...(self.moreSlots?.()||[]));return{s,l};
+}
 function syncSlots(){
   if(!self.Android?.slots)return;
-  const l=learned(),def={cafe:480,almoco:720,lanche:960,janta:1200},text={cafe:"Já tomou café? Me conta o que foi 🍌",almoco:"Hora do almoço. O que vai ser?",lanche:"E o lanche? Registra aí",janta:"Bora registrar o jantar"},s=[];
-  for(const m of Object.keys(MEALS))s.push({id:m,t:l[m]??def[m],txt:text[m]});
-  for(const t of[600,840,1080,1320])s.push({id:"agua",t,txt:"Hora de beber água 💧"});
-  if(l.treino)s.push({id:"treino",t:l.treino.m,w:l.treino.w,txt:"Daqui a 30 min é seu horário de treino 💪"});
-  for(const x of xt().supl||[])s.push({id:x.id,t:toMin(x.h),txt:"Hora de tomar: "+x.n,sempre:true});
-  s.push(...(self.moreSlots?.()||[]));
-  const k=JSON.stringify(s);if(k!==slotKey){slotKey=k;Android.slots(k)}
-  const d=day(todayK()),g=goals(),done=[...new Set(d.items.map(i=>i.meal)),...(d.water>=g.w?["agua"]:[]),...(tr().logs.some(x=>x.d===todayK())?["treino"]:[]),...(xt().suplOk?.[todayK()]||[])],dk=todayK()+done;
+  const{s,l}=planSlots(),d=day(todayK()),g=goals(),done=[...new Set(d.items.map(i=>i.meal)),...s.filter(q=>q.par!=null&&(d.water>=g.w||d.water>=q.par)).map(q=>q.id),...(tr().logs.some(x=>x.d===todayK())?["treino"]:[]),...(xt().suplOk?.[todayK()]||[])],dk=todayK()+done;
+  const k=JSON.stringify(s.map(({par,...q})=>q));if(k!==slotKey){slotKey=k;Android.slots(k)}
   if(dk!==doneKey){doneKey=dk;Android.slotsDone(todayK(),JSON.stringify(done))}
-  const n=$("rem").querySelector(".note"),names={cafe:"café",almoco:"almoço",lanche:"lanche",janta:"jantar"},got=Object.keys(names).filter(m=>l[m]!=null).map(m=>names[m]+" "+hm(l[m]));
-  n.textContent=`${got.length?"Aprendi seus horários: "+got.join(", ")+". Os outros usam o padrão.":"Uso 8h, 12h, 16h e 20h até aprender seus horários (4 dias registrados de cada refeição)."}${l.treino?" Treino: aviso às "+hm(l.treino.m)+".":""} Se você já registrou, não aviso. Para o widget, segure a tela inicial do celular → Widgets → Cyberchomp.`;
+  const names={cafe:"café",almoco:"almoço",lanche:"lanche",janta:"jantar",agua1:"água",agua2:"água",treino:"treino"},wd=String(new Date().getDay()),left=s.filter(q=>names[q.id]&&!done.includes(q.id)&&q.t>nowMin()&&(!q.w||q.w.map(String).includes(wd))).sort((a,b)=>a.t-b.t);
+  $("rem").querySelector(".note").textContent=`${left.length?"Ainda hoje, se faltar: "+left.map(q=>`${names[q.id]} ${hm(q.t)}`).join(", ")+".":"Nada mais para lembrar hoje."} Só aviso o que você ainda não registrou. ${Object.keys(l).length?"Os horários são os seus, aprendidos pelo que você registra.":"Os horários se ajustam aos seus em poucos dias."}`;
 }
 /* toques no widget e nas notificações enquanto o app estava fechado */
 function takePending(){
@@ -197,11 +203,12 @@ function bossOf(monday){
   const n=Math.floor(Date.parse(monday+"T12:00:00Z")/6048e5);
   return{id:monday,b:BOSSES[n%BOSSES.length],dmg,left:Math.max(0,BOSS_HP-dmg)};
 }
-let bossEl=null,bossHp=null;
+let bossSeen=null,bossEl=null,bossHp=null;
 function bossCard(){
   const w=bossOf(mondayOf(todayK())),got=xt().boss?.[w.id],end=7-(new Date().getDay()+6)%7;
   if(!bossEl){bossEl=el("div","boss",'<div class="art"></div><div><b></b><div class="bar"><i></i></div><p class="note" style="text-align:left"></p></div>')}
-  anim(bossEl.querySelector(".art"),w.b[0]);
+  bossSeen??=self.IntersectionObserver?new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){bossEl.vista=1;anim(bossEl.querySelector(".art"),bossEl.quem)}}):null;bossEl.quem=w.b[0];
+  if(!bossSeen||bossEl.vista)anim(bossEl.querySelector(".art"),w.b[0]);else bossSeen.observe(bossEl); // o desenho só é montado quando aparece na tela
   bossEl.querySelector("b").textContent=w.b[1];bossEl.querySelector(".bar i").style.width=w.left/BOSS_HP*100+"%";
   bossEl.querySelector("p").textContent=w.left?`${w.left} de ${BOSS_HP} de vida · ${end===1?"último dia":end+" dias"} para vencer. Treino tira 20; proteína e calorias, 10; água, 5; missão, 3.`:"Derrotado! Outro chega na segunda.";
   bossEl.classList.toggle("dead",!w.left);bossEl.querySelector("button")?.remove();
@@ -216,7 +223,7 @@ function medalStats(){
   const g=goals(),t=tr(),x=xt(),days=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).map(k=>day(k));
   return{dias:days.filter(d=>d.items.length).length,prot:days.filter(d=>d.items.length&&total(d,"p")>=g.p*.9).length,agua:Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&day(k).water>=goals(k).w).length,fogo:streakInfo().best,treinos:t.logs.length,km:t.runs.reduce((s,r)=>s+r.m,0)/1000,maior:Math.max(0,...t.runs.map(r=>r.m))/1000,ton:t.logs.flatMap(l=>l.ex.flatMap(e=>e.sets)).reduce((s,a)=>s+a.kg*a.reps,0)/1000,boss:Object.keys(x.boss||{}).length,sono:Object.values(x.sleep).filter(h=>h>=7).length,fant:x.fantVit||0,casa:x.own.filter(o=>o.startsWith("m_")).length,nivel:progress().level};
 }
-const MEDALS=[["d1","🍽️","Primeira mordida","1 dia registrado","dias",1],["d30","📖","Diário cheio","30 dias registrados","dias",30],["d100","💯","Centena","100 dias registrados","dias",100],["f7","🔥","Semana de fogo","7 dias seguidos","fogo",7],["f30","🌋","Mês de fogo","30 dias seguidos","fogo",30],["p10","🍗","Proteico","10 dias com proteína","prot",10],["p50","🥩","Máquina","50 dias com proteína","prot",50],["a10","💧","Hidratado","10 metas de água","agua",10],["t1","💪","Começou","1 treino","treinos",1],["t25","🏋️","Rato de academia","25 treinos","treinos",25],["v50","🐘","50 toneladas","levantadas somando tudo","ton",50],["k5","🏃","5 km","em uma corrida","maior",5],["k50","🗺️","Estrada","50 km somados","km",50],["g1","👻","Caça-fantasma","vencer seu melhor tempo","fant",1],["b1","⚔️","Matador","1 chefão vencido","boss",1],["b8","🐉","Lenda","8 chefões vencidos","boss",8],["s15","😴","Bom sono","15 noites de 7 h","sono",15],["c5","🛋️","Decorador","5 móveis na casa","casa",5]];
+const MEDALS=[["d1","🍽️","Primeira mordida","1 dia registrado","dias",1],["d30","📖","Diário cheio","30 dias registrados","dias",30],["d100","💯","Centena","100 dias registrados","dias",100],["f7","🔥","Semana de fogo","7 dias seguidos","fogo",7],["f30","🌋","Mês de fogo","30 dias seguidos","fogo",30],["p10","🍗","Proteico","10 dias com proteína","prot",10],["p50","🥩","Máquina","50 dias com proteína","prot",50],["a10","💧","Hidratado","10 metas de água","agua",10],["t1","💪","Começou","1 treino","treinos",1],["t25","🏋️","Rato de academia","25 treinos","treinos",25],["v50","🐘","50 toneladas","levantadas somando tudo","ton",50],["k5","🏃","5 km","em uma corrida","maior",5],["k50","🗺️","Estrada","50 km somados","km",50],["g1","👻","Caça-fantasma","vencer seu melhor tempo","fant",1],["b1","⚔️","Matador","1 chefão vencido","boss",1],["b8","🐉","Lenda","8 chefões vencidos","boss",8],["s15","😴","Bom sono","15 noites de 7 h","sono",15]];
 let checking=false;
 function checkMedals(){
   if(checking)return;const have=xt().medals||{},s=medalStats(),fresh=MEDALS.filter(m=>!have[m[0]]&&s[m[4]]>=m[5]),f=phase(),grew=f>(data.extra?.fase??-1),first=data.extra?.fase==null;
@@ -263,15 +270,15 @@ function recapCard(box){
 function lineChart(points,unit){
   const box=node('<div class="lchart"></div>'),W=320,H=150,L=34,R=14,T=26,B=22,v=points.map(p=>p.v);let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<5){lo=Math.max(0,lo-3);hi+=3}
   const X=i=>L+(points.length<2?.5:i/(points.length-1))*(W-L-R),Y=n=>T+(hi-n)/(hi-lo)*(H-T-B),grid=[lo,(lo+hi)/2,hi];
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução de ${v[0]} para ${v.at(-1)} ${unit}">${grid.map(n=>`<line x1="${L}" x2="${W-R}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(n)+3}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(n)}</text>`).join("")}<polyline fill="none" stroke="var(--leaf)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${points.map((p,i)=>X(i)+","+Y(p.v)).join(" ")}"/><line class="x" y1="${T}" y2="${H-B}" stroke="var(--muted)" visibility="hidden"/><circle class="d" r="5" fill="var(--leaf)" stroke="var(--card)" stroke-width="2" cx="${X(points.length-1)}" cy="${Y(v.at(-1))}"/><text class="last" x="${W-R}" y="${Y(v.at(-1))-10}" text-anchor="end" font-size="12" font-weight="800" fill="var(--fg)">${v.at(-1)} ${unit}</text><text x="${L}" y="${H-5}" font-size="10" fill="var(--muted)">${br(points[0].d)}</text><text x="${W-R}" y="${H-5}" font-size="10" text-anchor="end" fill="var(--muted)">${br(points.at(-1).d)}</text></svg><output hidden></output>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução de ${v[0]} para ${v.at(-1)} ${unit}">${grid.map(n=>`<line x1="${L}" x2="${W-R}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(n)+3}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(n)}</text>`).join("")}<polyline fill="none" stroke="var(--leaf)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${points.map((p,i)=>X(i)+","+Y(p.v)).join(" ")}"/><line class="x" y1="${T}" y2="${H-B}" stroke="var(--muted)" visibility="hidden"/><circle class="d" r="5" fill="var(--leaf)" stroke="var(--card)" stroke-width="2" cx="${X(points.length-1)}" cy="${Y(v.at(-1))}"/><text class="last" x="${W-R}" y="${Y(v.at(-1))-10}" text-anchor="end" font-size="12" font-weight="800" fill="var(--fg)">${pt(v.at(-1))} ${unit}</text><text x="${L}" y="${H-5}" font-size="10" fill="var(--muted)">${br(points[0].d)}</text><text x="${W-R}" y="${H-5}" font-size="10" text-anchor="end" fill="var(--muted)">${br(points.at(-1).d)}</text></svg><output hidden></output>`;
   const svg=box.firstChild,tip=box.lastChild,at=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let i=0;points.forEach((_,n)=>{if(Math.abs(X(n)-x)<Math.abs(X(i)-x))i=n});
     svg.querySelector(".x").setAttribute("visibility","visible");for(const a of["x1","x2"])svg.querySelector(".x").setAttribute(a,X(i));svg.querySelector(".d").setAttribute("cx",X(i));svg.querySelector(".d").setAttribute("cy",Y(points[i].v));svg.querySelector(".last").setAttribute("visibility","hidden");
-    tip.hidden=false;tip.textContent=`${br(points[i].d)}: ${points[i].v} ${unit}`;tip.style.left=Math.max(20,Math.min(80,X(i)/W*100))+"%"};
+    tip.hidden=false;tip.textContent=`${br(points[i].d)}: ${pt(points[i].v)} ${unit}`;tip.style.left=Math.max(20,Math.min(80,X(i)/W*100))+"%"};
   svg.onpointerdown=svg.onpointermove=at;return box;
 }
 function exEvolution(id){
   const logs=tr().logs.filter(l=>!l.leve).map(l=>({d:l.d,sets:l.ex.find(e=>e.id===id)?.sets})).filter(l=>l.sets),pts=logs.map(l=>({d:l.d,v:rm1(l.sets)})).filter(p=>p.v),box=node("<div></div>");
-  if(pts.length)box.append(node(`<p class="note" style="text-align:left">Máximo estimado em 1 repetição (1RM): <b>${pts.at(-1).v} kg</b>. É uma conta feita pelas suas séries, não precisa testar.</p>`));
+  if(pts.length)box.append(node(`<p class="note" style="text-align:left">Máximo estimado em 1 repetição (1RM): <b>${pt(pts.at(-1).v)} kg</b>. É uma conta feita pelas suas séries, não precisa testar.</p>`));
   if(pts.length>1)box.append(lineChart(pts.slice(-30),"kg"));
   if(logs.length)box.append(node(`<details><summary class="note">Ver em lista</summary>${logs.slice(-12).reverse().map(l=>`<p class="note" style="text-align:left">${br(l.d)}: ${l.sets.map(s=>s.kg+"×"+s.reps).join(", ")}</p>`).join("")}</details>`));
   else box.append(node('<p class="note">Nenhuma série registrada ainda.</p>'));
@@ -305,7 +312,6 @@ function buildCyber(){
   const card=(id,after)=>{const c=el("div","card");c.id=id;c.hidden=true;after.after(c);return c};
   card("feastBox",$("compBox"));card("moodBox",$("cre"));
   $("moodBox").after(fold("☕ Suplementos e cafeína","suplBox"));
-  const g=el("div","grid2");g.style.marginTop="8px";g.append(button("📖 Foto do cardápio",menuPhoto),button("🍕 Reservar para um dia",feast));$("sugg").before(g);
   $("v-hist").append(fold("😀 Humor e energia","humorBox"),fold("💸 Gasto com delivery","gastoBox"),fold("✨ Retrospectiva do mês","recapBox"));
   $("goals").append(button("Dividir calorias por refeição",editShare,"wide"));$("goals").lastChild.style.marginTop="8px";
   $("meal").addEventListener("change",mealHint);

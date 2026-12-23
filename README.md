@@ -19,8 +19,10 @@ Visual: ícones [Phosphor](https://github.com/phosphor-icons/core) (MIT), fonte 
 
 Movimentos do Zeca: desenho do Noto Emoji separado em peças, com curvas de [animate.css](https://github.com/animate-css/animate.css) 3.7.2 (MIT, `vendor/animate-css-LICENSE`). Clima: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 
-Pacote de figurinhas: contrato do exemplo oficial [WhatsApp/stickers](https://github.com/WhatsApp/stickers) (BSD). Peixes e objetos dos jogos: Fluent Emoji (MIT).
+Pacote de figurinhas: contrato do exemplo oficial [WhatsApp/stickers](https://github.com/WhatsApp/stickers) (BSD).
 
 Roupas do Zeca: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Chefões: Noto Animated Emoji (CC BY 4.0). Ideias inspiradas em OpenNutriTracker, wger, FoodYou e SparkyFitness (nenhum código copiado).
 
 Sons e vozes do Zeca: motor de síntese e efeitos do [plinkfx](https://github.com/maximilianfeix/plinkfx) (motor MIT, efeitos CC0, `vendor/plinkfx-LICENSE`).
+
+Busca de alimentos tolerante a erros: [uFuzzy](https://github.com/leeoniya/uFuzzy) (MIT, `vendor/ufuzzy-LICENSE`). Percurso da corrida: [simplify-js](https://github.com/mourner/simplify-js) (BSD-2-Clause, `vendor/simplify-LICENSE`). A curva dos movimentos segue a ideia do curveMonotoneX do [d3-shape](https://github.com/d3/d3-shape) (ISC) e a suavização do GPS usa um filtro de Kalman, na linha do [kalmanjs](https://github.com/wouterbulten/kalmanjs) (MIT); os dois foram escritos aqui, sem código copiado.
