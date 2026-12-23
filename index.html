@@ -136,13 +136,14 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 17</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 18</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
 <div id="toast" hidden role="status"></div>
 <dialog id="dlg"></dialog>
 
+<script src="corpo.js"></script>
 <script src="treino.js"></script>
 <script src="vendor/lottie_light.min.js"></script>
 <script src="animacoes.js"></script>
@@ -162,7 +163,7 @@ let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promi
 
 /* ---------- armazenamento ---------- */
 const lib=()=>({foods:[],recipes:[],favs:[],meals:[],shop:[],prices:[],...data.lib});
-const goals=(key=iso(new Date()))=>{const g=data.metas||{},k=g.k||2000,rk=g.rk||k;return{base:k,rk,k:data[key]?.train||!g.rk?k:rk,p:g.p||150,w:g.w||2500}};
+const goals=(key=iso(new Date()))=>{const g=data.metas||{},k=g.k||2000,rk=g.rk||k,cut=data.extra?.cuts?.[key]||0,meta=data[key]?.train||!g.rk?k:rk;return{base:k,rk,k:cut?Math.max(1200,meta-cut):meta,p:g.p||150,w:g.w||2500}};
 function day(k){
   const d=data[k]||{};
   return{water:d.water||0,steps:d.steps||0,train:!!d.train,workouts:[...(d.workouts||[])],items:(d.items||[]).map((i,n)=>({id:i.id||k+"-"+n,n:i.n,g:i.g||0,k:num(i.k),p:num(i.p),c:num(i.c),l:num(i.l),meal:MEALS[i.meal]?i.meal:"lanche"}))};
@@ -362,6 +363,7 @@ function render(){
   mealCards($("meals"),t);
   renderMore();
   renderMacaco();
+  self.renderIdeias?.();
   if(!$("v-treino").hidden&&!session()&&!tread()&&!gps()?.on)renderTreino();
   if(ready)self.Android?.widget?.(`${Math.round(sum(d,"k"))} / ${g.k} kcal`,`${Math.round(sum(d,"p"))} / ${g.p} g prot · ${d.water} ml`);
 
@@ -448,7 +450,7 @@ function wireMore(){
   $("addPrice").onclick=()=>form("Comparar preço",[["n","Alimento","text"],["r","Preço pago (R$)"],["g","Peso comprado (g)","number",1000],["p","Proteína por 100 g"]],v=>{const prot=num(v.g)*num(v.p)/100;if(!prot)return;const l=lib();l.prices.push({n:v.n,r:num(v.r)/prot*30});save("lib",l)});
   $("export").onclick=()=>{const b=$("backup");b.value=JSON.stringify(data);b.select();let ok=false;try{ok=document.execCommand("copy")}catch{}toast(ok?"Backup copiado. Cole num lugar seguro.":"Selecione o texto e copie.")};
   $("import").onclick=()=>{let o;try{o=JSON.parse($("backup").value)}catch{return toast("Cole o texto do backup primeiro.")}
-    const keys=Object.keys(o||{}).filter(k=>/^(\d{4}-\d\d-\d\d|lib|metas|perfil|corpo|treino)$/.test(k)&&o[k]&&typeof o[k]==="object");if(!keys.length)return toast("Esse texto não é um backup.");
+    const keys=Object.keys(o||{}).filter(k=>/^(\d{4}-\d\d-\d\d|lib|metas|perfil|corpo|treino|extra)$/.test(k)&&o[k]&&typeof o[k]==="object");if(!keys.length)return toast("Esse texto não é um backup.");
     const last=a=>a.filter(k=>/^\d/.test(k)).sort().at(-1)||"",old=last(keys)<last(Object.keys(data));
     form(`${old?"⚠️ Este backup é MAIS ANTIGO que os dados do app (vai até "+(last(keys)?br(last(keys)):"nenhum dia")+"). ":""}Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
   $("photo").onclick=()=>self.Android&&!sample?askKey():$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
@@ -518,7 +520,7 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
   hot?.ready(s=>{if(s){$("text").value=s.t||"";show(s.tab||"hoje")}});
   fetch("exercicios.json").then(r=>r.json()).then(t=>{exs=t;renderTreino()}).catch(()=>{});
   fetch("alimentos.json").then(r=>r.json()).then(t=>{taco=t;}).catch(()=>toast("A tabela de alimentos não carregou."));
-  if(self.Android){const mic=$("mic");mic.hidden=false;mic.onclick=()=>Android.speak();self.onSpeech=t=>{$("text").value=t;understand(t)}}
+  if(self.Android){const mic=$("mic");mic.hidden=false;mic.onclick=()=>{self.speechTo=null;Android.speak()};self.onSpeech=t=>{if(self.speechTo){const f=self.speechTo;self.speechTo=null;return f(t)}$("text").value=t;understand(t)}}
   const use=n=>self.claude?.use(n)??Promise.resolve(null);
   use("sample").then(async s=>{if(!s)return;sample=s;if(s&&(await s.limits()).images)$("photo").hidden=false}).catch(()=>{});
   use("dictation").then(d=>{
@@ -553,5 +555,6 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
 })();
 </script>
 <script src="solido.js"></script>
+<script src="ideias.js"></script>
 </body>
 </html>

@@ -12,3 +12,5 @@ Exercícios e fotos: free-exercise-db (https://github.com/yuhonas/free-exercise-
 O APK é compilado com o android.jar da API 30 (https://github.com/Sable/android-platforms).
 
 Animações: [Google Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/) (CC BY 4.0). Player: [lottie-web](https://github.com/airbnb/lottie-web) (MIT).
+
+Mapa do corpo: [react-body-highlighter](https://github.com/giavinh79/react-body-highlighter) (MIT). O APK é compilado com o android.jar do Android 14 (API 34), necessário para o Health Connect.

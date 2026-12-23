@@ -1,0 +1,40 @@
+package app.dieta;
+import android.content.Context;
+import android.media.AudioManager;
+import android.os.Bundle;
+import android.speech.tts.*;
+import java.util.*;
+
+/** Fala em português, abaixando a música enquanto isso. */
+class Voice {
+    private static TextToSpeech tts;
+    private static boolean ready;
+    private static final List<String> waiting = new ArrayList<String>();
+
+    static synchronized void say(Context c, String text) {
+        final Context app = c.getApplicationContext();
+        if (ready) { speak(app, text); return; }
+        waiting.add(text);
+        if (tts != null) return;
+        tts = new TextToSpeech(app, new TextToSpeech.OnInitListener() { public void onInit(int status) { started(app, status); }});
+    }
+
+    private static synchronized void started(final Context app, int status) {
+        if (status != TextToSpeech.SUCCESS || tts == null) { tts = null; waiting.clear(); return; }
+        tts.setLanguage(new Locale("pt", "BR"));
+        final AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            public void onStart(String id) {}
+            public void onDone(String id) { am.abandonAudioFocus(null); }
+            public void onError(String id) { am.abandonAudioFocus(null); }
+        });
+        ready = true;
+        for (String t : waiting) speak(app, t);
+        waiting.clear();
+    }
+
+    private static void speak(Context app, String text) {
+        ((AudioManager) app.getSystemService(Context.AUDIO_SERVICE)).requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+        tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), "dieta");
+    }
+}

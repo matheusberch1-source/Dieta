@@ -1,0 +1,45 @@
+package app.dieta;
+import android.app.*;
+import android.content.*;
+import android.os.Build;
+
+/** Descanso entre séries: contagem na notificação e aviso no fim, mesmo com a tela apagada. */
+public class Rest extends BroadcastReceiver {
+    private static PendingIntent end(Context c) {
+        return PendingIntent.getBroadcast(c, 70, new Intent(c, Rest.class), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private static Notification.Builder build(Context c, String id, String name, int level) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(id, name, level);
+            if (level >= 4) { ch.enableVibration(true); ch.setVibrationPattern(new long[]{0, 400, 150, 400}); }
+            nm.createNotificationChannel(ch);
+            b = new Notification.Builder(c, id);
+        } else {
+            b = new Notification.Builder(c);
+            if (level >= 4) b.setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
+        }
+        return b.setSmallIcon(R.drawable.icon).setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
+    }
+
+    static void start(Context c, int seconds) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        am.cancel(end(c));
+        nm.cancel(7);
+        if (seconds <= 0) return;
+        long at = System.currentTimeMillis() + seconds * 1000L;
+        nm.notify(7, build(c, "descanso", "Contagem do descanso", 2).setContentTitle("Descansando").setOngoing(true)
+            .setWhen(at).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true).build());
+        try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, end(c)); }
+        catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, end(c)); }
+    }
+
+    public void onReceive(Context c, Intent i) {
+        Notification.Builder b = build(c, "descanso_fim", "Fim do descanso", 4).setContentTitle("Descanso acabou 💪").setContentText("Próxima série!").setAutoCancel(true);
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(60000);
+        ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(7, b.build());
+    }
+}

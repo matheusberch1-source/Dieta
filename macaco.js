@@ -8,7 +8,7 @@
 #streak.wait .stage>.fire{opacity:.35}
 .stage>.pet{position:absolute;inset:4%;transform-origin:50% 90%}
 .stage.boing>.pet{animation:boing .7s cubic-bezier(.3,1.7,.4,1)}
-.layer{position:absolute;inset:0}.mini{position:relative}
+.layer{position:absolute;inset:0}.pet .layer svg{overflow:visible}.mini{position:relative}
 .stage>.zzz{position:absolute;right:0;top:0;font-weight:900;color:#93c5fd;font-size:22px;animation:zz 2.6s ease-in-out infinite}
 .say{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;position:relative;animation:pop .35s cubic-bezier(.3,1.8,.4,1)}
 .say::before{content:"";position:absolute;left:60px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--soft)}
@@ -46,10 +46,16 @@ function anim(box,name,loop=true){
   const now=box.lastElementChild;
   if(now?.lottieItem&&box.dataset.anim===name)return now.lottieItem;
   const old=[...box.children],layer=el("div","layer");layer.style.visibility="hidden";box.append(layer);box.dataset.anim=name;
-  const a=lottie.loadAnimation({container:layer,renderer:"svg",loop,autoplay:!calm(),animationData:JSON.parse(JSON.stringify(ANIM[name]))});
+  const art=JSON.parse(JSON.stringify(ANIM[name]));
+  /* marca a cabeça, para o chapéu da loja acompanhar o movimento */
+  if(box.classList.contains("pet"))for(const l of[...art.layers,...(art.assets||[]).flatMap(x=>x.layers||[])])if(/^head $/i.test(l.nm))l.cl="mkhead";
+  const a=lottie.loadAnimation({container:layer,renderer:"svg",loop,autoplay:!calm(),animationData:art});
   a.setSubframe(false); // sem isto o desenho some na fração final de cada volta
   layer.lottieItem=a;
-  const show=()=>{layer.style.visibility="";for(const o of old){seen?.unobserve(o);o.lottieItem?.destroy();o.remove()}};
+  const show=()=>{layer.style.visibility="";
+    /* a moldura da animação cortava o chapéu */
+    if(box.classList.contains("pet"))layer.querySelectorAll("g[clip-path]").forEach(g=>{const c=layer.querySelector(g.getAttribute("clip-path").replace(/^url\((.*)\)$/,"$1"));if(c?.firstElementChild?.tagName==="rect")g.removeAttribute("clip-path")});
+    for(const o of old){seen?.unobserve(o);o.lottieItem?.destroy();o.remove()}requestAnimationFrame(()=>self.wear?.())};
   a.isLoaded?show():a.addEventListener("DOMLoaded",show);
   seen?.observe(layer);return a;
 }
@@ -86,7 +92,7 @@ function progress(){
   const workouts=(data.treino?.logs?.length||0)+(data.treino?.runs?.length||0);
   xp+=workouts*25;goalsMet+=workouts;
   const level=Math.floor(Math.sqrt(xp/50))+1,base=50*(level-1)**2,next=50*level**2;
-  return{xp,level,pct:Math.round((xp-base)/(next-base)*100),left:next-xp,bananas:Math.max(0,goalsMet-(+pref("bananas")||0))};
+  return{xp,level,pct:Math.round((xp-base)/(next-base)*100),left:next-xp,bananas:Math.max(0,goalsMet+(data.extra?.bonus||0)-(data.extra?.spent||0)-(+pref("bananas")||0))};
 }
 
 /* o que o macaco fala: sempre sobre o dia de hoje */
@@ -183,7 +189,9 @@ function den(){
   }
   const mute=el("button",null,pref("som")==="0"?"🔇 Som desligado":"🔊 Som ligado");mute.onclick=()=>{pref("som",pref("som")==="0"?"1":"0");sound("toque");den()};
   const close=el("button",null,"Voltar");close.onclick=()=>closeLayer(p);
-  p.append(st,title,bubble,feed,friends,mute,close,el("small","note","Animações: Google Noto Emoji (CC BY 4.0)"));
+  const extra=el("div","grid2");extra.style.cssText="width:100%;max-width:340px;flex:none";
+  extra.append(button("💬 Conversar",()=>chat()),button("🛍️ Loja",()=>shop()));
+  p.append(st,title,bubble,feed,extra,friends,mute,close,el("small","note","Animações: Google Noto Emoji (CC BY 4.0)"));
   /* a tela nova entra por baixo da antiga, que sai logo depois */
   if(old){old.before(p);setTimeout(()=>closeLayer(old),120)}else document.body.append(p);
   p.scrollTop=scroll;

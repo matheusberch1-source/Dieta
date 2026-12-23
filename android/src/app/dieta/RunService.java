@@ -17,6 +17,46 @@ public class RunService extends Service implements LocationListener {
     private static Location last;
     private static JSONArray points = new JSONArray(), splits = new JSONArray();
     private PowerManager.WakeLock lock;
+    // plano guiado: cada trecho tem segundos e o que falar
+    private static JSONArray plan = new JSONArray(), nextPlan = new JSONArray();
+    private static int phase = -1;
+    private final Handler clock = new Handler(Looper.getMainLooper());
+    private final Runnable tick = new Runnable() { public void run() { guide(); clock.postDelayed(this, 1000); }};
+
+    static synchronized void plan(String json) {
+        try { nextPlan = new JSONArray(json); } catch (JSONException e) { nextPlan = new JSONArray(); }
+    }
+    static boolean voiceOn(android.content.Context c) { return c.getSharedPreferences("app", 0).getBoolean("runVoice", true); }
+
+    /** trecho atual: {índice, segundos que faltam} */
+    private static int[] where() {
+        long s = elapsed() / 1000;
+        for (int i = 0; i < plan.length(); i++) {
+            int size = plan.optJSONArray(i).optInt(0);
+            if (s < size) return new int[]{i, (int) (size - s)};
+            s -= size;
+        }
+        return new int[]{plan.length(), 0};
+    }
+
+    private static String spoken(long seconds) {
+        long m = seconds / 60, s = seconds % 60;
+        String a = m == 0 ? "" : m + (m == 1 ? " minuto" : " minutos"), b = s == 0 ? "" : s + " segundos";
+        return a.isEmpty() ? b : b.isEmpty() ? a : a + " e " + b;
+    }
+
+    private void guide() {
+        String text;
+        synchronized (RunService.class) {
+            if (!on || paused || plan.length() == 0) return;
+            int now = where()[0];
+            if (now == phase) return;
+            phase = now;
+            JSONArray p = plan.optJSONArray(now);
+            text = p == null ? "Treino concluído. Parabéns!" : p.optString(1) + " por " + spoken(p.optInt(0));
+        }
+        Voice.say(this, text); // o plano sempre fala: é ele que manda correr e andar
+    }
 
     private static synchronized long elapsed() { if (!on || paused) return activeMs;
         long now = SystemClock.elapsedRealtime(), end = movedAt > 0 && now - movedAt > STILL ? movedAt + STILL : now;
@@ -27,7 +67,12 @@ public class RunService extends Service implements LocationListener {
 
     static synchronized String state() {
         try {
-            return new JSONObject().put("on", on).put("paused", paused).put("auto", auto()).put("ms", elapsed()).put("m", meters)
+            JSONObject o = new JSONObject();
+            if (on && plan.length() > 0) {
+                int[] w = where();
+                o.put("fase", w[0] < plan.length() ? plan.optJSONArray(w[0]).optString(1) : "Concluído").put("falta", w[1]);
+            }
+            return o.put("on", on).put("paused", paused).put("auto", auto()).put("ms", elapsed()).put("m", meters)
                 .put("acc", accuracy).put("points", points).put("splits", splits).toString();
         } catch (JSONException e) { return "null"; }
     }
@@ -62,7 +107,9 @@ public class RunService extends Service implements LocationListener {
             on = true; paused = false; activeMs = 0; kmStart = 0; meters = 0; accuracy = -1; last = null; movedAt = 0;
             since = SystemClock.elapsedRealtime();
             points = new JSONArray(); splits = new JSONArray();
+            plan = nextPlan; nextPlan = new JSONArray(); phase = -1;
         }
+        clock.post(tick);
         return START_NOT_STICKY;
     }
 
@@ -81,7 +128,13 @@ public class RunService extends Service implements LocationListener {
                 }
                 movedAt = SystemClock.elapsedRealtime();
                 meters += d;
-                if ((int) (meters / 1000) > splits.length()) { splits.put(elapsed() - kmStart); kmStart = elapsed(); }
+                if ((int) (meters / 1000) > splits.length()) {
+                    long lap = elapsed() - kmStart;
+                    splits.put(lap);
+                    kmStart = elapsed();
+                    int km = splits.length();
+                    if (voiceOn(this)) Voice.say(this, km + (km == 1 ? " quilômetro. " : " quilômetros. ") + "Último em " + spoken(lap / 1000) + ". Tempo total, " + spoken(elapsed() / 1000) + ".");
+                }
             }
             last = l;
             try { points.put(new JSONArray().put(Double.parseDouble(String.format(Locale.US, "%.5f", l.getLatitude()))).put(Double.parseDouble(String.format(Locale.US, "%.5f", l.getLongitude())))); }
@@ -94,6 +147,7 @@ public class RunService extends Service implements LocationListener {
     public void onProviderDisabled(String p) {}
 
     public void onDestroy() {
+        clock.removeCallbacks(tick);
         ((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(this);
         if (lock != null && lock.isHeld()) lock.release();
         synchronized (RunService.class) { on = false; }

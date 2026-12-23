@@ -25,8 +25,8 @@ public class Main extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-11.html"); }
-    private File previous() { return new File(getFilesDir(), "app-11.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-12.html"); }
+    private File previous() { return new File(getFilesDir(), "app-12.anterior.html"); }
     private volatile boolean booted;
 
     private static byte[] bytes(InputStream in) throws IOException {
@@ -187,6 +187,27 @@ public class Main extends Activity {
                     if (ask("android.permission.ACCESS_FINE_LOCATION", 13)) startRun();
                 }});
             }
+            @JavascriptInterface public void runPlan(String json) { RunService.plan(json); }
+            @JavascriptInterface public boolean runVoiceOn() { return RunService.voiceOn(Main.this); }
+            @JavascriptInterface public void runVoice(boolean on) { getSharedPreferences("app", 0).edit().putBoolean("runVoice", on).commit(); }
+            @JavascriptInterface public void rest(final int seconds) {
+                runOnUiThread(new Runnable() { public void run() {
+                    if (seconds > 0 && android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10);
+                    Rest.start(Main.this, seconds);
+                }});
+            }
+            @JavascriptInterface public void say(String text) { Voice.say(Main.this, text); }
+            @JavascriptInterface public void listen(final String prompt) { runOnUiThread(new Runnable() { public void run() { Main.this.listen(prompt); }}); }
+            @JavascriptInterface public String healthState() {
+                return android.os.Build.VERSION.SDK_INT < 34 ? "velho" : Health.any(Main.this) ? "ligado" : "desligado";
+            }
+            @JavascriptInterface public void healthSync(final boolean asked) {
+                if (android.os.Build.VERSION.SDK_INT < 34) return;
+                runOnUiThread(new Runnable() { public void run() {
+                    if (Health.any(Main.this)) readHealth(asked);
+                    else if (asked) requestPermissions(Health.PERMISSIONS, 14);
+                }});
+            }
             @JavascriptInterface public void runPause(boolean p) { RunService.pause(p); }
             @JavascriptInterface public void runStop() { stopService(new Intent(Main.this, RunService.class)); }
             @JavascriptInterface public void keepOn(final boolean on) {
@@ -195,14 +216,7 @@ public class Main extends Activity {
                 }});
             }
             @JavascriptInterface public void speak() {
-                runOnUiThread(new Runnable() { public void run() {
-                    Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
-                    i.putExtra(RecognizerIntent.EXTRA_PROMPT, "O que você comeu?");
-                    try { startActivityForResult(i, 1); }
-                    catch (Exception e) { Toast.makeText(Main.this, "Voz indisponível. Use o microfone do teclado.", Toast.LENGTH_LONG).show(); }
-                }});
+                runOnUiThread(new Runnable() { public void run() { Main.this.listen("O que você comeu?"); }});
             }
         }, "Android");
         setContentView(web);
@@ -237,6 +251,21 @@ public class Main extends Activity {
         } catch (Exception e) { Toast.makeText(this, "Não consegui abrir a imagem", Toast.LENGTH_LONG).show(); }
     }
 
+    private void listen(String prompt) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt);
+        try { startActivityForResult(i, 1); }
+        catch (Exception e) { Toast.makeText(this, "Voz indisponível. Use o microfone do teclado.", Toast.LENGTH_LONG).show(); }
+    }
+
+    private void readHealth(boolean asked) {
+        Health.read(this, asked, new Health.Done() { public void result(final String json) {
+            runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript("self.onHealth&&onHealth(" + json + ")", null); }});
+        }});
+    }
+
     private boolean ask(String permission, int code) {
         if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return true;
         requestPermissions(new String[]{permission}, code);
@@ -244,6 +273,11 @@ public class Main extends Activity {
     }
 
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == 14) {
+            if (Health.any(this)) readHealth(true);
+            else Toast.makeText(this, "Sem permissão. Libere em Configurações → Health Connect → Permissões de apps → Dieta.", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED) return;
         if (code == 11) readSteps();
         if (code == 13) startRun();
