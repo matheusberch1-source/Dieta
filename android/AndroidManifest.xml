@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="3" android:versionName="3.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.dieta" android:versionCode="4" android:versionName="4.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <application android:label="Dieta" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar">
     <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <activity android:name=".Scan" android:exported="false" android:screenOrientation="portrait"/>
+    <receiver android:name=".Alarms" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
+    <receiver android:name=".Widget" android:exported="true" android:label="Dieta de hoje">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
+    </receiver>
   </application>
 </manifest>

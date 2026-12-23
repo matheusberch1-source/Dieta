@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import android.content.pm.PackageManager;
+import android.hardware.*;
 
 public class Main extends Activity {
     private static final String PAGE = "file:///android_asset/app.html";
@@ -17,7 +19,7 @@ public class Main extends Activity {
     private WebView web;
 
     // uma cópia por versão do APK: instalar um APK novo descarta a atualização antiga
-    private File saved() { return new File(getFilesDir(), "app-3.html"); }
+    private File saved() { return new File(getFilesDir(), "app-4.html"); }
 
     private static String text(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -69,6 +71,27 @@ public class Main extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void update() { new Thread(new Runnable() { public void run() { download(); } }).start(); }
+            @JavascriptInterface public boolean remindersOn() { return Alarms.on(Main.this); }
+            @JavascriptInterface public void reminders(final boolean on) {
+                runOnUiThread(new Runnable() { public void run() {
+                    if (on && android.os.Build.VERSION.SDK_INT >= 33) ask("android.permission.POST_NOTIFICATIONS", 10);
+                    Alarms.set(Main.this, on);
+                }});
+            }
+            @JavascriptInterface public void widget(final String a, final String b) {
+                runOnUiThread(new Runnable() { public void run() { Widget.save(Main.this, a, b); }});
+            }
+            @JavascriptInterface public void steps() {
+                runOnUiThread(new Runnable() { public void run() {
+                    if (android.os.Build.VERSION.SDK_INT >= 29 && !ask("android.permission.ACTIVITY_RECOGNITION", 11)) return;
+                    readSteps();
+                }});
+            }
+            @JavascriptInterface public void scan() {
+                runOnUiThread(new Runnable() { public void run() {
+                    if (ask("android.permission.CAMERA", 12)) startActivityForResult(new Intent(Main.this, Scan.class), 2);
+                }});
+            }
             @JavascriptInterface public void speak() {
                 runOnUiThread(new Runnable() { public void run() {
                     Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -83,7 +106,42 @@ public class Main extends Activity {
         setContentView(web);
         open();
     }
+    private boolean ask(String permission, int code) {
+        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return true;
+        requestPermissions(new String[]{permission}, code);
+        return false;
+    }
+
+    public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED) return;
+        if (code == 11) readSteps();
+        if (code == 12) startActivityForResult(new Intent(this, Scan.class), 2);
+    }
+
+    // o sensor conta desde que o celular ligou: guarda a primeira leitura do dia como zero
+    private void readSteps() {
+        final SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+        Sensor s = sm.getDefaultSensor(19);
+        if (s == null) return;
+        sm.registerListener(new SensorEventListener() {
+            public void onSensorChanged(SensorEvent e) {
+                sm.unregisterListener(this);
+                int total = (int) e.values[0];
+                android.content.SharedPreferences p = getSharedPreferences("app", 0);
+                boolean sameDay = Widget.today().equals(p.getString("sd", ""));
+                int base = p.getInt("sb", total), before = sameDay ? p.getInt("sn", 0) : 0;
+                if (!sameDay) base = total;
+                else if (total < base) base = total - before; // celular reiniciou
+                int today = total - base;
+                p.edit().putString("sd", Widget.today()).putInt("sb", base).putInt("sn", today).apply();
+                web.evaluateJavascript("self.onSteps&&onSteps(" + today + ")", null);
+            }
+            public void onAccuracyChanged(Sensor x, int a) {}
+        }, s, SensorManager.SENSOR_DELAY_NORMAL);
+    }
+
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == 2 && res == RESULT_OK && data != null) { web.evaluateJavascript("self.onBarcode&&onBarcode(" + JSONObject.quote(data.getStringExtra("code")) + ")", null); return; }
         if (req != 1 || res != RESULT_OK || data == null) return;
         ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if (r != null && !r.isEmpty()) web.evaluateJavascript("onSpeech(" + JSONObject.quote(r.get(0)) + ")", null);

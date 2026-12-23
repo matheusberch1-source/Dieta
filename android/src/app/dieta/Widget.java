@@ -1,0 +1,29 @@
+package app.dieta;
+import android.app.PendingIntent;
+import android.appwidget.*;
+import android.content.*;
+import android.widget.RemoteViews;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+public class Widget extends AppWidgetProvider {
+    static String today() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+
+    static void save(Context c, String a, String b) {
+        c.getSharedPreferences("app", 0).edit().putString("w1", a).putString("w2", b).putString("wd", today()).apply();
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        draw(c, m, m.getAppWidgetIds(new ComponentName(c, Widget.class)));
+    }
+
+    static void draw(Context c, AppWidgetManager m, int[] ids) {
+        SharedPreferences s = c.getSharedPreferences("app", 0);
+        boolean current = today().equals(s.getString("wd", ""));
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+        v.setTextViewText(R.id.line1, current ? s.getString("w1", "") : "Toque para registrar");
+        v.setTextViewText(R.id.line2, current ? s.getString("w2", "") : "Nada hoje");
+        v.setOnClickPendingIntent(R.id.box, PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
+        for (int id : ids) m.updateAppWidget(id, v);
+    }
+
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c, m, ids); }
+}

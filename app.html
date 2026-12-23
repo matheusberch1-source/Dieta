@@ -112,7 +112,8 @@ dialog::backdrop{background:#000a}
     <label>Água (ml)<input id="gw" type="number" min="250" required></label>
     <button class="wide" style="margin-top:12px">Salvar metas</button>
   </form>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 3</p></div>
+  <div class="card" id="rem" hidden><h2>🔔 Lembretes</h2><button class="wide" id="remBtn"></button><p class="note">Água a cada 2 h e as refeições, das 8h às 22h. Para o widget, segure a tela inicial do celular e escolha Widgets → Dieta.</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 4</p></div>
 </div>
 
 <div class="view" id="v-mais" hidden>
@@ -123,7 +124,7 @@ dialog::backdrop{background:#000a}
   <div class="card"><h2>🍱 Refeições salvas</h2><button class="wide" id="saveMeal">Salvar a refeição escolhida de hoje</button><div id="saved"></div></div>
   <div class="card"><h2>🛒 Lista de compras</h2><button class="wide" id="addShop">➕ Item</button><div id="shop"></div></div>
   <div class="card"><h2>💰 Proteína mais barata</h2><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div>
-  <div class="card" id="codeCard" hidden><h2>🔢 Código de barras</h2><div class="row"><input id="code" inputmode="numeric" placeholder="digite os números"><button id="codeBtn">Buscar</button></div><div id="codeRes"></div></div>
+  <div class="card" id="codeCard" hidden><h2>🔢 Código de barras</h2><div class="row"><input id="code" inputmode="numeric" placeholder="digite os números"><button id="codeBtn">Buscar</button></div><button class="primary wide" id="scan" hidden style="margin-top:8px">📷 Ler com a câmera</button><div id="codeRes"></div></div>
   <div class="card"><h2>💾 Backup</h2><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div>
 </div>
 </main>
@@ -298,6 +299,7 @@ function render(){
   $("meters").append(el("p","note",`Carboidrato ${Math.round(sum(d,"c"))} g · Gordura ${Math.round(sum(d,"l"))} g${d.train?" · 🏋️ dia de treino":""}`));
   mealCards($("meals"),t);
   renderMore();
+  if(ready)self.Android?.widget?.(`${Math.round(sum(d,"k"))} / ${g.k} kcal`,`${Math.round(sum(d,"p"))} / ${g.p} g prot · ${d.water} ml`);
 
   /* histórico */
   const y=month.getFullYear(),m=month.getMonth(),cal=$("calendar");
@@ -399,6 +401,17 @@ function wireMore(){
       listRows($("codeRes"),f?[[f[0],`${Math.round(f[1])} kcal · ${f[2]} g prot por 100 g`]]:[],"Código não encontrado.",()=>askGrams(f,x=>addItems([x])));
     }catch{toast("Sem resposta. Confira a internet.")}}}
 }
+function wireNative(){
+  if(!self.Android?.reminders)return;
+  $("rem").hidden=false;
+  const label=on=>{$("remBtn").textContent=on?"✅ Ligados (toque para desligar)":"Ligar lembretes";$("remBtn").className="wide"+(on?" primary":"")};
+  let on=Android.remindersOn();label(on);
+  $("remBtn").onclick=()=>{on=!on;Android.reminders(on);label(on)};
+  $("scan").hidden=false;$("scan").onclick=()=>Android.scan();
+  self.onBarcode=c=>{$("code").value=c;$("codeBtn").click()};
+  self.onSteps=n=>{const t=iso(new Date()),x=day(t);if(ready&&n>x.steps){x.steps=n;save(t,x)}};
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready)Android.steps()});
+}
 function fillForms(){
   const g=goals();$("gk").value=g.base;$("grk").value=g.rk;$("gp").value=g.p;$("gw").value=g.w;
   const p=data.perfil||{};for(const k of["peso","altura","idade","sexo","ativ","obj"])if(p[k]!=null)$(k).value=p[k];
@@ -450,7 +463,7 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
 
 /* ---------- início ---------- */
 (async()=>{
-  wireMore();show("hoje");render();
+  wireMore();wireNative();show("hoje");render();
   const hot=self.claude?.hot;
   hot?.snapshot(()=>({t:$("text").value,q:$("q").value,tab:TABS.find(t=>!$("v-"+t[0]).hidden)[0]}));
   hot?.ready(s=>{if(s){$("text").value=s.t||"";$("q").value=s.q||"";show(s.tab||"hoje")}});
@@ -484,7 +497,7 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
     }else{
       try{for(const k of Object.keys(localStorage))if(k.startsWith("dieta2:"))data[k.slice(7)]=JSON.parse(localStorage.getItem(k))}catch{}
     }
-    ready=true;fillForms();render();
+    ready=true;fillForms();render();self.Android?.steps?.();
     msg($("mic").hidden?"Para falar, use o 🎤 do teclado.":"Toque no microfone e diga o que comeu.");
   }catch{msg("Seus dados não carregaram. Feche e abra de novo.")}
 })();
