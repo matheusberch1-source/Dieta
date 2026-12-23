@@ -154,7 +154,7 @@ function plan5k(){
   const n=data.extra?.run5k||0,c=node('<div class="card"><h2>🎽 Plano para correr 5 km</h2><div style="display:grid;gap:8px"></div></div>'),b=c.lastChild;
   if(n>=RUN5K.length){b.append(node('<p class="note">🏅 Plano completo!</p>'),button("Recomeçar",()=>{const x={...data.extra,run5k:0};save("extra",x);renderTreino()}));return c}
   b.append(node(`<p class="note" style="text-align:left">Semana ${Math.floor(n/3)+1} de 8 · corrida ${n%3+1} de 3<br><b>${runLabel(planoDe(n))}</b><br>Mais 5 min andando antes e depois. Deixe um dia de folga entre as corridas.</p>`));
-  if(self.Android?.runPlan)b.append(button("▶ Começar com GPS e voz",()=>{mem.set("fantasma",null);Android.ghost?.("[]");mem.set("plano5k",n);Android.runPlan(JSON.stringify(runPhases(planoDe(n))));Android.runStart();setTimeout(renderTreino,600)},"primary"));
+  if(self.Android?.runPlan)b.append(button("▶ Começar com GPS e voz",()=>{mem.set("fantasma",null);mem.set("saida",null);Android.ghost?.("[]");mem.set("plano5k",n);Android.runPlan(JSON.stringify(runPhases(planoDe(n))));Android.runStart();setTimeout(renderTreino,600)},"primary"));
   else if(self.Android)b.append(node('<p class="note">O guia por voz precisa do APK novo.</p>'));
   b.append(button("✅ Já fiz (esteira)",()=>form("Marcar esta corrida como feita?",[],()=>{planDone();renderTreino()})));
   return c;
@@ -303,7 +303,7 @@ function corrida(box){
     return;
   }
   const a=node('<div class="card"><h2>🛰️ Correr na rua</h2></div>');
-  const gr=bestRun("Rua"),gt=bestRun("Esteira"),go=r=>{mem.set("plano5k",null);mem.set("fantasma",r&&ghostOf(r));Android.runPlan?.("[]");Android.ghost?.(JSON.stringify(r?[...Array(Math.floor(r.m/1000))].map((_,i)=>Math.round(timeAt(ghostOf(r),(i+1)*1000))):[]));Android.runStart();setTimeout(renderTreino,600)};
+  const gr=bestRun("Rua"),gt=bestRun("Esteira"),go=r=>{mem.set("plano5k",null);mem.set("saida",null);mem.set("fantasma",r&&ghostOf(r));Android.runPlan?.("[]");Android.ghost?.(JSON.stringify(r?[...Array(Math.floor(r.m/1000))].map((_,i)=>Math.round(timeAt(ghostOf(r),(i+1)*1000))):[]));Android.runStart();setTimeout(renderTreino,600)};
   if(self.Android?.runStart)a.append(button("▶ Iniciar com GPS",()=>go(null),"primary wide"),...(gr?[button(`👻 Contra meu melhor<small>${(gr.m/1000).toFixed(2)} km · ${pace(gr.ms,gr.m)}</small>`,()=>go(gr),"plan wide")]:[]),node('<p class="note">Continua gravando com a tela apagada. Espere o sinal do GPS antes de sair.</p>'));
   else a.append(node('<p class="note">O GPS precisa do app Android novo (APK).</p>'));
   const b=node('<div class="card"><h2>🏃 Correr na esteira</h2><div style="display:grid;gap:8px"></div></div>');

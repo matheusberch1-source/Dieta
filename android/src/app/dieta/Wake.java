@@ -12,13 +12,15 @@ public class Wake extends BroadcastReceiver {
     static final int NOTE = 12, TRIES = 6;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("app", 0); }
+    /** o despertador só para depois de 20 passos */
+    static boolean mission(Context c) { return prefs(c).getBoolean("wkMissao", false); }
     static boolean on(Context c) { return prefs(c).getBoolean("wkOn", false); }
 
     static String state(Context c) {
         SharedPreferences p = prefs(c);
         long next = p.getLong("wkNext", 0);
         String when = on(c) && next > System.currentTimeMillis() ? new SimpleDateFormat("EEEE, HH:mm", new Locale("pt", "BR")).format(new Date(next)) : "";
-        return "{\"on\":" + on(c) + ",\"h\":" + p.getInt("wkH", 6) + ",\"m\":" + p.getInt("wkM", 30) + ",\"w\":" + p.getInt("wkW", 62) + ",\"leve\":" + p.getBoolean("wkLeve", false) + ",\"next\":\"" + when + "\"}";
+        return "{\"on\":" + on(c) + ",\"h\":" + p.getInt("wkH", 6) + ",\"m\":" + p.getInt("wkM", 30) + ",\"w\":" + p.getInt("wkW", 62) + ",\"leve\":" + p.getBoolean("wkLeve", false) + ",\"missao\":" + mission(c) + ",\"next\":\"" + when + "\"}";
     }
 
     private static PendingIntent alarm(Context c) {
@@ -118,7 +120,8 @@ public class Wake extends BroadcastReceiver {
         PendingIntent later = PendingIntent.getBroadcast(c, 114, new Intent(c, Wake.class).setAction("soneca"), 0x04000000);
         b.setLargeIcon(Look.face(c, "nt_cafe")).setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setContentTitle("⏰ Hora de acordar!").setContentText("Toque para ver quem está pulando")
             .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setContentIntent(screen).setFullScreenIntent(screen, true)
-            .addAction(new Notification.Action.Builder(null, "Soneca 5 min", later).build()).addAction(new Notification.Action.Builder(null, "☀️ Acordei", up).build());
+            .addAction(new Notification.Action.Builder(null, "Soneca 5 min", later).build());
+        b.addAction(new Notification.Action.Builder(null, mission(c) ? "🐾 Fazer a missão" : "☀️ Acordei", mission(c) ? screen : up).build());
         Notification n = b.build();
         n.flags |= Notification.FLAG_INSISTENT;
         nm.notify(NOTE, n);

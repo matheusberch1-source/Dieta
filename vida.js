@@ -10,8 +10,8 @@ FAZ.treino=["rosca","supino","agacha","corda","musculo","along","peso","socos"];
 const tempoDe=c=>c>=95?"chuva":c>=51&&c<=67||c>=80&&c<=82?"chuva":c>=71&&c<=86?"neve":c>=2&&c<=48?"nuvem":"limpo";
 weather=async force=>{
   const x=xt();if(!x.cidade||semNet()||!force&&(Date.now()-climaAt<6e5||x.clima?.d===todayK()&&Date.now()-(x.clima.h||0)<108e5))return;climaAt=Date.now();
-  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${x.cidade.a}&longitude=${x.cidade.o}&current=temperature_2m,weather_code&daily=temperature_2m_max&timezone=auto&forecast_days=1`,{signal:AbortSignal.timeout(12000)})).json(),t=+j.daily?.temperature_2m_max?.[0],c=j.current;
-    if(isFinite(t))saveXt(y=>{y.clima={d:todayK(),t,h:Date.now(),...(c&&isFinite(+c.temperature_2m)?{a:Math.round(+c.temperature_2m),c:tempoDe(+c.weather_code)}:{})}});ceu()}catch{if(force)toast("Não consegui ver a temperatura agora.")}
+  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${x.cidade.a}&longitude=${x.cidade.o}&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation&daily=temperature_2m_max&timezone=auto&forecast_days=2`,{signal:AbortSignal.timeout(12000)})).json(),t=+j.daily?.temperature_2m_max?.[0],c=j.current;
+    if(isFinite(t))saveXt(y=>{y.clima={d:todayK(),t,h:Date.now(),...(Array.isArray(j.hourly?.temperature_2m)?{hs:j.hourly.temperature_2m.slice(0,48).map((g,i)=>[r1(+g),Math.round(+j.hourly.precipitation_probability?.[i]||0),r1(+j.hourly.precipitation?.[i]||0)])}:{}),...(c&&isFinite(+c.temperature_2m)?{a:Math.round(+c.temperature_2m),c:tempoDe(+c.weather_code)}:{})}});ceu()}catch{if(force)toast("Não consegui ver a temperatura agora.")}
 };
 /* o que o tempo faz com ele: [grupo de animações, falas] */
 function clima(){

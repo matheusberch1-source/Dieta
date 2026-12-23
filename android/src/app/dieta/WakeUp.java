@@ -12,7 +12,50 @@ import java.util.*;
 import org.json.*;
 
 /** Tela do despertador: o Zeca pulando, a voz dele e dois botões grandes. */
-public class WakeUp extends Activity {
+public class WakeUp extends Activity implements android.hardware.SensorEventListener {
+    private static final int GOAL = 20;
+    private boolean mission, walking;
+    private Button up;
+    private int steps;
+    // sem o contador de passos do celular, conta pelo balanço
+    private double calm = 9.8;
+    private long lastShake;
+
+    private void walk() {
+        if (walking) return;
+        walking = true;
+        steps = 0;
+        android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        android.hardware.Sensor s = Body.allowed(this) ? sm.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_DETECTOR) : null;
+        if (s == null) s = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER);
+        if (s == null || !sm.registerListener(this, s, android.hardware.SensorManager.SENSOR_DELAY_GAME)) { awake(); return; }
+        h.removeCallbacks(giveUp);
+        h.postDelayed(giveUp, 180000);
+        left();
+    }
+    private void left() { up.setText("🐾 Faltam " + Math.max(0, GOAL - steps) + " passos"); }
+    public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
+    public void onSensorChanged(android.hardware.SensorEvent e) {
+        if (ended) return;
+        if (e.sensor.getType() == android.hardware.Sensor.TYPE_STEP_DETECTOR) steps++;
+        else {
+            double g = Math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]);
+            calm = calm * .9 + g * .1;
+            long now = SystemClock.uptimeMillis();
+            if (g - calm < 1.6 || now - lastShake < 330) return;
+            lastShake = now;
+            steps++;
+        }
+        if (steps >= GOAL) awake(); else left();
+    }
+    private void awake() {
+        if (ended) return;
+        ended = true;
+        Wake.up(this);
+        startActivity(new Intent(this, Tela.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        finish();
+    }
+    private final Runnable rescue = new Runnable() { public void run() { awake(); }}; // segurou 5 s: para sem andar
     private static final int[] FALLBACK = {R.drawable.zeca_0, R.drawable.zeca_1, R.drawable.zeca_2, R.drawable.zeca_3, R.drawable.zeca_4, R.drawable.zeca_5, R.drawable.zeca_6, R.drawable.zeca_7};
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Bitmap[] frames = new Bitmap[8];
@@ -111,12 +154,16 @@ public class WakeUp extends Activity {
         pet.setContentDescription("Macaco pulando");
         stage.addView(pet, new FrameLayout.LayoutParams((int) (280 * d), (int) (280 * d), Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM));
         box.addView(stage, new LinearLayout.LayoutParams(-1, 0, 1));
-        Button up = button("☀️ Acordei!", 0xFF2D831D, 0xFFFFFFFF), later = button("Soneca de 5 min", 0xFFFFFFFF, 0xFF2D2200);
+        mission = Wake.mission(this);
+        up = button(mission ? "🐾 Levantar e andar 20 passos" : "☀️ Acordei!", 0xFF2D831D, 0xFFFFFFFF);
+        Button later = button("Soneca de 5 min", 0xFFFFFFFF, 0xFF2D2200);
         up.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-            ended = true;
-            Wake.up(WakeUp.this);
-            startActivity(new Intent(WakeUp.this, Tela.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            finish();
+            if (mission) walk(); else awake();
+        }});
+        if (mission) up.setOnTouchListener(new View.OnTouchListener() { public boolean onTouch(View v, MotionEvent e) {
+            if (e.getAction() == MotionEvent.ACTION_DOWN) h.postDelayed(rescue, 5000);
+            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) h.removeCallbacks(rescue);
+            return false;
         }});
         later.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ended = true; Wake.snooze(WakeUp.this); finish(); }});
         LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(-1, (int) (76 * d)), l2 = new LinearLayout.LayoutParams(-1, (int) (60 * d));
@@ -152,6 +199,7 @@ public class WakeUp extends Activity {
 
     protected void onDestroy() {
         super.onDestroy();
+        ((android.hardware.SensorManager) getSystemService(SENSOR_SERVICE)).unregisterListener(this);
         h.removeCallbacksAndMessages(null);
         if (player != null) { player.release(); player = null; }
         ((Vibrator) getSystemService(VIBRATOR_SERVICE)).cancel();

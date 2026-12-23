@@ -487,7 +487,7 @@ function plan5k(){
   const n=data.extra?.run5k||0,c=node('<div class="card"><h2>🎽 Plano para correr 5 km</h2><div style="display:grid;gap:8px"></div></div>'),b=c.lastChild;
   if(n>=RUN5K.length){b.append(node('<p class="note">🏅 Plano completo!</p>'),button("Recomeçar",()=>{const x={...data.extra,run5k:0};save("extra",x);renderTreino()}));return c}
   b.append(node(`<p class="note" style="text-align:left">Semana ${Math.floor(n/3)+1} de 8 · corrida ${n%3+1} de 3<br><b>${runLabel(planoDe(n))}</b><br>Mais 5 min andando antes e depois. Deixe um dia de folga entre as corridas.</p>`));
-  if(self.Android?.runPlan)b.append(button("▶ Começar com GPS e voz",()=>{mem.set("fantasma",null);Android.ghost?.("[]");mem.set("plano5k",n);Android.runPlan(JSON.stringify(runPhases(planoDe(n))));Android.runStart();setTimeout(renderTreino,600)},"primary"));
+  if(self.Android?.runPlan)b.append(button("▶ Começar com GPS e voz",()=>{mem.set("fantasma",null);mem.set("saida",null);Android.ghost?.("[]");mem.set("plano5k",n);Android.runPlan(JSON.stringify(runPhases(planoDe(n))));Android.runStart();setTimeout(renderTreino,600)},"primary"));
   else if(self.Android)b.append(node('<p class="note">O guia por voz precisa do APK novo.</p>'));
   b.append(button("✅ Já fiz (esteira)",()=>form("Marcar esta corrida como feita?",[],()=>{planDone();renderTreino()})));
   return c;
@@ -636,7 +636,7 @@ function corrida(box){
     return;
   }
   const a=node('<div class="card"><h2>🛰️ Correr na rua</h2></div>');
-  const gr=bestRun("Rua"),gt=bestRun("Esteira"),go=r=>{mem.set("plano5k",null);mem.set("fantasma",r&&ghostOf(r));Android.runPlan?.("[]");Android.ghost?.(JSON.stringify(r?[...Array(Math.floor(r.m/1000))].map((_,i)=>Math.round(timeAt(ghostOf(r),(i+1)*1000))):[]));Android.runStart();setTimeout(renderTreino,600)};
+  const gr=bestRun("Rua"),gt=bestRun("Esteira"),go=r=>{mem.set("plano5k",null);mem.set("saida",null);mem.set("fantasma",r&&ghostOf(r));Android.runPlan?.("[]");Android.ghost?.(JSON.stringify(r?[...Array(Math.floor(r.m/1000))].map((_,i)=>Math.round(timeAt(ghostOf(r),(i+1)*1000))):[]));Android.runStart();setTimeout(renderTreino,600)};
   if(self.Android?.runStart)a.append(button("▶ Iniciar com GPS",()=>go(null),"primary wide"),...(gr?[button(`👻 Contra meu melhor<small>${(gr.m/1000).toFixed(2)} km · ${pace(gr.ms,gr.m)}</small>`,()=>go(gr),"plan wide")]:[]),node('<p class="note">Continua gravando com a tela apagada. Espere o sinal do GPS antes de sair.</p>'));
   else a.append(node('<p class="note">O GPS precisa do app Android novo (APK).</p>'));
   const b=node('<div class="card"><h2>🏃 Correr na esteira</h2><div style="display:grid;gap:8px"></div></div>');
@@ -1531,7 +1531,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=34;
+const TACO=591, VERSAO=35;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -2606,7 +2606,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)takePendin
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["💪 Fez a série? Um toque em Fácil, Certo ou Difícil marca, descansa e acerta a próxima carga. Também dá para falar: “30 quilos, 10 repetições”", "🏆 Recorde na hora, com data, e o fim do treino em cena", "🗣️ Corrija falando: “não, foram 2 ovos”. Toque na comida para ver uma troca parecida", "⚖️ Comida por quilo, e prints de 99Food, Rappi, WhatsApp e nota do restaurante", "🍽️ No fim da tarde, três jantas que fecham o seu dia"];
+const NEWS=["🌦️ A melhor hora do dia para correr, fugindo da chuva e do calor", "⚡ Tiros com voz, e ida e volta com aviso na metade", "🗺️ Reconheço sua rota de sempre e comparo com o seu melhor tempo nela", "🌙 A hora ideal de deitar hoje, o que atrapalhou o seu sono e as noites boas seguidas", "🪞 Em Progresso: você hoje e há 1, 3 e 6 meses"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -4817,8 +4817,8 @@ FAZ.treino=["rosca","supino","agacha","corda","musculo","along","peso","socos"];
 const tempoDe=c=>c>=95?"chuva":c>=51&&c<=67||c>=80&&c<=82?"chuva":c>=71&&c<=86?"neve":c>=2&&c<=48?"nuvem":"limpo";
 weather=async force=>{
   const x=xt();if(!x.cidade||semNet()||!force&&(Date.now()-climaAt<6e5||x.clima?.d===todayK()&&Date.now()-(x.clima.h||0)<108e5))return;climaAt=Date.now();
-  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${x.cidade.a}&longitude=${x.cidade.o}&current=temperature_2m,weather_code&daily=temperature_2m_max&timezone=auto&forecast_days=1`,{signal:AbortSignal.timeout(12000)})).json(),t=+j.daily?.temperature_2m_max?.[0],c=j.current;
-    if(isFinite(t))saveXt(y=>{y.clima={d:todayK(),t,h:Date.now(),...(c&&isFinite(+c.temperature_2m)?{a:Math.round(+c.temperature_2m),c:tempoDe(+c.weather_code)}:{})}});ceu()}catch{if(force)toast("Não consegui ver a temperatura agora.")}
+  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${x.cidade.a}&longitude=${x.cidade.o}&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation&daily=temperature_2m_max&timezone=auto&forecast_days=2`,{signal:AbortSignal.timeout(12000)})).json(),t=+j.daily?.temperature_2m_max?.[0],c=j.current;
+    if(isFinite(t))saveXt(y=>{y.clima={d:todayK(),t,h:Date.now(),...(Array.isArray(j.hourly?.temperature_2m)?{hs:j.hourly.temperature_2m.slice(0,48).map((g,i)=>[r1(+g),Math.round(+j.hourly.precipitation_probability?.[i]||0),r1(+j.hourly.precipitation?.[i]||0)])}:{}),...(c&&isFinite(+c.temperature_2m)?{a:Math.round(+c.temperature_2m),c:tempoDe(+c.weather_code)}:{})}});ceu()}catch{if(force)toast("Não consegui ver a temperatura agora.")}
 };
 /* o que o tempo faz com ele: [grupo de animações, falas] */
 function clima(){
@@ -7105,6 +7105,210 @@ const renderPrato=self.renderIdeias;self.renderIdeias=()=>{renderPrato();if(!rea
 const readyPrato=self.afterReady;self.afterReady=()=>{readyPrato();const g=document.querySelector(".ideias4");if(g&&!g.querySelector(".quiloB"))g.querySelector(".marmita")?.after(button("⚖️ Comida por quilo",()=>quiloBox(),"quiloB"))};
 const noitePrato=nightBox;nightBox=function(...a){const r=noitePrato(...a),j=jantaHora(),o=[...document.querySelectorAll(".jogao")].at(-1);if(j?.alvo&&o)o.append(el("div","card",`<h2>🍽️ Janta mais cedo</h2><p style="margin:0">${jantaFrase(j)}</p>`));return r};
 (()=>{const css=document.createElement("style");css.textContent=`.jantaO{width:100%;text-align:left;margin-top:8px}.jantaO small{display:block;margin-top:3px}#jantaBox .link{margin:6px auto 0;display:block}.quiI{padding:10px 0;border-top:1px solid var(--line)}.quiI:first-child{border:0}.quiI .cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}.quiI small{color:var(--muted)}.quiI .fat{display:grid;grid-template-columns:1fr 1fr 1fr 46px;gap:6px}.quiI .fat button{padding:10px 4px;font-size:14px}#quilo_ .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#quilo_ .chips button{width:auto;padding:9px 14px;border-radius:99px;font-size:14px}#quilo_ .soma b,#quilo_ .soma small{display:block}#quilo_ .soma b{font-size:22px}.deQual{margin:-4px 0 6px}`;document.head.append(css)})();
+</script>
+<script>
+/* ---------- versão 35, corrida: melhor hora do dia, tiros com voz, rota de sempre e hora de voltar ---------- */
+
+/* ---- chuva e calor antes ---- */
+/* clima.hs: 48 horas a partir da meia-noite de hoje, [graus, chance de chuva, milímetros] */
+function melhorCorrer(agora=nowMin()){
+  const c=xt().clima;if(c?.d!==todayK()||!Array.isArray(c.hs))return null;const l=[];
+  c.hs.forEach((q,i)=>{const h=i%24,dia=i<24?0:1;if(!q||h<5||h>21||!dia&&i*60<agora-20)return;const[t,p,mm]=q;l.push({i,h,dia,t,p:num(p),mm:num(mm),v:Math.max(0,t-18)+Math.max(0,11-t)*.7+num(p)/8+Math.min(3,num(mm))*6+(h<6||h>20?1.5:0)})});
+  const hoje=l.filter(q=>!q.dia),bom=a=>a.length?a.reduce((m,q)=>q.v<m.v-.4?q:m):null;let b=bom(hoje);const am=bom(l.filter(q=>q.dia));if(!b||molha(b)&&am&&!molha(am))b=am||b;if(!b)return null;
+  const quente=hoje.filter(q=>q.t>=30).map(q=>q.h),lista=(b.dia?l.filter(q=>q.dia):hoje);return{...b,l:lista,quente:quente.length?[quente[0],quente.at(-1)+1]:null,molhado:hoje.length>0&&hoje.every(molha)};
+}
+const molha=q=>q.p>=55||q.mm>=.5;
+const correFrase=b=>molha(b)?"Chuva o dia todo. Melhor correr na esteira.":`${b.dia?"Amanhã, das":"Das"} ${b.h}h às ${b.h+1}h: ${Math.round(b.t)} °C${b.p>=25?`, ${b.p}% de chance de chuva`:" e sem chuva"}`;
+function horaCard(){
+  if(!xt().cidade)return node('<div class="card horaC"><h2>🌦️ Melhor hora para correr</h2></div>');const b=melhorCorrer();if(!b)return null;
+  let v=b.l;if(v.length>8){const k=v.indexOf(v.find(q=>q.i===b.i)),p=Math.ceil(v.length/8),f=v.filter((_,i)=>(i-k)%p===0);v=f}
+  return node(`<div class="card horaC"><h2>🌦️ Melhor hora para correr</h2><p><b>${correFrase(b)}</b></p><div class="horasC">${v.map(q=>`<div class="${q.i===b.i&&!molha(b)?"boa":""}"><small>${q.h}h</small><b>${Math.round(q.t)}°</b><small class="${molha(q)?"chu":""}">${q.p>=15?`💧${q.p}%`:"&nbsp;"}</small></div>`).join("")}</div>${b.quente&&!b.dia?`<p class="note">Evite das ${b.quente[0]}h às ${b.quente[1]}h: passa de 30 °C.</p>`:""}</div>`);
+}
+
+/* ---- tiros com voz ---- */
+const TIROS=[["Leve","8 × 30 s rápido, 1 min devagar",[8,30,60]],["Médio","6 × 1 min rápido, 1 min 30 devagar",[6,60,90]],["Forte","5 × 3 min rápido, 2 min devagar",[5,180,120]]];
+const fasesTiro=([n,on,off])=>[[300,"Aqueça, correndo leve"],...Array.from({length:n},(_,i)=>[[on,`Tiro ${i+1} de ${n}. Rápido`],...(i<n-1?[[off,"Devagar"]]:[])]).flat(),[300,"Solte o corpo, bem leve"]];
+const tiroMin=q=>Math.round(fasesTiro(q).reduce((s,f)=>s+f[0],0)/60);
+/* sai para a rua com um plano falado; saida diz o que olhar no fim */
+function saiRua(fases,saida,gh,metros){mem.set("plano5k",null);mem.set("fantasma",gh?ghostOf(gh):null);mem.set("saida",{...saida,at:Date.now()});Android.ghost?.(JSON.stringify(gh?[...Array(Math.floor(gh.m/1000))].map((_,i)=>Math.round(timeAt(ghostOf(gh),(i+1)*1000))):[]));Android.runPlan?.(JSON.stringify(fases||[]));Android.runBack?.(metros||0);Android.runStart();if($("dlg").open)$("dlg").close();setTimeout(renderTreino,600)}
+function tirosBox(){
+  const d=dialog("Tiros com voz",'<p class="note">Eu falo a hora de correr rápido e a hora de ir devagar, mesmo com a tela apagada. Já inclui 5 min para aquecer e 5 para soltar.</p>'),meu=xt().tiros,l=[...TIROS,...(meu?[["O meu",`${meu[0]} × ${clock(meu[1]*1000)} rápido, ${clock(meu[2]*1000)} devagar`,meu]]:[])];
+  for(const[n,t,q]of l)d.append(button(`${n} · ${tiroMin(q)} min<small>${t}</small>`,()=>saiRua(fasesTiro(q),{tipo:"tiros",q}),"plan wide"));
+  d.append(button("✏️ Montar o meu",()=>form("Meus tiros",[["n","Quantos tiros","number",meu?.[0]||6],["on","Segundos rápido","number",meu?.[1]||45],["off","Segundos devagar","number",meu?.[2]||75]],v=>{const q=[clamp(Math.round(num(v.n)),1,30),clamp(Math.round(num(v.on)),10,1200),clamp(Math.round(num(v.off)),10,1200)];saveXt(x=>{x.tiros=q});setTimeout(tirosBox,60)}),"wide"));d.closeBtn();
+}
+/* distância de cada tiro: soma o caminho e lê a posição no começo e no fim de cada trecho */
+function tirosDe(pontos,fases,total){
+  const p=(pontos||[]).filter(q=>q?.length>2);if(p.length<5)return[];const m=[0];for(let i=1;i<p.length;i++)m.push(m[i-1]+meters([p[i-1],p[i]]));const k=(total||m.at(-1))/(m.at(-1)||1),em=s=>{let i=p.findIndex(q=>q[2]>=s);if(i<0)return m.at(-1)*k;if(!i)return 0;const a=p[i-1][2],b=p[i][2];return(m[i-1]+(m[i]-m[i-1])*(b>a?(s-a)/(b-a):1))*k};
+  const out=[],fim=p.at(-1)[2];let s=0;for(const[d,n]of fases){if(/^Tiro/.test(n)&&s+d<=fim+3)out.push([d,Math.round(em(s+d)-em(s))]);s+=d}return out.filter(q=>q[1]>=20);
+}
+const tiroRitmo=([s,m])=>pace(s*1000,m).replace(" /km","");
+function tirosFrase(l){if(l.length<2)return"";const v=q=>q[0]/q[1]*1000,meio=Math.floor(l.length/2),md=a=>a.reduce((s,q)=>s+v(q),0)/a.length,d=Math.round(md(l.slice(-meio))-md(l.slice(0,meio)));return Math.abs(d)<=8?"Ritmo igual do começo ao fim. É assim que se faz tiro!":d<0?`Você acelerou ${-d} s por km na segunda metade.`:`Você caiu ${d} s por km na segunda metade. Comece um pouco mais leve.`}
+/* na esteira ele também comanda */
+let tiroAviso="";
+const tickTiro=treadTick;treadTick=t=>{const a=t.int&&t.int.run+"|"+t.int.n,r=tickTiro(t),b=r.int,fala=s=>self.Android?.say?.(s);if(a&&!b){fala("Acabou. Muito bem!");return r}if(!b)return r;const k=b.run+"|"+b.n;if(k!==a)fala(b.run?`Tiro ${b.n} de ${b.reps}. Rápido, ${kgFmt(b.fast)} por hora`:`Devagar, ${kgFmt(b.slow)} por hora`);
+  const falta=(b.run?b.on:b.off)-b.t/1000;if(falta<=5&&(b.run?b.on:b.off)>20&&tiroAviso!==k){tiroAviso=k;fala("Prepara.")}return r};
+
+/* ---- hora de voltar ---- */
+function voltaBox(){
+  const d=dialog("Ida e volta",'<p class="note">Escolha até onde vai. Na metade eu aviso, na voz, que é hora de voltar.</p>'),t=el("div","grid3"),k=el("div","grid3");
+  for(const m of[20,30,45])t.append(button(m+" min",()=>saiRua([[m*30,"Pode ir"],[m*30,"Metade do caminho. Hora de voltar, correndo"]],{tipo:"volta",min:m}),"plan"));
+  for(const q of[3,5,8])k.append(button(q+" km",()=>saiRua(null,{tipo:"volta",m:q*1000},null,q*1000),"plan"));
+  d.append(el("b",null,"Por tempo"),t,el("b",null,"Por distância"),k,button("✏️ Outro valor",()=>form("Ida e volta",[["v","Quanto?","number",5],["u","Minutos ou km? (min ou km)","text","km"]],v=>{const n=num(v.v);if(!(n>0))return toast("Confira o número.");/min/i.test(v.u)?saiRua([[Math.round(clamp(n,4,300)*30),"Pode ir"],[Math.round(clamp(n,4,300)*30),"Metade do caminho. Hora de voltar, correndo"]],{tipo:"volta",min:clamp(n,4,300)}):saiRua(null,{tipo:"volta",m:clamp(n,.5,60)*1000},null,clamp(n,.5,60)*1000)}),"wide"));
+  if(!self.Android?.runBack)d.append(el("p","note","Por distância, com este arquivo do app a voz só avisa com a tela acesa."));d.closeBtn();
+}
+const voltaLinha=(s,g)=>{const tot=s.m||s.min*6e4,v=s.m?g.m:g.ms,f=tot/2-v,u=x=>s.m?`${kgFmt(Math.ceil(x/10)/100)} km`:clock(x);return f>0?`↩️ Volte em ${u(f)}`:v<tot?`🏠 Hora de voltar: faltam ${u(tot-v)}`:"✅ Ida e volta completa"};
+const tickVolta=liveTick;liveTick=()=>{tickVolta();const g=$("gGhost")&&gps(),s=mem.get("saida");if(!g?.on||s?.tipo!=="volta")return;let n=$("gVolta");if(!n){n=el("p","voltaL");n.id="gVolta";$("gGhost").after(n)}n.textContent=voltaLinha(s,g);
+  if(s.m&&!self.Android?.runBack){const f=g.m>=s.m?2:g.m>=s.m/2?1:0;if(f>(s.dito||0)){mem.set("saida",{...s,dito:f});vib([400,150,400]);self.Android?.say?.(f===1?"Metade do caminho. Hora de voltar.":"Você completou a distância. Parabéns!")}}};
+
+/* ---- rota de sempre ---- */
+/* distância de Fréchet entre dois trajetos: o maior afastamento andando nos dois ao mesmo tempo (adaptado de curve-matcher, MIT) */
+function frechet(a,b,d){let ant=[];for(let i=0;i<a.length;i++){const at=[];for(let j=0;j<b.length;j++){const v=d(a[i],b[j]);at.push(!i&&!j?v:!j?Math.max(ant[0],v):!i?Math.max(at[j-1],v):Math.max(Math.min(ant[j],ant[j-1],at[j-1]),v))}ant=at}return ant.at(-1)}
+const rotaMemo=new Map();
+function tracoDe(r,n=32){
+  const k=r.h+"|"+r.points?.length;if(rotaMemo.has(k))return rotaMemo.get(k);const p=(r.points||[]).filter(q=>isFinite(q?.[0])&&isFinite(q?.[1]));let o=null;
+  if(p.length>=5){const kx=Math.cos(p[0][0]*Math.PI/180)*111320,q=p.map(a=>[a[1]*kx,a[0]*110540]),m=[0];for(let i=1;i<q.length;i++)m.push(m[i-1]+Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));const T=m.at(-1);if(T>300){o=[];let i=1;for(let s=0;s<n;s++){const x=T*s/(n-1);while(i<m.length-1&&m[i]<x)i++;const f=m[i]>m[i-1]?(x-m[i-1])/(m[i]-m[i-1]):0;o.push([q[i-1][0]+(q[i][0]-q[i-1][0])*f,q[i-1][1]+(q[i][1]-q[i-1][1])*f])}}}
+  if(rotaMemo.size>400)rotaMemo.clear();rotaMemo.set(k,o);return o;
+}
+function mesmaRota(a,b){
+  if(a.tipo!=="Rua"||b.tipo!=="Rua"||Math.abs(a.m-b.m)>Math.max(a.m,b.m)*.12)return false;const x=tracoDe(a),y=tracoDe(b);if(!x||!y)return false;const d=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),lim=clamp(a.m*.03,90,160);if(d(x[0],y[0])>250&&d(x[0],y.at(-1))>250)return false;return frechet(x,y,d)<=lim||frechet(x,[...y].reverse(),d)<=lim;
+}
+function rotas(){const g=[];for(const r of tr().runs){if(r.tipo!=="Rua"||!r.points)continue;const q=g.find(o=>mesmaRota(o.l[0],r));q?q.l.push(r):g.push({l:[r]})}return g.filter(o=>o.l.length>1).map(rotaInfo).sort((a,b)=>b.l.length-a.l.length)}
+/* tempos na mesma distância: o GPS mede uns metros a mais ou a menos a cada vez */
+function rotaInfo(o){const m=median(o.l.map(r=>r.m)),t=r=>r.ms*m/r.m,best=o.l.reduce((a,b)=>t(b)<t(a)?b:a);return{...o,m,t,best,nome:o.l.findLast(r=>r.rota)?.rota||`Rota de ${kgFmt(Math.round(m/100)/10)} km`}}
+const rotaDesenho=r=>{const p=tracoDe(r,32);if(!p)return"";const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),y0=Math.min(...ys),s=48/Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0,1),l=p.map(a=>`${(6+(a[0]-x0)*s).toFixed(1)},${(54-(a[1]-y0)*s).toFixed(1)}`);return`<svg class="rotaD" viewBox="0 0 60 60" aria-hidden="true"><polyline points="${l.join(" ")}" fill="none" stroke="var(--orange)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${l[0].split(",")[0]}" cy="${l[0].split(",")[1]}" r="4.5" fill="var(--leaf)"/></svg>`};
+/* a última corrida contra as anteriores da mesma rota */
+function rotaFim(r){const o=rotas().find(o=>o.l.some(q=>q.h===r.h&&q.d===r.d));if(!o)return null;const antes=o.l.filter(q=>q!==r&&!(q.h===r.h&&q.d===r.d));if(!antes.length)return null;const b=Math.min(...antes.map(o.t)),d=Math.round((o.t(r)-b)/1000);return{o,n:o.l.length,d,b}}
+const rotaFrase=f=>f.d<0?`Recorde nesta rota: ${clock(-f.d*1000)} mais rápido!`:f.d<=2?"Igualou o seu melhor nesta rota.":`${clock(f.d*1000)} atrás do seu melhor aqui (${clock(f.b)}).`;
+function rotasCard(){
+  const l=rotas();if(!l.length)return null;const c=node('<div class="card"><h2>🗺️ Suas rotas de sempre</h2></div>');for(const o of l.slice(0,4)){const u=o.l.at(-1),b=button(`${rotaDesenho(o.best)}<span><b>${esc(o.nome)}</b><small>${o.l.length} vezes · melhor ${clock(o.t(o.best))}</small><small>${u===o.best?`a última foi a melhor`:`última: ${clock(o.t(u))}`}</small></span>`,()=>rotaBox(o),"rotaB");c.append(b)}return c;
+}
+function rotaBox(o){
+  const l=o.l.slice(-8),mx=Math.max(...l.map(o.t)),d=dialog(o.nome,`<p class="note">${kgFmt(Math.round(o.m/10)/100)} km · ${o.l.length} vezes</p><div class="rotaT">${l.map(r=>`<div><small>${br(r.d)}</small><span><i class="${r===o.best?"m":""}" style="width:${(o.t(r)/mx*100).toFixed(1)}%"></i></span><b>${clock(o.t(r))}</b></div>`).join("")}</div><p class="note">Barra menor = mais rápido. O verde é o seu melhor.</p>`);
+  if(self.Android?.runStart)d.append(button("👻 Correr contra o melhor daqui",()=>saiRua(null,{tipo:"rota"},o.best),"primary"));
+  d.append(button("✏️ Dar um nome",()=>form("Nome da rota",[["n","Nome","text",o.nome]],v=>{const n=v.n.trim().slice(0,30);if(!n)return;const x=tr(),k=new Set(o.l.map(r=>r.h+r.d));for(const r of x.runs)if(k.has(r.h+r.d))r.rota=n;saveTr(x);renderTreino()})));d.closeBtn();
+}
+
+/* ---- fim da corrida: tiros e rota numa janela só ---- */
+const saveTrilha=saveRun;saveRun=r=>{
+  const s=mem.get("saida"),n=tr().runs.length,bruto=r.tipo==="Rua"&&s?.tipo==="tiros"?gps()?.points||r.points:null;mem.set("saida",null);const tiros=bruto?tirosDe(bruto,fasesTiro(s.q),r.m):[];const o=saveTrilha({...r,...(tiros.length?{tiros}:{})});
+  if(tr().runs.length<=n)return o;const u=tr().runs.at(-1),f=u.tipo==="Rua"?rotaFim(u):null;if(f?.o.l.some(q=>q.rota)&&!u.rota){const x=tr();x.runs.at(-1).rota=f.o.nome;saveTr(x)}
+  if(tiros.length||f)setTimeout(()=>fimTrilha(u,tiros,f),650);return o;
+};
+function fimTrilha(r,tiros,f){
+  if($("dlg").open)return;const mn=Math.min(...tiros.map(q=>q[0]/q[1])),d=dialog(f&&f.d<0?"🏆 Recorde na rota!":"Corrida guardada",`${f?`<div class="rotaF">${rotaDesenho(r)}<div><b>${esc(f.o.nome)}</b><small>${f.n}ª vez · ${clock(f.o.t(r))}</small></div></div><p>${rotaFrase(f)}</p>`:""}${tiros.length?`<h3>Seus tiros</h3><div class="rotaT">${tiros.map((q,i)=>`<div><small>${i+1}º</small><span><i class="${q[0]/q[1]===mn?"m":""}" style="width:${(mn/(q[0]/q[1])*100).toFixed(1)}%"></i></span><b>${tiroRitmo(q)}</b></div>`).join("")}</div><p>${tirosFrase(tiros)}</p>`:""}`);
+  if(f&&f.d<0){sfx("levelUp");encadeia(zecaVivo(),festaDe("corrida"))}d.append(button("📤 Imagem para postar",()=>{$("dlg").close();postar(r)},"primary"));d.closeBtn();
+}
+const zonaTrilha=self.zoneText;self.zoneText=r=>[r.rota?`Rota: ${r.rota}`:"",r.tiros?.length?`Tiros: ${r.tiros.map(tiroRitmo).join(" · ")}`:"",zonaTrilha?.(r)||""].filter(Boolean).join(". ");
+
+/* ---- na aba Corrida ---- */
+const corridaTrilha=corrida;corrida=box=>{
+  corridaTrilha(box);if(tread()||gps()?.on)return;weather();const rua=box.firstChild,h=horaCard();if(h){if(!xt().cidade)h.append(button("📍 Ver pelo tempo da sua cidade",pickCity,"wide"));box.prepend(h)}
+  if(self.Android?.runPlan&&self.Android.runStart){const g=el("div","grid2");g.style.marginTop="8px";g.append(button("⚡ Tiros com voz<small>rápido e devagar</small>",tirosBox,"plan"),button("↩️ Ida e volta<small>aviso na metade</small>",voltaBox,"plan"));rua.querySelector(".note")?.before(g)}
+  const c=rotasCard();if(c)rua.after(c);
+};
+const topicsTrilha=topics;topics=s=>{const t=topicsTrilha(s),b=tr().runs.some(r=>r.d>=dayAt(-21))&&!tr().runs.some(r=>r.d===todayK())?melhorCorrer():null;if(b&&!b.dia&&!molha(b)&&b.l.length>2)t.push({id:"horacorre",peso:42,say:[`Se for correr hoje, vá às ${b.h}h: ${Math.round(b.t)} °C${b.p<25?", sem chuva":""}.`]});return t};
+(()=>{const css=document.createElement("style");css.textContent=`.horaC p{margin:0 0 10px}.horasC{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}.horasC>div{text-align:center;padding:8px 0;border-radius:12px;border:1px solid transparent}.horasC b{display:block;font-size:17px;margin:2px 0}.horasC small{font-size:12px;color:var(--muted);white-space:nowrap}.horasC .chu{color:var(--blue);font-weight:800}.horasC .boa{background:color-mix(in srgb,var(--leaf) 20%,transparent);border-color:var(--leaf)}.horaC .note{margin:10px 0 0;text-align:left}.voltaL{text-align:center;font-weight:900;font-size:19px;margin:6px 0}
+.rotaB{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:8px}.rotaB small{display:block;color:var(--muted);margin-top:2px}.rotaD{width:58px;height:58px;flex:none;background:var(--soft);border-radius:12px}.rotaT{display:grid;gap:8px;margin:10px 0}.rotaT>div{display:grid;grid-template-columns:52px 1fr 58px;gap:8px;align-items:center}.rotaT span{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.rotaT i{display:block;height:100%;border-radius:6px;background:var(--orange)}.rotaT i.m{background:var(--leaf)}.rotaT b{text-align:right}.rotaF{display:flex;gap:12px;align-items:center;margin-bottom:8px}.rotaF small{display:block;color:var(--muted)}`;document.head.append(css)})();
+</script>
+<script>
+/* ---------- versão 35, sono e progresso: hora ideal, o que atrapalhou, despertador com missão, noites seguidas e você há um tempo ---------- */
+
+/* ---- hora ideal de dormir ---- */
+const minNoite=t=>{const d=new Date(t),m=d.getHours()*60+d.getMinutes();return m<720?m+1440:m}; // de madrugada conta depois das 24 h
+/* quando você acorda no dia k: pelo despertador ligado ou pelo que costuma fazer nesse tipo de dia */
+function acordaEm(k){
+  const w=wakeState(),wd=new Date(k+"T12:00:00").getDay();if(w?.on&&w.w>>wd&1)return{m:w.h*60+w.m,como:"despertador"};
+  const fds=d=>[0,6].includes(new Date(d+"T12:00:00").getDay()),l=Object.entries(xt().noite||{}).filter(([d,n])=>d>dayAt(-29)&&n?.ate&&fds(d)===fds(k)).map(([,n])=>{const d=new Date(n.ate);return d.getHours()*60+d.getMinutes()}).filter(m=>m>180&&m<780);return l.length>=3?{m:median(l),como:"costume"}:null;
+}
+function camaHoje(){
+  const madruga=nowMin()<300,k=dayAt(madruga?0:1),hoje=dayAt(madruga?-1:0),a=acordaEm(k);if(!a)return null;
+  const t=tr(),treinou=day(hoje).train||t.logs.some(l=>l.d===hoje)||t.runs.some(r=>r.d===hoje&&r.m>=1000),dv=sleepDebt().h>=3,quer=SONO_H*60+(treinou?30:0)+(dv?20:0),ideal=a.m+1440-quer-15,uso=Object.values(xt().noite||{}).length>=3?camaReal():null,m=Math.round((uso?Math.max(ideal,uso-60):ideal)/5)*5;
+  const pq=[`Você acorda às ${hm(a.m)}`];if(treinou)pq.push("Treinou hoje: 30 min a mais");if(dv)pq.push("Tem sono atrasado: 20 min a mais");return{m,ideal,quer,acorda:a,pq,poucos:m>ideal+10};
+}
+const camaFrase=c=>`Hoje, deite às ${hm(c.m%1440)}`;
+const camaPorque=c=>`${c.pq.join(". ")}.${c.poucos?" O ideal seria ainda mais cedo, mas vá aos poucos.":""}`;
+
+/* ---- o que atrapalhou ---- */
+const FATORES={janta:"Janta tarde",cafe:"Café tarde",cel:"Celular na cama",treino:"Treino tarde",alcool:"Bebida alcoólica",tarde:"Fora do horário"};
+const ALCOOL=/\b(cerveja|chop+e?|vinho|caipirinha|vodka|whisky|uisque|gin|cachaca|drink|espumante|tequila|batida de)\b/;
+function fatoresNoite(k){
+  const n=xt().noite?.[k];if(!n?.de)return null;const o={},de=n.de,ini=de-10*36e5,ks=[...new Set([iso(new Date(ini)),iso(new Date(de))])];
+  const its=ks.flatMap(d=>day(d).items.map(i=>({i,t:itemTime(i)}))).filter(q=>q.t>=ini&&q.t<=de+6e5);const com=its.filter(q=>q.i.k>=150).sort((a,b)=>b.t-a.t)[0];if(com&&de-com.t<9e6)o.janta=`comeu às ${hora(com.t)}, ${hText(Math.max(0,de-com.t)/36e5)} antes de dormir`;
+  const al=its.find(q=>ALCOOL.test(norm(q.i.n))&&!/sem alcool|zero/.test(norm(q.i.n)));if(al)o.alcool=al.i.n.split(",")[0].toLowerCase();
+  let mg=0,ult=0;for(const d of ks){const z=+new Date(d+"T00:00:00");for(const c of[...(xt().cafe?.[d]||[]).map(c=>[z+c.t*6e4,c.mg]),...day(d).items.map(i=>[itemTime(i),cafDe(i)])])if(c[1]&&c[0]&&c[0]<=de&&c[0]>de-864e5){mg+=c[1]*.5**((de-c[0])/18e6);ult=Math.max(ult,c[0])}}if(mg>=40)o.cafe=`ainda tinha uns ${Math.round(mg)} mg no corpo, o último foi às ${hora(ult)}`;
+  if(num(n.v)>=2)o.cel=`pegou ${n.v} vezes durante a noite`;
+  const f=[...tr().logs.map(l=>[l.h+num(l.min)*6e4]),...tr().runs.map(r=>[r.h+r.ms])].map(q=>q[0]).filter(t=>t<=de&&de-t<9e6).sort((a,b)=>b-a)[0];if(f)o.treino=`terminou às ${hora(f)}`;
+  const uso=Object.entries(xt().noite).filter(([d,q])=>d<k&&d>maisDia(k,-15)&&q?.de).map(([,q])=>minNoite(q.de));if(uso.length>=4){const d=minNoite(de)-median(uso);if(d>60)o.tarde=`${Math.round(d/5)*5} min depois do seu costume`}return o;
+}
+/* compara as noites com e sem cada hábito; só mostra com pelo menos 3 de cada lado */
+function vilaoSono(){
+  const l=Object.keys(xt().noite||{}).filter(k=>k>dayAt(-61)&&xt().sleep[k]).map(k=>({k,f:fatoresNoite(k),h:xt().sleep[k],s:sleepScore(k)?.s})).filter(q=>q.f&&q.s!=null),md=(a,f)=>a.reduce((s,q)=>s+f(q),0)/a.length;
+  const o=Object.keys(FATORES).map(id=>{const a=l.filter(q=>q.f[id]),b=l.filter(q=>!q.f[id]);return a.length<3||b.length<3?null:{id,n:a.length,min:Math.round((md(b,q=>q.h)-md(a,q=>q.h))*60),s:Math.round(md(b,q=>q.s)-md(a,q=>q.s))}}).filter(q=>q&&(q.min>=10||q.s>=5)).sort((a,b)=>b.s-a.s||b.min-a.min);return{l:o,noites:l.length};
+}
+function atrapalhouCard(){
+  const k=todayK(),f=fatoresNoite(k),s=sleepScore(k),v=vilaoSono(),c=el("div","card","<h2>🔎 O que atrapalha seu sono</h2>");let tem=false;
+  if(f&&s){const l=Object.entries(f);if(l.length&&s.s<85){tem=true;c.append(el("p",null,"<b>Nesta noite</b>"),...l.map(([id,t])=>el("p","fatS",`<b>${FATORES[id]}</b><small>${esc(t)}</small>`)))}else if(!l.length&&s.s<70){tem=true;c.append(el("p","note","Nesta noite não vi nada fora do normal. Pode ter sido barulho, calor ou preocupação."))}}
+  if(v.l.length){tem=true;const m=v.l[0];c.append(el("p",null,`<b>Nos últimos 2 meses</b>`),...v.l.slice(0,4).map(q=>el("p","fatS",`<b>${FATORES[q.id]}</b><small>${q.min>=10?`${q.min} min a menos de sono`:`${q.s} pontos a menos na nota`}, em ${q.n} noites</small>`)),el("p","note",`Comece por um só: ${FATORES[m.id].toLowerCase()} é o que mais pesa para você.`))}
+  else if(tem||f)c.append(el("p","note",v.noites<8?`Para achar o seu padrão, preciso de mais noites. Tenho ${v.noites}.`:"Comparando suas noites, ainda não apareceu um culpado claro."));return tem||f?c:null;
+}
+
+/* ---- noites boas seguidas ---- */
+const noiteBoa=k=>{const s=sleepScore(k);return!!s&&(s.s>=75||xt().sleep[k]>=7)};
+/* sem registro não quebra a sequência, mas duas noites sem nada, sim */
+function sonoSeq(){let n=0,vazio=0,i=xt().sleep[todayK()]?0:1;for(;i<400;i++){const k=dayAt(-i);if(!xt().sleep[k]){if(++vazio>1)break;continue}if(!noiteBoa(k))break;vazio=0;n++}return n}
+const SONO_FESTA=[3,5,7,10,14,21,30,45,60,90,120,180,365];
+function sonoFesta(){
+  if(!ready||zecaMode()==="sono"||!xt().sleep[todayK()])return;const n=sonoSeq(),x=xt(),ini=dayAt(-n);if(n>num(x.sonoRec))saveXt(y=>{y.sonoRec=n});const u=x.sonoFesta;if(!SONO_FESTA.includes(n)||u?.d===todayK()||u?.n===n&&u.d>dayAt(-n))return;saveXt(y=>{y.sonoFesta={d:todayK(),n};y.bonus=num(y.bonus)+n});
+  setTimeout(()=>{const p=zecaVivo();if(p&&!calm())encadeia(p,festaDe("geral"));sfx("levelUp");self.zDiz(`${n} noites boas seguidas! +${n} 🍌`)},5200);
+}
+const seqTxt=n=>n===1?"1 noite boa":`${n} noites boas seguidas`;
+
+/* ---- na tela do sono ---- */
+const noiteAntes=nightBox;nightBox=function(...a){
+  const r=noiteAntes(...a),o=$("sono_");if(!o)return r;const poe=()=>{if(o.querySelector(".seqS"))return;const c=[...o.children].find(n=>n.classList.contains("card"));if(!c)return;
+    const n=sonoSeq(),b=camaHoje(),l=[];const s=el("div","card seqS",`<div class="seqN"><b>${n}</b><span>${n===1?"noite boa":"noites boas seguidas"}<small>${n?`recorde: ${Math.max(n,num(xt().sonoRec))}`:"vale com 7 h ou nota 75"}</small></span></div><div class="seqD">${[...Array(7)].map((_,i)=>{const k=dayAt(i-6),h=xt().sleep[k];return`<i class="${h?noiteBoa(k)?"ok":"nao":""}"><small>${DOW1[new Date(k+"T12:00:00").getDay()]}</small></i>`}).join("")}</div>`);l.push(s);
+    if(b)l.unshift(el("div","card",`<h2>🌙 ${camaFrase(b)}</h2><p style="margin:0">${camaPorque(b)}</p>`));const v=atrapalhouCard();if(v)l.push(v);c.after(...l);
+    const w=wakeState();if(w&&self.Android?.wakeMission){const al=el("div","card","<h2>🐾 Acordar com missão</h2><p class=\"note\">O despertador só para depois que você levanta e anda 20 passos com o celular na mão. Em emergência, segure o botão por 5 segundos.</p>");al.append(button(w.missao?"✅ Ligado":"Ligar",()=>{Android.wakeMission(!w.missao);if(!w.missao&&!w.on)toast("Falta ligar o despertador em Ajustes.");setTimeout(()=>nightBox(),350)},"wide"+(w.missao?"":" primary")));o.append(al)}};
+  poe();new MutationObserver(poe).observe(o,{childList:true});return r};
+const tilesNoite=corpoTiles;corpoTiles=()=>{tilesNoite();const g=$("corpo2");if(!g)return;const b=g.children[1],m=nowMin(),c=(m>=1140||m<180)&&camaHoje(),n=sonoSeq(),s=b?.querySelector("span small:last-child");if(s&&c)s.textContent="cama "+hm(c.m%1440);else if(s&&n>=2)s.textContent=`${n} noites boas`};
+const slotsNoite=self.moreSlots;self.moreSlots=()=>{const s=slotsNoite(),e=s.find(q=>q.id==="dormir"),c=e&&camaHoje();if(c){e.t=(c.m-45+1440)%1440;e.txt=`Deite às ${hm(c.m%1440)} hoje. Luz baixa e celular longe 🌙`}return s};
+const diaNoite=bomDia;bomDia=()=>{diaNoite();sonoFesta()};
+const falaNoite=zecaResponde;zecaResponde=async t=>{const c=norm(t);if(ready&&/(que horas|quando).*(dormir|deitar|cama)|hora de (dormir|deitar)/.test(c)){const b=camaHoje();if(b)return{say:`${camaFrase(b)}. ${camaPorque(b)}`,items:[]}}
+  if(ready&&/(por ?que|o que).*(dorm|sono|noite)/.test(c)){const f=fatoresNoite(todayK()),v=vilaoSono().l[0],l=f?Object.keys(f):[];if(l.length||v)return{say:`${l.length?`Nesta noite: ${l.map(i=>FATORES[i].toLowerCase()).join(", ")}.`:""}${v?` O que mais atrapalha você é ${FATORES[v.id].toLowerCase()}.`:""}`.trim(),items:[]}}return falaNoite(t)};
+const topicsNoite=topics;topics=s=>{const t=topicsNoite(s),m=nowMin(),c=m>=1200||m<120?camaHoje():null,n=sonoSeq();if(c)t.push({id:"cama",peso:47,say:[`${camaFrase(c)}. ${camaPorque(c)}`]});if(n>=3&&m<720)t.push({id:"noites",peso:38,say:[`${seqTxt(n)}! A gente está descansado.`]});return t};
+
+/* ---- você há um tempo ---- */
+const TEMPO=[[1,"1 mês"],[3,"3 meses"],[6,"6 meses"]];
+const mesesAtras=n=>{const d=new Date();d.setHours(12,0,0,0);const dia=d.getDate();d.setDate(1);d.setMonth(d.getMonth()-n);d.setDate(Math.min(dia,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
+/* retrato de um dia: médias das duas semanas até k e o melhor das quatro semanas até k */
+function retratoDe(k){
+  const de=n=>maisDia(k,-n),t=tr(),dias=[...Array(14)].map((_,i)=>de(i)).filter(d=>data[d]),md=(l,f)=>l.length?l.reduce((s,q)=>s+f(q),0)/l.length:null,com=dias.filter(d=>day(d).items.length),and=dias.filter(d=>num(data[d].steps)>0),son=[...Array(14)].map((_,i)=>xt().sleep?.[de(i)]).filter(Boolean),logs=t.logs.filter(l=>l.d<=k&&l.d>de(28)),runs=t.runs.filter(r=>r.d<=k&&r.d>de(28)&&r.m>=1000),pz=(data.corpo?.log||[]).filter(e=>num(e.peso)>0&&e.d<=maisDia(k,k===todayK()?0:7)&&e.d>=de(16)).sort((a,b)=>Math.abs(diaN(a.d)-diaN(k))-Math.abs(diaN(b.d)-diaN(k)))[0],carga={};
+  for(const l of logs)for(const e of l.ex)for(const s of e.sets){const v=num(s.kg)*(1+Math.min(12,num(s.reps))/30);if(num(s.kg)>0&&(!carga[e.id]||v>carga[e.id].v))carga[e.id]={v,kg:num(s.kg),reps:num(s.reps)}}
+  return{k,peso:pz?num(pz.peso):null,prot:com.length>=4?md(com,d=>total(day(d),"p")):null,passos:and.length>=4?md(and,d=>data[d].steps):null,sono:son.length>=4?md(son,h=>h):null,treinos:t.logs.some(l=>l.d<=de(20))||t.runs.some(l=>l.d<=de(20))?(logs.length+runs.length)/4:null,ritmo:runs.length?Math.min(...runs.map(r=>r.ms/r.m*1000)):null,longe:runs.length?Math.max(...runs.map(r=>r.m)):null,carga};
+}
+function comparaTempo(n){
+  const a=retratoDe(mesesAtras(n)),b=retratoDe(todayK()),l=[],um=v=>kgFmt(Math.round(v*10)/10);
+  const put=(id,nome,x,y,f,sobe,min)=>{if(x==null||y==null)return;const d=y-x,igual=Math.abs(d)<min;l.push({id,nome,a:f(x),b:f(y),d,bom:igual||sobe==null?null:d>0===sobe,igual,rel:x?d/x:0})};
+  const ex=Object.keys(b.carga).filter(i=>a.carga[i]).map(i=>({i,r:b.carga[i].v/a.carga[i].v-1,a:a.carga[i],b:b.carga[i]})).sort((p,q)=>q.r-p.r);
+  if(ex.length){const m=ex.reduce((s,q)=>s+q.r,0)/ex.length;l.push({id:"forca",nome:"Força",a:"100%",b:`${Math.round(100+m*100)}%`,d:m,bom:Math.abs(m)<.02?null:m>0,igual:Math.abs(m)<.02,rel:m,x:ex[0].r>.02?`${exName(ex[0].i)}: ${kgFmt(ex[0].a.kg)} → ${kgFmt(ex[0].b.kg)} kg`:""})}
+  put("peso","Peso",a.peso,b.peso,v=>um(v)+" kg",null,.3);put("ritmo","Ritmo na corrida",a.ritmo,b.ritmo,v=>clock(v)+" /km",false,3000);put("longe","Corrida mais longa",a.longe,b.longe,v=>um(v/1000)+" km",true,200);put("treinos","Treinos por semana",a.treinos,b.treinos,um,true,.3);put("passos","Passos por dia",a.passos,b.passos,v=>pt(Math.round(v)),true,300);put("prot","Proteína por dia",a.prot,b.prot,v=>pt(Math.round(v))+" g",true,5);put("sono","Sono por noite",a.sono,b.sono,hText,true,.15);
+  return{l,ex,a,b};
+}
+function tempoFrase(q,nome){
+  const e=q.ex[0],r=q.l.find(x=>x.id==="ritmo"&&x.bom);if(e?.r>.04)return`Há ${nome} eram ${kgFmt(e.a.kg)} kg em ${exName(e.i).toLowerCase()}. Hoje são ${kgFmt(e.b.kg)} kg!`;if(r)return`Você corre ${clock(-r.d)} por km mais rápido do que há ${nome}.`;const b=q.l.find(x=>x.bom);if(b)return`${b.nome}: de ${b.a} para ${b.b}. Isso é evolução!`;return q.l.some(x=>x.bom===false)?`Há ${nome} você estava num ritmo melhor. Dá para voltar, um treino de cada vez.`:"Você está firme, no mesmo nível. Vamos subir?";
+}
+let tempoN=0;
+function tempoCard(){
+  let c=$("tempoBox");if(!c){c=el("div","card");c.id="tempoBox";($("grafBox")||$("mesBox"))?.after(c)}const todos=TEMPO.map(([n,t])=>({n,t,q:comparaTempo(n)})),ok=todos.filter(x=>x.q.l.length>=2);c.hidden=!ok.length;if(c.hidden)return;const s=ok.find(x=>x.n===tempoN)||ok.findLast(x=>x.n<=3)||ok[0];tempoN=s.n;
+  const e=(k)=>evoDe(tr().logs.filter(l=>l.d<=k),tr().runs.filter(r=>r.d<=k),k,xt().evoD0),x=e(s.q.a.k),y=evo();
+  c.innerHTML=`<h2>🪞 Você há um tempo</h2><div class="grid3 tempoT"></div><div class="tempoZ"><div></div><span>→</span><div></div></div><p>${esc(tempoFrase(s.q,s.t))}</p><div class="tempoL">${s.q.l.map(r=>`<div><span>${r.nome}${r.x?`<small>${esc(r.x)}</small>`:""}</span><s>${r.a}</s><b class="${r.igual?"":r.bom?"sobe":r.bom===false?"cai":""}">${r.b}</b></div>`).join("")}</div>`;
+  for(const v of todos){const b=button(v.t,()=>{tempoN=v.n;tempoCard()},v.n===s.n?"primary":"");b.disabled=!ok.includes(v);b.setAttribute("aria-pressed",v.n===s.n);c.querySelector(".tempoT").append(b)}
+  const z=c.querySelectorAll(".tempoZ>div");[[x,"antes"],[y,"hoje"]].forEach(([v,t],i)=>z[i].append(figEvo([v.g,v.m,v.f],Math.round(56+54*v.cm/193)),el("small",null,`${t} · ${alturaTxt(v.cm)}`)));wear();
+}
+const showNoite=show;show=(...a)=>{const r=showNoite(...a);if(ready&&!$("v-hist").hidden)tempoCard();return r};
+const readyNoite=self.afterReady;self.afterReady=()=>{readyNoite();if(!$("v-hist").hidden)tempoCard()};
+(()=>{const css=document.createElement("style");css.textContent=`.fatS{margin:6px 0;display:flex;flex-direction:column;border-left:4px solid var(--orange);padding-left:10px}.fatS small{color:var(--muted)}.seqN{display:flex;align-items:center;gap:14px}.seqN>b{font-size:44px;font-weight:900;line-height:1}.seqN span{font-weight:800}.seqN small{display:block;color:var(--muted);font-weight:600}.seqD{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.seqD i{height:34px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal}.seqD .ok{background:var(--blue);border-color:var(--blue)}.seqD .ok small{color:#06222c;font-weight:900}.seqD .nao{border-color:var(--orange)}
+.tempoZ{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;justify-items:center;margin:14px 0 6px}.tempoZ>div{display:grid;justify-items:center}.tempoZ>span{align-self:center;font-size:26px;color:var(--muted)}.tempoZ small{color:var(--muted)}#tempoBox>p{font-weight:800;margin:8px 0}.tempoL>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.tempoL span small{display:block;color:var(--muted);font-size:12.5px}.tempoL s{text-decoration:none;color:var(--muted)}.tempoL b{min-width:74px;text-align:right}.tempoL .sobe::before{content:"▲ ";color:var(--leaf)}.tempoL .cai::before{content:"▼ ";color:var(--orange)}`;document.head.append(css)})();
 </script>
 </body>
 </html>

@@ -194,6 +194,7 @@ public class Tela extends Activity {
                 return s;
             }
             @JavascriptInterface public void wakeLight(final boolean on) { runOnUiThread(new Runnable() { public void run() { Wake.light(Tela.this, on); }}); }
+            @JavascriptInterface public void wakeMission(final boolean on) { getSharedPreferences("app", 0).edit().putBoolean("wkMissao", on).apply(); if (on) runOnUiThread(new Runnable() { public void run() { if (android.os.Build.VERSION.SDK_INT >= 29) ask("android.permission.ACTIVITY_RECOGNITION", 10); }}); }
             @JavascriptInterface public String icon() { return getSharedPreferences("app", 0).getString("icone", "Main"); }
             @JavascriptInterface public void iconSet(String name) { if (java.util.Arrays.asList(ICONS).contains(name)) getSharedPreferences("app", 0).edit().putString("icone", name).apply(); }
             @JavascriptInterface public String where() { return lastPlace(); }
@@ -314,6 +315,7 @@ public class Tela extends Activity {
                 }});
             }
             @JavascriptInterface public void runPlan(String json) { RunService.plan(json); }
+            @JavascriptInterface public void runBack(double m) { RunService.back(m); }
             @JavascriptInterface public boolean runVoiceOn() { return RunService.voiceOn(Tela.this); }
             @JavascriptInterface public void runVoice(boolean on) { getSharedPreferences("app", 0).edit().putBoolean("runVoice", on).commit(); }
             @JavascriptInterface public void rest(final int seconds) {

@@ -22,7 +22,11 @@ public class RunService extends Service implements LocationListener, android.har
     private PowerManager.WakeLock lock;
     // plano guiado: cada trecho tem segundos e o que falar
     private static JSONArray plan = new JSONArray(), nextPlan = new JSONArray();
-    private static int phase = -1, ticks;
+    private static int phase = -1, ticks, warned = -1;
+    // ida e volta por distância: avisa na metade e no fim
+    private static double back, nextBack;
+    private static int backSaid;
+    static synchronized void back(double m) { nextBack = Math.max(0, m); }
     private static long[] ghost = new long[0]; // tempo do seu melhor em cada km
     private final Handler clock = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() { public void run() { guide(); rhythm(); if (++ticks % 5 == 0) live(); clock.postDelayed(this, 1000); }};
@@ -105,11 +109,17 @@ public class RunService extends Service implements LocationListener, android.har
         String text;
         synchronized (RunService.class) {
             if (!on || paused || plan.length() == 0) return;
-            int now = where()[0];
-            if (now == phase) return;
-            phase = now;
+            int[] w = where();
+            int now = w[0];
             JSONArray p = plan.optJSONArray(now);
-            text = p == null ? "Treino concluído. Parabéns!" : p.optString(1) + " por " + spoken(p.optInt(0));
+            if (now == phase) { // trecho longo acabando: dá tempo de se preparar
+                if (p == null || p.optInt(0) <= 20 || w[1] > 5 || warned == now || now + 1 >= plan.length()) return;
+                warned = now;
+                text = "Prepara.";
+            } else {
+                phase = now;
+                text = p == null ? "Treino concluído. Parabéns!" : p.optString(1) + " por " + spoken(p.optInt(0));
+            }
         }
         Voice.say(this, text); // o plano sempre fala: é ele que manda correr e andar
     }
@@ -159,7 +169,8 @@ public class RunService extends Service implements LocationListener, android.har
             on = true; paused = false; activeMs = 0; kmStart = 0; meters = 0; accuracy = -1; track = new Track(); movedAt = 0;
             since = SystemClock.elapsedRealtime();
             points = new JSONArray(); splits = new JSONArray();
-            plan = nextPlan; nextPlan = new JSONArray(); phase = -1;
+            plan = nextPlan; nextPlan = new JSONArray(); phase = -1; warned = -1;
+            back = nextBack; nextBack = 0; backSaid = 0;
         }
         android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
         android.hardware.Sensor p = sm.getDefaultSensor(android.hardware.Sensor.TYPE_PRESSURE);
@@ -194,6 +205,11 @@ public class RunService extends Service implements LocationListener, android.har
                 }
                 movedAt = SystemClock.elapsedRealtime();
                 meters += d;
+                int part = back <= 0 ? 0 : meters >= back ? 2 : meters >= back / 2 ? 1 : 0;
+                if (part > backSaid) {
+                    backSaid = part;
+                    Voice.say(this, part == 1 ? "Metade do caminho. Hora de voltar." : "Você completou a distância. Parabéns!");
+                }
                 if ((int) (meters / 1000) > splits.length()) {
                     long lap = elapsed() - kmStart;
                     splits.put(lap);
