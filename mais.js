@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["💰 Aba nova: Finanças, com o Zeca sábio. Ligue seus bancos (só leitura) e ele traz saldo, compras, faturas e investimentos", "🧾 Cada gasto já cai no tipo certo. Corrigiu uma vez, ele aprende a loja", "🎤 Diga “gastei 35 no mercado” em qualquer campo e ele anota", "🚦 Limite por tipo, contas e assinaturas que se repetem e quanto dá para gastar hoje", "👁 Um toque esconde os valores. O dinheiro fica só neste celular, fora do backup"];
+const NEWS=["🐷 Os cofrinhos do Mercado Pago agora entram nos seus investimentos, com o rendimento de cada um", "💳 Cada cartão mostra a fatura atual, quando fecha e quando vence", "📏 O limite do cartão ficou separado: quanto usou, quanto está livre e o que já está comprometido", "🎚 Dá para pôr um teto para a fatura, e o Zeca avisa antes de passar", "💬 Pergunte: “quanto tá minha fatura?” ou “quanto tenho nos cofrinhos?”"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};

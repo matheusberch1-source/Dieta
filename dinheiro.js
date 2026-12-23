@@ -20,13 +20,13 @@ const REGRAS_=REGRAS.map(([c,r])=>[c,new RegExp(r)]);
 /* nomes que o serviço dos bancos dá, em inglês */
 const DO_BANCO=[["mercado",/groceries/i],["entrega",/food delivery/i],["fora",/eating out|food and drinks|restaurant/i],["transporte",/transport|taxi|ride|gas station|parking|toll|automotive|vehicle|car rental|traffic|bicycle/i],["casa",/housing|rent$|utilities|water|electricity|^gas$|houseware|urban land|telecom|internet|mobile/i],["saude",/health|dentist|pharmacy|optometry|hospital|gym|fitness|wellness/i],["assina",/streaming|digital services|^tv$/i],["lazer",/leisure|travel|airport|airline|accommodation|cinema|ticket|stadium|museum|gaming|lottery|bet|gambling|mileage/i],["estudo",/education|course|school|university|kindergarten|bookstore/i],["compras",/shopping|electronics|pet supplies|clothing|kids|sports goods|office supplies/i],["banco",/fees?$|interest|loan|financing|tax|insurance|overdraft|late payment/i],["pessoas",/^transfer/i]];
 /* dinheiro que só muda de lugar: não é gasto nem ganho */
-const SO_MUDA=/^fatura\b|pagamento (?:de |da |do )?(?:fatura|cartao)|pgto? (?:de |da )?(?:fatura|cartao)|fatura (?:paga|cartao)|pagamento recebido|pagamento efetuado|credit card payment|aplicacao|resgate|\brdb\b|\bcdb\b|\blci\b|\blca\b|caixinha|cofrinho|porquinho|tesouro (?:direto|selic|ipca)|poupanca|same person|entre (?:minhas )?contas|mesma titularidade/;
+const SO_MUDA=/^fatura\b|pagamento (?:de |da |do )?(?:fatura|cartao)|pgto? (?:de |da )?(?:fatura|cartao)|fatura (?:paga|cartao)|pagamento recebido|pagamento efetuado|credit card payment|aplicacao|resgate|\brdb\b|\bcdb\b|\blci\b|\blca\b|caixinha|cofrinho|^(?:dinheiro|valor) (?:reservado|retirado|guardado)|(?:reserva|retirada|resgate).{0,14}(?:reserva|cofrinho)|porquinho|tesouro (?:direto|selic|ipca)|poupanca|same person|entre (?:minhas )?contas|mesma titularidade/;
 const INVESTE=/^(?:investments?|automatic investment|fixed income|mutual funds|variable income|margin|pension)/i;
 
 let fin=null,finTimer=0;
-const FIN0=()=>({v:1,itens:[],contas:[],tx:[],inv:[],fat:[],aprendi:{},lim:{},fixas:[],nao:[],renda:0,guardar:0,pronto:false,ultima:0});
+const FIN0=()=>({v:1,itens:[],contas:[],tx:[],inv:[],fat:[],aprendi:{},lim:{},fixas:[],nao:[],cofres:[],tetoC:{},renda:0,guardar:0,pronto:false,ultima:0});
 const temBanco=()=>!!self.Android?.bankGet;
-function finLe(){if(fin)return fin;let t="";try{t=self.Android?.moneyKept?Android.moneyKept():localStorage.getItem("zeca-dinheiro")||""}catch{}try{fin={...FIN0(),...JSON.parse(t||"{}")}}catch{fin=FIN0()}return fin}
+function finLe(){if(fin)return fin;let t="";try{t=self.Android?.moneyKept?Android.moneyKept():localStorage.getItem("zeca-dinheiro")||""}catch{}try{fin={...FIN0(),...JSON.parse(t||"{}")}}catch{fin=FIN0()}if(fin.rv!==32){fin.rv=32;if(fin.tx.length)refaz()}return fin}
 function finGuarda(){
   finMapa=null;clearTimeout(finTimer);finTimer=setTimeout(finGrava,400);
 }
@@ -81,30 +81,49 @@ const diaDe=s=>!s?"":/T00:00:00(?:\.0+)?Z$/.test(s)||s.length===10?s.slice(0,10)
 const COMPE={"001":"Banco do Brasil","033":"Santander","041":"Banrisul","077":"Inter","102":"XP","104":"Caixa","208":"BTG","212":"Original","237":"Bradesco","260":"Nubank","290":"PagBank","318":"BMG","323":"Mercado Pago","336":"C6 Bank","341":"Itaú","380":"PicPay","422":"Safra","536":"Neon","623":"Pan","655":"Votorantim","735":"Neon","748":"Sicredi","756":"Sicoob"};
 const nomeBanco=l=>{for(const c of l){const k=String(c.bankData?.transferNumber||"").split("/")[0];if(COMPE[k])return COMPE[k]}const t=l.map(c=>`${c.name||""} ${c.marketingName||""}`).join(" ");return["Nubank","Itaú","Inter","Bradesco","Santander","Caixa","C6","PicPay","Mercado Pago","Banco do Brasil","Sicredi","Sicoob","XP","BTG","Neon","PagBank"].find(b=>semAcento(t).includes(semAcento(b)))||l.find(c=>c.type==="BANK")?.name||l[0]?.name||"Banco"};
 const txDoBanco=(t,cc)=>{const v=t.amountInAccountCurrency??t.amount,s=t.type==="CREDIT"?"+":t.type==="DEBIT"?"-":v<0?"-":"+",m=t.creditCardMetadata,nome=t.merchant?.businessName||t.merchant?.name||t.description||t.descriptionRaw||"Sem nome";
-  return{id:t.id,d:diaDe(t.date),v:cent(Math.abs(v)),s,n:lojaNome(nome),cat:t.category||"",cc,o:"b",...(m?.totalInstallments>1?{p:[m.installmentNumber||1,m.totalInstallments]}:{}),...(t.status==="PENDING"?{pend:1}:{})}};
+  return{id:t.id,d:diaDe(t.date),v:cent(Math.abs(v)),s,n:lojaNome(nome),cat:t.category||"",cc,o:"b",...(m?.totalInstallments>1?{p:[m.installmentNumber||1,m.totalInstallments]}:{}),...(m?.billId?{fi:m.billId}:{}),...(/^20\d\d-(0[1-9]|1[0-2])$/.test(m?.billForecastDate||"")?{fp:m.billForecastDate}:{}),...(t.status==="PENDING"?{pend:1}:{})}};
 /* o serviço às vezes repete uma posição com outro número: some só a cópia idêntica */
 function semCopia(l){const vi=new Set();return l.filter(i=>{const{id,createdAt,updatedAt,date,...r}=i,k=JSON.stringify(Object.entries(r).sort(([a],[b])=>a<b?-1:1));return vi.has(k)?false:vi.add(k)})}
 const QUE_INV={FIXED_INCOME:"Renda fixa",MUTUAL_FUND:"Fundos",EQUITY:"Ações",ETF:"ETFs",SECURITY:"Previdência",COE:"COE"};
+/* limite do cartão: o total e o que está livre. O "saldo" que o banco manda é o limite usado, com as parcelas que ainda vão vencer: não é a fatura */
+function limiteDe(c){
+  const d=c.creditData,l=(d.disaggregatedCreditLimits||[]).filter(x=>x.creditLineLimitType==="LIMITE_CREDITO_TOTAL"),t=l.find(x=>/CONSOLID/.test(x.consolidationType||""))||l[0];let T=num(d.creditLimit)||num(t?.limitAmount),L=d.availableCreditLimit??t?.availableAmount??null;const u=num(t?.usedAmount)||num(c.balance);
+  if(!T&&num(L)>0)T=num(L)+u;if(T&&L==null)L=T-u;return T?{limite:cent(T),livre:cent(Math.max(0,L))}:{limite:0,livre:0};
+}
+/* cofrinhos e caixinhas: vêm como dinheiro reservado dentro da conta, fora do saldo dela */
+function cofrinhosDe(contas,it){
+  const o=new Map();for(const c of contas)for(const r of c.bankData?.reservedBalances||[]){const l=(r.availableAmounts||[]).filter(a=>(a.currencyCode||"BRL")==="BRL"),v=cent(l.reduce((s,a)=>s+num(a.amount),0)),t=l.map(a=>a.remuneration).find(q=>q?.postFixedIndexerPercentage>0&&q.indexer);const id="r"+it.id+(r.identification||r.name||o.size);if(!(v>0)||o.has(id))continue;
+    o.set(id,{id,item:it.id,banco:it.nome,n:String(r.name||(it.nome==="Nubank"?"Caixinha":"Cofrinho")).slice(0,60),t:"Cofrinhos",v,g:null,venc:"",moeda:"BRL",cofre:1,...(t?{rende:`${Math.round(t.postFixedIndexerPercentage*100)}% do ${t.indexer}`}:{})})}
+  return[...o.values()];
+}
+/* cofrinho que o banco não mostra: a pessoa conta quanto tem, e o que ela guarda ou tira depois acerta sozinho */
+function cofreValor(c){
+  const meus=fin.cofres.filter(x=>x.banco===c.banco),ids=new Set(fin.contas.filter(x=>x.banco===c.banco&&x.tipo==="conta").map(x=>x.id));let v=c.v;
+  for(const t of fin.tx)if(t.d>c.d&&t.d<=todayK()&&ids.has(t.cc)&&t.k==="m"){const s=semAcento(t.n);if(/reservad|retirad|guardad|cofrinho|caixinha|reserva/.test(s)&&(meus.length===1||s.includes(semAcento(c.n))))v+=t.s==="-"?t.v:-t.v}
+  return cent(Math.max(0,v));
+}
+const investidos=()=>[...finLe().inv,...fin.cofres.filter(c=>!fin.inv.some(i=>i.cofre&&i.banco===c.banco)).map(c=>({id:c.id,banco:c.banco,n:c.n,t:"Cofrinhos",v:cofreValor(c),g:null,venc:"",moeda:"BRL",cofre:1,meu:c.id}))];
 async function sincroniza(){
   if(lendo||!temBanco()||!Android.bankOn()||!finLe().itens.length)return"nada";lendo=true;self.finMuda?.();const erros=[];
   try{for(const it of fin.itens){
     try{
       const info=await bancoLe("/items/"+it.id).catch(e=>{if(e.st===404||e.st===401||e.st===0)throw e;return{}}),contas=await bancoTudo("/accounts?itemId="+it.id);
       it.nome=nomeBanco(contas)||it.nome;it.st=info.status||"";it.em=info.lastUpdatedAt||"";it.vence=diaDe(info.consentExpiresAt);it.erro=/LOGIN_ERROR|OUTDATED|ERROR/.test(info.status||"")?"renovar":"";
-      const novas=contas.map(c=>({id:c.id,item:it.id,banco:it.nome,tipo:c.type==="CREDIT"?"cartao":"conta",nome:c.type==="CREDIT"?"Cartão":/SAVINGS/.test(c.subtype||"")?"Poupança":"Conta",final:String(c.number||"").replace(/\D/g,"").slice(-4),saldo:cent(c.balance),moeda:c.currencyCode||"BRL",...(c.creditData?{limite:cent(c.creditData.creditLimit),livre:cent(c.creditData.availableCreditLimit),venc:diaDe(c.creditData.balanceDueDate),fecha:diaDe(c.creditData.balanceCloseDate)}:{})}));
+      const novas=contas.map(c=>({id:c.id,item:it.id,banco:it.nome,tipo:c.type==="CREDIT"?"cartao":"conta",nome:c.type==="CREDIT"?"Cartão":/SAVINGS/.test(c.subtype||"")?"Poupança":"Conta",final:String(c.number||"").replace(/\D/g,"").slice(-4),saldo:cent(c.balance),moeda:c.currencyCode||"BRL",...(c.creditData?{...limiteDe(c),venc:diaDe(c.creditData.balanceDueDate),fecha:diaDe(c.creditData.balanceCloseDate)}:{})}));
       fin.contas=[...fin.contas.filter(c=>c.item!==it.id),...novas];
       for(const c of novas){
-        const tinha=fin.tx.some(t=>t.cc===c.id),desde=tinha&&it.leu?iso(new Date(it.leu-12*864e5)):dayAt(-365),bruto=(await bancoTx(c.id,desde)).filter(t=>t.date&&Number.isFinite(+(t.amountInAccountCurrency??t.amount))),velhos=fin.tx.filter(t=>t.cc===c.id&&t.o==="b"&&t.d>=desde),deu=new Set();
+        const tinha=it.lv===2&&fin.tx.some(t=>t.cc===c.id),desde=tinha&&it.leu?iso(new Date(it.leu-12*864e5)):dayAt(-365),bruto=(await bancoTx(c.id,desde)).filter(t=>t.date&&Number.isFinite(+(t.amountInAccountCurrency??t.amount))),velhos=fin.tx.filter(t=>t.cc===c.id&&t.o==="b"&&t.d>=desde),deu=new Set();
         const ant=new Map(velhos.map(t=>[t.id,t])),novos=[];
         for(const b of bruto){const t=txDoBanco(b,c.id);if(deu.has(t.id))continue;deu.add(t.id);const v=ant.get(t.id)||velhos.find(x=>!deu.has(x.id)&&x.v===t.v&&x.s===t.s&&x.pend&&Math.abs(diaN(x.d)-diaN(t.d))<5);if(v){if(v.cm)t.cm=v.cm;if(v.km)t.km=v.km;if(v.d<t.d&&v.dj)t.d=v.d;ant.delete(v.id)}t.novo=!v;novos.push(poeTipo(t))}
         fin.tx=[...fin.tx.filter(t=>!(t.cc===c.id&&t.o==="b"&&t.d>=desde)),...novos];const frescos=novos.filter(t=>t.novo);for(const t of novos)delete t.novo;juntaTx(frescos);
-        if(c.tipo==="cartao")try{fin.fat=[...fin.fat.filter(f=>f.cc!==c.id),...(await bancoTudo("/bills?accountId="+c.id)).map(f=>({cc:c.id,venc:diaDe(f.dueDate),v:cent(f.totalAmount),pago:(f.payments||[]).length>0})).filter(f=>f.venc>=dayAt(-200))]}catch{}
+        if(c.tipo==="cartao")try{fin.fat=[...fin.fat.filter(f=>f.cc!==c.id),...(await bancoTudo("/bills?accountId="+c.id)).map(f=>({id:f.id,cc:c.id,venc:diaDe(f.dueDate),fecha:diaDe(f.billClosingDate),v:cent(f.totalAmount),pago:(f.payments||[]).length>0,pagoV:cent((f.payments||[]).reduce((s,p)=>s+Math.abs(num(p.amount)),0))})).filter(f=>f.venc>=dayAt(-200))]}catch{}
       }
-      try{const inv=semCopia(await bancoTudo("/investments?itemId="+it.id)).filter(i=>num(i.balance)>0);fin.inv=[...fin.inv.filter(i=>i.item!==it.id),...inv.map(i=>({id:i.id,item:it.id,banco:it.nome,n:String(i.name||"Investimento").slice(0,60),t:QUE_INV[i.type]||"Outros",v:cent(i.balance),g:i.amountProfit!=null?cent(i.amountProfit):null,venc:diaDe(i.dueDate),moeda:i.currencyCode||"BRL"}))]}catch{}
+      let inv=fin.inv.filter(i=>i.item===it.id&&!i.cofre);try{inv=semCopia(await bancoTudo("/investments?itemId="+it.id)).filter(i=>num(i.balance)>0).map(i=>({id:i.id,item:it.id,banco:it.nome,n:String(i.name||"Investimento").slice(0,60),t:QUE_INV[i.type]||"Outros",v:cent(i.balance),g:i.amountProfit!=null?cent(i.amountProfit):null,venc:diaDe(i.dueDate),moeda:i.currencyCode||"BRL"}))}catch{}
+      const cof=cofrinhosDe(contas,it);fin.inv=[...fin.inv.filter(i=>i.item!==it.id),...inv,...cof.filter(c=>!inv.some(i=>Math.abs(i.v-c.v)<.01))];it.cofreMudo=!cof.length&&contas.some(c=>c.bankData?.hasReservedBalance)?1:0;it.lv=2;
       it.leu=Date.now();
     }catch(e){it.erro=e?.st===404?"id":e?.st===401||e?.st===403?"chave":e?.st===0?"rede":"serv";erros.push(it.erro);if(it.erro==="chave"||it.erro==="rede")break}
   }
-  casaPares();if(erros.length<fin.itens.length){fin.ultima=Date.now();const h=(fin.hist||[]).filter(x=>x.d!==todayK());fin.hist=[...h,{d:todayK(),i:cent(fin.inv.filter(i=>i.moeda==="BRL").reduce((s,i)=>s+i.v,0)),s:saldoTotal()}].slice(-400)}
+  casaPares();if(erros.length<fin.itens.length){fin.ultima=Date.now();const h=(fin.hist||[]).filter(x=>x.d!==todayK());fin.hist=[...h,{d:todayK(),i:cent(investidos().filter(i=>i.moeda==="BRL").reduce((s,i)=>s+i.v,0)),s:saldoTotal()}].slice(-400)}
   finGuarda()}finally{lendo=false;self.finMuda?.()}
   return erros[0]||"ok";
 }
@@ -148,11 +167,33 @@ function repetidas(){
     const dia=+u.d.slice(8),m=mesMais(mesDe(u.d),1);o.push({k,n:u.n,v:u.v,c:u.c,prox:`${m}-${String(Math.min(dia,diasNoMes(m))).padStart(2,"0")}`,subiu:u.v>p.v*1.03&&!luz?cent(u.v-p.v):0,ult:u.d})}
   return o.sort((a,b)=>b.v-a.v);
 }
+/* ---- cartão: a fatura de agora, a que já fechou e o limite ---- */
+const maisMes=(d,n=1)=>{const m=mesMais(mesDe(d),n);return`${m}-${String(Math.min(+d.slice(8),diasNoMes(m))).padStart(2,"0")}`};
+function faturaDe(c){
+  const h=todayK(),bs=fin.fat.filter(f=>f.cc===c.id).sort((a,b)=>a.venc<b.venc?1:-1),ab=bs.find(f=>f.fecha>h),u=bs.find(f=>f!==ab&&!(f.fecha>h)),lido=u?.fecha||"",doCartao=fin.tx.filter(t=>t.cc===c.id&&t.o==="b"),soma=l=>cent(l.reduce((s,t)=>s+sinal(t),0));
+  /* último fechamento: o que o banco disse ou, se ele ainda não mandou, um mês depois do anterior */
+  const base=[lido,c.fecha&&c.fecha<=h?c.fecha:""].sort().at(-1);let corte=base,fecha=c.fecha>h?c.fecha:ab?.fecha||"",est=0;
+  if(base)for(let i=1;i<14;i++){const d=maisMes(base,i);if(d<=h&&!(fecha&&diaN(fecha)-diaN(d)<20))corte=d;else{if(!fecha){fecha=d;est=1}break}}
+  const soltas=doCartao.filter(t=>sinal(t)&&(!t.fi||t.fi===ab?.id)),novas=soltas.filter(t=>t.fp&&t.d<=h&&t.d>corte).sort((a,b)=>(!!a.p-!!b.p)||(a.d<b.d?1:-1)),P=novas[0]?.fp||"";
+  const l=soltas.filter(t=>P&&t.fp?t.fp===P:t.d<=h&&t.d>(corte||dayAt(-30))),v=soma(l),dep={};for(const t of soltas)if(P&&t.fp?t.fp>P:t.d>h&&t.p){const m=t.fp||mesDe(t.d);dep[m]=cent((dep[m]||0)+sinal(t))}
+  let venc=ab?.venc||"",ve=0;if(!venc&&(c.venc||u)){venc=[c.venc||"",u?.venc||""].sort().at(-1);const ini=venc;for(let i=1;i<14&&(venc<h||fecha&&venc<=fecha);i++){venc=maisMes(ini,i);ve=1}}
+  /* a que já fechou só aparece enquanto falta pagar e ainda não venceu */
+  const pagoDesde=d=>cent(doCartao.filter(t=>t.k==="m"&&t.s==="+"&&t.d>d).reduce((s,t)=>s+t.v,0));let velha=null;
+  if(corte>lido){const q=soma(soltas.filter(t=>t.d>(lido||maisMes(corte,-1))&&!l.includes(t)&&(P&&t.fp?t.fp<P:t.d<=corte))),d=c.venc>=h&&c.venc>corte&&!(fecha&&c.venc>fecha)?c.venc:u?maisMes(u.venc):"",f=cent(q-pagoDesde(corte));if(f>1&&d>=h)velha={v:f,venc:d}}
+  else if(u&&u.venc>=h){const f=cent(u.v-(u.pagoV||(u.pago?u.v:pagoDesde(corte||maisMes(u.venc,-1)))));if(f>1)velha={v:f,venc:u.venc}}
+  return{v:cent(ab&&ab.v>v?ab.v:Math.max(0,v)),sabe:!!(ab||l.length||u),l,fecha,venc,est,ve,velha,dep};
+}
+/* cartões do mesmo banco com o mesmo limite dividem um limite só: ele não conta duas vezes */
+function cartoes(){
+  const g=new Map();for(const c of finLe().contas.filter(c=>c.tipo==="cartao"&&c.moeda==="BRL")){const k=c.limite?`${c.item}|${c.limite}|${c.livre}`:c.id;(g.get(k)||g.set(k,[]).get(k)).push(c)}
+  return[...g.values()].map(l=>{const f=l.map(faturaDe),c=l[0],velhas=new Map(f.filter(x=>x.velha).map(x=>[x.velha.venc+x.velha.v,x.velha])),dep={};for(const x of f)for(const[m,v]of Object.entries(x.dep))dep[m]=cent((dep[m]||0)+v);const m=f.find(x=>x.fecha)||f[0];
+    return{k:c.banco+"|"+l.map(x=>x.final).sort().join(),banco:c.banco,finais:[...new Set(l.map(x=>x.final).filter(Boolean))],limite:c.limite,livre:c.livre,usado:cent(c.limite?c.limite-c.livre:c.saldo),v:cent(f.reduce((s,x)=>s+x.v,0)),sabe:f.some(x=>x.sabe),l:f.flatMap(x=>x.l),fecha:m.fecha,venc:m.venc,est:m.est,ve:m.ve,velhas:[...velhas.values()],dep}});
+}
 /* próximos vencimentos: o que se repete, o que a pessoa pôs e as faturas dos cartões */
 function vencendo(ate=35){
   const h=todayK(),fim=dayAt(ate),o=[];for(const r of repetidas())if(r.prox>=h&&r.prox<=fim)o.push({d:r.prox,n:r.n,v:r.v,c:r.c,auto:1});
   for(const f of fin.fixas){let m=mesDe(h);for(let i=0;i<2;i++,m=mesMais(m,1)){const d=`${m}-${String(Math.min(f.dia,diasNoMes(m))).padStart(2,"0")}`;if(d>=h&&d<=fim&&!(f.pago===m)){o.push({d,n:f.n,v:f.v,c:"casa",fixa:f.id});break}}}
-  for(const c of fin.contas)if(c.tipo==="cartao"){const f=fin.fat.filter(f=>f.cc===c.id&&f.venc>=h&&!f.pago).sort((a,b)=>a.venc<b.venc?-1:1)[0],v=f?.v??c.saldo,d=f?.venc||c.venc;if(d>=h&&d<=fim&&v>0)o.push({d,n:`Fatura ${c.banco}`,v,c:"fatura"})}
+  for(const g of cartoes()){for(const f of g.velhas)if(f.venc<=fim)o.push({d:f.venc,n:`Fatura ${g.banco}`,v:f.v,c:"fatura"});if(g.v>0&&g.venc>=h&&g.venc<=fim)o.push({d:g.venc,n:`Fatura ${g.banco}`,v:g.v,c:"fatura",aberta:1})}
   return o.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.v-a.v);
 }
 /* quanto dá para gastar hoje: o que entra no mês, menos contas fixas e o que quer guardar, dividido pelos dias que faltam */
