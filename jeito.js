@@ -36,7 +36,7 @@ function veste(p,id){
 function entraNoJeito(){const p=zecaVivo();if(!p)return;const id=jeitoId();veste(p,id);VOZ.estilo=jeitoAgora().voz;const b=document.querySelector(".buddy .pet")?.puppet;if(b&&b.jt!==id){b.jt=id;veste(b,id==="corrida"?"corrida":"treino");b.postura("cintura")}}
 let ultSom=[];
 /* um som curto do jeito dele, sem repetir os últimos */
-function somDoJeito(volume=.5){const l=jeitoAgora().sons.filter(n=>!ultSom.includes(n)),n=one(l.length?l:jeitoAgora().sons);ultSom=[n,...ultSom].slice(0,2);if(self.userTouched)sfx(n,{volume,cooldown:1.5})}
+function somDoJeito(volume=.5){const J=self.sonsAgora?.()||jeitoAgora().sons,l=J.filter(n=>!ultSom.includes(n)),n=one(l.length?l:J);ultSom=[n,...ultSom].slice(0,2);if(self.userTouched)sfx(n,{volume,cooldown:1.5})}
 
 /* ---- por que ele vai até um lugar ---- */
 let falouDe={};

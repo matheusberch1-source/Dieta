@@ -41,25 +41,25 @@ const PEDE={agacha:"cintura agachado cintura agachado cintura agachado cintura",
 Puppet.prototype.postura=function(id){if(!CORPOS[id]||id===(this.pose0||"sentado"))return;this.pose0=id;this.kick("q",1.6)};
 /* o que muda a cada quadro. Devolve a posição das partes, ou null quando é o desenho original */
 Puppet.prototype.corpo=function(t,s,br,z,u){
-  const q=this.q,vv=z&&!this.apertado&&z.vai,pede=z&&!this.apertado&&PEDE[z.id],id=vv?vv[0]:pede?step_(pede,u):this.pose0||"sentado",d=vv?self.poseMista(z,u):CORPOS[id],dt=Math.min(60,t-(this.ct||t));this.ct=t;
+  const q=this.q,vv=z&&!this.apertado&&z.vai,pede=z&&!this.apertado&&PEDE[z.id],id=vv?vv[0]:pede?step_(pede,u):this.pose0||"sentado",d=vv?self.poseMista(z,u):CORPOS[id],dt=Math.min(60,t-(this.ct||t)),mv=CORPOS[id]?.como||id;this.ct=t;
   const c=this.cp??=copiaPose(d);if(!this.live||calm())Object.assign(c,copiaPose(d));else rumo(c,d,1-Math.exp(-dt/(vv?40:pede?95:75)));this.mexe=Math.abs(c.u[1]-d.u[1])+Math.abs(c.q[1]-d.q[1])+Math.abs(c.q[0]-d.q[0])>4;
   const cam=this.passo??(z?.id==="correr"&&pede?-u*z.ms/1000*2.3:null),orig=id==="sentado"&&cam==null&&Math.abs(c.u[1])<5&&Math.abs(c.q[0]-540)<6&&Math.abs(c.p1[0]-330)<6&&!(this.gordo>.06||this.musc>.12);
   if(orig!==this.orig){this.orig=orig;q.body.style.display=orig?"":"none";q.corpo.style.display=orig?"none":""}
-  const trs=d.tras?true:!!this.trs&&c.q[1]>1000&&id!=="pendura",alto=trs||id==="pendura"||id==="rabo";if(trs!==this.trs||alto!==this.alto){this.trs=trs;this.alto=alto;this.root.style.clipPath=trs?"inset(-60% -60% 5.8% -60%)":"";q.shade.style.visibility=alto?"hidden":""}
+  const trs=d.tras?true:!!this.trs&&c.q[1]>1000&&mv!=="pendura",alto=trs||mv==="pendura"||id==="rabo";if(trs!==this.trs||alto!==this.alto){this.trs=trs;this.alto=alto;this.root.style.clipPath=trs?"inset(-60% -60% 5.8% -60%)":"";q.shade.style.visibility=alto?"hidden":""}
   if(orig)return null;
   /* andando: os pés alternam, o corpo sobe e desce um pouco */
   let{u:U,q:Q,p1:F1,p2:F2}=c,hy=0,ma=null,mb=null;
   if(cam!=null){const w=(o,r)=>{const f=((cam+o)%1+1)%1;return f<.5?[r*(1-4*f),0]:[r*(4*f-3),-Math.sin((f-.5)*2*Math.PI)*46]},r=id==="quatro"?70:80,x=w(0,r),y=w(.5,r);F1=[Q[0]+x[0],938+x[1],x[1]*.35];F2=[Q[0]-10+y[0],934+y[1],y[1]*.35];hy=-Math.abs(Math.sin(cam*2*Math.PI))*14;
     if(id==="quatro"){const a=w(.55,64),b=w(.05,64);ma=[c.a[0]+a[0],c.a[1]+a[1]];mb=[c.b[0]+b[0],c.b[1]+b[1]]}else{ma=[c.a[0]-10+y[0]*.9,c.a[1]-40-Math.abs(y[0])*.3];mb=[c.b[0]+60+x[0]*.9,c.b[1]-30-Math.abs(x[0])*.3]}}
-  else if(id==="beira"){const w=Math.sin(s*2.1)*26,y=Math.sin(s*2.1+1.9)*26;F1=[F1[0]+w,F1[1]-Math.abs(w)*.3,F1[2]+w*.5];F2=[F2[0]+y,F2[1]-Math.abs(y)*.3,F2[2]+y*.5]}
-  else if(id==="brucos"){const w=Math.sin(s*1.7),y=Math.sin(s*1.7+2.4);F1=[F1[0]+w*34,F1[1]+w*w*16,F1[2]+w*22];F2=[F2[0]+y*34,F2[1]+y*y*16,F2[2]+y*22]}
-  else if(id==="pendura"){const w=Math.sin(s*2.6)*22;F1=[F1[0]+w,F1[1],F1[2]];F2=[F2[0]-w,F2[1],F2[2]];Q=[Q[0]+w*.5,Q[1]]}
-  else if(id==="deitado"){const w=Math.sin(s*2.4)*8;F2=[F2[0],F2[1]+w,F2[2]+w*1.4]}
+  else if(mv==="beira"){const w=Math.sin(s*2.1)*26,y=Math.sin(s*2.1+1.9)*26;F1=[F1[0]+w,F1[1]-Math.abs(w)*.3,F1[2]+w*.5];F2=[F2[0]+y,F2[1]-Math.abs(y)*.3,F2[2]+y*.5]}
+  else if(mv==="brucos"){const w=Math.sin(s*1.7),y=Math.sin(s*1.7+2.4);F1=[F1[0]+w*34,F1[1]+w*w*16,F1[2]+w*22];F2=[F2[0]+y*34,F2[1]+y*y*16,F2[2]+y*22]}
+  else if(mv==="pendura"){const w=Math.sin(s*2.6)*22;F1=[F1[0]+w,F1[1],F1[2]];F2=[F2[0]-w,F2[1],F2[2]];Q=[Q[0]+w*.5,Q[1]]}
+  else if(mv==="deitado"){const w=Math.sin(s*2.4)*8;F2=[F2[0],F2[1]+w,F2[2]+w*1.4]}
   const mu=this.musc||0,gor=this.gordo||0,gp=1+.2*gor+.24*mu;this.set(q.pp1.children[0],"stroke-width",n1(100*gp));this.set(q.pp2.children[0],"stroke-width",n1(88*gp));U=[U[0],U[1]+hy-br*3];Q=[Q[0],Q[1]+hy*.7-br*1.2];const N=[NECK[0]+U[0]+20,NECK[1]+U[1]+42],T=q.tr.children,P1=q.pp1.children,P2=q.pp2.children;
   const fx=Q[0]-N[0],fy=Q[1]-N[1],L=Math.hypot(fx,fy)||1,sx=-fy/L,sy=fx/L,of=48,go=gor*(.3+.7*Math.abs(fy/L));this.set(T[0],"d",silhueta(N,Q,c.m,mu,go,[fx/L,fy/L],[sx,sy]));
   this.set(T[1],"d",tronco([N[0]+sx*(of-8)+fx/L*10,N[1]+sy*(of-8)+fy/L*10],[Q[0]+sx*of-fx/L*6,Q[1]+sy*of-fy/L*6],68*(1+.16*mu+.1*go),86*c.m*(1-.08*mu+.1*go))+(go>.03?bola(N[0]+fx*.7+sx*(of+48*go),N[1]+fy*.7+sy*(of+48*go),88+62*go):""));this.torso(T,N,[fx/L,fy/L],[sx,sy],L,mu,go);
   this.set(T[0],"fill",this.camisa||"var(--pelo,#b5875d)");T[1].style.display=this.camisa?"none":"";
-  const l=id==="beira"||id==="medita"?112:id==="deitado"?150:128;
+  const l=d.l||(mv==="beira"||mv==="medita"?112:mv==="deitado"?150:128);
   P1[1].children[0].setAttribute("fill",this.tenis||"var(--pelo,#b5875d)");P2[1].children[0].setAttribute("fill",this.tenis||"var(--pelo2,#94683f)");P1[1].children[1].setAttribute("fill",this.tenis?"#fff":"var(--pele,#ffcd87)");P2[1].children[1].setAttribute("fill",this.tenis?"#fff":"var(--pele2,#e8b878)");
   this.set(P1[0],"d",perna([Q[0]+26,Q[1]+30],F1,l,d.j1));this.set(P2[0],"d",perna([Q[0]-34,Q[1]+30],F2,l,d.j2));this.set(P1[1],"transform",`translate(${n1(F1[0])} ${n1(F1[1])}) rotate(${n1(F1[2])})`);this.set(P2[1],"transform",`translate(${n1(F2[0])} ${n1(F2[1])}) rotate(${n1(F2[2])}) scale(.94)`);
   return{ca:d.ca||1,cb:d.cb||-1,U,g:c.g,a:ma||c.a,b:mb||(c.bv>.5?c.b:null),t:[c.t[0],c.t[1]+hy,c.t[2]],k:c.k,v:c.v};

@@ -261,7 +261,7 @@ class Puppet{
   set(node,k,v){if(node&&node["_"+k]!==v){node["_"+k]=v;node.setAttribute(k,v)}}
   face(e,m){
     if(!this.rig)return;
-    if(e!==this.eyes){this.eyes=e;this.eyeAt=this.live?this.tn:0;const w=h=>(this.eyeScale||1)!==1||this.lash?`<g transform="scale(${this.eyeScale||1})">${h}${/normal|grande|brilho/.test(e)?this.lash||"":""}</g>`:h;this.q.e1.innerHTML=w(EYES[e](-1));this.q.e2.innerHTML=w(EYES[e](1))}
+    if(e!==this.eyes){this.eyes=e;this.eyeAt=this.live?this.tn:0;const w=h=>(this.eyeScale||1)!==1||this.lash?`<g transform="scale(${this.eyeScale||1})">${h}${/normal|grande|brilho|manhoso/.test(e)?this.lash||"":""}</g>`:h;this.q.e1.innerHTML=w(EYES[e](-1));this.q.e2.innerHTML=w(EYES[e](1))}
     if(m!==this.mouth){this.mouth=m;this.mouthAt=this.live?this.tn:0;this.q.m.innerHTML=MOUTHS[m]}
   }
   /* empurrão numa parte: a mola faz o resto */
@@ -306,11 +306,11 @@ class Puppet{
       /* piscar, às vezes duas vezes seguidas */
       let lid=1;if(t>this.blink){const q=(t-this.blink)/170;if(q>=1)this.blink=t+(Math.random()<.18?120:1800+Math.random()*4200);else lid=Math.max(.08,Math.abs(1-2*q))}
       const calmE=mode==="sono"?"fecha":mode==="fome"||mode==="sede"?"triste":this.tired?"sono":this.cara?.e||"normal",e=H?.e||(z?.e?step_(z.e,u):calmE),m=H?.m||(z?.m?step_(z.m,u):mode==="sono"?"sorrisinho":mode==="sede"?"lingua":mode==="fome"?"onda":mode==="normal"&&this.cara?.m||"sorriso");
-      this.face(e,m);if(!/normal|grande|brilho|triste|bravo|serio/.test(e))lid=1;
+      this.face(e,m);if(!/normal|grande|brilho|triste|bravo|serio|meia|manhoso/.test(e))lid=1;
       /* olho e boca trocam com uma piscada rápida em vez de pular */
       const eye_=this.eyeAt?ease(Math.min(1,(t-this.eyeAt)/120)):1,mo=this.mouthAt?.72+.28*ease(Math.min(1,(t-this.mouthAt)/130)):1;lid*=.2+.8*eye_;
-      this.set(this.q.look,"transform",`translate(${n1(look[0]+(/normal|grande|brilho|bravo|triste|desconfia|serio/.test(e)?S.lx.v:0))} ${n1(look[1]+(/normal|grande|brilho|bravo|triste|desconfia|serio/.test(e)?S.ly.v:0))})`);for(const k of["e1","e2"])this.set(this.q[k],"transform",`scale(1 ${lid.toFixed(2)})`);
-      this.set(this.q.brow,"transform",`translate(${n1(S.lx.v*.6)} ${n1((/grande|estrela|brilho/.test(e)?-16:/fecha|desconfia/.test(e)?9:0)+S.ly.v*.5)})`);this.set(this.q.brow,"opacity",/bravo|triste|choro/.test(e)?"0":"1");
+      this.set(this.q.look,"transform",`translate(${n1(look[0]+(/normal|grande|brilho|bravo|triste|desconfia|serio|meia|manhoso/.test(e)?S.lx.v:0))} ${n1(look[1]+(/normal|grande|brilho|bravo|triste|desconfia|serio|meia|manhoso/.test(e)?S.ly.v:0))})`);for(const k of["e1","e2"])this.set(this.q[k],"transform",`scale(1 ${lid.toFixed(2)})`);
+      this.set(this.q.brow,"transform",`translate(${n1(S.lx.v*.6)} ${n1((/grande|estrela|brilho/.test(e)?-16:/fecha|desconfia/.test(e)?9:0)+S.ly.v*.5)})`);if(this.rosto)this.rosto(e,m,t,z,H);else this.set(this.q.brow,"opacity",/bravo|triste|choro/.test(e)?"0":"1");
       const open=this.talk?this.talk(t):null;
       if(open!=null){this.face(e,open>.12?"aberta":"sorrisinho");this.set(this.q.m,"transform",`translate(2 ${n1(66)}) scale(${(.72+open*.2).toFixed(2)} ${Math.max(.2,open).toFixed(2)})`)}
       else if(m==="mastiga")this.set(this.q.m,"transform",`translate(2 68) scale(${(1+.12*Math.sin(s*22)).toFixed(2)} ${(1+.35*Math.sin(s*22)).toFixed(2)})`);else this.set(this.q.m,"transform",`translate(2 68)`+(mo<1?` scale(${mo.toFixed(2)})`:""));

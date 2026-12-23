@@ -14,11 +14,11 @@ const tabNow=()=>TABS.findIndex(t=>!$("v-"+t[0]).hidden);
     if(!s.lock){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx))return void(s=null);if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.6)return;s.lock=true;s.x=x;s.w=innerWidth;document.documentElement.classList.add("arrasta");return}
     if(e.cancelable)e.preventDefault();s.dx=x-s.x;const d=s.dx<0?1:-1,j=s.i+d,cur=$("v-"+TABS[s.i][0]);
     if(s.j!==j){if(s.j!=null&&TABS[s.j]){const o=$("v-"+TABS[s.j][0]);o.hidden=true;o.classList.remove("desliza");o.style.cssText=""}s.j=j;const n=TABS[j]&&$("v-"+TABS[j][0]);if(n){if(TABS[j][0]==="treino")renderTreino();n.hidden=false;n.classList.add("desliza");const r=cur.getBoundingClientRect();Object.assign(n.style,{position:"fixed",left:r.left+"px",width:r.width+"px",top:Math.max(70,$("top").getBoundingClientRect().bottom+12)+"px"})}}
-    const n=TABS[j]&&$("v-"+TABS[j][0]),k=n?s.dx:s.dx*.25;cur.style.transform=`translateX(${k}px)`;if(n)n.style.transform=`translateX(${k+d*s.w}px)`;
+    const n=TABS[j]&&$("v-"+TABS[j][0]),k=n?s.dx:s.dx*.25;cur.style.transform=`translateX(${k}px)`;self.arrastaZeca?.(k,s.w);if(n)n.style.transform=`translateX(${k+d*s.w}px)`;
   },{passive:false});
   const finish=vel=>{
     const q=s;if(!q)return;if(!q.lock||q.done){if(!q.done)s=null;return}q.done=true;const d=q.dx<0?1:-1,n=q.j===q.i+d&&TABS[q.j]&&$("v-"+TABS[q.j][0]),cur=$("v-"+TABS[q.i][0]),go=n&&q.dx&&(Math.abs(q.dx)>q.w*.3||vel*-d>.45);
-    const ms=calm()?0:200;for(const v of[cur,n])if(v)v.style.transition=`transform ${ms}ms cubic-bezier(.2,.8,.2,1)`;
+    self.soltaZeca?.(!!go);const ms=calm()?0:200;for(const v of[cur,n])if(v)v.style.transition=`transform ${ms}ms cubic-bezier(.2,.8,.2,1)`;
     cur.style.transform=go?`translateX(${-d*q.w}px)`:"none";if(n)n.style.transform=go?"none":`translateX(${d*q.w}px)`;
     setTimeout(()=>{if(n)n.style.width="";clear();if(go){vib(12);$("v-"+TABS[q.j][0]).style.animation="none";show(TABS[q.j][0])}else if(n)n.hidden=true;s=null},ms+10)};
   addEventListener("touchend",()=>finish(s?s.dx/Math.max(1,performance.now()-s.t):0));addEventListener("touchcancel",()=>finish(0));

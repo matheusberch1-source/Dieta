@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🌦️ A melhor hora do dia para correr, fugindo da chuva e do calor", "⚡ Tiros com voz, e ida e volta com aviso na metade", "🗺️ Reconheço sua rota de sempre e comparo com o seu melhor tempo nela", "🌙 A hora ideal de deitar hoje, o que atrapalhou o seu sono e as noites boas seguidas", "🪞 Em Progresso: você hoje e há 1, 3 e 6 meses"];
+const NEWS=["🐒 O Zeca ganhou 30 poses: encosta na borda, faz barra, cochila enrolado", "🎂 Muda com a idade: bebê engatinha e fala fino, adulto anda firme e fala grosso", "🍖 Uma reação para cada comida: assopra a sopa, treme no sorvete, lambe os dedos no churrasco", "🏃 Quando você troca de aba, ele corre e pula junto", "📸 Em Progresso: o álbum do crescimento, com a data de cada fase"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};

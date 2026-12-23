@@ -33,13 +33,15 @@ const LIVRE=.012,cabeTela=(q,fim)=>q.left>=3&&q.right<=innerWidth-3&&q.top>=6&&q
 const navTopo=()=>$("nav").getBoundingClientRect().top;
 /* lugares onde ele cabe sem tapar nada: a beirada de cartões, botões e campos, na pose que couber */
 function poleiros(){
-  const l=tapados(),fim=navTopo(),W=innerWidth,out=[],J=jeitoAgora(),P=Object.entries(zecaMode()==="sono"?{brucos:1,deitado:1,sentado:.4,espia:.3}:J.poses),alvo=motivo()?.el;let n=0;
+  const l=tapados(),fim=navTopo(),W=innerWidth,out=[],P=Object.entries(self.posesAgora()),alvo=motivo()?.el;let n=0;
   for(const c of viewNow().querySelectorAll(".card,.fold,.plan,button,input,select")){
     if(!c.offsetParent||c.closest("dialog,#streak,.canto"))continue;const r=c.getBoundingClientRect(),card=c.matches(".card,.fold,.plan");if(r.width<W*(card?.5:.24)||r.top<40||r.top>fim-12)continue;if(++n>26)break;
     const perto=l.filter(([q])=>q.bottom>r.top-100&&q.top<r.top+80),casa=alvo&&(c===alvo||alvo.contains(c));
-    for(const f of[.12,.3,.5,.7,.88]){const x=r.left+r.width*f,lado=x>W/2?1:-1;for(const s of[SMALL,.42])for(const[id,g]of P){
-      const oc=ocupa(x,r.top+2,s,id,lado);if(!oc.every(q=>cabeTela(q,fim)))continue;const k=custo(perto,oc);if(k>LIVRE)continue;
-      out.push({el:c,f,x,y:r.top+2,s,pose:id,lado,c:k,n:g+(card?.3:0)+(s===SMALL?.35:0)+(casa?1.6:0)+(id==="espia"?-.5:0)-(Solto.uso.includes(id)?.7:0)+Math.random()*.5,motivo:casa})}}
+    for(const f of[.12,.3,.5,.7,.88]){const x0=r.left+r.width*f,lado=x0>W/2?1:-1;for(const s of[SMALL,.42])for(const[id,g]of P){
+      /* encostado: só na borda da tela, com as costas nela */
+      const pa=CORPOS[id].parede;if(pa&&(f!==(lado>0?.88:.12)||(lado>0?W-r.right:r.left)>26))continue;const x=pa?lado>0?W-1-(CAIXA[id][0][2]-32)*zUn(s):1+(CAIXA[id][0][2]-32)*zUn(s):x0;
+      const oc=ocupa(x,r.top+2,s,id,lado);if(!oc.every(q=>cabeTela(pa?{...q,left:Math.max(4,q.left),right:Math.min(W-4,q.right)}:q,fim)))continue;const k=custo(perto,oc);if(k>LIVRE)continue;
+      out.push({el:c,f:(x-r.left)/r.width,x,y:r.top+2,s,pose:id,lado,c:k,n:g+(card?.3:0)+(s===SMALL?.35:0)+(casa?1.6:0)+(id==="espia"?-.5:0)-(Solto.uso.includes(id)?.7:0)+Math.random()*.5,motivo:casa})}}
   }
   return out.sort((a,b)=>b.n-a.n);
 }
@@ -50,7 +52,7 @@ function lateral(){
 }
 /* no cantinho dele há várias poses que cabem; não repete as últimas */
 function posePara(n){
-  const l=tapados(),fim=navTopo(),J=jeitoAgora(),P=zecaMode()==="sono"?{brucos:1,deitado:1,sentado:.5}:J.poses,k=Object.entries(P).filter(([id])=>id!=="espia"&&id!=="pendura").map(([id,g])=>{const oc=ocupa(n.x,n.y,n.s,id,n.lado);return{id,ok:oc.every(q=>q.left>=0&&q.right<=innerWidth)&&custo(l,oc)<=LIVRE*(id==="beira"?.15:1),n:g-(Solto.uso.includes(id)?1:0)+Math.random()*.7}}).filter(q=>q.ok).sort((a,b)=>b.n-a.n);
+  const l=tapados(),fim=navTopo(),k=Object.entries(self.posesAgora()).filter(([id])=>id!=="espia"&&(CORPOS[id].como||id)!=="pendura"&&!CORPOS[id].parede).map(([id,g])=>{const oc=ocupa(n.x,n.y,n.s,id,n.lado);return{id,ok:oc.every(q=>q.left>=0&&q.right<=innerWidth)&&custo(l,oc)<=LIVRE*(id==="beira"?.15:1),n:g-(Solto.uso[0]===id?2:Solto.uso.includes(id)?1:0)+Math.random()*.7}}).filter(q=>q.ok).sort((a,b)=>b.n-a.n);
   return k[0]?.id||"sentado";
 }
 const usou=id=>{Solto.uso=[id,...Solto.uso.filter(q=>q!==id)].slice(0,3)};
@@ -72,9 +74,9 @@ function pula(d,fim){
 }
 /* anda de verdade: cada passo cobre o chão que ele percorre. Cada jeito tem o seu andar */
 function caminha(d,fim){
-  const p=zecaVivo(),x=Solto.x,y=Solto.y,s=Solto.s,far=Math.abs(d.x-x),quatro=jeitoAgora().anda==="quatro"&&zecaMode()!=="sono",ciclo=4*(quatro?70*CORPOS.quatro.k:80*CORPOS.empe.k)*zUn(d.s),ms=clamp(far/ciclo/(d.ritmo||jeitoAgora().ritmo||2.1)*1000,420,3600);
+  const p=zecaVivo(),x=Solto.x,y=Solto.y,s=Solto.s,far=Math.abs(d.x-x),fi=self.idade?.()||{},quatro=fi.quatro??(jeitoAgora().anda==="quatro"&&zecaMode()!=="sono"),ciclo=4*(quatro?70*CORPOS.quatro.k:80*CORPOS.empe.k)*zUn(d.s),ms=clamp(far/ciclo/((d.ritmo||jeitoAgora().ritmo||2.1)*(fi.ritmo||1))*1000,420,4200);
   p?.now&&p.finish();if(p){p.hold_=null;p.lado=d.x>x?-1:1;p.postura(quatro?"quatro":"empe");p.passo=0}
-  anda(ms,u=>{const f=u<.12?u*u/.24/.88:u>.88?1-(1-u)**2/.24/.88:(u-.06)/.88;Solto.x=x+(d.x-x)*f;Solto.y=y+(d.y-y)*f;Solto.s=s+(d.s-s)*f;Solto.r=0;if(p)p.passo=-far*f/ciclo},()=>{Solto.x=d.x;Solto.y=d.y;Solto.s=d.s;pousa(d,2);fim?.()});
+  anda(ms,u=>{const f=u<.12?u*u/.24/.88:u>.88?1-(1-u)**2/.24/.88:(u-.06)/.88;Solto.x=x+(d.x-x)*f;Solto.y=y+(d.y-y)*f;Solto.s=s+(d.s-s)*f;Solto.r=fi.bamba?Math.sin(far*f/ciclo*Math.PI*2)*fi.bamba:0;if(p)p.passo=-far*f/ciclo},()=>{Solto.x=d.x;Solto.y=d.y;Solto.s=d.s;pousa(d,2);self.chegouAndando?.(d);fim?.()});
 }
 function cipo(d,fim){
   const p=zecaVivo(),l=$("cipo"),lado=d.x>innerWidth/2?1:-1,top=docY()-30,L=Math.max(160,d.y-top-zecaBox_()*d.s*.72),px=d.x-lado*L*.12,a0=-lado*62*Math.PI/180,a1=lado*Math.asin(.12);Solto.s=d.s;p?.postura("empe");if(p)p.lado=lado;pose(p,{a:HAND.alto3,b:HAND.esq3,e:"feliz",m:"ri"});self.somMov?.("cipo");sfxZ("chama",.6);l.style.display="";
@@ -87,7 +89,7 @@ function lado(d,fim){Solto.x=d.x>innerWidth/2?innerWidth+60:-60;Solto.y=d.y;Solt
 function escala(d,fim){const nav=navTopo()+docY(),p=zecaVivo();Solto.x=clamp(d.x,60,innerWidth-60);Solto.s=d.s;const y=nav+zUn(d.s)*900;Solto.y=y;p?.postura("empe");anda(420,u=>{Solto.y=y-zUn(d.s)*560*easeIO(u)},()=>setTimeout(()=>{if(Solto.poleiro===d)pula(d,fim)},260))}
 const ENTRADAS=[cipo,lado,cai,escala];let entrada=Math.floor(Math.random()*4);
 /* nos pulos e chegadas ele grita do jeito da aba, quase nunca igual */
-const sfxZ=(n,v)=>{if(self.userTouched)sfx(Math.random()<.65?one(jeitoAgora().sons):n,{volume:v,cooldown:2})};
+const sfxZ=(n,v)=>{if(self.userTouched)sfx(Math.random()<.65?one(self.sonsAgora()):n,{volume:v,cooldown:2})};
 addEventListener("pointerdown",()=>{self.userTouched=true},{once:true,capture:true});
 
 /* vai para um lugar. como: entra (aba nova) ou o jeito mais natural. Antes de sair ele olha para onde vai */
@@ -123,13 +125,13 @@ function confere(forca){
   const n=ninho(),d=Solto.poleiro,now=performance.now(),dorme=zecaMode()==="sono",p=zecaVivo();
   if(n){if(!Solto.casa||d?.el!==n.el)return vai({...n,pose:posePara(n)},Solto.poleiro?.lat||Solto.poleiro?.fora?"entra":"");const y=n.y+scrollY;if(Math.abs(y-Solto.y)>1||Math.abs(n.x-Solto.x)>1){if(Math.abs(y-Solto.y)>90||Math.abs(n.x-Solto.x)>60)return vai({...n,pose:d.pose});const y0=Solto.y,x0=Solto.x;Object.assign(d,{x:n.x,y});return anda(180,u=>{Solto.y=y0+(y-y0)*u;Solto.x=x0+(n.x-x0)*u})}
     if(dorme!==!!Solto.dorme){Solto.dorme=dorme;return trocaPose()}
-    if(now-Solto.mexeu>8000+Math.random()*5000&&!p?.now&&!eating){Solto.mexeu=now;if(dorme||Solto.agiu||Math.random()<.65){Solto.agiu=0;trocaPose()}else{Solto.agiu=1;atividade()}}return}
+    if(now-Solto.mexeu>8000+Math.random()*5000&&!p?.now&&!eating){Solto.mexeu=now;if(dorme||Solto.agiu||Math.random()<.75){Solto.agiu=0;trocaPose()}else{Solto.agiu=1;atividade()}}return}
   if(Solto.casa||!d)return vai(escolhe());
   if(d.lat||d.fora){if(now-Solto.desde>3500){Solto.desde=now;const q=poleiros()[0];if(q)return vai(q,"entra");if(d.fora||custo(tapados(),ocupa(Solto.x,Solto.y-scrollY,d.s,"espia",1,d.giro))>LIVRE*2)vai(espia(),"entra")}return}
   const r=d.el?.offsetParent&&d.el.getBoundingClientRect();if(!r||r.top<40||r.top>navTopo()-12)return self.alcanca?.()||vai(escolhe());
   const tapa=()=>custo(tapados(),ocupa(r.left+r.width*d.f,r.top+2,d.s,d.pose,d.lado))>LIVRE*2;
   if(Math.abs(r.top+2+scrollY-Solto.y)>2){if(tapa())return vai(escolhe());const y0=Solto.y,y=r.top+2+scrollY;d.y=y;return anda(180,u=>{Solto.y=y0+(y-y0)*u})}
-  if(now-Solto.desde>2500){Solto.desde=now;if(!eating&&tapa())return vai(escolhe())}
+  if(now-Solto.desde>(CORPOS[d.pose]?.como==="pendura"?700:2500)){Solto.desde=now;if(!eating&&tapa())return vai(escolhe())}
   if(p&&!eating&&!p.now&&p.pose0!==d.pose){p.postura(d.pose);zona()}
   /* de vez em quando vai para outro lugar ou faz algo da aba */
   if(now-Solto.mexeu>15000+Math.random()*11000&&!dorme&&!eating&&!p?.now){Solto.mexeu=now;if(Math.random()<.4)atividade();else{const l=poleiros().filter(q=>q.pose!==d.pose||Math.hypot(q.x-Solto.x,q.y+scrollY-Solto.y)>40);if(l.length)vai(l[0])}}
@@ -179,7 +181,7 @@ function solta(){
 let rolaT;addEventListener("scroll",()=>{clearTimeout(rolaT);rolaT=setTimeout(()=>confere(),260)},{passive:true});
 addEventListener("resize",()=>setTimeout(()=>{poe();confere()},200));
 setInterval(()=>confere(),700);
-const showSolto=show;show=id=>{const antes=tabNow();showSolto(id);if(!ready||!$("zeca"))return;Solto.run=null;$("zfala").hidden=true;if(antes!==tabNow()||!Solto.poleiro)setTimeout(()=>confere("entra"),60)};
+const showSolto=show;show=id=>{const antes=tabNow(),sy=scrollY;showSolto(id);if(!ready||!$("zeca"))return;Solto.run=null;$("zfala").hidden=true;if(antes!==tabNow()||!Solto.poleiro){if(antes!==tabNow()&&antes>=0&&self.pulaAba?.(tabNow()>antes?1:-1,sy))return;setTimeout(()=>confere("entra"),60)}};
 document.addEventListener("visibilitychange",()=>{inclina();if(!document.hidden&&ready)setTimeout(()=>{ceu();confere()},150)});
 const renderSolto=self.renderIdeias;self.renderIdeias=()=>{renderSolto();ceu()};
 const readySolto=self.afterReady;self.afterReady=()=>{readySolto();ceu();inclina();setTimeout(()=>confere("entra"),250)};

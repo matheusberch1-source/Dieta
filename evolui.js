@@ -25,7 +25,7 @@ function formaZeca(p,[g,m,f]){
   if(!p.on)p.draw(performance.now());
 }
 /* altura da voz: bebê fala fino, adulto fala grosso */
-self.evoVoz=()=>ready?1.14-.24*evo().g:1;
+self.evoVoz=()=>ready?1.36-.52*evo().g**.8:1;
 
 /* ---- cartão da evolução ---- */
 const figEvo=(q,alt)=>{const s=stage("macaco",false);s.classList.add("figE");s.style.setProperty("--t",alt+"px");const p=s.querySelector(".pet").puppet;p.fixo=q;p.quiet=1;p.nextIdle=1e12;p.pose0="mostra";return s};

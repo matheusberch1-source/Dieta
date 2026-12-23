@@ -57,7 +57,8 @@ const VOZ=(()=>{
   }
   /* jeito de falar da aba: altura, ritmo, tipo de grito e melodia */
   let estilo={alt:1,ritmo:1,grao:"ua",curva:0};
-  const altura=()=>(.86+((voiceRate())-.65)*.24)*estilo.alt*(self.evoVoz?.()||1)*(.96+Math.random()*.08);
+  const calma=()=>self.horaVoz?.().ritmo||1;
+  const altura=()=>(.86+((voiceRate())-.65)*.24)*estilo.alt*(self.evoVoz?.()||1)*(self.horaVoz?.().alt||1)*(.96+Math.random()*.08);
   const mudo=()=>pref("som")==="0"||document.hidden;
   /* sílabas do texto: a vogal manda na boca, a pontuação manda na melodia */
   function silabas(texto){
@@ -66,7 +67,7 @@ const VOZ=(()=>{
       l.forEach(([v,ult],i)=>{const f=l.length>1?i/(l.length-1):1;out.push({v,ult,fim:i===l.length-1,h:/\?/.test(p)?.96+.34*f*f:/!/.test(p)?1.12+.14*Math.sin(f*3.1):1.06-.16*f})});if(out.length>=16)break}
     return out.slice(0,16);
   }
-  function falaSeq(texto){let t=0,i=0;const E=estilo,seq=[],boca=[],onda=Math.random()*6,amp=.03+Math.random()*.07;for(const s of silabas(texto)){const j=(.95+Math.random()*.1)*(1+amp*Math.sin(onda+i++*1.3)+E.curva*(s.fim?1:0)),d=(.112+(s.ult?.022:0))*E.ritmo*(.92+Math.random()*.16),aberta=/[aeo]/.test(s.v),g=s.fim&&E.grao[0]==="g"?"g":aberta?E.grao==="uu"&&Math.random()<.45?"u":"a":Math.random()<.12?"a":"u";seq.push([g,t,s.h*j*(g==="g"?1.35:1.04),s.h*j*(s.fim?1.05:.96)*(g==="g"?1.25:1),s.fim?.85:.62,g==="g"?null:s.v]);boca.push([t,/[ao]/.test(s.v)?1:/e/.test(s.v)?.7:.45]);t+=d+(s.fim?.16:0)}return{seq,boca,dur:t}}
+  function falaSeq(texto){let t=0,i=0;const E=estilo,seq=[],boca=[],onda=Math.random()*6,amp=.03+Math.random()*.07;for(const s of silabas(texto)){const j=(.95+Math.random()*.1)*(1+amp*Math.sin(onda+i++*1.3)+E.curva*(s.fim?1:0)),d=(.112+(s.ult?.022:0))*E.ritmo*calma()*(.92+Math.random()*.16),aberta=/[aeo]/.test(s.v),g=s.fim&&E.grao[0]==="g"?"g":aberta?E.grao==="uu"&&Math.random()<.45?"u":"a":Math.random()<.12?"a":"u";seq.push([g,t,s.h*j*(g==="g"?1.35:1.04),s.h*j*(s.fim?1.05:.96)*(g==="g"?1.25:1),s.fim?.85:.62,g==="g"?null:s.v]);boca.push([t,/[ao]/.test(s.v)?1:/e/.test(s.v)?.7:.45]);t+=d+(s.fim?.16:0)}return{seq,boca,dur:t}}
   return{
     set estilo(e){estilo={...estilo,...e}},get estilo(){return estilo},tem:n=>!!SOM[n],nomes:Object.keys(SOM),silabas,falaSeq,
     /* n = nome do som */
@@ -77,7 +78,7 @@ const VOZ=(()=>{
       const go=()=>{if(!buf||mudo())return;out??=saida(ctx);const now=ctx.currentTime,t=Math.max(now+.02,Math.min(fim+.03,now+.5));fim=poe(ctx,out,f.seq,t,altura()*rate,volume*nivel());
         if(p?.root?.isConnected){const t0=performance.now()+(t-now)*1000,m=x=>{const s=(x-t0)/1000;if(s>f.dur){if(p.talk===m)p.talk=null;return 0}let v=0;for(const[at,a]of f.boca)if(s>=at&&s<at+.12)v=a*Math.sin((s-at)/.12*3.14);return Math.max(.06,v)};p.talk=m;setTimeout(()=>{if(p.talk===m)p.talk=null},f.dur*1000+700)}};
       abre();if(ctx?.state!=="running")ctx?.resume?.();buf?go():pronto?.then(go);return f.dur*1000},
-    efeito(n){const e=PISO[n];if(!e||mudo())return;abre();if(!buf||ctx.state!=="running")return;out??=saida(ctx);const r=ac(e[1],e[2]);poe(ctx,out,[[e[0],0,r,r,e[3]]],ctx.currentTime+.005,1,nivel())},efeitos:Object.keys(PISO),
+    efeito(n){const e=PISO[n];if(!e||mudo())return;abre();if(!buf||ctx.state!=="running")return;out??=saida(ctx);const r=ac(e[1],e[2])*(self.passoTom?.()||1);poe(ctx,out,[[e[0],0,r,r,e[3]]],ctx.currentTime+.005,1,nivel())},efeitos:Object.keys(PISO),
     abre,async grava(o,rate=44100){await abre();const seq=typeof o==="string"&&SOM[o]?SOM[o]():falaSeq(o).seq,c=new OfflineAudioContext(1,rate*4,rate);poe(c,saida(c),seq,0,altura(),.8);return(await c.startRendering()).getChannelData(0)}
   };
 })();

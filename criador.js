@@ -57,7 +57,7 @@ wear=function(){
     p.root.classList.toggle("iris-on",l.olho!=="preto");p.root.classList.toggle("esc-on",l.forma==="branco");
     const c=LOOK.corcabelo[1][l.corcabelo]?.[1]||"#5b3318",paint=s=>(s||"").replaceAll('"C"',`"${c}"`).replaceAll('"H"',`"${c}"`);
     p.q.hair0.innerHTML=paint(HAIR0[l.cabelo]);p.q.hair.innerHTML=paint(HAIR[l.cabelo]);p.q.mark0.innerHTML=l.marca==="corado"?MARK.corado:"";p.q.mark.innerHTML=l.marca==="corado"?"":paint(MARK[l.marca]);
-    p.q.brow.innerHTML=BROW[l.sobr]?`<g fill="none" stroke="${c}" stroke-linecap="round">${BROW[l.sobr]}</g>`:"";
+    p.q.brow.innerHTML=self.sobrancelha?self.sobrancelha(BROW[l.sobr],c):BROW[l.sobr]?`<g fill="none" stroke="${c}" stroke-linecap="round">${BROW[l.sobr]}</g>`:"";
     p.eyeScale={grande:1.28,pequeno:.74}[l.forma]||1;p.lash=l.forma==="cilios"?LASH:"";p.eyes="";
         p.tired=!!v&&v.energia<.5;p.q.bag.setAttribute("opacity",p.tired?1:0);
   });

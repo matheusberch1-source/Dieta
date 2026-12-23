@@ -20,7 +20,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   const pet = () => $e(() => { const q = $('zeca').querySelector('.pet').puppet, r = $('zeca').getBoundingClientRect(); return [q.now?.id, q.food, r.bottom > 0 && r.top < innerHeight].join(); });
   await $e(() => scrollTo(0, 0)); await $e(() => addItems([{n: 'Arroz, cozido', g: 200, k: 260, p: 5}, {n: 'Frango, peito', g: 150, k: 240, p: 48}, {n: 'Banana', g: 100, k: 98, p: 1}])); const seen = [];
   for (let i = 0; i < 120; i++) { await run(100); const s = await pet(); if (!seen.includes(s)) seen.push(s); }
-  const bites = seen.filter(s => s.startsWith('c_')); ok(bites.length === 3 && ['🍛', '🍗', '🍌'].every((f, i) => bites[i].includes(f)) && bites.map(x => x.split(',')[0]).join() === 'c_prato,c_carne,c_banana' && seen.every(s => s.endsWith('true')) && seen.some(s => /barrigudo|delicia/.test(s)), 'come cada alimento que eu registrei, na tela principal (' + seen.join(' ') + ')');
+  const bites = seen.filter(s => s.startsWith('c_')); ok(bites.length === 3 && ['🍛', '🍗', '🍌'].every((f, i) => bites[i].includes(f)) && bites.map(x => x.split(',')[0]).join() === 'c_prato,c_carne,c_banana' && seen.every(s => s.endsWith('true')) && seen.some(s => /barrigudo|delicia|r_cheio/.test(s)), 'come cada alimento que eu registrei, na tela principal (' + seen.join(' ') + ')');
   ok(await $e(() => vida().fome > .5 && /Satisfeito|Cheio/.test($('corpoz').textContent)), 'medidor de fome enche');
   await $e(() => $('water').querySelector('button').click()); let drank = false; for (let i = 0; i < 20; i++) { await run(100); drank ||= (await pet()).startsWith('beber'); }
   ok(drank && await $e(() => day(todayK()).water === 250 && vida().sede > .2), 'bebi 250 ml: ele bebe junto');
