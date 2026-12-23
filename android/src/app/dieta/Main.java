@@ -17,7 +17,7 @@ public class Main extends Activity {
     private WebView web;
 
     // uma cópia por versão do APK: instalar um APK novo descarta a atualização antiga
-    private File saved() { return new File(getFilesDir(), "app-2.html"); }
+    private File saved() { return new File(getFilesDir(), "app-3.html"); }
 
     private static String text(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
