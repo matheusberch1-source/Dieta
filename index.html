@@ -60,6 +60,15 @@ dialog::backdrop{background:#000a}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:452px;margin:auto;background:var(--soft);border:1px solid var(--green);border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;z-index:5}
 #toast[hidden]{display:none}
 #toast button{padding:6px 10px}
+.fold{border:1px solid var(--line);border-radius:18px;background:var(--card);min-width:0}
+.fold[hidden]{display:none}
+.fold>summary{padding:15px 16px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.fold>summary::after{content:"›";color:var(--muted);font-size:20px;line-height:1}
+.fold[open]>summary::after{transform:rotate(90deg)}
+.fold>.card{border:0;background:none;padding:0 16px 16px}
+.fold>.grid2{padding:0 16px 8px}
+.fold h2:empty{display:none}
+button.item{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;font-weight:400}
 </style>
 </head>
 <body>
@@ -77,26 +86,28 @@ dialog::backdrop{background:#000a}
   <div class="card" id="water"></div>
   <div id="meals" class="view"></div>
 </div>
-
-<div class="view" id="v-hist" hidden>
-  <div class="card" id="calendar"></div>
-  <div class="card" id="summary"></div>
-  <div id="histMeals" class="view"></div>
-  <div class="grid2"><button id="r7">7 dias</button><button id="r30">30 dias</button></div>
-  <div class="card" id="chart"></div>
-</div>
-
 <div class="view" id="v-food" hidden>
-  <div class="card"><button class="primary wide" id="repeat">🔁 Repetir refeição de ontem</button></div>
-  <div class="card"><h2>🔎 Buscar alimento</h2><input id="q" placeholder="ex.: frango peito grelhado" autocomplete="off"><div id="results"></div><button class="wide" id="brand" hidden style="margin-top:10px">🏷️ Buscar produtos de marca na internet</button><div id="brands"></div></div>
-  <div class="card"><h2>⭐ Favoritos</h2><div id="favs"></div></div>
-  <div class="card"><h2>🥣 Receitas</h2><div id="recipes"></div><button class="wide" id="newRecipe">➕ Nova receita</button></div>
-  <div class="card"><h2>🍎 Meus alimentos (pelo rótulo)</h2><div id="foods"></div><button class="wide" id="newFood">➕ Cadastrar alimento</button></div>
-  <p class="note">Dados: TACO (NEPA/UNICAMP), TBCA (USP/FoRC) e, para marcas, Open Food Facts.</p>
+<div class="card"><h2>🔎 Buscar alimento</h2><input id="q" placeholder="ex.: frango peito grelhado" autocomplete="off"><div id="results"></div><button class="wide" id="brand" hidden style="margin-top:10px">🏷️ Buscar produtos de marca na internet</button><div id="brands"></div></div>
+<details class="fold" id="codeFold" hidden><summary>🔢 Código de barras</summary><div class="card" id="codeCard" hidden><div class="row"><input id="code" inputmode="numeric" placeholder="digite os números"><button id="codeBtn">Buscar</button></div><button class="primary wide" id="scan" hidden style="margin-top:8px">📷 Ler com a câmera</button><div id="codeRes"></div></div></details>
+<details class="fold"><summary>⭐ Favoritos</summary><div class="card"><div id="favs"></div></div></details>
+<details class="fold"><summary>🍱 Refeições salvas e repetir ontem</summary><div class="card"><button class="wide" id="saveMeal">Salvar a refeição escolhida de hoje</button><div id="saved"></div><button class="wide" id="repeat" style="margin-top:8px">🔁 Repetir refeição de ontem</button></div></details>
+<details class="fold"><summary>🥣 Receitas e meus alimentos</summary><div class="card"><b>Receitas</b><div id="recipes"></div><button class="wide" id="newRecipe">➕ Nova receita</button></div><div class="card"><b>Meus alimentos (pelo rótulo)</b><div id="foods"></div><button class="wide" id="newFood">➕ Cadastrar alimento</button></div></details>
+<details class="fold"><summary>🤔 O que comer agora?</summary><div class="card"><button class="primary wide" id="suggest">Sugerir</button><div id="sugg"></div></div></details>
 </div>
-
+<div class="view" id="v-hist" hidden>
+<div class="card" id="week"></div>
+<div class="card" id="calendar"></div><div class="card" id="summary"></div><div id="histMeals" class="view"></div><details class="fold"><summary>📈 Gráfico de calorias</summary><div class="grid2"><button id="r7">7 dias</button><button id="r30">30 dias</button></div><div class="card" id="chart"></div></details>
+<details class="fold"><summary>⚖️ Peso e medidas</summary><div class="card"><button class="wide" id="addBody">➕ Registrar</button><div id="body"></div></div></details>
+</div>
 <div class="view" id="v-meta" hidden>
-  <form class="card" id="profile"><h2>Seus dados</h2>
+<details class="fold"><summary>🎯 Metas do dia</summary><form class="card" id="goals">
+    <label>Kcal em dia de treino<input id="gk" type="number" min="500" required></label>
+    <label>Kcal em dia de descanso<input id="grk" type="number" min="500" required></label>
+    <label>Proteína (g)<input id="gp" type="number" min="1" required></label>
+    <label>Água (ml)<input id="gw" type="number" min="250" required></label>
+    <button class="wide" style="margin-top:12px">Salvar metas</button>
+  </form></details>
+<details class="fold"><summary>👤 Seus dados</summary><form class="card" id="profile">
     <label>Peso (kg)<input id="peso" type="number" min="30" max="300" step="0.1" required></label>
     <label>Altura (cm)<input id="altura" type="number" min="100" max="250" required></label>
     <label>Idade<input id="idade" type="number" min="14" max="100" required></label>
@@ -104,28 +115,13 @@ dialog::backdrop{background:#000a}
     <label>Atividade<select id="ativ"><option value="1.2">Sedentário</option><option value="1.375">Leve (1-3x)</option><option value="1.55" selected>Moderada (3-5x)</option><option value="1.725">Intensa (6-7x)</option><option value="1.9">Muito intensa</option></select></label>
     <label>Objetivo<select id="obj"><option value="-500">Emagrecer</option><option value="0">Manter</option><option value="300">Ganhar massa</option></select></label>
     <button class="primary wide" style="margin-top:14px">Salvar dados e sugerir metas</button>
-  </form>
-  <form class="card" id="goals"><h2>Metas do dia (pode ajustar)</h2>
-    <label>Kcal em dia de treino<input id="gk" type="number" min="500" required></label>
-    <label>Kcal em dia de descanso<input id="grk" type="number" min="500" required></label>
-    <label>Proteína (g)<input id="gp" type="number" min="1" required></label>
-    <label>Água (ml)<input id="gw" type="number" min="250" required></label>
-    <button class="wide" style="margin-top:12px">Salvar metas</button>
-  </form>
-  <div class="card" id="rem" hidden><h2>🔔 Lembretes</h2><button class="wide" id="remBtn"></button><p class="note">Água a cada 2 h e as refeições, das 8h às 22h. Para o widget, segure a tela inicial do celular e escolha Widgets → Dieta.</p></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 4</p></div>
-</div>
-
-<div class="view" id="v-mais" hidden>
-  <div class="card"><h2>🤔 O que comer agora?</h2><button class="primary wide" id="suggest">Sugerir</button><div id="sugg"></div></div>
-  <div class="card" id="week"></div>
-  <div class="card"><h2>🏋️ Treino e passos de hoje</h2><button class="wide" id="train"></button><div class="grid2" style="margin-top:8px"><button id="addWork">➕ Treino</button><button id="addSteps">👟 Passos</button></div><div id="works"></div></div>
-  <div class="card"><h2>⚖️ Peso e medidas</h2><button class="wide" id="addBody">➕ Registrar</button><div id="body"></div></div>
-  <div class="card"><h2>🍱 Refeições salvas</h2><button class="wide" id="saveMeal">Salvar a refeição escolhida de hoje</button><div id="saved"></div></div>
-  <div class="card"><h2>🛒 Lista de compras</h2><button class="wide" id="addShop">➕ Item</button><div id="shop"></div></div>
-  <div class="card"><h2>💰 Proteína mais barata</h2><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div>
-  <div class="card" id="codeCard" hidden><h2>🔢 Código de barras</h2><div class="row"><input id="code" inputmode="numeric" placeholder="digite os números"><button id="codeBtn">Buscar</button></div><button class="primary wide" id="scan" hidden style="margin-top:8px">📷 Ler com a câmera</button><div id="codeRes"></div></div>
-  <div class="card"><h2>💾 Backup</h2><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div>
+  </form></details>
+<details class="fold"><summary>🏋️ Treino e passos</summary><div class="card"><button class="wide" id="train"></button><div class="grid2" style="margin-top:8px"><button id="addWork">➕ Treino</button><button id="addSteps">👟 Passos</button></div><div id="works"></div></div></details>
+<details class="fold" id="remFold" hidden><summary>🔔 Lembretes e widget</summary><div class="card" id="rem" hidden><button class="wide" id="remBtn"></button><p class="note">Água a cada 2 h e as refeições, das 8h às 22h. Para o widget, segure a tela inicial do celular e escolha Widgets → Dieta.</p></div></details>
+<details class="fold"><summary>🛒 Lista de compras</summary><div class="card"><button class="wide" id="addShop">➕ Item</button><div id="shop"></div></div></details>
+<details class="fold"><summary>💰 Proteína mais barata</summary><div class="card"><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div></details>
+<details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
+<div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 5</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -220,7 +216,7 @@ Relato: ${JSON.stringify(text)}`);
     if(!items.length){msg("Não reconheci nenhum alimento. Tente escrever de outro jeito.");return}
     addItems(items);$("text").value="";
     const miss=sample?[]:parseLocal(text).miss;
-    msg(miss.length?"Não reconheci: "+miss.join(", "):"Confira os valores. Toque em ✏️ para ajustar o peso.");
+    msg(miss.length?"Não reconheci: "+miss.join(", "):"Confira os valores. Toque no alimento para ajustar.");
   }catch(e){
     if(e?.code==="not_granted"){sample=null;msg("Sem permissão para usar o Claude. Toque em OK para usar só a tabela.")}
     else msg("Não consegui calcular agora. Tente de novo.");
@@ -258,17 +254,24 @@ function newFood(){
 /* ---------- telas ---------- */
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function btn(label,aria,fn){const b=el("button");b.textContent=label;b.setAttribute("aria-label",aria);b.onclick=fn;return b}
+function itemMenu(key,it){
+  const d=$("dlg"),same=f=>f.n===it.n&&f.g===it.g,fav=lib().favs.some(same);
+  d.innerHTML=`<h2>${esc(it.n)}</h2><div style="display:grid;gap:8px"></div>`;
+  const act=(label,fn)=>{const b=btn(label,label,()=>{d.close();fn()});d.lastChild.append(b)};
+  act("✏️ Editar",()=>edit(key,it));
+  act(fav?"★ Tirar dos favoritos":"☆ Favoritar",()=>{const l=lib();l.favs=fav?l.favs.filter(f=>!same(f)):[...l.favs,{n:it.n,g:it.g,k:it.k,p:it.p,c:it.c,l:it.l}];save("lib",l)});
+  act("🗑️ Apagar",()=>{const x=day(key);x.items=x.items.filter(i=>i.id!==it.id);save(key,x);toast("Apagado: "+it.n,()=>{const y=day(key);y.items.push(it);save(key,y)})});
+  act("Fechar",()=>{});
+  d.showModal();
+}
 function mealCards(box,key){
   const d=day(key);box.replaceChildren();
   for(const[m,title]of Object.entries(MEALS)){
     const list=d.items.filter(i=>i.meal===m);if(!list.length)continue;
     const c=el("div","card meal",`<h2>${title} · ${Math.round(list.reduce((s,i)=>s+i.k,0))} kcal · ${Math.round(list.reduce((s,i)=>s+i.p,0))} g prot</h2>`);
     for(const it of list){
-      const row=el("div","item",`<div class="t">${esc(it.n)}<small>${it.g?it.g+" g · ":""}${it.k} kcal · ${it.p} g prot</small></div>`);
-      const fav=lib().favs.some(f=>f.n===it.n&&f.g===it.g);
-      row.append(btn(fav?"★":"☆","Favoritar "+it.n,()=>{const l=lib();l.favs=fav?l.favs.filter(f=>!(f.n===it.n&&f.g===it.g)):[...l.favs,{n:it.n,g:it.g,k:it.k,p:it.p,c:it.c,l:it.l}];save("lib",l)}),
-        btn("✏️","Editar "+it.n,()=>edit(key,it)),
-        btn("🗑️","Apagar "+it.n,()=>{const x=day(key);x.items=x.items.filter(i=>i.id!==it.id);save(key,x);toast("Apagado: "+it.n,()=>{const y=day(key);y.items.push(it);save(key,y)})}));
+      const row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?it.g+" g · ":""}${it.k} kcal · ${it.p} g prot</small></div><span aria-hidden="true">⋯</span>`);
+      row.onclick=()=>itemMenu(key,it);
       c.append(row);
     }
     box.append(c);
@@ -324,7 +327,7 @@ function render(){
   /* alimentos */
   const l=lib(), per=f=>[f.n,`${f.k} kcal · ${f.p} g prot por 100 g`];
   const del=(key,i)=>{const x=lib(),[gone]=x[key].splice(i,1);save("lib",x);toast("Removido: "+gone.n,()=>{const z=lib();z[key].push(gone);save("lib",z)})};
-  listRows($("favs"),l.favs.map(f=>[f.n,`${f.g?f.g+" g · ":""}${f.k} kcal · ${f.p} g prot`]),"Toque em ☆ num item registrado.",i=>addItems([l.favs[i]]),i=>del("favs",i));
+  listRows($("favs"),l.favs.map(f=>[f.n,`${f.g?f.g+" g · ":""}${f.k} kcal · ${f.p} g prot`]),"Toque num alimento registrado e escolha Favoritar.",i=>addItems([l.favs[i]]),i=>del("favs",i));
   for(const key of["recipes","foods"])listRows($(key),l[key].map(per),"Nada cadastrado.",i=>askGrams([l[key][i].n,l[key][i].k,l[key][i].p,l[key][i].c,l[key][i].l],x=>addItems([x])),i=>del(key,i));
 }
 const total=(x,f)=>x.items.reduce((s,i)=>s+i[f],0);
@@ -394,7 +397,7 @@ function wireMore(){
     const keys=Object.keys(o||{}).filter(k=>/^(\d{4}-\d\d-\d\d|lib|metas|perfil|corpo)$/.test(k)&&o[k]&&typeof o[k]==="object");if(!keys.length)return toast("Esse texto não é um backup.");
     form(`Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
   $("photo").onclick=()=>$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
-  if(self.Android){$("codeCard").hidden=false;$("codeBtn").onclick=async()=>{
+  if(self.Android){$("codeCard").hidden=false;$("codeFold").hidden=false;$("codeBtn").onclick=async()=>{
     const code=$("code").value.replace(/\D/g,"");if(!code)return;
     try{const r=await(await fetch(`https://br.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments`)).json(),p=r.product,n=p?.nutriments||{};
       const f=p&&[[p.product_name,p.brands].filter(Boolean).join(" - ")||code,num(n["energy-kcal_100g"]),num(n.proteins_100g),num(n.carbohydrates_100g),num(n.fat_100g)];
@@ -403,7 +406,7 @@ function wireMore(){
 }
 function wireNative(){
   if(!self.Android?.reminders)return;
-  $("rem").hidden=false;
+  $("rem").hidden=false;$("remFold").hidden=false;
   const label=on=>{$("remBtn").textContent=on?"✅ Ligados (toque para desligar)":"Ligar lembretes";$("remBtn").className="wide"+(on?" primary":"")};
   let on=Android.remindersOn();label(on);
   $("remBtn").onclick=()=>{on=!on;Android.reminders(on);label(on)};
@@ -434,7 +437,7 @@ if(self.Android){
 }
 
 /* ---------- eventos ---------- */
-const TABS=[["hoje","🏠","Hoje"],["hist","📊","Histórico"],["food","🍎","Alimentos"],["meta","🎯","Metas"],["mais","✨","Mais"]];
+const TABS=[["hoje","🏠","Hoje"],["food","➕","Adicionar"],["hist","📊","Progresso"],["meta","⚙️","Ajustes"]];
 function show(id){
   for(const[t]of TABS){$("v-"+t).hidden=t!==id;$("t-"+t).setAttribute("aria-selected",t===id)}
   scrollTo(0,0);
