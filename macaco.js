@@ -5,9 +5,10 @@
 #streak.off .n{color:var(--muted)}
 .stage{position:relative;width:150px;aspect-ratio:1;cursor:pointer}
 .stage>.fire{position:absolute;inset:-14% 2% 8%;opacity:.95}
-#streak.wait .stage>.fire{opacity:.35;filter:saturate(.5)}
-.stage>.pet{position:absolute;inset:4%;transform-origin:50% 90%;animation:pet 2.4s ease-in-out infinite}
+#streak.wait .stage>.fire{opacity:.35}
+.stage>.pet{position:absolute;inset:4%;transform-origin:50% 90%}
 .stage.boing>.pet{animation:boing .7s cubic-bezier(.3,1.7,.4,1)}
+.layer{position:absolute;inset:0}.mini{position:relative}
 .stage>.zzz{position:absolute;right:0;top:0;font-weight:900;color:#93c5fd;font-size:22px;animation:zz 2.6s ease-in-out infinite}
 .say{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;position:relative;animation:pop .35s cubic-bezier(.3,1.8,.4,1)}
 .say::before{content:"";position:absolute;left:60px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--soft)}
@@ -31,7 +32,6 @@
 .friends button.sel{border-color:#4ade80}
 .friends button:disabled{opacity:.35;filter:grayscale(1)}
 .friends .mini{width:64px;height:64px}
-@keyframes pet{50%{transform:scale(1.03,.96)}}
 @keyframes boing{30%{transform:scale(1.18,.8)}55%{transform:scale(.88,1.14) translateY(-12px)}80%{transform:scale(1.05,.95)}}
 @keyframes zz{0%{opacity:0;transform:translate(-6px,10px)}50%{opacity:1}100%{opacity:0;transform:translate(8px,-18px)}}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
@@ -40,11 +40,18 @@
 
 const calm=()=>self.matchMedia?.("(prefers-reduced-motion:reduce)").matches;
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-/* desenha uma animação dentro de um elemento, apagando a anterior */
+/* desenha uma animação; a anterior só sai quando a nova já está pronta, para não piscar */
+const seen=self.IntersectionObserver&&new IntersectionObserver(list=>{for(const e of list){const a=e.target.lottieItem;if(!a||a.still||calm())continue;e.isIntersecting?a.play():a.pause()}});
 function anim(box,name,loop=true){
-  box.lottieItem?.destroy();box.textContent="";
-  const a=lottie.loadAnimation({container:box,renderer:"svg",loop,autoplay:!calm(),animationData:JSON.parse(JSON.stringify(ANIM[name]))});
-  box.lottieItem=a;box.dataset.anim=name;return a;
+  const now=box.lastElementChild;
+  if(now?.lottieItem&&box.dataset.anim===name)return now.lottieItem;
+  const old=[...box.children],layer=el("div","layer");layer.style.visibility="hidden";box.append(layer);box.dataset.anim=name;
+  const a=lottie.loadAnimation({container:layer,renderer:"svg",loop,autoplay:!calm(),animationData:JSON.parse(JSON.stringify(ANIM[name]))});
+  a.setSubframe(false); // sem isto o desenho some na fração final de cada volta
+  layer.lottieItem=a;
+  const show=()=>{layer.style.visibility="";for(const o of old){seen?.unobserve(o);o.lottieItem?.destroy();o.remove()}};
+  a.isLoaded?show():a.addEventListener("DOMLoaded",show);
+  seen?.observe(layer);return a;
 }
 function stage(pet,fire,asleep){
   const s=el("div","stage"),f=el("div","fire"),p=el("div","pet");s.append(f,p);
@@ -157,11 +164,11 @@ function party(s,celebrate){
   document.body.append(p);
   sound("festa");try{navigator.vibrate?.([60,60,60,60,200])}catch{}
 }
-function closeLayer(node){node.querySelectorAll("*").forEach(n=>n.lottieItem?.destroy());node.remove()}
+function closeLayer(node){node.querySelectorAll("*").forEach(n=>{if(n.lottieItem){seen?.unobserve(n);n.lottieItem.destroy()}});node.remove()}
 
 /* cantinho do macaco: dar banana, escolher o amigo, ligar o som */
 function den(){
-  const old=$("den"),scroll=old?.scrollTop||0;if(old)closeLayer(old);
+  const old=$("den"),scroll=old?.scrollTop||0;if(old)old.id="";
   const s=streakInfo(),g=progress(),pet=myPet(s.best),p=el("div");p.id="den";
   const st=stage(pet,s.done),bubble=el("div","say",g.bananas?`Você tem ${g.bananas} banana(s). Me dá uma?`:"Bata metas e treinos para ganhar bananas.");
   st.onclick=()=>{st.classList.remove("boing");void st.offsetWidth;st.classList.add("boing");sound("toque")};
@@ -172,12 +179,14 @@ function den(){
   for(const[id,name,need]of FRIENDS){
     const b=el("button",id===pet?"sel":""),m=el("div","mini"),open=s.best>=need;b.disabled=!open;
     b.append(m,el("span",null,open?name:`🔒 ${need} dias`));b.onclick=()=>{pref("bicho",id);streakKey="";renderMacaco();den()};friends.append(b);
-    anim(m,id).goToAndStop(0,true);
+    const a=anim(m,id);a.still=true;a.goToAndStop(0,true);
   }
   const mute=el("button",null,pref("som")==="0"?"🔇 Som desligado":"🔊 Som ligado");mute.onclick=()=>{pref("som",pref("som")==="0"?"1":"0");sound("toque");den()};
   const close=el("button",null,"Voltar");close.onclick=()=>closeLayer(p);
   p.append(st,title,bubble,feed,friends,mute,close,el("small","note","Animações: Google Noto Emoji (CC BY 4.0)"));
-  document.body.append(p);p.scrollTop=scroll;
+  /* a tela nova entra por baixo da antiga, que sai logo depois */
+  if(old){old.before(p);setTimeout(()=>closeLayer(old),120)}else document.body.append(p);
+  p.scrollTop=scroll;
 }
 
 let streakKey="",last=null;
@@ -193,8 +202,13 @@ function renderMacaco(){
     const spot=box.querySelector(".spot");
     if(spot.dataset.k!==pet+s.done+!!s.n){ // só recria a animação quando o humor muda
       spot.dataset.k=pet+s.done+!!s.n;
-      spot.querySelectorAll("*").forEach(n=>n.lottieItem?.destroy());spot.textContent="";
-      const st=stage(pet,s.done||s.n>0,!s.done&&!s.n);st.onclick=tapPet;spot.append(st);
+      let st=spot.firstChild;const fire=s.done||s.n>0,asleep=!s.done&&!s.n;
+      if(!st){st=stage(pet,fire,asleep);st.onclick=tapPet;spot.append(st)}
+      else{
+        anim(st.querySelector(".pet"),pet);
+        const f=st.querySelector(".fire");f.hidden=!fire;if(fire)anim(f,"fogo");
+        st.querySelector(".zzz")?.remove();if(asleep)st.append(el("span","zzz","Zz"));
+      }
       box.querySelector(".say").textContent=s.done?"Uh uh! Dia garantido. Toca em mim!":s.n?"Ei, hoje ainda não vi nada. O fogo tá baixando!":"Zzz… registre algo para me acordar.";
     }
     box.querySelector(".n").textContent="🔥 "+s.n;

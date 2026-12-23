@@ -39,6 +39,27 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     return streakInfo();
   });
   ok(s.n === 9, 'um protetor salva um dia perdido depois de 7 seguidos (' + s.n + ')');
+  const blank = await p.evaluate(async () => {
+    const pet = document.querySelector('#streak .pet');
+    let empty = 0, frames = 0, on = true;
+    const look = () => {
+      const drawn = [...pet.querySelectorAll('.layer')].some(l => l.style.visibility !== 'hidden' && [...l.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1));
+      frames++; if (!drawn) empty++;
+      if (on) requestAnimationFrame(look);
+    };
+    for (const name of Object.keys(ANIM)) { // fim da volta de cada animação
+      if (name === 'festa' || name === 'fogo') continue;
+      const a = anim(pet, name); await new Promise(r => setTimeout(r, 60));
+      a.goToAndStop(a.totalFrames - .3, true); // ponto em que o desenho sumia
+      if (![...pet.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1)) empty++;
+      a.goToAndPlay(a.totalFrames - 12, true); if (name === 'macaco') look();
+      await new Promise(r => setTimeout(r, 500));
+    }
+    for (let i = 0; i < 8; i++) { tapPet(); await new Promise(r => setTimeout(r, 150)); }
+    on = false;
+    return {empty, frames};
+  });
+  ok(blank.frames > 60 && blank.empty === 0, `macaco não pisca (${blank.empty} de ${blank.frames} quadros vazios)`);
   for (const t of ['treino', 'hist', 'meta']) await p.click('#t-' + t);
   await p.click('#t-treino');
   ok(await p.locator('#treinoBody .plan').count() >= 3, 'os três treinos aparecem');
