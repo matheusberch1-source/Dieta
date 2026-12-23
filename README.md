@@ -10,3 +10,5 @@ Dados de alimentos: Tabela TACO (NEPA/UNICAMP), via https://github.com/marcelosa
 Exercícios e fotos: free-exercise-db (https://github.com/yuhonas/free-exercise-db), domínio público.
 
 O APK é compilado com o android.jar da API 30 (https://github.com/Sable/android-platforms).
+
+Animações: [Google Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/) (CC BY 4.0). Player: [lottie-web](https://github.com/airbnb/lottie-web) (MIT).
