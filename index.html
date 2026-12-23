@@ -122,7 +122,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <details class="fold"><summary>💰 Proteína mais barata</summary><div class="card"><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div></details>
 <details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 8</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 9</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -523,7 +523,7 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
   fetch("alimentos.json").then(r=>r.json()).then(t=>{taco=t;renderSearch()}).catch(()=>toast("A tabela de alimentos não carregou."));
   if(self.Android){const mic=$("mic");mic.hidden=false;mic.onclick=()=>Android.speak();self.onSpeech=t=>{$("text").value=t;understand(t)}}
   const use=n=>self.claude?.use(n)??Promise.resolve(null);
-  use("sample").then(async s=>{sample=s;if(s&&(await s.limits()).images)$("photo").hidden=false}).catch(()=>{});
+  use("sample").then(async s=>{if(!s)return;sample=s;if(s&&(await s.limits()).images)$("photo").hidden=false}).catch(()=>{});
   use("dictation").then(d=>{
     if(!d)return;
     dict=d;let said="",on=false;const mic=$("mic");mic.hidden=false;
