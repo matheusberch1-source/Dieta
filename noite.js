@@ -9,8 +9,8 @@ function acordaEm(k){
 }
 function camaHoje(){
   const madruga=nowMin()<300,k=dayAt(madruga?0:1),hoje=dayAt(madruga?-1:0),a=acordaEm(k);if(!a)return null;
-  const t=tr(),treinou=day(hoje).train||t.logs.some(l=>l.d===hoje)||t.runs.some(r=>r.d===hoje&&r.m>=1000),dv=sleepDebt().h>=3,quer=SONO_H*60+(treinou?30:0)+(dv?20:0),ideal=a.m+1440-quer-15,uso=Object.values(xt().noite||{}).length>=3?camaReal():null,m=Math.round((uso?Math.max(ideal,uso-60):ideal)/5)*5;
-  const pq=[`Você acorda às ${hm(a.m)}`];if(treinou)pq.push("Treinou hoje: 30 min a mais");if(dv)pq.push("Tem sono atrasado: 20 min a mais");return{m,ideal,quer,acorda:a,pq,poucos:m>ideal+10};
+  const t=tr(),treinou=day(hoje).train||t.logs.some(l=>l.d===hoje)||t.runs.some(r=>r.d===hoje&&r.m>=1000),dv=sleepDebt().h>=3,quer=SONO_H*60+(treinou?30:0)+(dv?30:0),ideal=a.m+1440-quer-15,uso=Object.values(xt().noite||{}).length>=3?camaReal():null,m=Math.round((uso?Math.max(ideal,uso-60):ideal)/5)*5;
+  const pq=[`Você acorda às ${hm(a.m)}`];if(treinou)pq.push("Treinou hoje: 30 min a mais");if(dv)pq.push("Tem sono atrasado: 30 min a mais");return{m,ideal,quer,acorda:a,pq,poucos:m>ideal+10};
 }
 const camaFrase=c=>`Hoje, deite às ${hm(c.m%1440)}`;
 const camaPorque=c=>`${c.pq.join(". ")}.${c.poucos?" O ideal seria ainda mais cedo, mas vá aos poucos.":""}`;

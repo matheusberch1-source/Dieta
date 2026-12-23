@@ -44,7 +44,7 @@ function linhaCard(){
 /* ---- o que funciona pra você: compara os seus próprios dias ---- */
 function funciona(){
   const ks=[...Array(120)].map((_,i)=>dayAt(-1-i)).filter(k=>day(k).items.length),x=xt(),med=l=>l.reduce((a,b)=>a+b,0)/l.length,out=[];
-  const carga={};for(const l of tr().logs)if(!l.leve){const o=tr().logs.filter(z=>z.name===l.name&&!z.leve&&z.d<l.d).slice(-4);if(o.length>1)carga[l.d]=volume(l)/med(o.map(volume))*100-100}
+  const carga={};for(const l of tr().logs)if(!l.leve){const o=tr().logs.filter(z=>chaveO(z.name)===chaveO(l.name)&&!z.leve&&z.d<l.d).slice(-4);if(o.length>1)carga[l.d]=volume(l)/med(o.map(volume))*100-100}
   const dentro=k=>{const f=total(day(k),"k")/goals(k).k;return f<=1.05&&f>=.8?100:0},prot=k=>total(day(k),"p")>=goals(k).p*.95?100:0,prox=k=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+1);return iso(d)},ant=k=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()-1);return iso(d)};
   /* [pergunta, causa sim/não, efeito, frase, mínimo que importa] */
   const T=[["😴","dorme 7 h ou mais",k=>x.sleep?.[k]?x.sleep[k]>=7:null,dentro,"fecha as calorias na meta em",15,"%"],["😴","dorme 7 h ou mais",k=>x.sleep?.[k]?x.sleep[k]>=7:null,k=>carga[k]??null,"levanta mais peso no treino:",4,"p"],["🍗","bate a proteína na véspera",k=>day(ant(k)).items.length?!!prot(ant(k)):null,k=>carga[k]??null,"levanta mais peso no treino:",4,"p"],

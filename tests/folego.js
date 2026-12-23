@@ -1,0 +1,58 @@
+// Testes da versão 40 (treino, corrida, passos e sono): node tests/folego.js (depois de python3 -I build.py). Com SHOT=pasta, salva as telas.
+const {chromium} = require('playwright'), path = require('path');
+let fails = 0; const ok = (c, n) => { console.log((c ? 'ok    ' : 'FALHA ') + n); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({viewport: {width: 390, height: 844}, hasTouch: true, colorScheme: process.env.TEMA || 'dark'}), errors = [];
+  p.on('pageerror', e => errors.push(e.stack)); await p.route(/^https:/, r => r.abort());
+  await p.clock.install({time: new Date('2026-08-12T09:00:00')}); // quarta-feira
+  await p.addInitScript(() => { self.SAY = []; self.RUN = {on: false}; self.Android = {runState: () => JSON.stringify(self.RUN), say: t => SAY.push(t), runVoiceOn: () => true, slots() {}, slotsDone() {}, rest() {}, booted() {}, shared: () => '', secretGet: () => '', secretSet: () => true, remindersOn: () => true, reminders() {}, steps() {}, notifyAsk() {}, runStart() {}, runPlan() {}, runStop() { self.RUN.on = false; }, workout() {}, runSaved: () => self.SAVED || '', runResume() { self.RESUMED = 1; }, runForget() { self.SAVED = ''; }, body: () => self.BODY || 'null'}; });
+  await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.fastForward(900);
+  const $e = (f, a) => p.evaluate(f, a), run = n => p.clock.runFor(n), foto = async n => { if (process.env.SHOT) await p.screenshot({path: `${process.env.SHOT}/${n}.png`}); };
+  await $e(() => { pref('festa', todayK()); pref('data', 'x'); pref('tour', '1'); pref('vista', 99); pref('bomdia', todayK()); $('party')?.remove(); if ($('dlg').open) $('dlg').close(); });
+  const S3 = (kg, r) => [0, 1, 2].map(() => ({kg, reps: r}));
+  // volta depois de parar
+  const volta = await $e(S3 => { const l = d => ({d, name: 'Segunda · Treino A', min: 55, h: 0, ex: [{id: 'Leg_Press', sets: S3}]}); const L = [-40, -36, -33, -29].map(i => l(dayAt(i))); data.treino = {plans: [], runs: [], logs: L}; const a = advice('Leg_Press', 10), n = newEx(['Leg_Press', 10]); data.treino.logs.push({...l(dayAt(-2)), ex: [{id: 'Leg_Press', sets: S3.map(q => ({...q, kg: a.kg}))}]}); const c = advice('Leg_Press', 10); return [a.act, a.kg, n.sets.map(q => q.kg).join(), c.kg, a.why]; }, S3(100, 10));
+  ok(volta[0] === 'volta' && volta[1] === 80 && volta[2] === '80,80,80' && volta[3] > 80 && volta[3] < 100, 'parou 27 dias: volta com 80% e sobe no treino seguinte ' + JSON.stringify(volta));
+  ok(await $e(S3 => { const l = i => ({d: dayAt(i), name: 'Segunda · Treino A', min: 55, h: 0, ex: [{id: 'Leg_Press', sets: S3}]}); data.treino.logs = [-9, -7, -5, -2].map(l); return advice('Leg_Press', 10).act; }, S3(100, 10)) === 'subir', 'treinando normal, a carga segue subindo');
+  // faltou
+  const falta = await $e(() => { const mk = (d, n) => ({d, name: n, min: 55, h: 0, ex: [{id: 'Leg_Press', sets: [{kg: 100, reps: 10}]}]}); data.treino.logs = [mk(dayAt(-9), 'Segunda · Treino A'), mk(dayAt(-7), 'Quarta · Treino B'), mk(dayAt(-5), 'Sexta · Treino C')]; show('treino'); sub = 'musc'; renderTreino(); return remonta(); });
+  ok(falta && falta.foi.join() === 'segunda' && falta.l.map(q => q.k + q.d).join() === 'Treino A2,Treino B4,Treino C6', 'faltou segunda: A na quarta, B na sexta, C no fim de semana, com folga ' + JSON.stringify(falta?.l)); await foto('falta');
+  await p.click('.remonta .primary'); ok(await $e(() => !document.querySelector('.remonta') && document.querySelector('.comeca').textContent.includes('Quarta · Treino A') && plansNow().find(q => q[0] === 0)[1] === 'Domingo · Treino C'), 'usar assim muda os dias só desta semana');
+  // treino limpo
+  await $e(() => startSession(plansNow().find(q => q[0] === 3)[1], plansNow().find(q => q[0] === 3)[2])); await run(700);
+  ok(await $e(() => !document.querySelector('.filaD').open && /Depois/.test(document.querySelector('.filaD summary').textContent) && document.querySelectorAll('.filaS .item').length >= 5 && document.querySelector('.filaD').textContent.includes('Cancelar treino')), 'no treino, só o exercício da vez; o resto fica guardado'); await foto('treino');
+  await p.click('.filaD>summary'); await run(50); await foto('treino_fila'); await p.click('.filaD>summary');
+  // descanso que aprende e tempo
+  const pausa = await $e(async () => { const s = session(), e = s.ex[0]; return [restFor(e, e.sets[0]), pausaBase(e, e.sets[0])]; });
+  for (let i = 0; i < 9; i++) { await p.click('.agora .marcaS'); await p.clock.fastForward(95e3); }
+  await $e(() => finishSession()); await run(900);
+  const ap = await $e(() => ({n: xt().pausa.forte?.length, f: fatorPausa('Leg_Press'), r: restFor({id: 'Leg_Press', alvo: 10}), b: pausaBase({id: 'Leg_Press', alvo: 10}), cena: document.querySelector('.tempoB')?.parentNode.textContent}));
+  ok(pausa[0] === pausa[1] && ap.n === 6 && ap.f < 1 && ap.r < ap.b, 'o descanso aprende com o que ele usa ' + JSON.stringify(ap)); ok(/Séries \d+ min/.test(ap.cena) && /Descanso \d+ min/.test(ap.cena), 'no fim, onde foi o tempo: ' + ap.cena);
+  if (process.env.SHOT) { for (let i = 0; i < 6 && !await $e(() => document.querySelector('.cena.aqui .tempoB') && [...document.querySelectorAll('.cena')].findIndex(c => c.querySelector('.tempoB')) === [...document.querySelectorAll('.pontos i')].findIndex(c => c.className === 'on')); i++) { await p.click('.jogao .grid2 .primary'); await run(1300); } await foto('tempo'); }
+  await $e(() => document.querySelectorAll('.jogao').forEach(closeLayer)); await run(400);
+  // plano de 12 semanas
+  const pl = await $e(() => { saveXt(x => { x.plano12 = {ini: mondayOf(todayK())}; delete x.semT; }); const a = plansNow()[0][2].find(q => q[0] === 'Barbell_Bench_Press_-_Medium_Grip')[1]; saveXt(x => { x.plano12.ini = maisDia(mondayOf(todayK()), -21); }); planoLeve(); const lv = [planoSem(), light(), data.extra.leveAte]; saveXt(x => { delete x.leveAte; x.plano12.ini = maisDia(mondayOf(todayK()), -56); }); const c = plansNow()[0][2].find(q => q[0] === 'Barbell_Bench_Press_-_Medium_Grip')[1]; renderTreino(); return [a, ...lv, planoSem(), c]; });
+  ok(JSON.stringify(pl) === '[10,4,true,"2026-08-16",9,6]', '12 semanas: mais repetições no começo, leve na 4, força no fim ' + JSON.stringify(pl));
+  await p.click('.p12b'); await run(300); ok(await $e(() => document.querySelectorAll('.p12 i.ok').length === 8 && document.querySelectorAll('.p12 i.eu').length === 1), 'mostra em que semana está'); await foto('plano12');
+  await $e(() => { $('dlg').close(); saveXt(x => { delete x.plano12; }); });
+  // corrida
+  await $e(() => { self.RUN = {on: true, paused: false, auto: false, ms: 1870000, m: 5234, acc: 5, cad: 166, passos: 4000, points: [...Array(60)].map((_, i) => [-22.2 + i * 1e-3, -50.9, i * 30]), splits: [350000, 340000, 360000, 355000, 352000]}; sub = 'run'; renderTreino(); liveTick(); });
+  ok(await $e(() => { const l = [...document.querySelectorAll('.giga b')], f = l.map(x => parseFloat(getComputedStyle(x).fontSize)); return l.length === 3 && l[0].textContent === '5,23' && l[1].textContent === '31:10' && Math.min(...f) >= 58 && !document.querySelector('.maisR').open && document.documentElement.scrollWidth <= 390; }), 'corrida com três números gigantes; o mapa fica guardado'); await foto('corrida');
+  const fala = await $e(() => { data.treino.runs = [1, 2, 3].map(i => ({d: dayAt(-i * 2), h: 1, tipo: 'Rua', m: 5000, ms: 1900000, kcal: 1})); saveRun({tipo: 'Rua', ms: 1870000, m: 5234, kcal: 400, splits: RUN.splits, points: []}); return 1; }).then(async () => { await run(900); return $e(() => SAY.at(-1)); });
+  ok(/^Você correu 5,2 quilômetros em 31 minutos\. Ritmo de 5 e 57 por quilômetro\. 23 segundos mais rápido/.test(fala) && /mais longa/.test(fala), 'resumo falado: ' + fala);
+  await $e(() => { document.querySelectorAll('.jogao').forEach(closeLayer); if ($('dlg').open) $('dlg').close(); self.RUN = {on: false}; self.SAVED = JSON.stringify({ms: 900000, m: 2400, splits: [370000, 372000], points: [], fim: Date.now() - 6e5}); corridaSalva(); });
+  ok(await $e(() => $('dlg').open && $('dlg').textContent.includes('2,4 km') && $('dlg').textContent.includes('Continuar de onde parou')), 'celular desligou no meio: oferece continuar'); await foto('guardada');
+  await p.click('#dlg .primary'); ok(await $e(() => self.RESUMED === 1), 'continua a mesma corrida');
+  ok(await $e(() => { mem.set('esteira', {kmh: 9, incl: 1, ms: 6e5, m: 1500, kcal: 100, at: Date.now() - 5 * 36e5, paused: false}); esteiraSalva(); $('dlg').querySelector('.primary').click(); const t = tread(); mem.set('esteira', null); return t.paused && t.ms === 6e5; }), 'esteira esquecida não soma horas');
+  // passos
+  const meta = await $e(() => { delete data.extra.passosMeta; const seg = mondayOf(todayK()), a = maisDia(seg, -7); saveXt(x => { x.metaP = {[a]: 6000}; }); const w = v => v.forEach((n, i) => { data[maisDia(a, i)] = {water: 0, items: [], steps: n}; }); const r = []; for (const v of [[7000, 6500, 6200, 6100, 3000, 2000, 1000], [7000, 6500, 3000, 5000, 5000, 5000, 5000], [1000, 2000, 1500, 1000, 900, 800, 7000]]) { w(v); r.push(stepGoal()); } w([7000, 6500, 6200, 6100, 3000, 2000, 1000]); guardaMeta(); return [...r, xt().metaP[seg], metaTxt()]; });
+  ok(meta.slice(0, 4).join() === '6250,6000,5750,6250' && meta[4].includes('bateu 4 de 7'), 'a meta de passos sobe quando bate, espera quando não ' + JSON.stringify(meta));
+  await $e(() => { const h = [...Array(24)].map((_, i) => i === 12 ? 1500 : i === 18 ? 1900 : i > 6 && i < 12 ? 300 : i > 12 && i < 18 ? 60 : i > 18 && i < 23 ? 200 : 0), dias = {}; for (let i = 1; i < 6; i++) dias[dayAt(-i)] = h; dias[todayK()] = h.map((v, i) => i < 9 ? 420 : 0); self.BODY = JSON.stringify({on: true, pode: true, vivo: true, sensor: true, livre: true, hoje: 3780, dias, andou: [], noites: {}}); self.onBody(); stepsBox(); }); await run(400);
+  ok(await $e(() => { const t = $('passos_').textContent; return t.includes('Você anda mais às 12h e às 18h. Das 13h às 18h quase não levanta.') && document.querySelectorAll('.faixaH i').length === 36; }), 'passos por hora: hoje e o normal'); await foto('passos'); await $e(() => closeLayer($('passos_')));
+  // sono
+  const sono = await $e(() => { const T = (k, h, m) => +new Date(k + 'T' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':00'); saveXt(x => { x.noite = {}; x.sleep = {}; for (let i = 0; i < 7; i++) { const k = dayAt(-i); x.noite[k] = {de: T(k, 0, 40), ate: T(k, 6, 50), v: i ? 0 : 1, h: 6.2}; x.sleep[k] = 6.2; } }); const o = dayAt(-1); data[o].items = [{id: 'j', n: 'Pizza', g: 300, k: 800, p: 30, meal: 'janta', t: T(todayK(), 0, 5)}]; return [noiteFrase(), sleepDebt().h, planoSono(sleepDebt().h).l.length]; });
+  ok(/^6h12 de sono é pouco: você jantou tarde\. Hoje, jante até \d\d:\d\d\.$/.test(sono[0]) && sono[1] > 8 && sono[2] >= 12, 'a noite em uma frase ' + JSON.stringify(sono));
+  await $e(() => nightBox()); await run(400); ok(await $e(() => $('sono_').querySelector('.fraseG').textContent.includes('jantou tarde') && $('sono_').querySelector('.dvT b').textContent === '9h06' && $('sono_').querySelectorAll('.dvN i').length === 7), 'sono em dívida com o plano para recuperar'); await foto('sono'); await $e(() => { closeLayer($('sono_')); show('hoje'); render(); }); await run(500);
+  ok(await $e(() => document.querySelectorAll('.fraseN').length === 1), 'a frase aparece de manhã na tela Hoje'); await foto('hoje');
+  ok(!errors.length, 'sem erros ' + errors.join('\n').slice(0, 900)); await b.close(); console.log(fails ? fails + ' ruim' : 'TUDO CERTO'); process.exit(fails ? 1 : 0);
+})();

@@ -24,7 +24,7 @@ function menosImportante(l){
 function cabe(ids){const l=[...ids],fora=[];while(l.length>4&&minutos(l)>horaMax()+2){const id=menosImportante(l.map(q=>par(q)[0]));if(!id)break;fora.push(id);l.splice(l.findIndex(q=>par(q)[0]===id),1)}return{l,fora}}
 
 /* ---- ordem que a pessoa arrastou vale para os próximos treinos ---- */
-const chaveO=n=>n.split("·").at(-1).trim(),emOrdem=(n,ids)=>{const o=xt().ordem?.[chaveO(n)];return o?[...ids].map((x,i)=>[x,o.indexOf(par(x)[0]),i]).sort((a,b)=>(a[1]<0?99:a[1])-(b[1]<0?99:b[1])||a[2]-b[2]).map(x=>x[0]):ids};
+const chaveO=n=>(n||"").split("·").at(-1).trim(),emOrdem=(n,ids)=>{const o=xt().ordem?.[chaveO(n)];return o?[...ids].map((x,i)=>[x,o.indexOf(par(x)[0]),i]).sort((a,b)=>(a[1]<0?99:a[1])-(b[1]<0?99:b[1])||a[2]-b[2]).map(x=>x[0]):ids};
 const planosBase=self.plansNow;self.plansNow=()=>(planosBase?.()||PLANS).map(([d,n,ids])=>[d,n,emOrdem(n,ids)]);
 const alca='<span class="pega" role="img" aria-label="Segure e arraste para mudar a ordem"><svg viewBox="0 0 24 24" width="22" fill="currentColor"><circle cx="8" cy="6" r="1.8"/><circle cx="16" cy="6" r="1.8"/><circle cx="8" cy="12" r="1.8"/><circle cx="16" cy="12" r="1.8"/><circle cx="8" cy="18" r="1.8"/><circle cx="16" cy="18" r="1.8"/></svg></span>';
 function arrasta(box,item,fim){if(!self.Sortable)return;Sortable.create(box,{draggable:item,handle:".pega",animation:calm()?0:160,ghostClass:"vago",forceFallback:true,fallbackTolerance:3,scrollSensitivity:90,onStart:()=>vib(20),onEnd:e=>{if(e.oldDraggableIndex!==e.newDraggableIndex)fim(e.oldDraggableIndex,e.newDraggableIndex)}})}

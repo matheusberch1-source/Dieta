@@ -70,7 +70,7 @@ waterBonus=function(){
 
 /* ---- fim de treino em cena ---- */
 function cenaTreino(l,was){
-  const iguais=tr().logs.filter(x=>x.name===l.name&&!x.leve).slice(-6),v=volume(l),o=was&&volume(was),d=o?Math.round((v/o-1)*100):null,c=[],sets=l.ex.reduce((s,e)=>s+e.sets.length,0);
+  const iguais=tr().logs.filter(x=>chaveO(x.name)===chaveO(l.name)&&!x.leve).slice(-6),v=volume(l),o=was&&volume(was),d=o?Math.round((v/o-1)*100):null,c=[],sets=l.ex.reduce((s,e)=>s+e.sets.length,0);
   c.push({a:"musculo",g:`${pt(v)}<i>kg</i>`,n:`levantados em ${l.min} min`,c:"--brand",v:iguais.map(volume),x:d?`${d>0?"▲":"▼"} ${Math.abs(d)}% ${d>0?"a mais":"a menos"} que em ${br(was.d)}`:"",fala:d==null?"Primeira vez neste treino. Agora tenho com o que comparar.":d>0?"Mais forte que da última vez!":d<0?"Hoje foi menos, e tudo bem. O que conta é voltar.":"Igual à última vez. Firme!"});
   const r=recordes().filter(x=>x.d===l.d&&l.ex.some(e=>e.id===x.id));if(r.length)c.push({a:"trofeu",g:`${kgFmt(r[0].kg)}<i>kg</i>`,n:exName(r[0].id),c:"--leaf",x:r.length>1?`e mais ${r.length-1} ${r.length>2?"recordes":"recorde"} hoje`:`antes: ${kgFmt(r[0].de)} kg`,fala:"Recorde! Essa eu guardei com a data."});
   const up=was?l.ex.map(e=>{const b=was.ex.find(x=>x.id===e.id),m=melhor(e.sets),n=b&&melhor(b.sets);return{e,kg:n?m.kg-n.kg:0,rp:b?e.sets.reduce((s,q)=>s+q.reps,0)-b.sets.reduce((s,q)=>s+q.reps,0):0}}).filter(x=>x.kg>0||x.kg===0&&x.rp>0).sort((a,b)=>b.kg-a.kg||b.rp-a.rp):[];

@@ -34,7 +34,7 @@ function muscleCard(){
 
 /* renovar: a cada 8 semanas sugere trocar os exercícios de apoio, mantendo os principais */
 self.plansNow=()=>{const t=xt().troca||{};return PLANS.map(([d,n,ids])=>[d,n,ids.map(([id,r])=>[t[id]||id,r])])};
-const weeksOnPlan=()=>{const first=xt().renov||tr().logs[0]?.d;return first?Math.floor((Date.parse(todayK())-Date.parse(first))/6048e5):0};
+const weeksOnPlan=()=>{if(xt().plano12)return 0;const first=xt().renov||tr().logs[0]?.d;return first?Math.floor((Date.parse(todayK())-Date.parse(first))/6048e5):0};
 /* trocas do mesmo movimento, para o treino continuar completo */
 const SWAPS={"Wide-Grip_Lat_Pulldown":["Close-Grip_Front_Lat_Pulldown","Pullups"],"Romanian_Deadlift":["Stiff-Legged_Barbell_Deadlift"],"Dumbbell_Shoulder_Press":["Arnold_Dumbbell_Press","Barbell_Shoulder_Press"],"Triceps_Pushdown":["Triceps_Pushdown_-_Rope_Attachment","Bench_Dips"],"Barbell_Curl":["EZ-Bar_Curl","Preacher_Curl"],"Incline_Dumbbell_Press":["Barbell_Incline_Bench_Press_-_Medium_Grip","Dumbbell_Bench_Press"],"Seated_Cable_Rows":["One-Arm_Dumbbell_Row","T-Bar_Row_with_Handle"],"Lying_Leg_Curls":["Seated_Leg_Curl"],"Side_Lateral_Raise":["Front_Dumbbell_Raise"],"Hammer_Curls":["Incline_Dumbbell_Curl","Concentration_Curls"],"Cable_Crunch":["Hanging_Leg_Raise","Crunches"],"Dumbbell_Lunges":["Barbell_Lunge","Goblet_Squat"],"Butterfly":["Cable_Crossover","Dumbbell_Flyes"],"Face_Pull":["Reverse_Flyes"],"Lying_Triceps_Press":["Standing_Dumbbell_Triceps_Extension","Close-Grip_Barbell_Bench_Press"],"Standing_Calf_Raises":["Seated_Calf_Raise"]};
 function renewIdeas(){

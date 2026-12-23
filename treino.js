@@ -51,7 +51,7 @@ const loadText=a=>a.act==="nova"?ACT.nova[0]:a.act==="manter"?`${ACT.manter[0]} 
 const exHow=e=>e[5]||(exHow.all??=JSON.parse($("d-como").textContent))[e[0]]||[];
 const newEx=(x)=>{
   const[id,reps]=Array.isArray(x)?x:[x,10],last=lastSets(id),a=advice(id,reps),r5=v=>Math.round(v/2.5)*2.5;
-  return{id,alvo:reps,tip:a.why,ad:{act:a.act,kg:a.kg,from:a.from},sets:[0,1,2].map(n=>{const s=last[n]||last.at(-1),kg=s?.kg||0;return{kg:!kg?0:a.act==="subir"?kg+a.add:a.act==="baixar"?Math.min(kg,a.kg):a.k?r5(kg*a.k):kg,reps:a.act==="manter"&&s?.reps?s.reps:reps,ok:false}})};
+  return{id,alvo:reps,tip:a.why,ad:{act:a.act,kg:a.kg,from:a.from},sets:[0,1,2].map(n=>{const s=last[n]||last.at(-1),kg=s?.kg||0;return{kg:!kg?0:a.act==="volta"?a.kg:a.act==="subir"?kg+a.add:a.act==="baixar"?Math.min(kg,a.kg):a.k?r5(kg*a.k):kg,reps:a.act==="manter"&&s?.reps?s.reps:reps,ok:false}})};
 };
 /* o que muda no próximo treino, exercício por exercício */
 function nextLoads(ids){
@@ -67,7 +67,7 @@ function finishSession(){
   const x=tr(),records=ex.filter(e=>best(e.id)>0&&Math.max(...e.sets.map(a=>a.kg))>best(e.id)).map(e=>exName(e.id));
   x.logs.push({d:iso(new Date()),h:s.start,name:s.name,min:Math.max(1,Math.round((Date.now()-s.start)/60000)),ex,...(light()?{leve:true}:{})});
   x.logs=x.logs.slice(-300);saveTr(x);mem.set("sessao",null);restEnd=0;self.Android?.rest?.(0);self.Android?.workout?.("");markTrain();renderTreino();
-  self.workoutSummary?workoutSummary(x.logs.at(-1),x.logs.slice(0,-1).reverse().find(l=>l.name===s.name&&!l.leve),records):toast("Treino salvo 💪");
+  self.workoutSummary?workoutSummary(x.logs.at(-1),x.logs.slice(0,-1).reverse().find(l=>chaveO(l.name)===chaveO(s.name)&&!l.leve),records):toast("Treino salvo 💪");
 }
 /* mostra a série atual na tela bloqueada */
 let liveKey="";
@@ -285,7 +285,7 @@ function treadTick(t){
 function corrida(box){
   const t=tread(),g=gps();
   if(t){
-    box.append(node('<div class="card"><h2>🏃 Esteira</h2><div id="tStats"></div></div>'));
+    box.append(node('<div class="card"><div id="tStats"></div><details class="fold maisR"><summary>Mais</summary><div class="miolo" id="tMais"></div></details></div>'));
     const c=node('<div class="card"></div>');
     for(const[label,key,step,unit]of[["Velocidade","kmh",.5,"km/h"],["Inclinação","incl",1,"%"]]){
       const r=node(`<div class="row stepper"><span>${label}</span><b>${t[key]} ${unit}</b></div>`);
@@ -297,7 +297,7 @@ function corrida(box){
     return;
   }
   if(g?.on){
-    box.append(node('<div class="card"><h2>🛰️ Corrida na rua</h2><div id="gStats"></div><p id="gGhost" style="text-align:center;font-weight:800"></p><p class="note" id="gSignal"></p><div id="gMap"></div></div>'));
+    box.append(node('<div class="card"><div id="gStats"></div><p id="gGhost" style="text-align:center;font-weight:800"></p><p class="note" id="gSignal"></p><details class="fold maisR"><summary>Mapa e mais</summary><div class="miolo"><div id="gMais"></div><div id="gMap"></div></div></details></div>'));
     box.append(button(g.paused?"▶ Continuar":"⏸ Pausar",()=>{Android.runPause(!g.paused);setTimeout(renderTreino,200)}),
       button("🏁 Finalizar",()=>{const x=gps();Android.runStop();self.Android?.keepOn?.(false);if(mem.get("plano5k")!=null){const i=mem.get("plano5k"),all=runPhases(planoDe(i)).reduce((a,p)=>a+p[0],0)*1000;mem.set("plano5k",null);if(x.ms>=all*.8&&(data.extra?.run5k||0)===i)planDone();else toast("Corrida curta demais para contar no plano.")}saveRun({tipo:"Rua",ms:x.ms,m:Math.round(x.m),kcal:Math.round(bodyKg()*x.m/1000),splits:x.splits,...(x.sobe||x.desce?{sobe:x.sobe,desce:x.desce}:{}),...(x.cadm?{cad:x.cadm}:{}),points:cleanPath(x.points)});ghostEnd(x);setTimeout(renderTreino,200)},"primary"));
     return;
@@ -340,15 +340,16 @@ function renderTreino(){
   for(const b of $("treinoTabs").children)b.className=b.dataset.s===sub?"primary":"";
   liveTick();
 }
+const giga=(m,ms,p)=>`<div class="giga"><div><b>${(Math.floor(m/10)/100).toFixed(2).replace(".",",")}</b><small>km</small></div><div><b>${clock(ms)}</b><small>tempo</small></div><div><b>${p.replace(" /km","")}</b><small>ritmo por km</small></div></div>`;
 function liveTick(){
   if($("v-treino").hidden)return;
   const s=session();
   if(s&&$("sClock")){$("sClock").textContent=clock(Date.now()-s.start);const r=Math.ceil((restEnd-Date.now())/1000);
     self.trainTick?.(s,r>0);const rc=$("restCard");if(rc){rc.hidden=!(r>0);$("sRest").textContent=r>0?clock(r*1000):"";rc.querySelector(".bar i").style.width=Math.min(100,r/restFull*100)+"%"}if(restEnd&&r<=0){restEnd=0;vib([400,150,400]);toast("Descanso acabou. Próxima série!")}}
   if(tread()&&$("tStats")){const t=treadTick(tread());mem.set("esteira",t);
-    $("tStats").innerHTML=stats([[clock(t.ms),"tempo"],[(t.m/1000).toFixed(2),"km"],[pace(t.ms,t.m),"ritmo"],[Math.round(t.kcal),"kcal"]])+(t.int?`<p class="note">${t.int.run?"🔥 FORTE":"🚶 leve"} · ${Math.ceil((t.int.run?t.int.on:t.int.off)-t.int.t/1000)} s · ${t.int.n} de ${t.int.reps}</p>`:"")+(mem.get("fantasma")?`<p style="text-align:center;font-weight:800">${ghostLine(t.ms,t.m)}</p>`:"")}
+    $("tMais").innerHTML=stats([[Math.round(t.kcal),"kcal"]]);$("tStats").innerHTML=giga(t.m,t.ms,pace(t.ms,t.m))+(t.int?`<p class="note">${t.int.run?"🔥 FORTE":"🚶 leve"} · ${Math.ceil((t.int.run?t.int.on:t.int.off)-t.int.t/1000)} s · ${t.int.n} de ${t.int.reps}</p>`:"")+(mem.get("fantasma")?`<p style="text-align:center;font-weight:800">${ghostLine(t.ms,t.m)}</p>`:"")}
   const g=$("gStats")&&gps();
-  if(g){$("gStats").innerHTML=`<div class="kmz"><b>${kgFmt(Math.floor(g.m/10)/100)}</b><small>km</small></div>`+stats([[clock(g.ms),"tempo"],[paceNow(g).replace(" /km",""),"ritmo agora"],[pace(g.ms,g.m).replace(" /km",""),"ritmo médio"]])+(sobeTxt(g)?`<p class="note">${sobeTxt(g)}</p>`:"");
+  if(g){$("gStats").innerHTML=giga(g.m,g.ms,paceNow(g));$("gMais").innerHTML=stats([[pace(g.ms,g.m).replace(" /km",""),"ritmo médio"]])+(sobeTxt(g)?`<p class="note">${sobeTxt(g)}</p>`:"");
     $("gGhost").textContent=ghostLine(g.ms,g.m);
     $("gSignal").textContent=(g.fase?`${g.fase} · ${clock(g.falta*1000)} · `:"")+(g.paused?"Pausado":g.auto?"⏸ Pausa automática: você parou":g.acc<0?"Procurando o GPS… Espere antes de sair.":g.acc>25?`🔴 Sinal fraco (±${g.acc} m). Vá para um lugar aberto.`:g.acc>12?`🟡 Sinal médio (±${g.acc} m)`:`🟢 Sinal bom (±${g.acc} m)`);
     if($("gMap").dataset.n!=g.points.length){$("gMap").dataset.n=g.points.length;$("gMap").innerHTML=route(g.points)}}
