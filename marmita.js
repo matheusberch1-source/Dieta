@@ -149,11 +149,11 @@ function marmitaBox(itens=[],o={}){
   const foto=button("📷 Foto da marmita<small>uma de cima e uma de lado acertam mais</small>",async()=>{
     if(!sample)return self.Android?askKey():toast("A foto precisa da IA.");if(semNet())return toast("Sem internet agora. Escreva o que tem na marmita.");
     const f=await pickFotos();if(!f.length||!box.isConnected)return;foto.disabled=true;sum.innerHTML="<b>Medindo a marmita…</b><small>Costuma levar alguns segundos.</small>";
-    try{const r=await sample.json(marmitaPrompt(f.length),{images:f}),novo=marmitaItens(r);if(!novo.length)toast("Não achei comida na foto. Tente de cima, com luz.");else{l.splice(0,l.length,...novo);st.foto=true;if(num(r.balanca)>30){cheia.value=Math.round(num(r.balanca));peso.open=true}pesar()}}
+    try{const r=await sample.json(marmitaPrompt(f.length),{images:f});await self.fotoVeio?.(f[0],r,1);const novo=marmitaItens(r);if(!novo.length)toast("Não achei comida na foto. Tente de cima, com luz.");else{l.splice(0,l.length,...novo);st.foto=true;if(num(r.balanca)>30){cheia.value=Math.round(num(r.balanca));peso.open=true}pesar()}}
     catch(e){toast(e?.code==="bad_key"?"A chave do Gemini foi recusada. Troque em Ajustes.":e?.code==="rate_limited"?"Limite grátis atingido. Tente daqui a pouco.":"Não consegui ler agora. Escreva o que tem na marmita.")}finally{foto.disabled=false;draw()}},"plan");
   const ok=button("Vou comer",()=>{const d=conta(),it=d.it.filter(i=>i.g>=1).map(({q,...i})=>({...i,meal}));if(!it.length)return toast("Sua parte está vazia.");
     saveMm({com:st.com,parte:st.meu?clamp(d.f,.1,1):st.parte,pote:num(pote.value),ult:l.map(i=>({n:i.n,g:i.g,v:i.v,src:i.src,s:i.s})),on:st.parte<1||st.meu>0});for(const i of l)if(i.med&&i.src==="ia")teach(i.n,{u:"g",g:i.g,k:i.v.k*i.g,p:i.v.p*i.g,c:i.v.c*i.g,l:i.v.l*i.g});
-    closeLayer(box);addItems(it,o.day)},"primary");
+    self.fotoFoi?.(l);closeLayer(box);addItems(it,o.day)},"primary");
   g.append(button("Cancelar",()=>closeLayer(box)),ok);
   box.append(bar,sum,aviso,foto,igual,el("small","note","Dividi com"),quem,el("small","note","Minha parte"),quanto,peso,list,find,res,g);if(st.foto||l.length)pesar();else draw();return box;
 }
@@ -187,7 +187,7 @@ const gosto=()=>xt().gosto||{},daGosto=(n,v)=>saveXt(x=>{const a={...x.gosto},o=
 const comeMuito=()=>{const w=new Set();for(const o of often().values())if(o.c>2)w.add(norm(o.n||o.f[0]).split(/[ ,]/)[0].slice(0,5));return w};
 rankDishes=(meal,rest)=>{
   const parts={cafe:4,almoco:3,lanche:2,janta:1}[meal],kMax=Math.min(rest.k,rest.k/parts*1.35),pWant=Math.max(15,rest.p/parts),G=gosto(),eu=comeMuito(),ontem=new Set([1,2].flatMap(n=>day(dayAt(-n)).items.filter(i=>i.meal===meal).map(i=>foodKey(i.n))));
-  return DISHES.filter(d=>d[1].includes(meal)&&!((G[d[0]]?.s??0)<=-2&&G[d[0]].d>dayAt(-30))).map(d=>[.5,.75,1,1.25,1.5].map(f=>{const it=dishItems(d,f),k=it.reduce((s,i)=>s+i.k,0),p=it.reduce((s,i)=>s+i.p,0),meus=it.filter(i=>eu.has(norm(i.n).split(/[ ,]/)[0].slice(0,5))).length/it.length,rep=it.every(i=>ontem.has(foodKey(i.n)));
+  return DISHES.filter(d=>d[1].includes(meal)&&!self.naoServe?.(d)&&!((G[d[0]]?.s??0)<=-2&&G[d[0]].d>dayAt(-30))).map(d=>[.5,.75,1,1.25,1.5].map(f=>{const it=dishItems(d,f),k=it.reduce((s,i)=>s+i.k,0),p=it.reduce((s,i)=>s+i.p,0),meus=it.filter(i=>eu.has(norm(i.n).split(/[ ,]/)[0].slice(0,5))).length/it.length,rep=it.every(i=>ontem.has(foodKey(i.n)));
     return{n:d[0],it,k,p,bad:Math.abs(p-pWant)/pWant+Math.abs(k-kMax)/Math.max(kMax,1)*.4-(G[d[0]]?.s||0)*.14-meus*.15+(rep?.25:0),fav:(G[d[0]]?.s||0)>1}}).filter(o=>o.k<=kMax).sort((a,b)=>a.bad-b.bad)[0]).filter(Boolean).sort((a,b)=>a.bad-b.bad).slice(0,5);
 };
 showDishes=()=>{
@@ -196,7 +196,7 @@ showDishes=()=>{
   const list=rankDishes(meal,rest);
   listRows(box,list.map(o=>[`${o.fav?"⭐ ":""}${o.n}`,`${Math.round(o.k)} kcal · ${Math.round(o.p)} g prot · ${o.it.map(i=>`${i.n} ${i.g} g`).join(", ")}`]),"Nada cabe agora.",i=>confirmItems(list[i].it.map(x=>({...x,meal})),undefined,()=>daGosto(list[i].n,1)),i=>{const n=list[i].n,s=gosto()[n];daGosto(n,-2);showDishes();toast(`Ok, menos ${n.toLowerCase()}.`,()=>{saveXt(x=>{x.gosto={...x.gosto};s?x.gosto[n]=s:delete x.gosto[n]});showDishes()})});
   box.querySelectorAll('[aria-label^="Remover"]').forEach((b,i)=>{b.textContent="👎";b.setAttribute("aria-label","Não quero "+list[i].n)});
-  box.prepend(el("p","note",`Faltam ${Math.round(rest.k)} kcal e ${Math.max(0,Math.round(rest.p))} g de proteína. Sugestões para: ${MEALS[meal]}. ${Object.keys(gosto()).length?"Já usei o que você aceitou e recusou.":"Toque em 👎 no que não gosta e eu aprendo."}`));
+  box.prepend(el("p","note",`Faltam ${Math.round(rest.k)} kcal e ${Math.max(0,Math.round(rest.p))} g de proteína. Para ${MEALS[meal]}. Toque no nome para ver como fazer. ${Object.keys(gosto()).length?"Já usei o que você aceitou e recusou.":"Toque em 👎 no que não gosta e eu aprendo."}`));
 };
 if($("suggest"))$("suggest").onclick=showDishes;
 

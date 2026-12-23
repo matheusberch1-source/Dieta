@@ -190,7 +190,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=38;
+const TACO=591, VERSAO=39;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -364,18 +364,19 @@ function itemMenu(key,it){
   act("Fechar",()=>{});
   d.showModal();
 }
+const mealOpen=new Set();
+/* cada refeição é uma linha; abre no toque. Tocar no item muda a porção, segurar abre as opções, arrastar apaga ou corrige */
 function mealCards(box,key){
   const d=day(key);box.replaceChildren();
   for(const[m,title]of Object.entries(MEALS)){
-    const list=d.items.filter(i=>i.meal===m);if(!list.length)continue;
-    const c=el("div","card meal",`<h2>${title} · ${Math.round(list.reduce((s,i)=>s+i.k,0))} kcal · ${Math.round(list.reduce((s,i)=>s+i.p,0))} g prot</h2>${self.mealGoal?`<div class="bar" title="de ${mealGoal(m,key)} kcal"><i style="width:${Math.min(100,list.reduce((s,i)=>s+i.k,0)/Math.max(1,mealGoal(m,key))*100)}%;background:var(${list.reduce((s,i)=>s+i.k,0)>mealGoal(m,key)*1.1?"--orange":"--brand"})"></i></div>`:""}`);
+    const list=d.items.filter(i=>i.meal===m);if(!list.length)continue;const s=f=>list.reduce((s,i)=>s+i[f],0),id=key+m,goal=self.mealGoal?mealGoal(m,key):0;
+    const c=el("details","card meal",`<summary><span class="mt"><h2>${title}</h2><small>${esc(list.map(i=>i.n.split(/[,(]/)[0].trim()).join(", "))}</small></span><b>${Math.round(s("k"))}<small>kcal</small></b></summary><div class="mc"><p class="ml">${Math.round(s("k"))} kcal · ${Math.round(s("p"))} g prot${goal?` · meta ${goal} kcal`:""}</p>${goal?`<div class="bar"><i style="width:${Math.min(100,s("k")/Math.max(1,goal)*100)}%;background:var(${s("k")>goal*1.1?"--orange":"--brand"})"></i></div>`:""}</div>`),body=c.lastChild;
+    c.open=mealOpen.has(id);c.ontoggle=()=>c.open?mealOpen.add(id):mealOpen.delete(id);
     for(const it of list){
-      const row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?it.g+" g · ":""}${it.k} kcal · ${it.p} g prot</small></div><span aria-hidden="true">⋯</span>`);
-      row.onclick=()=>itemMenu(key,it);
-      c.append(row);
+      const w=el("div","desl",'<i class="e">Corrigir</i><i class="d">Apagar</i>'),row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?it.g+" g · ":""}${it.k} kcal · ${it.p} g prot</small></div><span aria-hidden="true">⋯</span>`);
+      row.onclick=()=>itemMenu(key,it);w.append(row);self.rowTouch?.(w,row,key,it);body.append(w);
     }
-    if(self.mealGoal)c.append(el("small","note",`Meta desta refeição: ${mealGoal(m,key)} kcal`));
-    self.mealGrade?.(c,title,list);
+    self.mealGrade?.(c,title,list);const n=c.querySelector("summary .notap");if(n)body.querySelector(".ml").append(n);
     box.append(c);
   }
 }
@@ -612,5 +613,7 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="perto.js"></script>
 <script src="monta.js"></script>
 <script src="tela.js"></script>
+<script src="sabor.js"></script>
+<script src="dedo.js"></script>
 </body>
 </html>

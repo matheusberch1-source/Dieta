@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🐵 O Zeca ganhou volume: vira de verdade, com luz e sombra no corpo","🍽️ Diga “tem arroz, feijão e frango de janta, monta pra mim” e ele calcula seu prato","🌅 A luz nele muda de manhã, à tarde e à noite","🗣️ A boca acompanha cada som, e topete, orelhas e rabo balançam soltos","👆 Ele empurra cartões, se apoia nos botões e olha seus gráficos"];
+const NEWS=["🍽️ Toque no que comeu e arraste para mudar a porção. Deslize para apagar, segure para ver mais","🚫 Diga “não gosto de brócolis” e isso some das sugestões","🌙 “Ontem à noite comi pizza” vai para o dia certo","📍 Seus restaurantes ficam guardados, e a foto do prato aprende com suas correções","👩‍🍳 Receitas que fecham o dia, com o modo de fazer"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -50,7 +50,7 @@ self.festive=x=>{const f=party_();if(!f)return x;for(const k of["hat","neck"])if
 const box_=()=>new Promise((ok,no)=>{const r=indexedDB.open("cyberchomp",1);r.onupgradeneeded=()=>r.result.createObjectStore("fila",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function store(mode,f){const db=await box_();try{return await new Promise((ok,no)=>{const t=db.transaction("fila",mode),q=f(t.objectStore("fila"));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{db.close()}}
 const waiting=()=>store("readonly",s=>s.getAll()).catch(()=>[]);
-self.queueLater=async o=>{try{await store("readwrite",s=>s.add({...o,day:todayK(),meal:$("meal").value,at:Date.now()}));msg("📶 Sem internet. Guardei e leio quando a conexão voltar.")}catch{msg("Sem internet, e não consegui guardar. Tente de novo mais tarde.")}queueCard()};
+self.queueLater=async o=>{try{await store("readwrite",s=>s.add({day:todayK(),meal:$("meal").value,...o,at:Date.now()}));msg("📶 Sem internet. Guardei e leio quando a conexão voltar.")}catch{msg("Sem internet, e não consegui guardar. Tente de novo mais tarde.")}queueCard()};
 async function queueCard(){
   const l=await waiting(),b=$("queueBox");if(!b)return;b.hidden=!l.length;if(!l.length)return;
   const n=k=>l.filter(x=>x.kind===k).length;b.innerHTML=`<p style="margin:0 0 8px">📶 Na fila: ${[n("foto")&&n("foto")+" foto(s)",n("fala")&&n("fala")+" relato(s)"].filter(Boolean).join(" e ")}</p><div class="grid2"></div>`;

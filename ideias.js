@@ -300,7 +300,7 @@ function renderIdeias(){
   const e=excess(),c=$("compBox"),cut=xt().cuts[todayK()];c.hidden=!e&&!cut;
   if(e){c.innerHTML=`<p style="margin-top:0">${e.k===todayK()?"Hoje":"Dia "+br(e.k)} passou ${e.over} kcal. Um dia não estraga nada. Quer diluir nos próximos dias?</p><div class="grid2"></div>`;c.lastChild.append(button("Diluir",()=>compensate(e),"primary"),button("Deixar assim",()=>saveXt(x=>{x.comp[e.k]=1})))}
   else if(cut){c.innerHTML=`<p class="note" style="margin:0">Meta de hoje ${cut} kcal menor, para compensar.</p>`;c.append(button("Voltar à meta normal",()=>saveXt(x=>{for(const k of Object.keys(x.cuts))if(k>=todayK())delete x.cuts[k]}),"wide"))}
-  $("meals").querySelectorAll(".meal").forEach(m=>{const id=Object.keys(MEALS).find(k=>m.querySelector("h2").textContent.startsWith(MEALS[k]));if(id&&!m.querySelector(".favb"))m.append(button("⭐ Salvar como favorita",()=>saveFav(id),"wide favb"))});
+  $("meals").querySelectorAll(".meal").forEach(m=>{const id=Object.keys(MEALS).find(k=>m.querySelector("h2").textContent.startsWith(MEALS[k]));if(id&&!m.querySelector(".favb"))(m.querySelector(".mc")||m).append(button("⭐ Salvar como favorita",()=>saveFav(id),"wide favb"))});
   missionCard($("missBox"),$("missBox").previousElementSibling);
   weightCard($("weightBox"));sleepCard($("sleepBox"));healthCard($("healthBox"));wear();
 }

@@ -11,7 +11,7 @@ function often(days=90){
   for(const o of m.values())o.g=[...o.gs].sort((a,b)=>a-b)[o.gs.length>>1];
   return m;
 }
-const usual=(meal,n=6)=>{const now=new Set(day(todayK()).items.filter(i=>i.meal===meal).map(i=>foodKey(i.n)));return[...often()].filter(([k,o])=>o.c>1&&!now.has(k)).map(([,o])=>[o,(o.meals[meal]||0)*3+o.c+(o.last>=dayAt(-7)?3:0)]).sort((a,b)=>!!b[0].meals[meal]-!!a[0].meals[meal]||b[1]-a[1]).slice(0,n).map(x=>x[0])};
+const usual=(meal,n=6)=>{const now=new Set(day(todayK()).items.filter(i=>i.meal===meal).map(i=>foodKey(i.n)));return[...often()].filter(([k,o])=>o.c>1&&!now.has(k)&&!self.naoQuer?.(o.n)).map(([,o])=>[o,(o.meals[meal]||0)*3+o.c+(o.last>=dayAt(-7)?3:0)]).sort((a,b)=>!!b[0].meals[meal]-!!a[0].meals[meal]||b[1]-a[1]).slice(0,n).map(x=>x[0])};
 
 /* busca: primeiro o que a pessoa come, depois os alimentos dela, a TACO e o resto. uFuzzy (MIT) cobre letra trocada, faltando ou sobrando */
 const SAME=[[/\b(e?strogon\w*|strogon\w*)/g,"estrogonofe"],[/\bmucarela\b|\bmozzarella\b/g,"mucarela"],[/\bhamburguer\w*|\bburguer\w*|\bburger\w*/g,"hamburguer"],[/\bcoca( cola)?\b|\bpepsi\b/g,"refrigerante cola"],[/\bguarana\b/g,"refrigerante guarana"],[/\bmandioca frita\b/g,"mandioca frita"],[/\baipim\b|\bmacaxeira\b/g,"mandioca"],[/\bmisto quente\b/g,"misto quente"]];
@@ -92,7 +92,7 @@ const photoItems=res=>(Array.isArray(res)?res:Array.isArray(res?.itens)?res.iten
 const many=(u,n)=>n===1||/s$/.test(u)?u:/[aeiou]$/i.test(u)?u+"s":/ão$/.test(u)?u.replace(/ão$/,"ões"):u;
 function choose(list,paid=0,q0){
   const kc=goals(q0?.day).k-total(day(q0?.day||todayK()),"k"),a=dialog("Vai comer?",list.map((i,n)=>`<div class="ped" data-i="${n}"><b><span data-emoji>${foodIcon(i.n)}</span> ${esc(i.n)}</b><small></small></div>`).join("")+'<p id="verdict" aria-live="polite"></p>'),row=n=>$("dlg").querySelector(`[data-i="${n}"]`),v=$("verdict");
-  let left_=kc;const qty=list.map(i=>{const q=i.k?Math.max(0,Math.min(i.q,Math.floor(left_/i.k))):i.q;left_-=q*i.k;return q}),was=list.map(i=>({...i})),fixed=new Set();
+  let left_=kc;const qty=list.map(i=>{const q=i.k?Math.max(0,Math.min(i.q,Math.floor(left_/i.k))):i.q;left_-=q*i.k;return q}),was=list.map(i=>({...i})),fixed=new Set();if(self.fotoMexeu?.()&&!q0)a.before(el("p","note","Já ajustei os pesos pelo que você corrigiu antes."));
   const paint=()=>{let k=0,p=0;list.forEach((i,n)=>{k+=i.k*qty[n];p+=i.p*qty[n];row(n).querySelector("small").textContent=`${i.u} de ${Math.round(i.g)} g · ${Math.round(i.k)} kcal · ${Math.round(i.p)} g prot · veio ${r1(i.q)}${i.sei?" · com a sua correção":""}`;row(n).classList.toggle("zero",!qty[n])});
     v.innerHTML=`<b>${pt(k)} kcal · ${pt(p)} g prot</b><br>${k<=kc?`✅ Pode comer: sobram ${pt(Math.max(0,kc-k))} kcal.`:`⚠️ Passa ${pt(k-kc)} kcal da meta.`}`};
   list.forEach((i,n)=>{
@@ -103,7 +103,7 @@ function choose(list,paid=0,q0){
   const pay=el("label",null,"Valor pago (R$)"),pi=el("input");pi.type="number";pi.min=0;pi.step="0.01";pi.id="paid";pi.value=paid;pay.append(pi);v.after(pay);
   a.append(button("Vou comer",()=>{for(const n of fixed){const i=list[n];teach(i.n,{u:i.u,g:i.g,k:i.k,p:i.p,c:i.c,l:i.l})}
     const m=q0?.meal,it=list.map((i,n)=>({n:`${i.n} (${r1(qty[n])} ${many(i.u,qty[n])})`,g:i.g*qty[n],k:i.k*qty[n],p:i.p*qty[n],c:i.c*qty[n],l:i.l*qty[n],...nut(i,qty[n]),...(m?{meal:m}:{})})).filter((_,n)=>qty[n]>0),cash=num(pi.value);
-    $("dlg").close();addItems(it,q0?.day);if(cash)self.onOrder?.(cash,list[0].n);msg(fixed.size?"Guardei suas correções para o próximo print.":"")},"primary"),button("Não vou comer",()=>{$("dlg").close();msg("Ok, não contabilizei.")}));
+    self.fotoFoi?.(list.map(i=>({n:i.n,g:i.g*i.q})));self.pedidoFoi?.(it);$("dlg").close();addItems(it,q0?.day);if(cash)self.onOrder?.(cash,list[0].n);msg(fixed.size?"Guardei suas correções para o próximo print.":"")},"primary"),button("Não vou comer",()=>{$("dlg").close();msg("Ok, não contabilizei.")}));
   a.style.gridTemplateColumns="1fr";paint();
 }
 /* corrigiu depois, na lista do dia: também vale como aula */
@@ -122,7 +122,7 @@ function hints(){
 /* um toque: favoritas e o que costuma comer nesta refeição */
 function quickRow(){
   const q=$("quick");if(!q)return;const l=usual($("meal").value);
-  q.replaceChildren(...favs().map(m=>button("⭐ "+esc(m.n),()=>favMenu(m))),...l.map(o=>{const b=button(`<span data-emoji>${foodIcon(o.n)}</span> ${esc(o.n.split(",").slice(0,2).join(",").slice(0,26))}<small>${o.g} g</small>`,()=>addItems([scale(o.f,o.g)]));b.setAttribute("aria-label",`Registrar ${o.n}, ${o.g} gramas`);return b}),button("↩️ Repetir",repeat));
+  q.replaceChildren(...favs().map(m=>button("⭐ "+esc(m.n),()=>favMenu(m))),...l.map(o=>{const b=button(`<span data-emoji>${foodIcon(o.n)}</span> ${esc(o.n.split(",").slice(0,2).join(",").slice(0,26))}<small>${o.g} g</small>`,()=>addItems([scale(o.f,o.g)]));b.setAttribute("aria-label",`Registrar ${o.n}, ${o.g} gramas`);return b}),...(self.locaisChips?.()||[]),button("↩️ Repetir",repeat));
 }
 (()=>{const css=document.createElement("style");css.textContent=`
 #reg{padding:12px}#say.reg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px;align-items:center}#say.reg #text{height:56px;border-radius:99px;padding:0 58px 0 20px;font-size:16px}

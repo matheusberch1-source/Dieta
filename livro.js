@@ -61,10 +61,10 @@ function funcionaCard(){
 function aoAbrir(id,fn){const d=$(id)?.closest("details");if(d&&!d.dataset.lz){d.dataset.lz=1;d.addEventListener("toggle",()=>d.open&&fn())}else if(d?.open)fn()}
 
 /* ---- números que correm: do valor antigo para o novo ---- */
-const contas={};
+const contas={},contando={};
 function corre(id,n,f){
-  if(!n)return;const alvo=num(n.textContent.replace(/\./g,"")),de=contas[id];contas[id]=alvo;if(de==null&&id!=="k"&&id!=="p"||de===alvo||calm()||document.hidden)return;const o=de??0,t0=performance.now(),ms=Math.min(900,350+Math.abs(alvo-o)*.5);
-  const t=now=>{if(!n.isConnected||contas[id]!==alvo)return;const u=Math.min(1,(now-t0)/ms),e=1-(1-u)**3;n.textContent=f(Math.round(o+(alvo-o)*e));if(u<1)requestAnimationFrame(t)};n.textContent=f(o);requestAnimationFrame(t);
+  if(!n)return;const alvo=num(n.textContent.replace(/\./g,"")),de=contas[id],an=contando[id],segue=de===alvo&&an&&performance.now()<an.t0+an.ms;contas[id]=alvo;if(de==null&&id!=="k"&&id!=="p"||de===alvo&&!segue||calm()||document.hidden)return;const{o,t0,ms}=segue?an:contando[id]={o:de??0,t0:performance.now(),ms:Math.min(900,350+Math.abs(alvo-(de??0))*.5)};
+  const t=now=>{if(!n.isConnected||contas[id]!==alvo)return;const u=Math.min(1,(now-t0)/ms),e=1-(1-u)**3;n.textContent=f(Math.round(o+(alvo-o)*e));if(u<1)requestAnimationFrame(t)};t(performance.now());
 }
 const barras_={};
 function encheBarra(id,i){if(!i)return;const w=i.style.width,de=barras_[id]??"0%";barras_[id]=w;if(de===w||calm())return;i.style.transition="none";i.style.width=de;i.getBoundingClientRect();i.style.transition="";i.style.width=w}

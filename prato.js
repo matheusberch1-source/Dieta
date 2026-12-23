@@ -86,7 +86,7 @@ const FAMILIA=[["proteina",/\b(frango|sobrecoxa|coxa|patinho|carne|bife|alcatra|
 const COMPOSTO=/\b(pizza|x|lanche|sanduiche|esfiha|pastel|coxinha|lasanha|combo|burger|cheeseburger|marmita|hot ?dog|cachorro|empada|torta de|risoto|yakisoba|escondidinho|sushi|nuggets?)\b/;
 function trocas(it){
   const nome=norm(it.n),f=FAMILIA.find(x=>x[1].test(nome));if(!f||!it.g||!it.k||COMPOSTO.test(nome))return[];const o=[],visto=new Set([foodKey(it.n)]),eu=comeMuito(),dens=it.k/it.g;
-  for(const n of f[2]){const x=limpa(entende(n).out)[0];if(!x?.g||visto.has(foodKey(x.n)))continue;visto.add(foodKey(x.n));if(f[0]!=="bebida"&&norm(x.n).split(/\W/)[0]===nome.split(/\W/)[0]&&Math.abs(x.k/x.g-dens)<dens*.1)continue;
+  for(const n of f[2]){const x=limpa(entende(n).out)[0];if(!x?.g||visto.has(foodKey(x.n))||self.naoQuer?.(x.n))continue;visto.add(foodKey(x.n));if(f[0]!=="bebida"&&norm(x.n).split(/\W/)[0]===nome.split(/\W/)[0]&&Math.abs(x.k/x.g-dens)<dens*.1)continue;
     /* proteína se troca por proteína; arroz, pão e feijão pelo mesmo peso; o resto pela porção comum. Nunca passa das calorias */
     const pu=x.p/x.g,g=f[0]==="proteina"&&pu>.08&&it.p?clamp(it.p/pu,60,350):Math.min(/carbo|pao|feijao/.test(f[0])?it.g:f[0]==="bebida"?it.g:x.g,x.k?it.k/(x.k/x.g):x.g),y=reweigh(x,Math.max(20,Math.round(g/5)*5));o.push({...y,dk:Math.round(y.k-it.k),dp:Math.round(y.p-it.p),eu:eu.has(norm(y.n).split(/[ ,]/)[0].slice(0,5))})}
   return o.filter(x=>x.dk<=it.k*.05).sort((a,b)=>(a.dk-a.dp*6-(a.eu?25:0))-(b.dk-b.dp*6-(b.eu?25:0))).slice(0,4);
@@ -136,15 +136,15 @@ const topicsPrato=topics;topics=s=>{const t=topicsPrato(s),m=nowMin(),j=m>=1020&
 
 /* ---- quanto falta na janta: três opções com o que você já come ---- */
 function jantas(rest=left()){
-  if(rest.k<200)return[];const g=new Map();for(let i=1;i<=75;i++){const its=day(dayAt(-i)).items;for(const m of["janta","almoco"]){const l=its.filter(q=>q.meal===m&&q.g>0&&q.k>0);if(!l.length||l.length>7)continue;const k=l.map(q=>foodKey(q.n)).sort().join("|"),o=g.get(k);o?o.n++:g.set(k,{l,n:1,m})}}
+  if(rest.k<200)return[];const g=new Map();for(let i=1;i<=75;i++){const its=day(dayAt(-i)).items;for(const m of["janta","almoco"]){const l=its.filter(q=>q.meal===m&&q.g>0&&q.k>0);if(!l.length||l.length>7||l.some(q=>self.naoQuer?.(q.n)))continue;const k=l.map(q=>foodKey(q.n)).sort().join("|"),o=g.get(k);o?o.n++:g.set(k,{l,n:1,m})}}
   const fit=(l,n)=>{const k0=l.reduce((s,q)=>s+q.k,0),p0=l.reduce((s,q)=>s+q.p,0);let b=null;for(const f of[.5,.6,.75,.9,1,1.15,1.3,1.4]){const k=k0*f,p=p0*f;if(k>rest.k*1.03||k<180)continue;const v=(rest.k-k)/rest.k*.7+Math.max(0,rest.p-p)/Math.max(rest.p,20)-Math.min(.25,n*.03)+Math.abs(f-1)*.1;if(!b||v<b.v)b={v,f,k,p}}return b&&{...b,l:l.map(q=>{const{id,t,meal,...x}=reweigh(q,Math.max(5,Math.round(q.g*b.f/5)*5));return{...x,meal:"janta"}})}};
-  const o=[...g.values()].map(x=>fit(x.l,x.n)).filter(Boolean);for(const d of rankDishes("janta",rest))o.push({v:1.1+d.bad*.2,k:d.k,p:d.p,l:d.it.map(q=>({...q,meal:"janta"})),novo:1});
+  const o=[...g.values()].map(x=>fit(x.l,x.n)).filter(Boolean);for(const d of rankDishes("janta",rest))o.push({nome:d.n,v:1.1+d.bad*.2,k:d.k,p:d.p,l:d.it.map(q=>({...q,meal:"janta"})),novo:1});
   o.sort((a,b)=>a.v-b.v);const s=[],cab=x=>x.l.map(q=>foodKey(q.n)).sort((a,b)=>a<b?-1:1).join("|"),visto=new Set();for(const x of o){const k=cab(x);if(visto.has(k))continue;visto.add(k);s.push(x);if(s.length===3)break}return s;
 }
 function jantaCard(){
   let c=$("jantaBox");if(!c){c=el("div","card");c.id="jantaBox";$("meters").after(c)}const d=day(todayK()),m=nowMin(),on=m>=990&&m<1410&&d.items.length&&!d.items.some(i=>i.meal==="janta")&&pref("jantaX")!==todayK(),r=on?left():null,l=on?jantas(r):[];c.hidden=!l.length;if(c.hidden)return;
   const falta=Math.max(0,Math.round(r.p));c.innerHTML=`<h2>🍽️ Para fechar na janta</h2><p class="note" style="margin:0 0 6px;text-align:left">Cabem ${pt(r.k)} kcal${falta?` e faltam ${falta} g de proteína`:", e a proteína já fechou"}</p>`;
-  for(const x of l)c.append(button(`${esc(x.l.map(q=>`${q.n.split(/[,(]/)[0].trim()} ${q.g} g`).join(", "))}<small>${pt(x.k)} kcal · ${pt(x.p)} g prot${falta?x.p>=falta*.95?" · fecha a proteína":` · ficam faltando ${pt(falta-x.p)} g`:""}</small>`,()=>confirmItems(x.l),"plan jantaO"));
+  const seg=self.maisSegura?.(l.map(x=>x.l))??-1;for(const[n,x]of l.entries())c.append(button(`${esc(x.l.map(q=>`${q.n.split(/[,(]/)[0].trim()} ${q.g} g`).join(", "))}<small>${pt(x.k)} kcal · ${pt(x.p)} g prot${falta?x.p>=falta*.95?" · fecha a proteína":` · ficam faltando ${pt(falta-x.p)} g`:""}</small>${n===seg?'<small class="segura">Segura mais a fome</small>':""}`,()=>x.nome&&self.receitaBox?receitaBox(x.nome,x.l):confirmItems(x.l),"plan jantaO"));
   c.append(button("Hoje não",()=>{pref("jantaX",todayK());c.hidden=true},"link"));if($("restoBox"))$("restoBox").hidden=true;
 }
 const renderPrato=self.renderIdeias;self.renderIdeias=()=>{renderPrato();if(!ready||!$("meters"))return;salCard();jantaCard()};
