@@ -25,8 +25,8 @@ public class Main extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-17.html"); }
-    private File previous() { return new File(getFilesDir(), "app-17.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-18.html"); }
+    private File previous() { return new File(getFilesDir(), "app-18.anterior.html"); }
     private volatile boolean booted;
     // trava: digital, rosto ou senha do próprio celular
     private static final long LOCK_AFTER = 5 * 60 * 1000;
@@ -181,12 +181,32 @@ public class Main extends Activity {
                     catch (IllegalArgumentException e) { /* cor inválida */ }
                 }});
             }
-            @JavascriptInterface public void voice(double r) { float v = (float) Math.max(.5, Math.min(2, r)); Parrot.rate = v; Voice.pitch(v); }
+            @JavascriptInterface public void voice(double r) { float v = (float) Math.max(.5, Math.min(2, r)); Parrot.rate = v; Voice.pitch(v); getSharedPreferences("app", 0).edit().putFloat("voz", v).apply(); }
             @JavascriptInterface public void parrot(final boolean yes) {
                 runOnUiThread(new Runnable() { public void run() {
                     if (!yes) { parrot.stop(); return; }
                     if (ask("android.permission.RECORD_AUDIO", 15)) startParrot();
                 }});
+            }
+            @JavascriptInterface public void hush() { Voice.hush(); }
+            @JavascriptInterface public void look(String name, String png) { Look.put(Main.this, name, png); }
+            @JavascriptInterface public boolean lookDone() {
+                if (!Look.done(Main.this)) return false;
+                runOnUiThread(new Runnable() { public void run() { Widget.refresh(Main.this); }});
+                return true;
+            }
+            @JavascriptInterface public String stickers(String name, String tray, String json) {
+                try { Stickers.save(Main.this, name, tray, json); }
+                catch (Exception e) { return "Não consegui salvar as figurinhas."; }
+                runOnUiThread(new Runnable() { public void run() { addStickers(); }});
+                return "";
+            }
+            @JavascriptInterface public String wake() { return Wake.state(Main.this); }
+            @JavascriptInterface public void wakeSet(final boolean on, final int h, final int m, final int days, final String says) {
+                runOnUiThread(new Runnable() { public void run() { Wake.set(Main.this, on, h, m, days, says); if (on) askAlarmPermissions(); }});
+            }
+            @JavascriptInterface public void wakeTest() {
+                runOnUiThread(new Runnable() { public void run() { askAlarmPermissions(); Wake.test(Main.this); }});
             }
             @JavascriptInterface public String pending() { return Alarms.pending(Main.this); }
             @JavascriptInterface public void slots(final String json) { runOnUiThread(new Runnable() { public void run() { Alarms.slots(Main.this, json); }}); }
@@ -265,6 +285,7 @@ public class Main extends Activity {
         }, "Android");
         setContentView(web);
         Creatina.resume(this);
+        Wake.resume(this);
         locked = lockOn() && keyguard().isDeviceSecure();
         if (locked) web.setVisibility(android.view.View.INVISIBLE);
         hideRecents();
@@ -399,6 +420,14 @@ public class Main extends Activity {
         catch (Exception e) { Toast.makeText(this, "Voz indisponível. Use o microfone do teclado.", Toast.LENGTH_LONG).show(); }
     }
 
+    /** o WhatsApp mostra o pacote e pede a confirmação da pessoa */
+    private void addStickers() {
+        Intent i = new Intent("com.whatsapp.intent.action.ENABLE_STICKER_PACK").putExtra("sticker_pack_id", Stickers.PACK)
+            .putExtra("sticker_pack_authority", Stickers.AUTHORITY).putExtra("sticker_pack_name", getSharedPreferences("app", 0).getString("figN", "Zeca"));
+        try { startActivityForResult(i, 7); }
+        catch (android.content.ActivityNotFoundException e) { Toast.makeText(this, "Não achei o WhatsApp neste celular.", Toast.LENGTH_LONG).show(); }
+    }
+
     private void readHealth(boolean asked) {
         Health.read(this, asked, new Health.Done() { public void result(final String json) {
             runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript("self.onHealth&&onHealth(" + json + ")", null); }});
@@ -432,7 +461,7 @@ public class Main extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 34) try {
             android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (!(Boolean) nm.getClass().getMethod("canUseFullScreenIntent").invoke(nm)) {
-                Toast.makeText(this, "Ative para a creatina tocar em tela cheia", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Ative para o lembrete tocar em tela cheia", Toast.LENGTH_LONG).show();
                 startActivity(new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + getPackageName())));
             }
         } catch (Exception e) { /* sem a tela cheia, a notificação ainda toca */ }
@@ -474,6 +503,11 @@ public class Main extends Activity {
         if (req == 6) {
             askingLock = false;
             if (res == RESULT_OK) unlock(); else { lockCancelled = true; moveTaskToBack(true); }
+            return;
+        }
+        if (req == 7) {
+            String why = data == null ? null : data.getStringExtra("validation_error");
+            if (why != null) Toast.makeText(this, "O WhatsApp recusou o pacote: " + why, Toast.LENGTH_LONG).show();
             return;
         }
         if (req == 5) { if (res == RESULT_OK && data != null) photo(data.getData()); return; }

@@ -12,8 +12,8 @@ function gameLayer(id,title){
 }
 function gamesBox(){
   const a=dialog("Jogos com o "+zName()),j=xt().jogos||{},best=id=>j[id]?.best?` · recorde ${j[id].best}`:"",go=f=>()=>{$("dlg").close();f()},pay=id=>(id==="banana"?xt().jogo?.d:j[id]?.d)===todayK()?"":" 🍌";
-  a.append(button(`🌿 Pular cipó${pay("cipo")}<small>Toque para soltar${best("cipo")}</small>`,go(vines)),button(`🃏 Memória${pay("memoria")}<small>Ache os pares${best("memoria")}</small>`,go(memory)),button(`🥁 Tambor${pay("tambor")}<small>No ritmo, ele dança${best("tambor")}</small>`,go(drums)),button(`🍌 Pegar bananas${pay("banana")}<small>Uma vez por dia</small>`,go(game)));
-  a.querySelectorAll("small").forEach(s=>s.style.cssText="display:block;font-weight:500;opacity:.8");a.closeBtn();
+  a.append(button(`🌿 Pular cipó${pay("cipo")}<small>Toque para soltar${best("cipo")}</small>`,go(vines)),button(`🃏 Memória${pay("memoria")}<small>Ache os pares${best("memoria")}</small>`,go(memory)),button(`🥁 Tambor${pay("tambor")}<small>No ritmo, ele dança${best("tambor")}</small>`,go(drums)),button(`🍌 Pegar bananas${pay("banana")}<small>Uma vez por dia</small>`,go(game)),button(`🏃 Corrida com pulos${pay("corre")}<small>Toque para pular${best("corre")}</small>`,go(runner)),button(`⚽ Pênalti${pay("penalti")}<small>Chute com o dedo${best("penalti")}</small>`,go(penalty)),button(`🧠 Quiz de comida${pay("quiz")}<small>Qual tem mais?${best("quiz")}</small>`,go(quiz)),button(`🎣 Pescaria${pay("pesca")}<small>Complete o álbum${best("pesca")}</small>`,go(fishing)),button(`👨‍🍳 Cozinhar${pay("cozinha")}<small>Receitas de verdade</small>`,go(()=>cookBox())));
+  a.style.gridTemplateColumns="1fr 1fr";a.querySelectorAll("small").forEach(s=>s.style.cssText="display:block;font-weight:500;opacity:.8");a.closeBtn();a.lastChild.style.gridColumn="1/-1";
 }
 
 /* cipó: pêndulo e salto. A física fica separada do desenho, para o teste poder jogar */
@@ -71,19 +71,26 @@ function drums(){
 
 /* foto: escolha a pose e o fundo; vira imagem para compartilhar */
 const POSES=[["","Normal",0],["oi","Oi",.5],["joinha","Joinha",.5],["beijinho","Beijo",.5],["sorrisao","Sorrisão",.5],["lingua","Língua",.5],["coracaozinho","Coração",.5],["rei","Rei",.5],["rosca","Halter",.35],["morder","Comendo",.3],["violao","Violão",.5],["confete","Festa",.45],["tchans","Tchãrã",.5]];
-async function petImage(pose,scene,size=1080){
-  const box=el("div","pet"),p=puppet(box,"macaco"),z=ZECA.find(q=>q.id===pose[0]);p.on=false;p.quiet=1;box.style.cssText="position:fixed;left:-2000px;width:512px;height:512px";document.body.append(box);
+/* o macaco do jeito que está vestido, como imagem com fundo transparente */
+async function petSnap(z,u=0,{size=1080,view="-70 -120 1164 1164",bare,breath}={}){
+  const box=el("div","pet"),p=puppet(box,"macaco");p.on=false;p.quiet=p.snap=1;box.style.cssText="position:fixed;left:-2000px;width:512px;height:512px";document.body.append(box);
   try{
-    wear();p.nextIdle=1e12;for(const k in p.sp)p.sp[k].v=p.sp[k].s=0;zecaStill(p,z||null,z?pose[2]:0);
-    const s=p.root.querySelector("svg").cloneNode(true);s.setAttribute("xmlns","http://www.w3.org/2000/svg");s.setAttribute("width",size);s.setAttribute("height",size);s.setAttribute("viewBox","-70 -120 1164 1164");s.setAttribute("style",p.root.getAttribute("style")||"");
-    const l=look();s.querySelectorAll(".esc").forEach(n=>l.forma==="branco"?0:n.remove());s.querySelectorAll(".iris").forEach(n=>l.olho==="preto"?n.remove():0);
-    const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(s));await img.decode();await document.fonts.ready;
-    const c=document.createElement("canvas"),x=c.getContext("2d");c.width=size;c.height=Math.round(size*1.2);
-    const bg=SHOP.find(q=>q[0]===scene)?.[5]||"linear-gradient(#ffd23f,#ff9f5f)",deg=/(\d+)deg/.exec(bg),cols=[...bg.matchAll(/#([0-9a-f]{3,8})\s*([\d.]+)?%?/gi)].map(m=>["#"+m[1],m[2]==null?null:+m[2]/100]);
-    const g=deg?x.createLinearGradient(0,0,c.width,c.height):x.createLinearGradient(0,0,0,c.height);cols.forEach(([q,at],i)=>g.addColorStop(clamp(at??(i/Math.max(1,cols.length-1))),q));x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
-    x.drawImage(img,size*.02,size*.06,size*.96,size*.96);x.textAlign="center";x.font=`900 ${size*.075}px Nunito,sans-serif`;x.lineWidth=size*.014;x.strokeStyle="#0b1511";x.fillStyle="#fff";x.lineJoin="round";const t=zName();x.strokeText(t,size/2,size*1.125);x.fillText(t,size/2,size*1.125);
-    return c.toDataURL("image/png");
+    wear();p.nextIdle=1e12;for(const k in p.sp)p.sp[k].v=p.sp[k].s=0;if(breath!=null){p.breath=()=>breath;p.blink=1e12}zecaStill(p,typeof z==="string"?ZECA.find(q=>q.id===z)||null:z,u);
+    const s=p.root.querySelector("svg").cloneNode(true),l=look();s.setAttribute("xmlns","http://www.w3.org/2000/svg");s.setAttribute("width",size);s.setAttribute("height",size);s.setAttribute("viewBox",view);s.setAttribute("style",p.root.getAttribute("style")||"");
+    if(l.forma!=="branco")s.querySelectorAll(".esc").forEach(n=>n.remove());if(l.olho==="preto")s.querySelectorAll(".iris").forEach(n=>n.remove());if(bare)s.querySelectorAll(".z-extra,.z-shade").forEach(n=>n.remove());
+    const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(s));await img.decode();return img;
   }finally{p.end();box.remove()}
+}
+/* o = {bg, text, art:[[imagem,x,y,largura]]} em frações do lado */
+async function petImage(pose,scene,size=1080,o={}){
+  const img=await petSnap(pose[0],pose[2],{size});await document.fonts.ready;
+  const c=document.createElement("canvas"),x=c.getContext("2d");c.width=size;c.height=Math.round(size*1.2);
+  const bg=o.bg||SHOP.find(q=>q[0]===scene)?.[5]||"linear-gradient(#ffd23f,#ff9f5f)",deg=/(\d+)deg/.exec(bg),cols=[...bg.matchAll(/#([0-9a-f]{3,8})\s*([\d.]+)?%?/gi)].map(m=>["#"+m[1],m[2]==null?null:+m[2]/100]);
+  const g=deg?x.createLinearGradient(0,0,c.width,c.height):x.createLinearGradient(0,0,0,c.height);cols.forEach(([q,at],i)=>g.addColorStop(clamp(at??(i/Math.max(1,cols.length-1))),q));x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+  for(const[src,ax,ay,w]of o.art||[]){const a=new Image();a.src=src[0];await a.decode();x.drawImage(a,ax*size,ay*size,w*size,w*size*src[2]/src[1])}
+  if(o.art)x.drawImage(img,size*.2,size*.3,size*.78,size*.78);else x.drawImage(img,size*.02,size*.06,size*.96,size*.96);
+  const t=o.text||zName();x.textAlign="center";let f=size*.075;do x.font=`900 ${f}px Nunito,sans-serif`;while(x.measureText(t).width>size*.92&&(f-=2)>20);x.lineWidth=size*.014;x.strokeStyle="#0b1511";x.fillStyle="#fff";x.lineJoin="round";x.strokeText(t,size/2,size*1.145);x.fillText(t,size/2,size*1.145);
+  return c.toDataURL("image/png");
 }
 function photoBox(){
   const o=overlay("fotoz"),pic=el("img"),a=el("div","chips"),b=el("div","chips"),g=el("div","grid2");o.className="jogao";pic.alt="Foto do "+zName();let pose=POSES[1],scene=xt().scene||"",url="",run=0;

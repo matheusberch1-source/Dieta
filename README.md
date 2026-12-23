@@ -19,6 +19,8 @@ Visual: ícones [Phosphor](https://github.com/phosphor-icons/core) (MIT), fonte 
 
 Movimentos do Zeca: desenho do Noto Emoji separado em peças, com curvas de [animate.css](https://github.com/animate-css/animate.css) 3.7.2 (MIT, `vendor/animate-css-LICENSE`). Clima: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 
+Pacote de figurinhas: contrato do exemplo oficial [WhatsApp/stickers](https://github.com/WhatsApp/stickers) (BSD). Lugares, bichos, peixes e horta: Fluent Emoji (MIT).
+
 Móveis da casa e roupas do Zeca: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Chefões: Noto Animated Emoji (CC BY 4.0). Ideias inspiradas em OpenNutriTracker, wger, FoodYou e SparkyFitness (nenhum código copiado).
 
 Sons e vozes do Zeca: motor de síntese e efeitos do [plinkfx](https://github.com/maximilianfeix/plinkfx) (motor MIT, efeitos CC0, `vendor/plinkfx-LICENSE`). O áudio de “repetir sua voz” fica só na memória do celular e é descartado depois de tocar.

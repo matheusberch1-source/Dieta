@@ -13,6 +13,11 @@ class Voice {
     static synchronized void pitch(float p) { pitch = 1 + (p - 1) * .6f; if (ready) tts.setPitch(pitch); }
     private static final List<String> waiting = new ArrayList<String>();
 
+    static synchronized void hush() { waiting.clear(); if (ready) tts.stop(); }
+    /** no despertador a voz sai pelo volume do alarme */
+    static synchronized void alarm(Context c, String text) { pitch(c.getSharedPreferences("app", 0).getFloat("voz", 1)); say(c, ALARM + text); }
+    private static final String ALARM = "\u0001";
+
     static synchronized void say(Context c, String text) {
         final Context app = c.getApplicationContext();
         if (ready) { speak(app, text); return; }
@@ -37,6 +42,12 @@ class Voice {
     }
 
     private static void speak(Context app, String text) {
+        if (text.startsWith(ALARM)) {
+            Bundle b = new Bundle();
+            b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM);
+            tts.speak(text.substring(1), TextToSpeech.QUEUE_FLUSH, b, "acorda");
+            return;
+        }
         ((AudioManager) app.getSystemService(Context.AUDIO_SERVICE)).requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
         tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), "dieta");
     }

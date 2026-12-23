@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
   <ViewFlipper android:layout_width="48dp" android:layout_height="48dp" android:autoStart="true" android:flipInterval="140">
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_0"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_1"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_2"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_3"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_4"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_5"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_6"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_7"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_8"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_9"/>
+    <ImageView android:id="@+id/z0" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_0"/>
+    <ImageView android:id="@+id/z1" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_1"/>
+    <ImageView android:id="@+id/z2" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_2"/>
+    <ImageView android:id="@+id/z3" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_3"/>
+    <ImageView android:id="@+id/z4" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_4"/>
+    <ImageView android:id="@+id/z5" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_5"/>
+    <ImageView android:id="@+id/z6" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_6"/>
+    <ImageView android:id="@+id/z7" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_7"/>
+    <ImageView android:id="@+id/z8" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_8"/>
+    <ImageView android:id="@+id/z9" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zeca_9"/>
   </ViewFlipper>
   <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="10dp" android:paddingRight="8dp">
     <TextView android:id="@+id/zTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"/>

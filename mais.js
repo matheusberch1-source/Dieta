@@ -12,7 +12,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🐵 Agora o macaco é seu: escolha pelo, olhos, cabelo, corpo, voz e roupas, com quase 200 opções","👆 Toque, faça cafuné e cócegas, puxe o rabo ou pegue no colo: cada parte reage","🏠 Casa com 5 cômodos: comida, banho de espuma, cama, academia e quintal","👉 Arraste a tela para o lado para trocar de aba","🎮 Jogos novos: cipó, memória e tambor. E dá para tirar foto dele","🍽️ Em O que comer agora?, monte o prato e veja as calorias antes","🎤 Ele repete a sua voz (precisa do APK novo)"];
+const NEWS=["🌱 Horta, bichinho, viagens e truques novos para o Zeca","🛋️ Sala e piscina novas. Dá para mover os móveis e pintar paredes e piso","👨‍🍳 Cozinhe com ele receitas de verdade","🎮 Jogos novos: corrida com pulos, pênalti, quiz de comida e pescaria","🏋️ Treino: nota do dia, anilhas, séries por músculo, renovar exercícios e meta de km","🍽️ Diga \"troca o arroz por 200 gramas\" ou \"e se eu comer 3 fatias?\". Cada refeição ganhou nota","📅 Resumo de domingo e desafios de 30 dias","⏰ Com o APK novo: despertador, figurinhas e o seu Zeca no widget"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -263,7 +263,7 @@ function chestButton(){
   if(!can)return b?.remove();if(!b){b=button("🎁 Abrir o baú de hoje",chest,"wide primary chest");b.style.marginTop="10px";box.querySelector(".lv").after(b)}
 }
 /* ---- lista de animações ---- */
-const GROUPS={parado:"Parado",toque:"Carinho e toque",comer:"Comendo",agua:"Água",treino:"Treino",corrida:"Corrida",festa:"Festa e dança",ops:"Passou da meta",fome:"Com fome",sono:"Sono",fala:"Conversa",premio:"Prêmios",clima:"Clima e datas",nariz:"Nariz",olho:"Olhos",boca:"Boca",orelha:"Orelhas",carinho:"Cafuné",barriga:"Cócegas na barriga",rabo:"Rabo",mao:"Mãos",pe:"Pés",banho:"Banho",brincar:"Brincadeiras"};
+const GROUPS={truque:"Truques",parado:"Parado",toque:"Carinho e toque",comer:"Comendo",agua:"Água",treino:"Treino",corrida:"Corrida",festa:"Festa e dança",ops:"Passou da meta",fome:"Com fome",sono:"Sono",fala:"Conversa",premio:"Prêmios",clima:"Clima e datas",nariz:"Nariz",olho:"Olhos",boca:"Boca",orelha:"Orelhas",carinho:"Cafuné",barriga:"Cócegas na barriga",rabo:"Rabo",mao:"Mãos",pe:"Pés",banho:"Banho",brincar:"Brincadeiras"};
 function animList(){
   const a=dialog(`Animações do Zeca · ${ZECA.length}`,'<div id="anPet" style="display:grid;place-items:center;position:sticky;top:-18px;background:var(--card);z-index:1;padding:14px 0 6px"></div>'),st=stage("macaco",false);$("anPet").append(st);wear();
   for(const[g,t]of Object.entries(GROUPS)){a.append(el("h2",null,t));const d=el("div","anims");for(const z of zGroup(g))d.append(button(z.name,()=>{st.querySelector(".pet").puppet.play(z);sound("toque")}));a.append(d)}

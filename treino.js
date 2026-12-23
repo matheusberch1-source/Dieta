@@ -69,6 +69,7 @@ function sessionView(box,s){
     });
     const g=node('<div class="grid2" style="margin-top:8px"></div>');
     g.append(button(e.dor?`🩹 Dor ${e.dor===2?"forte":"leve"}`:"🩹 Doeu?",()=>{e.dor=((e.dor||0)+1)%3;put();renderTreino();if(e.dor===2)toast("Dor forte: pare este exercício. Se continuar, procure um profissional.")},e.dor?"primary":""),button("🔄 Trocar",()=>swapEx(s,i,put)),button("➕ Série",()=>{e.sets.push({...e.sets.at(-1),ok:false});put();renderTreino()}),button("Remover",()=>{s.ex.splice(i,1);put();renderTreino()}));
+    if(self.usesBar?.(e.id))g.append(button("🏋️ Anilhas",()=>platesBox(num((e.sets.find(q=>!q.ok)||e.sets.at(-1))?.kg))));
     c.append(g);box.append(c);
   });
   const sel=node(`<select aria-label="Descanso entre séries">${[45,60,90,120,180].map(v=>`<option value="${v}">Descanso: ${v} s</option>`).join("")}</select>`);
@@ -80,7 +81,7 @@ function sessionView(box,s){
 /* aparelho ocupado: outros exercícios para o mesmo músculo */
 function swapEx(s,i,put){
   const id=s.ex[i].id,e=exById(id);if(!e)return library(n=>{s.ex[i]=newEx(n);put();renderTreino()});
-  const known=new Set([...PLANS.flatMap(p=>p[2].map(x=>x[0])),...tr().logs.flatMap(l=>l.ex.map(x=>x.id))]),inUse=new Set(s.ex.map(x=>x.id));
+  const known=new Set([...(self.plansNow?.()||PLANS).flatMap(p=>p[2].map(x=>x[0])),...tr().logs.flatMap(l=>l.ex.map(x=>x.id))]),inUse=new Set(s.ex.map(x=>x.id));
   const list=exs.filter(x=>x[2]===e[2]&&!inUse.has(x[0])).map(x=>({x,score:(known.has(x[0])?4:0)+(x[4]?2:0)+(x[3]!==e[3]?1:0)+(["Halteres","Barra","Máquina","Polia","Peso do corpo"].includes(x[3])?1:0)})).sort((a,b)=>b.score-a.score).slice(0,8);
   const d=$("dlg");d.innerHTML=`<h2>No lugar de ${esc(exName(id))}</h2><p class="note">Mesmo músculo: ${esc(e[2])}</p><div style="display:grid;gap:8px"></div>`;
   for(const{x}of list)d.lastChild.append(button(`${esc(exName(x[0]))}<small>${esc(x[3])}</small>`,()=>{d.close();s.ex[i]=newEx([x[0],s.ex[i].sets[0]?.reps||10]);put();renderTreino()},"plan"));
@@ -171,10 +172,13 @@ function musculacao(box){
   const c=node('<div class="card"><h2>Seu treino</h2><p class="note" style="text-align:left">Aqueça 8 min antes. 3 séries, descanso de 90 s. Quando completar as repetições nas 3, aumente a carga.</p><div style="display:grid;gap:8px"></div></div>'),list=c.lastChild;
   if(light())box.append(node(`<div class="card"><p class="note" style="margin:0">🪶 Semana leve até ${br(data.extra.leveAte)}: as cargas já vêm com 60%.</p></div>`));
   else{const n=stalled();if(n>=3){const w=node(`<div class="card"><h2>🪶 Hora de uma semana leve?</h2><p class="note" style="text-align:left">${n} exercícios estão com a carga travada há 3 treinos. Uma semana com 60% da carga ajuda a recuperar e voltar a subir.</p></div>`);w.append(button("Começar semana leve",()=>{const x={...data.extra,leveAte:iso(new Date(Date.now()+6*864e5))};save("extra",x);renderTreino()},"primary wide"));box.append(w)}}
-  for(const[dia,n,ids]of PLANS){const hoje=new Date().getDay()===dia;list.append(button(`▶ ${esc(n)}${hoje?" · HOJE":""}<small>${ids.length} exercícios · cerca de 1 h</small>`,()=>startSession(n,ids),"plan"+(hoje?" primary":"")))}
+  for(const[dia,n,ids]of self.plansNow?.()||PLANS){const hoje=new Date().getDay()===dia;list.append(button(`▶ ${esc(n)}${hoje?" · HOJE":""}<small>${ids.length} exercícios · cerca de 1 h</small>`,()=>startSession(n,ids),"plan"+(hoje?" primary":"")))}
   tr().plans.forEach((p,i)=>{const r=node('<div class="row"></div>');const b=button(`▶ ${esc(p.n)}<small>${p.ids.length} exercícios</small>`,()=>startSession(p.n,p.ids),"plan");b.style.flex=1;r.append(b,button("✏️",()=>planEditor({n:p.n,ids:[...p.ids]},i)));list.append(r)});
   list.append(button("Treino livre",()=>startSession("Treino livre",[])),button("➕ Montar meu treino",()=>planEditor({n:"",ids:[]},-1)));
-  box.append(c,button("📚 Biblioteca de exercícios",()=>library()));
+  if(self.renewBox&&Object.keys(xt().troca||{}).length+weeksOnPlan()>0&&weeksOnPlan()<8)list.append(button("🔁 Renovar exercícios",renewBox));
+  if(self.renewBox&&weeksOnPlan()>=8){const w=node(`<div class="card"><h2>🔁 Hora de renovar o treino?</h2><p class="note" style="text-align:left">Você está há ${weeksOnPlan()} semanas com os mesmos exercícios. Trocar uma parte ajuda a continuar evoluindo.</p></div>`);w.append(button("Ver sugestões",renewBox,"primary wide"));box.append(w)}
+  if(self.readyCard)box.append(readyCard());
+  box.append(c,button("🏋️ Conta das anilhas",()=>platesBox(),"wide"),button("📚 Biblioteca de exercícios",()=>library()));
 }
 
 /* corrida: rua (GPS, gravado pelo Android) e esteira */
@@ -243,14 +247,14 @@ function corrida(box){
     v=>begin({fast:num(v.fast),slow:num(v.slow),on:Math.max(5,num(v.on)),off:Math.max(5,num(v.off)),reps:Math.max(1,Math.round(num(v.reps))),t:0,n:1,run:true}))));
   if(gt)b.lastChild.append(button(`👻 Contra meu melhor<small>${(gt.m/1000).toFixed(2)} km · ${pace(gt.ms,gt.m)}</small>`,()=>begin(null,gt),"plan"));
   if(self.Android?.runVoice){const v=button("",()=>{Android.runVoice(!Android.runVoiceOn());lab()},"wide"),lab=()=>{v.textContent=Android.runVoiceOn()?"🔊 Voz a cada km: ligada":"🔇 Voz a cada km: desligada"};v.style.marginTop="8px";lab();a.append(v)}
-  box.append(plan5k(),a,b);self.runCards?.(box);
+  if(self.kmCard)box.append(kmCard());box.append(plan5k(),a,b);self.runCards?.(box);
 }
 function historico(box){
   const x=tr(),since=new Date();since.setDate(since.getDate()-6);const k=iso(since);
   const logs=x.logs.filter(l=>l.d>=k),runs=x.runs.filter(r=>r.d>=k);
   const vol=logs.flatMap(l=>l.ex.flatMap(e=>e.sets)).reduce((s,a)=>s+a.kg*a.reps,0);
   box.append(node(`<div class="card"><h2>Últimos 7 dias</h2>${stats([[logs.length,"treinos"],[Math.round(vol).toLocaleString("pt-BR"),"kg levantados"],[(runs.reduce((s,r)=>s+r.m,0)/1000).toFixed(1),"km corridos"]])}</div>`));
-  box.append(evolutionCard(),bodyMap());
+  box.append(evolutionCard(),bodyMap());if(self.muscleCard)box.append(muscleCard());
   const all=[...x.logs.map((l,i)=>({d:l.d,i,key:"logs",t:l.name,s:`${l.min} min · ${l.ex.length} exercícios`,more:l.ex.map(e=>`${exName(e.id)}: ${e.sets.map(a=>a.kg+"×"+a.reps).join(", ")}`)})),
     ...x.runs.map((r,i)=>({d:r.d,i,key:"runs",t:r.tipo==="Rua"?"Corrida na rua":"Esteira",s:`${(r.m/1000).toFixed(2)} km · ${clock(r.ms)} · ${pace(r.ms,r.m)} · ${r.kcal} kcal`,more:[...(r.splits||[]).map((ms,n)=>`km ${n+1}: ${clock(ms)}`),...(self.zoneText?[zoneText(r)]:[])].filter(Boolean),points:r.points}))].sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i);
   if(!all.length)box.append(node('<p class="note">Nenhum treino ainda.</p>'));

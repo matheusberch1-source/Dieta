@@ -39,6 +39,9 @@ SHOP.push(["neve","❄️","Neve",12,"scene","linear-gradient(#a9d8f5 60%,#f4fbf
 /* raros: só chegam como presente da semana */
 const RAROS=["planeta","unicornio","asa","varinha","diamante","foguete","estrela","borboleta"];
 SHOP.push(["planeta","🪐","Planeta",0,"hat",[366,40,300,-8]],["unicornio","🦄","Unicórnio",0,"hat",[368,30,280,-6]],["estrela","⭐","Estrela",0,"hat",[372,30,220,-6]],["diamante","💎","Diamante",0,"neck",[395,702,130,4]],["asa","🪽","Asa de anjo",0,"back",[720,560,430,18]],["borboleta","🦋","Asas de borboleta",0,"back",[560,640,820,-8]],["foguete","🚀","Foguete nas costas",0,"back",[690,560,400,-40]],["varinha","🪄","Varinha mágica",0,"back",[690,560,330,-10]]);
+/* só vêm dos desafios de 30 dias */
+const DE_DESAFIO=["golfinho","leao","raio"];
+SHOP.push(["golfinho","🐬","Golfinho",0,"hat",[368,34,290,-8]],["leao","🦁","Juba de leão",0,"hat",[368,40,270,-8]],["raio","⚡","Raio nas costas",0,"back",[690,560,360,10]]);
 const CREATE=["pelo","pele","olho","forma","cabelo","corcabelo","marca","sobr","boca","corpo","voz"];
 const optionCount=()=>CREATE.reduce((s,k)=>s+Object.keys(LOOK[k][1]).length,0)+SHOP.length;
 
@@ -79,10 +82,10 @@ function studio(open){
     grid.replaceChildren();const l=look(),x=xt(),b=progress().bananas;
     if(LOOK[tile])for(const[id,q]of Object.entries(LOOK[tile][1])){const col=/^#/.test(q[1])?q[1]:null,k=button(`${col||tile==="olho"||tile==="boca"?`<i style="background:${col||(tile==="olho"?"#0b0b0b":"#ff6b18")}"></i>`:""}<span>${q[0]}</span>`,()=>{saveXt(y=>{y.look={...y.look,[tile]:id}});sound("toque");if(tile==="voz"){self.Android?.voice?.(voiceRate());sfx("macaco");speakOut(`Oi! Eu sou o ${zName()}`)}after()},l[tile]===id?"primary":"");if(/cabelo|marca|sobr|forma|corpo/.test(tile)&&tile!=="corcabelo"){const v=preview(st,tile,id);if(v)k.prepend(v)}grid.append(k)}
     else for(const[id,e,n,price,kind]of SHOP.filter(s=>s[4]===tile)){
-      const own=x.own.includes(id),on=x[kind]===id,raro=RAROS.includes(id),img=ROUPA[id.split("_")[0]],item=SHOP.find(s=>s[0]===id),col=Array.isArray(item[5])&&/^#/.test(item[5][0])?item[5]:null;
+      const own=x.own.includes(id),on=x[kind]===id,desaf=DE_DESAFIO.includes(id),raro=RAROS.includes(id)||desaf,img=ROUPA[id.split("_")[0]],item=SHOP.find(s=>s[0]===id),col=Array.isArray(item[5])&&/^#/.test(item[5][0])?item[5]:null;
       const pic_=kind==="scene"?`<i style="background:${item[5]}"></i>`:col?`<i style="background:linear-gradient(135deg,${col[0]} 55%,${col[1]} 55%)"></i>`:img?`<img src="${img[0]}" alt="" style="${item[5]?.[4]!=null?`filter:hue-rotate(${item[5][4]}deg)`:""}">`:`<em data-emoji>${e}</em>`;
-      const k=button(`${pic_}<span>${n}</span><small>${on?"usando":own?"seu":raro?"🎁 semanal":price+" 🍌"}</small>`,()=>{
-        if(!own&&raro)return toast(`${n} é raro: ganhe como presente da semana.`);if(!own&&progress().bananas<price)return toast(`Faltam ${price-progress().bananas} bananas.`);
+      const k=button(`${pic_}<span>${n}</span><small>${on?"usando":own?"seu":desaf?"🏁 desafio":raro?"🎁 semanal":price+" 🍌"}</small>`,()=>{
+        if(!own&&raro)return toast(`${n} é raro: ${desaf?"complete um desafio de 30 dias":"ganhe como presente da semana"}.`);if(!own&&progress().bananas<price)return toast(`Faltam ${price-progress().bananas} bananas.`);
         saveXt(y=>{if(!y.own.includes(id)){y.own.push(id);y.spent+=price}y[kind]=on?"":id});sound("festa");after()},on?"primary":own?"own":"");if(!own&&(raro||b<price))k.style.opacity=.5;grid.append(k)}
   }
   draw();wear();draw();

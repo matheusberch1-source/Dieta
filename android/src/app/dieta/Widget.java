@@ -67,7 +67,7 @@ public class Widget extends AppWidgetProvider {
         String line = current ? s.getString("w2", "") : "";
         if (saved >= 0 || ml > 0) line += (line.isEmpty() ? "" : " · ") + ml + " ml";
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-        v.setImageViewResource(R.id.monkey, icon(c));
+        v.setImageViewBitmap(R.id.monkey, Look.mood(c));
         v.setTextViewText(R.id.streak, "🔥 " + s.getInt("mkDays", 0));
         v.setTextViewText(R.id.line1, current ? s.getString("w1", "") : "Toque para registrar");
         v.setTextViewText(R.id.line2, line.isEmpty() ? "Nada hoje" : line);

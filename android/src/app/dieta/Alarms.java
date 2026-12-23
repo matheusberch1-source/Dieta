@@ -69,7 +69,7 @@ public class Alarms extends BroadcastReceiver {
 
     public void onReceive(Context c, Intent i) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Creatina.resume(c); return; }
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Creatina.resume(c); Wake.resume(c); return; }
         if ("tomei".equals(i.getAction())) { took(c, i.getStringExtra("id")); nm.cancel(i.getIntExtra("nota", 0)); return; }
         JSONObject s = list(c).optJSONObject(i.getIntExtra("n", -1));
         if (s == null) return;
@@ -131,10 +131,10 @@ public class Alarms extends BroadcastReceiver {
             nm.createNotificationChannel(new NotificationChannel("lembretes", "Lembretes", NotificationManager.IMPORTANCE_DEFAULT));
             b = new Notification.Builder(c, "lembretes");
         } else b = new Notification.Builder(c);
-        b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.getResources(), Widget.icon(c)))
+        b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.mood(c))
             .setContentTitle("Cyberchomp").setContentText(s.optString("txt")).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), 0x04000000));
-        if (always && !id.equals("pausa") && !id.equals("dormir")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
+        if (always && !id.equals("pausa") && !id.equals("dormir") && !id.equals("resumo")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
             new Intent(c, Alarms.class).setAction("tomei").putExtra("id", id).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         nm.notify(note, b.build());
     }

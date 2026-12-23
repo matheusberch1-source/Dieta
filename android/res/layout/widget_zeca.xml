@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/zwAll" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:background="@drawable/painel">
   <ViewFlipper android:layout_width="76dp" android:layout_height="76dp" android:autoStart="true" android:flipInterval="560">
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_0"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_1"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_2"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_3"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_4"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_5"/>
+    <ImageView android:id="@+id/zp0" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_0"/>
+    <ImageView android:id="@+id/zp1" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_1"/>
+    <ImageView android:id="@+id/zp2" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_2"/>
+    <ImageView android:id="@+id/zp3" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_3"/>
+    <ImageView android:id="@+id/zp4" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_4"/>
+    <ImageView android:id="@+id/zp5" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_5"/>
   </ViewFlipper>
   <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="8dp">
     <TextView android:id="@+id/zwFire" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#ffa033" android:textSize="20sp" android:textStyle="bold"/>
