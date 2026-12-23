@@ -10,6 +10,10 @@ import java.util.ArrayList;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.util.Base64;
 import android.content.pm.PackageManager;
 import android.hardware.*;
 
@@ -17,9 +21,11 @@ public class Main extends Activity {
     private static final String PAGE = "file:///android_asset/app.html";
     private static final String SOURCE = "https://raw.githubusercontent.com/matheusberch1-source/Dieta/main/app.html";
     private WebView web;
+    private ValueCallback<Uri[]> picker;
+    private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta a atualização antiga
-    private File saved() { return new File(getFilesDir(), "app-4.html"); }
+    private File saved() { return new File(getFilesDir(), "app-6.html"); }
 
     private static String text(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -68,9 +74,18 @@ public class Main extends Activity {
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (picker != null) picker.onReceiveValue(null);
+                picker = callback;
+                try { startActivityForResult(params.createIntent(), 3); }
+                catch (Exception e) { picker = null; return false; }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void update() { new Thread(new Runnable() { public void run() { download(); } }).start(); }
+            @JavascriptInterface public String shared() { String s = shared; shared = ""; return s; }
             @JavascriptInterface public boolean remindersOn() { return Alarms.on(Main.this); }
             @JavascriptInterface public void reminders(final boolean on) {
                 runOnUiThread(new Runnable() { public void run() {
@@ -104,8 +119,36 @@ public class Main extends Activity {
             }
         }, "Android");
         setContentView(web);
+        if (state == null) receive(getIntent());
         open();
     }
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); receive(i); }
+
+    // imagem recebida pelo "Compartilhar": reduz e entrega para a página buscar
+    private void receive(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
+        Uri uri = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        // só conteúdo de outros apps, nunca um caminho de arquivo (poderia apontar para dados do próprio app)
+        if (uri == null || !"content".equals(uri.getScheme())) return;
+        try {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            InputStream in = getContentResolver().openInputStream(uri);
+            BitmapFactory.decodeStream(in, null, o);
+            in.close();
+            o.inSampleSize = 1;
+            while (Math.max(o.outWidth, o.outHeight) / o.inSampleSize > 2000) o.inSampleSize *= 2;
+            o.inJustDecodeBounds = false;
+            in = getContentResolver().openInputStream(uri);
+            Bitmap b = BitmapFactory.decodeStream(in, null, o);
+            in.close();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.JPEG, 85, out);
+            shared = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+            if (web.getUrl() != null) web.evaluateJavascript("self.checkShared&&checkShared()", null);
+        } catch (Exception e) { Toast.makeText(this, "Não consegui abrir a imagem", Toast.LENGTH_LONG).show(); }
+    }
+
     private boolean ask(String permission, int code) {
         if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return true;
         requestPermissions(new String[]{permission}, code);
@@ -141,6 +184,7 @@ public class Main extends Activity {
     }
 
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == 3) { if (picker != null) picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); picker = null; return; }
         if (req == 2 && res == RESULT_OK && data != null) { web.evaluateJavascript("self.onBarcode&&onBarcode(" + JSONObject.quote(data.getStringExtra("code")) + ")", null); return; }
         if (req != 1 || res != RESULT_OK || data == null) return;
         ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);

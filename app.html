@@ -121,7 +121,8 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <details class="fold"><summary>🛒 Lista de compras</summary><div class="card"><button class="wide" id="addShop">➕ Item</button><div id="shop"></div></div></details>
 <details class="fold"><summary>💰 Proteína mais barata</summary><div class="card"><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div></details>
 <details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
-<div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 5</p></div>
+<div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 6</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -173,6 +174,47 @@ function toast(text,undo){
   t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,6000);
 }
 
+/* ---------- IA no app Android: Gemini com a chave da própria pessoa ---------- */
+const GEMINI=["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"];
+const getKey=()=>{try{return localStorage.getItem("gkey")||""}catch{return""}};
+async function toJpeg(file){
+  const img=await createImageBitmap(file),f=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.85).split(",")[1];
+}
+const gemini={json:async(prompt,opts={})=>{
+  const parts=[{text:prompt}];
+  for(const f of opts.images||[])parts.push({inline_data:{mime_type:"image/jpeg",data:await toJpeg(f)}});
+  let status=0;
+  for(const model of GEMINI){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":getKey()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}})});
+    status=r.status;
+    if(r.ok){const j=await r.json();return JSON.parse(j.candidates[0].content.parts.map(p=>p.text||"").join(""))}
+    if(![404,429,500,503].includes(status))break;
+  }
+  throw{code:status===429?"rate_limited":[400,401,403].includes(status)?"bad_key":"unavailable"};
+}};
+function askKey(){
+  const d=$("dlg");
+  d.innerHTML=`<form><h2>Chave do Gemini</h2><p class="note">Crie de graça em aistudio.google.com/apikey, copie e cole abaixo.</p><input id="keyIn" type="password" autocomplete="off" placeholder="cole a chave"><div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">Salvar</button></div></form>`;
+  d.querySelector("button[type=button]").onclick=()=>d.close();
+  d.querySelector("form").onsubmit=e=>{e.preventDefault();try{localStorage.setItem("gkey",$("keyIn").value.trim())}catch{}d.close();useKey();checkShared()};
+  d.showModal();
+}
+function useKey(){
+  sample=getKey()?gemini:null;
+  $("aiKey").textContent=sample?"✅ Chave salva (toque para trocar)":"Colar minha chave";
+}
+/* print compartilhado da galeria ou do iFood */
+let pending=null;
+function checkShared(){
+  const b=self.Android?.shared?.();
+  if(b)pending=new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:"image/jpeg"});
+  if(!pending||!ready)return;
+  if(!sample)return askKey();
+  const f=pending;pending=null;show("hoje");readPhoto(f);
+}
+
 /* ---------- entender o que foi dito ---------- */
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/muss?arela/g,"mucarela");
 function search(q,max=8){
@@ -218,7 +260,8 @@ Relato: ${JSON.stringify(text)}`);
     const miss=sample?[]:parseLocal(text).miss;
     msg(miss.length?"Não reconheci: "+miss.join(", "):"Confira os valores. Toque no alimento para ajustar.");
   }catch(e){
-    if(e?.code==="not_granted"){sample=null;msg("Sem permissão para usar o Claude. Toque em OK para usar só a tabela.")}
+    if(e?.code==="bad_key")msg("A chave do Gemini foi recusada. Troque em Ajustes.");
+    else if(e?.code==="not_granted"){sample=null;msg("Sem permissão para usar o Claude. Toque em OK para usar só a tabela.")}
     else msg("Não consegui calcular agora. Tente de novo.");
   }finally{busy=false}
 }
@@ -368,7 +411,7 @@ async function readPhoto(file){
     const list=(Array.isArray(res)?res:[]).filter(i=>i&&i.n).map(i=>({n:String(i.n).slice(0,70),u:String(i.unidade||"porção").slice(0,20),q:num(i.qtd)||1,g:num(i.g),k:num(i.k),p:num(i.p),c:num(i.c),l:num(i.l)}));
     if(!list.length){msg("Não achei comida na imagem.");return}
     choose(list);msg("Valores estimados pela imagem.");
-  }catch(e){msg(e?.code==="not_granted"?"Sem permissão para usar o Claude.":"Não consegui ler a imagem. Tente de novo.")}
+  }catch(e){msg(e?.code==="bad_key"?"A chave do Gemini foi recusada. Troque em Ajustes.":e?.code==="rate_limited"?"Limite grátis atingido. Tente daqui a pouco.":e?.code==="not_granted"?"Sem permissão para usar o Claude.":"Não consegui ler a imagem. Tente de novo.")}
   finally{busy=false;$("file").value=""}
 }
 function choose(list){
@@ -396,7 +439,7 @@ function wireMore(){
   $("import").onclick=()=>{let o;try{o=JSON.parse($("backup").value)}catch{return toast("Cole o texto do backup primeiro.")}
     const keys=Object.keys(o||{}).filter(k=>/^(\d{4}-\d\d-\d\d|lib|metas|perfil|corpo)$/.test(k)&&o[k]&&typeof o[k]==="object");if(!keys.length)return toast("Esse texto não é um backup.");
     form(`Restaurar ${keys.length} registros? Os de mesma data são substituídos.`,[],()=>{for(const k of keys)save(k,o[k]);fillForms();toast("Backup restaurado")})};
-  $("photo").onclick=()=>$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
+  $("photo").onclick=()=>self.Android&&!sample?askKey():$("file").click();$("file").onchange=e=>readPhoto(e.target.files[0]);
   if(self.Android){$("codeCard").hidden=false;$("codeFold").hidden=false;$("codeBtn").onclick=async()=>{
     const code=$("code").value.replace(/\D/g,"");if(!code)return;
     try{const r=await(await fetch(`https://br.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments`)).json(),p=r.product,n=p?.nutriments||{};
@@ -467,6 +510,8 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
 /* ---------- início ---------- */
 (async()=>{
   wireMore();wireNative();show("hoje");render();
+  if(self.Android){$("photo").hidden=false;$("aiCard").hidden=false;$("aiKey").onclick=askKey;useKey();
+    self.checkShared=checkShared;}
   const hot=self.claude?.hot;
   hot?.snapshot(()=>({t:$("text").value,q:$("q").value,tab:TABS.find(t=>!$("v-"+t[0]).hidden)[0]}));
   hot?.ready(s=>{if(s){$("text").value=s.t||"";$("q").value=s.q||"";show(s.tab||"hoje")}});
@@ -500,7 +545,7 @@ document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!do
     }else{
       try{for(const k of Object.keys(localStorage))if(k.startsWith("dieta2:"))data[k.slice(7)]=JSON.parse(localStorage.getItem(k))}catch{}
     }
-    ready=true;fillForms();render();self.Android?.steps?.();
+    ready=true;fillForms();render();self.Android?.steps?.();checkShared();
     msg($("mic").hidden?"Para falar, use o 🎤 do teclado.":"Toque no microfone e diga o que comeu.");
   }catch{msg("Seus dados não carregaram. Feche e abra de novo.")}
 })();
