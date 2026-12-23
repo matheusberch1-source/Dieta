@@ -1,0 +1,8 @@
+// dados de exemplo para telas
+module.exports=()=>{ready=true;data.metas={k:2000,p:150,w:2500};data.extra={fase:3,bonus:300,kmMeta:30,medals:Object.fromEntries(MEDALS.map(m=>[m[0],'x'])),sleep:{[todayK()]:7},corpo:{d:todayK(),v:0},gasto:[{d:todayK(),v:54.9,n:'Pizza'}]};
+for(let n=1;n<150;n++){if(n%11===0)continue;data[dayAt(-n)]={water:n%5?2600:900,items:[{id:'z'+n,n:'Frango, peito, sem pele, grelhado',g:200,k:318,p:64,c:0,l:5,meal:'almoco',t:1},{id:'y'+n,n:'Arroz, tipo 1, cozido',g:300+n%7*30,k:384+n%9*50,p:8,c:84,l:1,meal:'almoco',t:1},{id:'w'+n,n:'Pizza calabresa',g:300,k:700+n%13*20,p:33,c:80,l:30,meal:'janta',t:1},{id:'v'+n,n:'Iogurte natural',g:200,k:120,p:30+n%10,c:10,l:2,meal:'cafe',t:1}]}}
+data[todayK()]={water:1000,items:[{id:'a',n:'Arroz, tipo 1, cozido',g:200,k:256,p:5,c:56,l:.4,fi:3.2,na:2,meal:'almoco',t:Date.now()-36e5},{id:'b',n:'Frango, peito, sem pele, grelhado',g:150,k:238,p:48,c:0,l:4,fi:0,na:75,meal:'almoco',t:Date.now()-36e5}]};
+data.treino={plans:[],logs:[],runs:[]};for(let w=20;w>=0;w--)[1,3,5].forEach((d,i)=>{const k=dayAt(-w*7-(5-d));if(k>todayK())return;data.treino.logs.push({d:k,h:Date.now()-w*6048e5,name:PLANS[i][1],min:55,ex:PLANS[i][2].map(([id,r],j)=>({id,sets:[1,2,3].map(()=>({kg:20+j*5+Math.floor((20-w)/3)*2.5,reps:r,e:2}))}))})});
+for(let w=16;w>=0;w--)data.treino.runs.push({d:dayAt(-w*7-1),tipo:w%3?'Rua':'Esteira',ms:(w%4+3)*36e4,m:(w%4+3)*1000+w*10,kcal:300,splits:Array(w%4+3).fill(36e4)});
+data.corpo={log:[...Array(16)].map((_,i)=>({d:dayAt(-i*7-1),peso:80+i*.4,cintura:0,braco:0})).reverse()};
+pref('festa',todayK());pref('data',party_()?.id+todayK());pref('vista',99);pref('tour','1');render();self.afterReady();if($('dlg').open)$('dlg').close();$('party')?.remove()};

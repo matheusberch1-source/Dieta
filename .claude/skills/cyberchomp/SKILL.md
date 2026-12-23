@@ -1,0 +1,74 @@
+---
+name: cyberchomp
+description: Padrão de trabalho do Cyberchomp, o app Android de dieta e treino com o macaco Zeca (repositório Dieta). Use sempre que o pedido for sobre esse app - melhorar, corrigir, adicionar ou tirar algo, dar ideias, analisar uma foto de tela dele, lançar versão, mandar o APK ou mexer no botão de atualizar - mesmo que a pessoa diga só "o app", "a dieta", "o macaco" ou "atualiza aí". Não use para perguntas de dieta que não mudam o app nem para outros projetos.
+---
+
+# Cyberchomp: como fazemos cada atualização
+
+A pessoa usa o app no celular Android, não programa e lê pelo telefone. O resultado que importa é: ela toca em **Atualizar app** e tudo funciona, sem perder dado nenhum.
+
+## O ciclo
+
+1. **Entender.** Leia o pedido e as imagens. Pedido claro: faça, sem perguntar. Pediu ideias: mande em lista de marcar, em blocos por assunto, e faça só o que for marcado.
+2. **Procurar base pronta** antes de criar: skill `repos-primeiro`. Confira a licença e dê crédito no README.
+3. **Fazer**, melhorando o que já existe antes de criar tela nova.
+4. **Testar e olhar.** Todos os testes, mais fotos das telas mudadas, nos dois temas. Olhe as fotos de verdade; teste que passa não mostra texto cortado.
+5. **Publicar** pelo botão de atualizar e conferir o que ficou no ar.
+6. **Contar** em poucas linhas.
+
+## O que o app é
+
+- **Simples.** Já reclamaram de muitas funções e confusão. Prefira juntar, esconder em grupo ou tirar a somar botão.
+- **Atualiza pelo botão**, não por APK novo. Só mande APK quando mudar algo em `android/`, e diga por quê.
+- **Funciona sem internet.** Toda função nova precisa funcionar offline ou ter um plano B claro.
+- **Rápido e estável.** Sem piscar, sem travar, sem animação girando à toa. O Zeca fica respirando e reage quando algo acontece: come e bebe junto com o que foi registrado.
+- **Bonito.** Paleta selva e banana, ícones Phosphor, arte profissional. Nada de desenho genérico feito à mão nem arte de personagem de outra marca.
+- **Saiu e não volta, a menos que peçam:** jogos, casa e cuidados do macaco (banho e parecidos), aquecimento guiado, modo economia, fotos do corpo, versão para PC.
+
+## Como o código funciona
+
+- Uma página só: `index.html` + arquivos `.js`. `python3 -I build.py` junta tudo em `app.html`. Arquivo novo entra nos dois: na ordem de `<script>` do `index.html` e na lista do `build.py`.
+- Todos os `.js` dividem o mesmo espaço: nomes de topo (`const`, `let`, `function`) não podem se repetir.
+- Para acrescentar algo à tela, embrulhe `self.renderIdeias` ou `self.afterReady` como os outros arquivos fazem.
+- `android/` é a casca em Java. O `app.html` novo roda também em APK antigo: teste a função antes, com `self.Android?.nome`.
+- Dados pesados vão como JSON na página (`dado()` no `build.py`) e só são lidos ao usar.
+- `offline/` guarda as fotos dos exercícios e o leitor de prints. O app só aceita se o SHA-256 for o do `offline/pacote.json`; para refazer, `offline.py`.
+- Comida: `cardapio.js` entende a frase no celular; a IA só entra no que ele não conhece. Prato que faltou: acrescente em `PRATOS` e um caso em `tests/offline.js`.
+- Dados da pessoa ficam só no celular. Nunca mude o formato sem ler também o antigo.
+
+## Ferramentas
+
+Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
+
+| Para | Comando |
+|---|---|
+| Preparar máquina nova | `sh .claude/skills/cyberchomp/scripts/preparar.sh PASTA CHAVE` |
+| Todos os testes | `sh .claude/skills/cyberchomp/scripts/testar.sh` |
+| Fotos das telas | `node .claude/skills/cyberchomp/scripts/telas.js PASTA hoje,musc,hist,meta,claro` |
+| Tempo de abertura | `node .claude/skills/cyberchomp/scripts/abertura.js antigo.html app.html` |
+| Conferir o que está no ar | `sh .claude/skills/cyberchomp/scripts/publicado.sh` |
+
+`PASTA` fica fora do repositório.
+
+## Lançar uma versão
+
+1. Suba `VERSAO` e o texto "Versão N" no `index.html`; troque `NEWS` no `mais.js` por até 5 linhas do que mudou, em linguagem comum.
+2. Se mudou `android/`, suba também `versionCode` e `versionName` no `AndroidManifest.xml`.
+3. Mudança de comportamento pede teste novo. Teste antigo que falha: descubra se foi o app ou a expectativa que mudou, e nunca apague o teste só para passar.
+4. Procure segredo ou dado pessoal no que vai subir: o repositório é público.
+5. `export _JAVA_OPTIONS=; ./release.sh PASTA/android34.jar CHAVE PASTA/app.apk "Versão N: resumo"`. Ele testa, assina, faz o commit com tudo que estiver na pasta e publica na `main`; olhe o `git status` antes.
+6. Rode `publicado.sh`. Só diga que está no ar depois que ele passar.
+
+### A chave de assinatura
+
+O celular só aceita atualização assinada com a chave original. Ela não fica no repositório: a pessoa recebeu o arquivo `chave-do-app-GUARDAR.keystore`. Em conversa nova, faça o trabalho e os testes e peça que ela anexe esse arquivo na hora de publicar. Nunca gere outra chave: o app instalado recusaria tudo dali em diante. O arquivo não entra em commit.
+
+## Segurança
+
+- A chave do Gemini fica só no celular. Não peça na conversa nem grave em arquivo.
+- Áudio do microfone não é salvo nem enviado pelo app.
+- Nada de nome, e-mail, peso, rotina ou outro dado da pessoa em código, teste, commit ou print de exemplo.
+
+## A resposta
+
+Em português, curta, sem termo técnico. Diga: o que mudou, o que ela precisa fazer (quase sempre só tocar em **Atualizar app**), o que não foi testado em celular de verdade e o que ainda tem limite. Se mandar APK: instalar por cima, sem desinstalar, senão os dados somem.
