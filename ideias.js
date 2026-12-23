@@ -205,15 +205,18 @@ const SHOP=[["bone","🧢","Boné",5,"hat",[330,140,430,-14]],["laco","🎀","La
  ["capa","🦸","Capa de herói",25,"back"],["mochila","🎒","Mochila",18,"back",[655,700,300,8]],
  ["praia","🏖️","Praia",10,"scene","linear-gradient(#38bdf8 55%,#fde68a 55%)"],["floresta","🌴","Floresta",10,"scene","linear-gradient(#166534,#4ade80)"],["academia","🏋️","Academia",15,"scene","linear-gradient(#334155 70%,#78350f 70%)"],["espaco","🚀","Espaço",25,"scene","radial-gradient(circle at 70% 25%,#a78bfa,#1e1b4b 55%,#020617)"]];
 const KINDS={hat:"Cabeça",face:"Rosto",neck:"Pescoço",shirt:"Camisa",back:"Costas",scene:"Cenário"};
-const pic=(id,[x,y,w,r])=>{const[src,a,b]=ROUPA[id],h=w*b/a;return`<image href="${src}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" transform="translate(${x} ${y}) rotate(${r})"/>`};
+const pic=(id,[x,y,w,r,hue])=>{id=id.split("_")[0];const[src,a,b]=ROUPA[id],h=w*b/a;return`<image href="${src}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" transform="translate(${x} ${y}) rotate(${r})"${hue!=null?` style="filter:hue-rotate(${hue}deg)"`:""}/>`};
 /* camisa: a mesma silhueta do corpo, pintada da cintura para cima */
-const shirt=([a,b],n)=>`<clipPath id="cam${n}"><path d="M300,530H700V640L640,770C600,830 560,700 470,705C400,708 380,800 350,870H240V640Z"/></clipPath><clipPath id="cor${n}"><path d="${ZPARTS[6][0]}"/></clipPath><g clip-path="url(#cam${n})"><path d="${ZPARTS[1][0]}" fill="${a}"/><path d="${ZPARTS[6][0]}" fill="${a}"/><g clip-path="url(#cor${n})"><path d="M480,560Q560,560 700,790" fill="none" stroke="${b}" stroke-width="44"/></g></g>`;
+const PATTERN={listras:(a,b)=>`<rect width="70" height="70" fill="${a}"/><rect width="70" height="30" fill="${b}"/>`,bolinhas:(a,b)=>`<rect width="70" height="70" fill="${a}"/><circle cx="18" cy="18" r="13" fill="${b}"/><circle cx="53" cy="53" r="13" fill="${b}"/>`,xadrez:(a,b)=>`<rect width="70" height="70" fill="${a}"/><rect width="35" height="70" fill="${b}" opacity=".45"/><rect width="70" height="35" fill="${b}" opacity=".45"/>`};
+const shirt=([a,b,t],n)=>(t?`<pattern id="est${n}" width="70" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">${PATTERN[t](a,b)}</pattern>`:"")+shirtBase(t?`url(#est${n})`:a,b,n,t);
+const shirtBase=(a,b,n,t)=>`<clipPath id="cam${n}"><path d="M300,530H700V640L640,770C600,830 560,700 470,705C400,708 380,800 350,870H240V640Z"/></clipPath><clipPath id="cor${n}"><path d="${ZPARTS[6][0]}"/></clipPath><g clip-path="url(#cam${n})"><path d="${ZPARTS[1][0]}" fill="${a}"/><path d="${ZPARTS[6][0]}" fill="${a}"/><g clip-path="url(#cor${n})"><path d="M480,560Q560,560 700,790" fill="none" stroke="${b}" stroke-width="44" ${t?'opacity="0"':""}/></g></g>`;
 const CAPE='<path d="M500,570C690,570 800,760 850,950C760,985 640,970 560,940C600,800 560,700 500,570Z" fill="#d93636"/><path d="M640,650C720,740 760,860 775,965L715,970C710,860 690,740 640,650Z" fill="#a92222"/>';
 const SCARF='<path d="M452,640L470,800" stroke="#a92222" stroke-width="62" stroke-linecap="butt"/><path d="M452,775L470,800M440,780L436,812M462,780L462,814M486,776L490,808" stroke="#ffd23f" stroke-width="10"/><path d="M300,612Q420,672 545,590" fill="none" stroke="#d93636" stroke-width="64" stroke-linecap="round"/><path d="M345,602L335,655M420,618L420,672M492,592L508,644" stroke="#ffd23f" stroke-width="12"/>';
 const PHONES='<path d="M88,430C80,215 185,118 322,110C480,102 600,180 636,310" fill="none" stroke="#2b3440" stroke-width="34"/><rect x="42" y="390" width="92" height="150" rx="42" fill="#33d1f7" transform="rotate(-8 88 465)"/><rect x="590" y="260" width="92" height="150" rx="42" fill="#33d1f7" transform="rotate(-8 636 335)"/>';
+const cape=c=>c?CAPE.replace("#d93636",c[0]).replace("#a92222",c[1]):CAPE,scarf=c=>c?SCARF.replaceAll("#d93636",c[0]).replaceAll("#a92222",c[1]).replaceAll("#ffd23f",c[2]):SCARF;
 let shirtN=0;
 function wear(){
-  const x=self.festive?.({...xt()})||xt(),on=k=>SHOP.find(s=>s[0]===x[k]&&s[4]===k),scene=on("scene"),hat=on("hat")||(phase()===3&&!x.extra?SHOP.find(s=>s[0]==="coroa"):null);
+  const x=self.festive?.({...xt()})||xt(),on=k=>SHOP.find(s=>s[0]===x[k]&&s[4]===k),scene=on("scene"),hat=on("hat")||(phase()===3&&!x.extra&&x.hat===undefined?SHOP.find(s=>s[0]==="coroa"):null);
   document.querySelectorAll(".stage").forEach(s=>{
     let b=s.querySelector(".scene");const sky=scene?null:self.sky?.(),id=scene?.[0]||sky?.id;
     if(!id)b?.remove();else{if(!b){b=el("div","scene");s.prepend(b)}if(b.dataset.id!==id){b.dataset.id=id;b.style.background=scene?.[5]||sky.bg;b.innerHTML=scene?.[1]||sky.html}}
@@ -223,11 +226,11 @@ function wear(){
       const head=p.root.querySelector(".mkhead");p.root.querySelector(".mkhat")?.remove();if(!head)return;p.worn=key;if(!hat)return;
       const r=head.getBBox();if(!r.width){p.worn="";return}
       const g=document.createElementNS(ZSVG,"g");g.setAttribute("class","mkhat");g.innerHTML=pic(hat[0],[r.x+r.width/2,r.y+r.width*(p.name==="orango"?-.02:.06),r.width*.55,0]);head.append(g);return}
-    p.worn=key;const q=p.q,put=(n,k)=>{const i=on(k);q[n].innerHTML=i?.[5]?pic(i[0],i[5]):""};
-    q.hat.innerHTML=hat?`<g class="mkhat">${pic(hat[0],hat[5])}</g>`:"";put("face","face");put("neck","neck");if(x.face==="fone")q.face.innerHTML=PHONES;if(x.neck==="cachecol")q.neck.innerHTML=SCARF;
+    p.worn=key;const q=p.q,put=(n,k)=>{const i=on(k);q[n].innerHTML=i?.[5]&&ROUPA[i[0].split("_")[0]]?pic(i[0],i[5]):""};
+    q.hat.innerHTML=hat?`<g class="mkhat">${pic(hat[0],hat[5])}</g>`:"";put("face","face");put("neck","neck");if(x.face==="fone")q.face.innerHTML=PHONES;if(x.neck?.startsWith("cachecol"))q.neck.innerHTML=scarf(on("neck")?.[5]);
     p.root.querySelector(".z-extra").innerHTML=x.extra?pic(...x.extra):"";
-    const c=on("shirt");q.shirt.innerHTML=c?shirt(c[5],++shirtN):"";q.a.children[0].setAttribute("stroke",c?c[5][0]:"#b5875d");q.b.children[0].setAttribute("stroke",c?c[5][0]:"#94683f");
-    q.back.innerHTML=x.back==="capa"?CAPE:x.back==="mochila"?pic("mochila",on("back")[5]):"";
+    const c=on("shirt");q.shirt.innerHTML=c?shirt(c[5],++shirtN):"";q.a.children[0].setAttribute("stroke",c?c[5][0]:"var(--pelo,#b5875d)");q.b.children[0].setAttribute("stroke",c?c[5][0]:"var(--pelo2,#94683f)");
+    q.back.innerHTML=x.back?.startsWith("capa")?cape(on("back")?.[5]):on("back")?.[5]?pic(x.back,on("back")[5]):"";
   });
 }
 function shop(){

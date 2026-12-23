@@ -120,7 +120,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await p.evaluate(() => window.SAID.trim() === 'Pode sim!'), 'macaco responde em voz alta');
   await p.click('text=Registrar o que comi'); ok(await p.locator('dialog [data-g]').count() === 1, 'comida contada na conversa pede confirmação');
   await p.click('dialog button[type=button]');
-  await p.evaluate(() => shop()); await p.click('dialog >> text=Cartola'); await p.click('dialog >> text=Praia'); await p.click('dialog >> text=Fechar');
+  await p.evaluate(() => shop()); await p.click('#studio .opts >> text=Cartola'); await p.click('#studio .chips >> text=' + await p.evaluate(() => KINDS.scene)); await p.click('#studio .opts >> text=Praia'); await p.click('#studio >> text=Pronto');
   await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!document.querySelector('#streak .mkhead .mkhat') && !!document.querySelector('#streak .scene')), 'chapéu e cenário aparecem no macaco');
   await p.evaluate(() => { show('treino'); sub = 'musc'; startSession('T', [['Leg_Press', 10]]); });

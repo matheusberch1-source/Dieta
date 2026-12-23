@@ -170,7 +170,7 @@ function takePending(){
 }
 
 /* fases do Zeca */
-const PHASES=[["Filhote",1],["Jovem",3],["Adulto",7],["Rei da selva",12]];
+const PHASES=[["Bebê",1],["Criança",3],["Jovem",7],["Adulto",12]];
 const phaseOf=level=>PHASES.findLastIndex(p=>level>=p[1]);
 const phase=()=>Math.max(phaseOf(progress().level),data.extra?.fase||0);
 function dressPhase(){

@@ -25,8 +25,8 @@ public class Main extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-16.html"); }
-    private File previous() { return new File(getFilesDir(), "app-16.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-17.html"); }
+    private File previous() { return new File(getFilesDir(), "app-17.anterior.html"); }
     private volatile boolean booted;
     // trava: digital, rosto ou senha do próprio celular
     private static final long LOCK_AFTER = 5 * 60 * 1000;
@@ -181,6 +181,13 @@ public class Main extends Activity {
                     catch (IllegalArgumentException e) { /* cor inválida */ }
                 }});
             }
+            @JavascriptInterface public void voice(double r) { float v = (float) Math.max(.5, Math.min(2, r)); Parrot.rate = v; Voice.pitch(v); }
+            @JavascriptInterface public void parrot(final boolean yes) {
+                runOnUiThread(new Runnable() { public void run() {
+                    if (!yes) { parrot.stop(); return; }
+                    if (ask("android.permission.RECORD_AUDIO", 15)) startParrot();
+                }});
+            }
             @JavascriptInterface public String pending() { return Alarms.pending(Main.this); }
             @JavascriptInterface public void slots(final String json) { runOnUiThread(new Runnable() { public void run() { Alarms.slots(Main.this, json); }}); }
             @JavascriptInterface public void slotsDone(String day, String ids) { Alarms.done(Main.this, day, ids); }
@@ -265,6 +272,25 @@ public class Main extends Activity {
         open();
     }
 
+    private final Parrot parrot = new Parrot();
+    private boolean front;
+    private void startParrot() {
+        if (!front) { parrotSays("parado", "null"); return; }
+        parrot.start(new Parrot.Say() { public void now(String state, String env) { parrotSays(state, env); }});
+    }
+    private void parrotSays(final String state, final String env) {
+        runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript("self.onParrot&&onParrot('" + state + "'," + env + ")", null); }});
+    }
+    protected void onPause() { super.onPause(); front = false; parrot.stop(); }
+
+    // o botão voltar fecha primeiro o que estiver aberto dentro do app
+    public void onBackPressed() {
+        if (!booted || locked) { moveTaskToBack(true); return; }
+        web.evaluateJavascript("!!(self.onBack&&onBack())", new ValueCallback<String>() { public void onReceiveValue(String v) {
+            if (!"true".equals(v)) moveTaskToBack(true);
+        }});
+    }
+
     private android.app.KeyguardManager keyguard() { return (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE); }
     private boolean lockOn() { return getSharedPreferences("app", 0).getBoolean("lock", false); }
     private void hideRecents() { if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!lockOn()); }
@@ -281,6 +307,7 @@ public class Main extends Activity {
 
     protected void onResume() {
         super.onResume();
+        front = true;
         if (lockCancelled) { lockCancelled = false; return; }
         if (!locked || askingLock) return;
         Intent i = keyguard().createConfirmDeviceCredentialIntent("Cyberchomp", "Confirme que é você");
@@ -388,6 +415,11 @@ public class Main extends Activity {
         if (code == 14) {
             if (Health.any(this)) readHealth(true);
             else Toast.makeText(this, "Sem permissão. Libere em Configurações → Health Connect → Permissões de apps → Cyberchomp.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (code == 15) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) web.postDelayed(new Runnable() { public void run() { startParrot(); }}, 300);
+            else parrotSays("negado", "null");
             return;
         }
         if (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED) return;

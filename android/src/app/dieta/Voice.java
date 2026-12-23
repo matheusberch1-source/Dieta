@@ -9,6 +9,8 @@ import java.util.*;
 class Voice {
     private static TextToSpeech tts;
     private static boolean ready;
+    private static float pitch = 1;
+    static synchronized void pitch(float p) { pitch = 1 + (p - 1) * .6f; if (ready) tts.setPitch(pitch); }
     private static final List<String> waiting = new ArrayList<String>();
 
     static synchronized void say(Context c, String text) {
@@ -29,6 +31,7 @@ class Voice {
             public void onError(String id) { am.abandonAudioFocus(null); }
         });
         ready = true;
+        tts.setPitch(pitch);
         for (String t : waiting) speak(app, t);
         waiting.clear();
     }

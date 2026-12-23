@@ -4,11 +4,11 @@ const ZSVG="http://www.w3.org/2000/svg",REST=[338,785],REST2=[285,745];
 const HAND={"-":null,boca:[385,545],boca2:[400,590],barriga:[440,770],barriga2:[400,740],cabeca:[430,150],cabeca2:[470,190],queixo:[400,610],olhos:[350,390],olhos2:[330,365],alto:[790,330],alto2:[850,400],alto3:[740,290],frente:[170,650],frente2:[210,600],peito:[455,680],peito2:[440,650],orelha:[640,310],orelha2:[625,340],nariz:[365,450],testa:[470,300],lado:[800,560],baixo:[300,880],costas:[680,640],forte:[770,520],forte2:[750,470],esq:[120,430],esq2:[90,360],esq3:[150,300],meio:[250,700]};
 /* olhos e bocas, desenhados no eixo do rosto */
 const eye=(d,w=15)=>`<path d="${d}" fill="none" stroke="#0b0b0b" stroke-width="${w}" stroke-linecap="round"/>`;
-const ball=(rx=31,ry=46)=>`<ellipse rx="${rx}" ry="${ry}" fill="#0b0b0b"/><ellipse cx="9" cy="-${ry*.4}" rx="${rx*.3}" ry="${ry*.24}" fill="#fff"/>`;
+const ball=(rx=31,ry=46)=>`<ellipse class="esc" rx="${rx*1.6}" ry="${ry*1.32}" fill="#fff" stroke="#0002" stroke-width="5"/><ellipse rx="${rx}" ry="${ry}" fill="#0b0b0b"/><ellipse class="iris" rx="${rx*.8}" ry="${ry*.8}" fill="var(--olho,#0b0b0b)"/><ellipse class="iris" rx="${rx*.4}" ry="${ry*.42}" fill="#0b0b0b"/><ellipse cx="9" cy="-${ry*.4}" rx="${rx*.3}" ry="${ry*.24}" fill="#fff"/>`;
 const HEART="M0,36C-62,-4 -44,-48 -18,-46C-6,-45 0,-34 0,-26C0,-34 6,-45 18,-46C44,-48 62,-4 0,36Z",STAR="M0,-46L13,-15L46,-13L20,8L29,41L0,22L-29,41L-20,8L-46,-13L-13,-15Z";
-const EYES={normal:s=>ball(),feliz:s=>eye("M-32,14Q0,-42 32,14"),fecha:s=>eye("M-32,-6Q0,26 32,-6"),grande:s=>ball(40,56)+'<circle cx="-12" cy="22" r="7" fill="#fff"/>',coracao:s=>`<path d="${HEART}" fill="#ff4d6d"/>`,estrela:s=>`<path d="${STAR}" fill="#ffc21a" stroke="#c97b00" stroke-width="5"/>`,xis:s=>eye("M-24,-24L24,24M24,-24L-24,24"),tonto:s=>eye("M0,0C10,-10 20,6 4,16C-18,24 -30,-6 -10,-24C16,-42 46,-10 36,18",9),bravo:s=>ball(29,36)+eye(s>0?"M-34,-34L30,-58":"M34,-34L-30,-58",14),triste:s=>ball(28,38)+eye(s>0?"M-30,-66L34,-48":"M30,-66L-34,-48",12),choro:s=>EYES.triste(s)+'<path d="M0,44C-20,74 -14,92 0,92C14,92 20,74 0,44Z" fill="#4cc9f0"/>',sono:s=>ball()+'<path d="M-40,-52H40V-4Q0,8 -40,-4Z" fill="#ffcf8b"/>'+eye("M-34,-2Q0,10 34,-2",9),pisca:s=>s>0?EYES.feliz(s):ball(),desconfia:s=>'<ellipse rx="30" ry="17" fill="#0b0b0b"/><path d="M-38,-14H38" stroke="#0b0b0b" stroke-width="11" stroke-linecap="round"/>',brilho:s=>ball(38,52)+`<path d="${STAR}" transform="translate(8 -14) scale(.38)" fill="#fff"/>`,dinheiro:s=>'<text text-anchor="middle" y="28" font-size="82" font-weight="900" fill="#1e9e5a">$</text>'};
+const EYES={normal:s=>ball(),feliz:s=>eye("M-32,14Q0,-42 32,14"),fecha:s=>eye("M-32,-6Q0,26 32,-6"),grande:s=>ball(40,56)+'<circle cx="-12" cy="22" r="7" fill="#fff"/>',coracao:s=>`<path d="${HEART}" fill="#ff4d6d"/>`,estrela:s=>`<path d="${STAR}" fill="#ffc21a" stroke="#c97b00" stroke-width="5"/>`,xis:s=>eye("M-24,-24L24,24M24,-24L-24,24"),tonto:s=>eye("M0,0C10,-10 20,6 4,16C-18,24 -30,-6 -10,-24C16,-42 46,-10 36,18",9),bravo:s=>ball(29,36)+eye(s>0?"M-34,-34L30,-58":"M34,-34L-30,-58",14),triste:s=>ball(28,38)+eye(s>0?"M-30,-66L34,-48":"M30,-66L-34,-48",12),choro:s=>EYES.triste(s)+'<path d="M0,44C-20,74 -14,92 0,92C14,92 20,74 0,44Z" fill="#4cc9f0"/>',sono:s=>ball()+'<path d="M-40,-52H40V-4Q0,8 -40,-4Z" fill="var(--pele,#ffcf8b)"/>'+eye("M-34,-2Q0,10 34,-2",9),pisca:s=>s>0?EYES.feliz(s):ball(),desconfia:s=>'<ellipse rx="30" ry="17" fill="#0b0b0b"/><path d="M-38,-14H38" stroke="#0b0b0b" stroke-width="11" stroke-linecap="round"/>',brilho:s=>ball(38,52)+`<path d="${STAR}" transform="translate(8 -14) scale(.38)" fill="#fff"/>`,dinheiro:s=>'<text text-anchor="middle" y="28" font-size="82" font-weight="900" fill="#1e9e5a">$</text>'};
 const line=d=>`<path d="${d}" fill="none" stroke="#8a2f12" stroke-width="13" stroke-linecap="round"/>`;
-const MOUTHS={sorriso:"",o:'<ellipse rx="24" ry="30" fill="#8a2f12"/>',triste:line("M-46,16Q0,-28 46,16"),reta:line("M-40,0H40"),lingua:'<path d="M-72,-20Q0,-6 72,-20Q58,44 0,44Q-58,44 -72,-20Z" fill="#8a2f12"/><path d="M-24,18Q0,4 24,18V52Q0,82 -24,52Z" fill="#ff7b8f"/>',dentes:'<path d="M-76,-24Q0,-10 76,-24Q62,38 0,38Q-62,38 -76,-24Z" fill="#fff" stroke="#8a2f12" stroke-width="9"/><path d="M-66,4Q0,18 66,4M0,-14V36M-34,-16V30M34,-16V30" stroke="#8a2f12" stroke-width="5" fill="none"/>',ri:'<path d="M-80,-30Q0,-14 80,-30Q74,64 0,64Q-74,64 -80,-30Z" fill="#8a2f12"/><path d="M-44,44Q0,14 44,44Q22,62 0,62Q-22,62 -44,44Z" fill="#ff7b8f"/>',beijo:'<path d="M-6,-24Q26,-18 8,0Q26,18 -6,24" fill="none" stroke="#e0434f" stroke-width="15" stroke-linecap="round"/>',mastiga:'<ellipse rx="42" ry="17" fill="#ff6b18"/>',bocejo:'<ellipse rx="48" ry="58" fill="#8a2f12"/><ellipse cy="34" rx="28" ry="18" fill="#ff7b8f"/>',onda:line("M-50,4Q-34,-16 -17,4T17,4T50,4"),sorrisinho:line("M-38,-8Q0,28 38,-8")};
+const MOUTHS={sorriso:"",o:'<ellipse rx="24" ry="30" fill="#8a2f12"/>',triste:line("M-46,16Q0,-28 46,16"),reta:line("M-40,0H40"),lingua:'<path d="M-72,-20Q0,-6 72,-20Q58,44 0,44Q-58,44 -72,-20Z" fill="#8a2f12"/><path d="M-24,18Q0,4 24,18V52Q0,82 -24,52Z" fill="#ff7b8f"/>',dentes:'<path d="M-76,-24Q0,-10 76,-24Q62,38 0,38Q-62,38 -76,-24Z" fill="#fff" stroke="#8a2f12" stroke-width="9"/><path d="M-66,4Q0,18 66,4M0,-14V36M-34,-16V30M34,-16V30" stroke="#8a2f12" stroke-width="5" fill="none"/>',ri:'<path d="M-80,-30Q0,-14 80,-30Q74,64 0,64Q-74,64 -80,-30Z" fill="#8a2f12"/><path d="M-44,44Q0,14 44,44Q22,62 0,62Q-22,62 -44,44Z" fill="#ff7b8f"/>',aberta:'<path d="M-84,-34Q0,-22 84,-34Q88,92 0,92Q-88,92 -84,-34Z" fill="#8a2f12"/><path d="M-50,66Q0,22 50,66Q30,88 0,88Q-30,88 -50,66Z" fill="#ff7b8f"/><path d="M-62,-31Q0,-22 62,-31L56,-12Q0,-4 -56,-12Z" fill="#fff"/>',beijo:'<path d="M-6,-24Q26,-18 8,0Q26,18 -6,24" fill="none" stroke="#e0434f" stroke-width="15" stroke-linecap="round"/>',mastiga:'<ellipse rx="42" ry="17" fill="var(--boca,#ff6b18)"/>',bocejo:'<ellipse rx="48" ry="58" fill="#8a2f12"/><ellipse cy="34" rx="28" ry="18" fill="#ff7b8f"/>',onda:line("M-50,4Q-34,-16 -17,4T17,4T50,4"),sorrisinho:line("M-38,-8Q0,28 38,-8")};
 
 /* catálogo: [id, nome, grupo, duração em ms, canais]
    a/b = mãos · x,y,r,sx,sy = corpo · h,hx,hy = cabeça · t = rabo · l = olhar · e,m = olhos e boca · p = objetos · f = partículas · c = movimento do animate.css · n = repetições */
@@ -151,11 +151,61 @@ Z("carnaval","Cair na folia","clima",2600,{p:"🎭 lado",x:"0 -24 24 -24 24 0",r
 Z("aplaudirsol","Bom dia, sol","clima",2400,{p:"🌅 topo",a:"- alto3 alto3 alto3 -",b:"- esq3 esq3 esq3 -",e:"feliz",m:"ri"});
 Z("mapa","Explorar a selva","clima",2600,{p:"🔭 rosto2",a:"- olhos olhos olhos -",x:"0 -16 -16 16 0",m:"o"});
 
+/* reação ao lugar tocado */
+Z("narizinho","Apertar o nariz","nariz",1300,{e:"desconfia grande grande normal",m:"o o ri sorriso",hy:"0 10 -8 0",h:"0 -4 4 0"});
+Z("atchim","Espirro de cócega no nariz","nariz",1900,{e:"desconfia fecha fecha xis grande",m:"onda o bocejo ri sorrisinho",h:"0 -8 -16 24 -4 0",hy:"0 -10 -20 26 0",f:"💦"});
+Z("farejar","Farejar seu dedo","nariz",1800,{hy:"0 -8 4 -8 4 -8 0",hx:"0 -10 -14 -10 -14 0",e:"grande",m:"reta reta sorrisinho"});
+Z("aiolho","Ai, meu olho!","olho",1600,{e:"xis xis fecha bravo normal",m:"o triste triste onda",a:"- olhos olhos2 olhos -",h:"0 14 10 4 0"});
+Z("bravinho","Ficar bravinho","olho",2200,{e:"bravo",m:"triste onda triste onda",a:"- barriga barriga barriga -",b:"- meio meio meio -",h:"0 -9 9 -9 0"});
+Z("virar","Virar a cara","olho",2400,{e:"fecha fecha desconfia desconfia",h:"0 16 18 18 6 0",hx:"0 26 30 30 0",m:"reta",hy:"0 -10 -12 -10 0"});
+Z("morderdedo","Morder seu dedo","boca",1500,{m:"o dentes dentes ri sorriso",hy:"0 -14 10 4 0",e:"grande fecha fecha feliz"});
+Z("lamber","Lamber seu dedo","boca",1700,{m:"lingua",e:"feliz",h:"0 -6 5 -6 5 0"});
+Z("fazbico","Fazer bico","boca",1500,{m:"beijo",e:"pisca",hy:"0 8 8 0",f:"💋"});
+Z("arroto","Soltar um arroto","boca",1700,{m:"reta bocejo bocejo ri sorrisinho",e:"grande fecha fecha feliz",sy:"1 .95 1.08 1",f:"💨"});
+Z("orelhinha","Mexer a orelha","orelha",1500,{h:"0 8 -4 6 0",e:"pisca feliz",m:"ri",o1:"0 24 -18 22 -12 0",o2:"0 -10 8 0"});
+Z("ouvido","Ai, meu ouvido","orelha",1700,{a:"- orelha orelha orelha -",e:"xis triste normal",m:"o triste onda",h:"0 12 9 0",o2:"0 26 10 0"});
+Z("cafune","Cafuné","carinho",2400,{e:"fecha",m:"sorrisinho",h:"0 7 -5 7 -5 0",hy:"0 8 8 8 0",f:"❤️"});
+Z("derreter","Derreter de carinho","carinho",2400,{e:"feliz",m:"sorrisinho",sy:"1 .94 .92 .94 1",sx:"1 1.04 1.06 1.04 1",f:"💗❤️",h:"0 10 12 10 0"});
+Z("maiscarinho","Pedir mais carinho","carinho",2200,{e:"brilho",m:"sorrisinho",a:"- cabeca cabeca2 cabeca -",hy:"0 14 14 14 0"});
+Z("gargalhada","Gargalhada","barriga",2300,{e:"feliz",m:"ri",a:"- barriga barriga2 barriga barriga2 barriga -",sy:"1 .95 1.04 .95 1.04 .95 1",h:"0 -8 6 -8 6 0",f:"😂"});
+Z("rolarrir","Rir até cair","barriga",2600,{e:"feliz xis feliz xis feliz",m:"ri",r:"0 9 14 12 14 6 0",y:"0 -6 0 -6 0",t:"0 20 -20 20 0",f:"😂🤣"});
+Z("batucar","Batucar na barriga","barriga",2100,{a:"- barriga barriga2 barriga barriga2 barriga -",e:"feliz",m:"dentes",f:"🥁🎵",sy:"1 .97 1 .97 1 .97 1"});
+Z("rabopuxado","Ei, meu rabo!","rabo",1700,{e:"grande grande bravo normal",m:"o o triste onda",t:"0 -30 26 -18 10 0",h:"0 18 16 6 0",hx:"0 18 14 0"});
+Z("rabofeliz","Rabo dançarino","rabo",2300,{t:"0 26 -22 26 -22 26 -14 0",e:"feliz",m:"sorrisinho",x:"0 -8 8 -8 8 0"});
+Z("tocaaqui","Toca aqui!","mao",1400,{a:"- frente alto2 frente -",e:"feliz",m:"ri",f:"🖐️✨"});
+Z("soquinho","Soquinho","mao",1500,{a:"- frente2 frente frente2 -",e:"pisca",m:"dentes",f:"👊💥"});
+Z("aperto","Apertar a mão","mao",1900,{a:"- frente frente2 frente frente2 frente -",e:"feliz",m:"sorriso ri sorriso"});
+Z("pezinho","Cócega no pé","pe",1700,{y:"0 -26 0 -26 0",e:"feliz",m:"ri",r:"0 4 -4 4 0",f:"😆"});
+Z("chule","Cheirar o chulé","pe",2100,{hy:"0 60 60 -14 0",e:"normal desconfia xis xis normal",m:"reta reta lingua lingua onda",f:"🦨💨"});
+/* parado: mais vida */
+Z("espiar","Espiar embaixo","parado",2400,{hy:"0 46 50 46 0",h:"0 -10 -12 -8 0",l:"0,0 0,14 -8,14 8,14 0,0",e:"grande"});
+Z("orelhas","Mexer as orelhas","parado",1500,{o1:"0 20 -14 20 0",o2:"0 -20 14 -20 0",m:"sorrisinho"});
+Z("pulga","Achar uma pulga","parado",2600,{a:"- costas costas alto3 peito -",l:"0,0 14,10 14,10 8,-6 0,0",e:"grande desconfia grande",m:"reta o reta sorrisinho"});
+Z("mosquito","Caçar o mosquito","parado",3000,{p:"🦟 voa",l:"0,0 -14,-10 0,-16 12,-10 14,0 0,0",a:"- - - alto2 alto3 -",e:"desconfia grande"});
+Z("cantarolar","Cantarolar","parado",2800,{m:"o sorrisinho o sorrisinho o",h:"0 6 -6 6 -6 0",x:"0 6 -6 6 -6 0",f:"🎵"});
+Z("ajeitar","Ajeitar o cabelo","parado",2200,{a:"- cabeca cabeca2 cabeca -",e:"pisca feliz",m:"sorrisinho"});
+Z("estalar","Alongar o pescoço","parado",2600,{h:"0 -14 -14 14 14 0",e:"fecha",m:"reta reta sorrisinho"});
+Z("soluco","Soluçar","parado",2400,{sy:"1 1.05 1 1 1.05 1 1 1.05 1",hy:"0 -12 0 0 -12 0 0 -12 0",m:"sorriso o sorriso o sorriso o",e:"normal grande normal"});
+/* cuidado e brincadeira na casa */
+Z("banhofeliz","Curtir o banho","banho",2400,{a:"- barriga peito barriga -",e:"feliz",m:"ri",f:"🫧",h:"0 6 -6 6 0"});
+Z("sacudir","Sacudir a água","banho",1500,{x:"0 -12 12 -12 12 -12 12 0",h:"0 -14 14 -14 14 0",e:"fecha",f:"💧💦",t:"0 20 -20 20 0"});
+Z("cheiroso","Ficar cheiroso","banho",2300,{e:"fecha feliz",m:"sorrisinho",hy:"0 -16 -10 0",f:"✨🌸",a:"- peito peito -"});
+Z("nojinho","Reclamar do sabão","banho",1800,{e:"xis",m:"lingua onda",a:"- olhos olhos2 -",f:"🫧"});
+Z("cabecada","Cabecear a bola","brincar",1300,{hy:"0 26 -46 0",y:"0 0 -46 0",e:"fecha feliz",m:"dentes ri",p:"⚽ topo"});
+Z("chute","Chutar a bola","brincar",1500,{r:"0 7 -12 0",x:"0 10 -18 0",e:"bravo feliz",m:"reta ri",a:"- lado esq -",f:"⚽"});
+Z("pega","Pegar no ar","brincar",1600,{a:"- alto alto barriga -",y:"0 -60 0 0",e:"grande estrela feliz",m:"o ri"});
+Z("quase","Quase peguei","brincar",1700,{a:"- alto3 alto3 cabeca -",y:"0 -40 0 0",e:"grande triste",m:"o triste onda"});
+Z("batera","Tocar tambor","brincar",1300,{a:"- meio alto3 meio alto3 -",b:"- esq3 meio esq3 meio -",e:"feliz",m:"dentes",h:"0 8 -8 8 0"});
+Z("pousar","Cair em pé","brincar",900,{sy:"1 .8 1.08 .97 1",sx:"1 1.14 .95 1.01 1",e:"xis grande normal",m:"dentes ri"});
+Z("orgulho","Mostrar os músculos","premio",2200,{a:"- forte forte2 forte -",e:"pisca estrela",m:"dentes",sx:"1 1.05 1.05 1",f:"💪"});
+Z("joinha","Fazer joinha","fala",1700,{a:"- frente frente frente -",e:"pisca feliz",m:"dentes",f:"👍"});
+Z("gracas","Agradecer","premio",2000,{hy:"0 40 40 0",h:"0 -10 -10 0",e:"fecha feliz",m:"sorrisinho",a:"- peito peito -"});
+
 const ease=t=>t*t*(3-2*t);
 /* valor no instante u (0 a 1) de uma lista de quadros espaçados igualmente */
 const track=(s,read)=>{const v=s.trim().split(/\s+/).map(read);return(u,hard)=>{if(v.length===1)return v[0];const q=Math.min(.99999,u)*(v.length-1),i=Math.floor(q),f=hard?0:ease(q-i),a=v[i],b=v[i+1];return Array.isArray(a)?a.map((n,k)=>n+(b[k]-n)*f):a+(b-a)*f}};
 const step_=(s,u)=>{const v=s.split(" ");return v[Math.min(v.length-1,Math.floor(u*v.length))]};
-for(const z of ZECA){z.ch={};for(const k of["x","y","r","sx","sy","h","hx","hy","t"])if(z[k])z.ch[k]=track(z[k],Number);if(z.l)z.ch.l=track(z.l,s=>s.split(",").map(Number));if(z.a)z.ch.a=track(z.a,s=>HAND[s]||REST);if(z.b)z.ch.b=track(z.b,s=>HAND[s]||REST2)}
+for(const z of ZECA){z.ch={};for(const k of["x","y","r","sx","sy","h","hx","hy","t","o1","o2"])if(z[k])z.ch[k]=track(z[k],Number);if(z.l)z.ch.l=track(z.l,s=>s.split(",").map(Number));if(z.a)z.ch.a=track(z.a,s=>HAND[s]||REST);if(z.b)z.ch.b=track(z.b,s=>HAND[s]||REST2)}
 const zGroup=g=>ZECA.filter(z=>z.group===g);
 /* braço com cotovelo: acha a dobra entre o ombro e a mão */
 function limb([sx,sy],[hx,hy],l1,l2,side){
@@ -168,11 +218,16 @@ const n1=v=>Math.round(v*10)/10;
 const TAIL=ZPARTS[0][0].match(/[A-Za-z]|-?[\d.]+,-?[\d.]+/g).map(t=>/[A-Za-z]/.test(t)?t:t.split(",").map(Number));
 const bendTail=g=>TAIL.map(t=>{if(typeof t==="string")return t;const w=Math.max(0,Math.min(1,(900-t[1])/820)),an=g*w*w*Math.PI/180,c=Math.cos(an),s=Math.sin(an),x=t[0]-700,y=t[1]-860;return n1(700+x*c-y*s)+","+n1(860+x*s+y*c)+" "}).join("");
 
+/* cabeça sem as orelhas, que agora se mexem sozinhas */
+const SKULL="M609.9,489.9C626.2,454.9 625.5,421.4 625.5,421.4C632,355 622,290 600.9,237.4C600.9,237.4 555.4,142.8 433.3,116.8C311.1,90.7 204.1,151.1 159.1,212.1C106.9,282.9 115.9,373.8 115.9,373.8C114,440 132,505 171.8,551.1C171.8,551.1 210.5,592.9 255.2,611.5C301.1,630.6 344.6,633.1 397.5,627.8C450.5,622.6 488.3,607.3 526.7,582C565.2,556.7 593.5,524.9 609.9,489.9z";
+const EAR1="M150,380C150,380 75.6,370.1 57.1,405.9C37.8,442.9 44.4,503.4 80.2,531.1C115.9,558.6 190,551 190,551z",EAR2="M590,425C590,425 704.7,400.6 684.7,302.7C667.9,219.8 585,238 585,238z";
+/* cor de cada peça: pelo, sombra da barriga e pele podem ser trocados no criador */
+const TINT={0:"--pelo,#b5875d",1:"--barriga,#845a53",2:"--pelo,#b5875d",3:"--barriga,#845a53",4:"--pelo,#b5875d",5:"--pele,#ffcd87",6:"--pelo,#b5875d",9:"--pelo,#b5875d",10:"--pele,#ffcf8b",11:"--pele,#ffcf8b",12:"--pele,#ffcf8b"};
 function rigSvg(){
-  const p=(i,x="")=>`<path d="${ZPARTS[i][0]}" fill="${ZPARTS[i][1]}" ${x}/>`,limbs=(k,arm,hand,w)=>`<g class="z-${k}"><path class="arm" fill="none" stroke="${arm}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path class="hand" fill="none" stroke="${hand}" stroke-width="${w-6}" stroke-linecap="round"/></g>`;
-  return`<svg viewBox="0 0 1024 1024" width="100%" height="100%"><g class="z-extra"></g><g class="z-all"><g class="z-back"></g>${p(0,'class="z-tail"')}<g class="z-body">${p(1)}${p(2)}<g class="z-b0">${p(3)}${p(4)}</g>${p(5)}${p(6)}<g class="z-shirt"></g></g>${limbs("b","#94683f","#e8b878",70)}<g class="z-low"></g><g class="z-head mkhead"><g class="z-skull">${p(9)}${p(10)}${p(11)}${p(12)}</g><g transform="translate(360 430) rotate(-11)"><g class="z-blush" opacity="0"><ellipse cx="-128" cy="26" rx="34" ry="22" fill="#ff8f7a"/><ellipse cx="128" cy="26" rx="34" ry="22" fill="#ff8f7a"/></g><g class="z-look"><g transform="translate(-77 -62)"><g class="z-e1"></g></g><g transform="translate(77 -62)"><g class="z-e2"></g></g></g><g class="z-m" transform="translate(2 68)"></g></g>${p(15)}<g class="z-face"></g><g class="z-hat"></g></g><g class="z-neck"></g><g class="z-top">${limbs("a","#b5875d","#ffcd87",74)}</g><g class="z-prop"></g></g><g class="z-fx"></g></svg>`;
+  const col=i=>TINT[i]?`var(${TINT[i]})`:ZPARTS[i][1],p=(i,x="")=>`<path d="${ZPARTS[i][0]}" fill="${col(i)}" ${x}/>`,limbs=(k,arm,hand,w)=>`<g class="z-${k}"><path class="arm" fill="none" stroke="${arm}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path class="hand" fill="none" stroke="${hand}" stroke-width="${w-6}" stroke-linecap="round"/></g>`;
+  return`<svg viewBox="0 0 1024 1024" width="100%" height="100%"><g class="z-extra"></g><ellipse class="z-shade" cx="470" cy="972" rx="300" ry="26" fill="#000" opacity=".16"/><g class="z-all"><g class="z-back"></g>${p(0,'class="z-tail"')}<g class="z-body">${p(1)}${p(2)}<g class="z-b0">${p(3)}${p(4)}</g>${p(5)}${p(6)}<g class="z-shirt"></g></g>${limbs("b","var(--pelo2,#94683f)","var(--pele2,#e8b878)",70)}<g class="z-low"></g><g class="z-head mkhead"><g class="z-hair0"></g><g class="z-o1"><path d="${EAR1}" fill="var(--pelo,#b5875d)"/>${p(11)}</g><g class="z-o2"><path d="${EAR2}" fill="var(--pelo,#b5875d)"/>${p(10)}</g><g class="z-skull"><path d="${SKULL}" fill="var(--pelo,#b5875d)"/>${p(12)}</g><g class="z-hair"></g><g transform="translate(360 430) rotate(-11)"><g class="z-mark0"></g><g class="z-blush" opacity="0"><ellipse cx="-128" cy="26" rx="34" ry="22" fill="#ff8f7a"/><ellipse cx="128" cy="26" rx="34" ry="22" fill="#ff8f7a"/></g><g class="z-look"><g transform="translate(-77 -62)"><g class="z-bag" opacity="0"><path d="M-36,52Q0,74 36,52" fill="none" stroke="#7a5a8a" stroke-width="12" stroke-linecap="round" opacity=".5"/><path d="M118,52Q154,74 190,52" fill="none" stroke="#7a5a8a" stroke-width="12" stroke-linecap="round" opacity=".5"/></g><g class="z-e1"></g></g><g transform="translate(77 -62)"><g class="z-e2"></g></g></g><g class="z-brow"></g><g class="z-m" transform="translate(2 68)"></g><g class="z-mark"></g></g>${p(15)}<g class="z-face"></g><g class="z-hat"></g></g><g class="z-neck"></g><g class="z-top">${limbs("a","var(--pelo,#b5875d)","var(--pele,#ffcd87)",74)}</g><g class="z-foam"></g><g class="z-prop"></g></g><g class="z-fx"></g><g class="z-aura"></g></svg>`;
 }
-const SMILE=`<g transform="translate(-2 -68) rotate(11) translate(-360 -430)"><path d="${ZPARTS[16][0]}" fill="${ZPARTS[16][1]}"/></g>`;
+const SMILE=`<g transform="translate(-2 -68) rotate(11) translate(-360 -430)"><path d="${ZPARTS[16][0]}" fill="var(--boca,${ZPARTS[16][1]})"/></g>`;
 MOUTHS.sorriso=SMILE;
 const glyph=(e,size,x=0,y=0)=>`<text x="${x}" y="${y+size*.35}" font-size="${size}" text-anchor="middle">${e}</text>`;
 const GEAR={HALTER:'<g><rect x="-70" y="-11" width="140" height="22" rx="9" fill="#9aa4ad"/><rect x="-98" y="-46" width="36" height="92" rx="12" fill="#39434c"/><rect x="62" y="-46" width="36" height="92" rx="12" fill="#39434c"/></g>'};
@@ -184,9 +239,12 @@ const foodIcon=n=>FOODS.find(f=>f[0].test(String(n).toLowerCase()))?.[1]||"🍽�
 class Puppet{
   constructor(box,name){
     this.box=box;this.name=name;this.rig=name==="macaco";this.root=el("div","layer puppet");this.root.dataset.emoji="";this.t0=performance.now()-Math.random()*3000;this.blink=2e3+Math.random()*2e3;this.nextIdle=5000+Math.random()*4000;this.now=null;this.recent=[];this.eyes=this.mouth="";
+    /* molas: cada parte persegue o alvo com atraso e balanço próprios [rigidez, amortecimento] */
+    this.sp={};for(const[k,a,b]of[["x",150,13],["y",190,13],["r",120,9],["q",260,11],["lx",170,20],["ly",170,20],["hr",110,12],["hx",120,14],["hy",120,14],["t",42,5],["o1",240,9],["o2",240,9]])this.sp[k]={v:0,s:0,to:0,a,b};
+    this.size=3;this.last_={};this.from=null;this.switchAt=0;this.aura=[];this.gazeAt=0;
     if(this.rig)this.root.innerHTML=rigSvg();
     else{const art=JSON.parse(JSON.stringify(ANIM[name]));for(const l of[...art.layers,...(art.assets||[]).flatMap(x=>x.layers||[])])if(/^head $/i.test(l.nm))l.cl="mkhead";
-      const hold=el("div","z-friend");this.root.append(hold);this.root.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 1024 1024" width="100%" height="100%" style="position:absolute;inset:0"><g class="z-prop"></g><g class="z-fx"></g></svg>');
+      const hold=el("div","z-friend");this.root.append(hold);this.root.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 1024 1024" width="100%" height="100%" style="position:absolute;inset:0"><g class="z-prop"></g><g class="z-fx"></g><g class="z-aura"></g></svg>');
       this.lot=lottie.loadAnimation({container:hold,renderer:"svg",loop:false,autoplay:false,animationData:art});this.lot.setSubframe(false);
       const free=()=>{hold.querySelectorAll("g[clip-path]").forEach(g=>{const c=hold.querySelector(g.getAttribute("clip-path").replace(/^url\((.*)\)$/,"$1"));if(c?.firstElementChild?.tagName==="rect")g.removeAttribute("clip-path")});this.lot.goToAndStop(0,true);self.wear?.()};this.lot.isLoaded?free():this.lot.addEventListener("DOMLoaded",free);this.hold=hold}
     this.q={};this.root.querySelectorAll("[class^='z-']").forEach(n=>this.q[n.getAttribute("class").split(" ")[0].slice(2)]=n);
@@ -197,44 +255,69 @@ class Puppet{
     if(!this.root.isConnected){if(this.lived)return this.end();return void(this.wait=setTimeout(()=>requestAnimationFrame(this.frame),200))}
     this.lived=true;if(!this.on)return;
     if(document.hidden||this.root.offsetParent===null)return void setTimeout(()=>requestAnimationFrame(this.frame),400);
-    if(this.now||t-(this.last||0)>30){this.last=t;this.draw(t)}
+    if(this.now||this.hold_||this.held||this.target||this.aura.length||this.talk||t-(this.last||0)>30){this.last=t;this.draw(t)}
     requestAnimationFrame(this.frame);
   }
   end(){this.on=false;clearTimeout(this.wait);this.lot?.destroy();this.cart?.destroy()}
   set(node,k,v){if(node&&node["_"+k]!==v){node["_"+k]=v;node.setAttribute(k,v)}}
   face(e,m){
     if(!this.rig)return;
-    if(e!==this.eyes){this.eyes=e;this.q.e1.innerHTML=EYES[e](-1);this.q.e2.innerHTML=EYES[e](1)}
+    if(e!==this.eyes){this.eyes=e;const w=h=>(this.eyeScale||1)!==1||this.lash?`<g transform="scale(${this.eyeScale||1})">${h}${/normal|grande|brilho/.test(e)?this.lash||"":""}</g>`:h;this.q.e1.innerHTML=w(EYES[e](-1));this.q.e2.innerHTML=w(EYES[e](1))}
     if(m!==this.mouth){this.mouth=m;this.q.m.innerHTML=MOUTHS[m]}
+  }
+  /* empurrão numa parte: a mola faz o resto */
+  kick(k,s){if(!calm())this.sp[k].s+=s}
+  aim(o){this.target=o}
+  emit(e,x,y,size=90){if(calm())return;this.aura.push({e,x,y,size,t:performance.now(),dx:Math.random()*120-60});if(this.aura.length>16)this.aura.shift()}
+  physics(t){
+    let dt=Math.min(.05,Math.max(0,(t-(this.pt||t))/1000));this.pt=t;if(calm())return;
+    const S=this.sp;
+    if(!this.held){S.x.to=S.y.to=0;S.r.to=0}
+    if(this.target){const[x,y]=this.target;S.lx.to=Math.max(-19,Math.min(19,(x-360)/22));S.ly.to=Math.max(-17,Math.min(17,(y-390)/24));S.hr.to=Math.max(-9,Math.min(9,(x-400)/60));S.hx.to=Math.max(-16,Math.min(16,(x-400)/38));S.hy.to=Math.max(-14,Math.min(16,(y-420)/42))}
+    else if(t>this.gazeAt){ /* parado, o olhar passeia e a cabeça acompanha de leve */
+      this.gazeAt=t+1100+Math.random()*2800;const home=Math.random()<.45||this.now;S.lx.to=home?0:Math.random()*26-13;S.ly.to=home?0:Math.random()*16-9;S.hr.to=home?0:S.lx.to*.22;S.hx.to=home?0:S.lx.to*.5;S.hy.to=home?0:S.ly.to*.4;
+      if(!this.now&&Math.random()<.35)S[Math.random()<.5?"o1":"o2"].s+=(Math.random()<.5?-1:1)*150;if(Math.random()<.3)S.t.s+=Math.random()*70-35}
+    while(dt>0){const h=Math.min(dt,.012);dt-=h;for(const k in S){const p=S[k];p.s+=((p.to-p.v)*p.a-p.s*p.b)*h;p.v+=p.s*h}
+      if(!this.held&&S.y.v>0){S.y.v=0;if(S.y.s>260){S.q.s+=Math.min(9,S.y.s/170);this.onLand?.(S.y.s)}S.y.s*=-.3}}
   }
   draw(t){
     const s=(t-this.t0)/1000,mode=this.mode(),slow=mode==="sono"?.6:1,br=this.breath?this.breath(t):Math.sin(s*1.85*slow),z=this.now;let u=0;
     if(z){u=Math.max(0,(t-z.start)/z.ms);if(u>=1){this.finish();return this.draw(t)}}
-    const c=z?.ch||{},v=(k,d)=>c[k]?c[k](u,z.q):d,deep=this.deep||0;
-    /* respiração, rabo e cabeça sempre em movimento leve */
-    const sy=v("sy",1)*(1+(.014+deep*.05)*br),sx=v("sx",1)*(1-(.006+deep*.02)*br),x=v("x",0),y=v("y",0),r=v("r",0);
-    this.pose={r,x,y};
-    if(!this.rig)this.hold.style.transform=`translate(${x/10.24}%,${y/10.24}%) rotate(${n1(r)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    this.physics(t);const S=this.sp,H=this.hold_,deep=this.deep||0;
+    /* ao trocar de animação, parte de onde estava em vez de pular */
+    const mix=this.from?Math.min(1,(t-this.switchAt)/230):1,c=z?.ch||{};if(mix>=1)this.from=null;
+    const v=(k,d)=>{let n=H?.[k]??(c[k]?c[k](u,z.q):d);const o=this.from?.[k];if(o!=null&&n!=null&&mix<1&&!(z?.v&&k==="r")){const f=ease(mix);n=Array.isArray(n)?n.map((q,i)=>o[i]+(q-o[i])*f):o+(n-o)*f}this.last_[k]=n;return n};
+    const x=v("x",0),y=v("y",0),r=v("r",0);this.pose={r,x,y};
+    const q=Math.max(-.32,Math.min(.32,S.q.v)),sy=v("sy",1)*(1+(.014+deep*.05)*br)*(1-q),sx=v("sx",1)*(1-(.006+deep*.02)*br)*(1+q*.7),X=x+S.x.v,Y=y+S.y.v,R=r+S.r.v;
+    if(!this.rig)this.hold.style.transform=`translate(${X/10.24}%,${Y/10.24}%) rotate(${n1(R)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
     else{
-      this.set(this.q.all,"transform",`translate(${n1(480+x)} ${n1(960+y)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) `+(z?.v?`translate(0 -400) rotate(${n1(r)}) translate(-480 -560)`:`rotate(${n1(r)}) translate(-480 -960)`));
-      this.q.tail.setAttribute("d",bendTail(v("t",0)+5*Math.sin(s*1.1)+2.5*Math.sin(s*2.3)));
-      const down=mode==="sono"&&!z?14:0,look=v("l",[0,0]),h=v("h",0)+1.6*Math.sin(s*.9)+down*.5;
-      this.set(this.q.head,"transform",`translate(${n1(v("hx",0))} ${n1(v("hy",0)+down-5*br)}) rotate(${n1(h)} 470 590)`);
-      /* piscar */
-      let lid=1;if(t>this.blink){const q=(t-this.blink)/170;if(q>=1)this.blink=t+1800+Math.random()*4200;else lid=Math.max(.08,Math.abs(1-2*q))}
-      const calmE=mode==="sono"?"fecha":mode==="fome"?"triste":"normal",e=z?.e?step_(z.e,u):calmE,m=z?.m?step_(z.m,u):mode==="sono"?"sorrisinho":mode==="fome"?"onda":"sorriso";
+      const G=[.76,.85,.94,1][this.size]??1,K=[1.24,1.14,1.05,1][this.size]??1,W=this.wide||1;this.G=G;
+      this.set(this.q.all,"transform",`translate(${n1(480+X)} ${n1(960+Y)}) scale(${(sx*G).toFixed(3)} ${(sy*G).toFixed(3)}) `+(z?.v?`translate(0 -400) rotate(${n1(R)}) translate(-480 -560)`:`rotate(${n1(R)}) translate(-480 -960)`));
+      const up=Math.min(1,Math.max(0,-Y)/420);this.set(this.q.shade,"transform",`translate(${n1(470+X)} 972) scale(${((1-up*.55)*G).toFixed(2)}) translate(-470 -972)`);
+      this.set(this.q.body,"transform",`translate(${n1(470+S.hx.v*.25)} 960) scale(${(W*(1+.008*br)).toFixed(3)} 1) translate(-470 -960)`);
+      this.q.tail.setAttribute("d",bendTail(v("t",0)+S.t.v+5*Math.sin(s*1.1)+2.5*Math.sin(s*2.3)));
+      const down=mode==="sono"&&!z?14:0,look=v("l",[0,0]),h=v("h",0)+S.hr.v+1.6*Math.sin(s*.9)+down*.5;
+      this.set(this.q.head,"transform",`translate(${n1(v("hx",0)+S.hx.v)} ${n1(v("hy",0)+S.hy.v+down-5*br)}) rotate(${n1(h)} 470 590)`+(K!==1?` translate(440 612) scale(${K}) translate(-440 -612)`:""));
+      const e1=v("o1",0)+S.o1.v-h*.35,e2=v("o2",0)+S.o2.v-h*.35;this.set(this.q.o1,"transform",`rotate(${n1(e1)} 145 465)`+(this.pull1?` translate(145 0) scale(${this.pull1.toFixed(2)} 1) translate(-145 0)`:""));this.set(this.q.o2,"transform",`rotate(${n1(e2)} 600 335)`+(this.pull2?` translate(600 0) scale(${this.pull2.toFixed(2)} 1) translate(-600 0)`:""));
+      /* piscar, às vezes duas vezes seguidas */
+      let lid=1;if(t>this.blink){const q=(t-this.blink)/170;if(q>=1)this.blink=t+(Math.random()<.18?120:1800+Math.random()*4200);else lid=Math.max(.08,Math.abs(1-2*q))}
+      const calmE=mode==="sono"?"fecha":mode==="fome"?"triste":this.tired?"sono":"normal",e=H?.e||(z?.e?step_(z.e,u):calmE),m=H?.m||(z?.m?step_(z.m,u):mode==="sono"?"sorrisinho":mode==="fome"?"onda":"sorriso");
       this.face(e,m);if(!/normal|grande|brilho|triste|bravo/.test(e))lid=1;
-      this.set(this.q.look,"transform",`translate(${n1(look[0])} ${n1(look[1])})`);for(const k of["e1","e2"])this.set(this.q[k],"transform",`scale(1 ${lid.toFixed(2)})`);
-      if(m==="mastiga")this.set(this.q.m,"transform",`translate(2 68) scale(${(1+.12*Math.sin(s*22)).toFixed(2)} ${(1+.35*Math.sin(s*22)).toFixed(2)})`);else this.set(this.q.m,"transform","translate(2 68)");
-      this.set(this.q.blush,"opacity",z?.k||/feliz|coracao/.test(e)?".55":"0");
+      this.set(this.q.look,"transform",`translate(${n1(look[0]+(/normal|grande|brilho|bravo|triste|desconfia/.test(e)?S.lx.v:0))} ${n1(look[1]+(/normal|grande|brilho|bravo|triste|desconfia/.test(e)?S.ly.v:0))})`);for(const k of["e1","e2"])this.set(this.q[k],"transform",`scale(1 ${lid.toFixed(2)})`);
+      this.set(this.q.brow,"transform",`translate(${n1(S.lx.v*.6)} ${n1((/grande|estrela|brilho/.test(e)?-16:/fecha|desconfia/.test(e)?9:0)+S.ly.v*.5)})`);this.set(this.q.brow,"opacity",/bravo|triste|choro/.test(e)?"0":"1");
+      const open=this.talk?this.talk(t):null;
+      if(open!=null){this.face(e,open>.12?"aberta":"sorrisinho");this.set(this.q.m,"transform",`translate(2 ${n1(66)}) scale(${(.72+open*.2).toFixed(2)} ${Math.max(.2,open).toFixed(2)})`)}
+      else if(m==="mastiga")this.set(this.q.m,"transform",`translate(2 68) scale(${(1+.12*Math.sin(s*22)).toFixed(2)} ${(1+.35*Math.sin(s*22)).toFixed(2)})`);else this.set(this.q.m,"transform","translate(2 68)");
+      this.set(this.q.blush,"opacity",z?.k||H?.k||/feliz|coracao/.test(e)?".55":"0");
       const ha=v("a",REST),hb=v("b",null),A=limb([592,735],[ha[0],ha[1]-4*br],172,176,1);
       this.q.a.children[0].setAttribute("d",A.arm);this.q.a.children[1].setAttribute("d",A.hand);this.hand=A.at;
       const top=ha[1]<625,home=top?this.q.top:this.q.low;if(this.q.a.parentNode!==home)home.append(this.q.a);
       this.q.b.style.display=hb?"":"none";this.q.b0.style.display=hb?"none":"";
       if(hb){const B=limb([345,700],hb,170,170,-1);this.q.b.children[0].setAttribute("d",B.arm);this.q.b.children[1].setAttribute("d",B.hand);this.hand2=B.at}
     }
+    if(this.q.aura&&(this.aura.length||this.aired)){this.aura=this.aura.filter(p=>t-p.t<1300);this.aired=this.aura.length;this.q.aura.innerHTML=this.aura.map(p=>{const f=(t-p.t)/1300;return`<g transform="translate(${n1(p.x+p.dx*f)} ${n1(p.y-260*f)}) scale(${Math.min(1,f*7).toFixed(2)})" opacity="${Math.min(1,(1-f)*2.4).toFixed(2)}">${glyph(p.e,p.size)}</g>`}).join("")}
     if(z)this.props(z,u);
-    if(!z&&!this.breath&&t-this.t0>this.nextIdle&&!calm()){this.nextIdle=t-this.t0+7000+Math.random()*7000;const g=mode==="sono"?"sono":mode==="fome"&&Math.random()<.5?"fome":"parado";if(this.root.isConnected&&mode!=="quieto"&&!document.hidden)this.play(this.pick(g),{quiet:1})}
+    if(!z&&!this.breath&&!H&&!this.held&&!this.quiet&&t-this.t0>this.nextIdle&&!calm()){this.nextIdle=t-this.t0+7000+Math.random()*7000;const g=mode==="sono"?"sono":mode==="fome"&&Math.random()<.5?"fome":"parado";if(this.root.isConnected&&mode!=="quieto"&&!document.hidden)this.play(this.pick(g),{quiet:1})}
   }
   props(z,u){
     const g=this.q.prop,h=this.rig?this.hand:[512,760],h2=this.hand2||[230,600];let out="";
@@ -254,8 +337,9 @@ class Puppet{
   pick(group){const all=zGroup(group),free=all.filter(z=>!this.recent.includes(z.id)&&(this.rig||!z.lottie)),z=(free.length?free:all)[Math.floor(Math.random()*(free.length||all.length))];this.recent.push(z.id);this.recent=this.recent.slice(-Math.min(6,all.length-1));return z}
   play(z,{food,quiet}={}){
     if(typeof z==="string")z=ZECA.find(q=>q.id===z);if(!z||calm())return;
-    if(this.now)this.finish();this.food=food||["🍌","🍗","🍕","🍎"][Math.floor(Math.random()*4)];
+    const was={...this.last_};if(this.now)this.finish();this.from=was;this.switchAt=performance.now();this.food=food||["🍌","🍗","🍕","🍎"][Math.floor(Math.random()*4)];
     this.now=Object.assign(Object.create(z),{start:performance.now()});
+    if(!quiet)self.zecaSound?.(z,this);
     if(z.c&&MOVES[z.c])this.css=this.root.animate(MOVES[z.c],{duration:Math.min(z.ms,1300)});
     if(!this.rig&&!quiet)this.lot.goToAndPlay(0,true);
     if(z.lottie&&this.rig){ // estrela: usa a animação original do Google, que começa e termina nesta mesma pose
@@ -263,7 +347,7 @@ class Puppet{
       d.querySelectorAll("g[clip-path]").forEach(g=>g.removeAttribute("clip-path"));this.cart.goToAndPlay(0,true);this.root.style.visibility="hidden"}
   }
   finish(){
-    this.now=null;this.css?.cancel();this.css=null;this.root.style.visibility="";this.cart?.destroy();this.cartBox?.remove();this.cart=this.cartBox=null;
+    this.from={...this.last_};this.switchAt=performance.now();this.now=null;this.css?.cancel();this.css=null;this.root.style.visibility="";this.cart?.destroy();this.cartBox?.remove();this.cart=this.cartBox=null;
     if(this.q.prop){this.q.prop.innerHTML="";this.q.prop._h="";this.q.fx.innerHTML=""}if(!this.rig)this.lot.goToAndStop(0,true);
     this.nextIdle=Math.max(this.nextIdle,performance.now()-this.t0+5000);
   }

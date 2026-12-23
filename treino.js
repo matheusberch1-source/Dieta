@@ -14,7 +14,7 @@ const exName=id=>mem.get("nomes")?.[id]||exById(id)?.[1]||id.replace(/_/g," ");
 const bodyKg=()=>data.corpo?.log?.at(-1)?.peso||+data.perfil?.peso||75;
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600);return(h?h+":":"")+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 const pace=(ms,m)=>m>20?clock(ms/(m/1000))+" /km":"--";
-const vib=ms=>{try{navigator.vibrate?.(ms)}catch{}};
+const vib=ms=>{if(pref("vibra")!=="0")try{navigator.vibrate?.(ms)}catch{}};
 function node(html){const d=document.createElement("div");d.innerHTML=html.trim();return d.firstChild}
 function button(label,fn,cls){const b=node(`<button type="button" class="${cls||""}">${label}</button>`);b.onclick=fn;return b}
 function markTrain(){const k=iso(new Date()),x=day(k);if(!x.train){x.train=true;save(k,x)}}

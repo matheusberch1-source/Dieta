@@ -122,7 +122,7 @@ function act(text,kind,group,opts){
   const s=$("streak")?.querySelector(".stage");if(!s)return;
   const p=s.querySelector(".pet").puppet;p.play(ZECA.some(z=>z.id===group)?group:p.pick(group),opts);
   if(text){const b=$("streak").querySelector(".say");b.textContent=text;b.style.animation="none";void b.offsetWidth;b.style.animation=""}
-  if(kind){sound(kind);try{navigator.vibrate?.(30)}catch{}}
+  if(kind){sound(kind);vib(30)}
 }
 const petFor=s=>myPet(s.best);
 let said=0;
@@ -159,7 +159,7 @@ function party(s,celebrate){
   const ok=el("button","primary","Continuar");ok.onclick=()=>closeLayer(p);p.append(ok);
   document.body.append(p);
   setTimeout(()=>{if(st.isConnected)poke(st,"festa")},500);
-  sound("festa");try{navigator.vibrate?.([60,60,60,60,200])}catch{}
+  sound("festa");vib([60,60,60,60,200])
 }
 function closeLayer(node){node.querySelectorAll("*").forEach(n=>{if(n.lottieItem){seen?.unobserve(n);n.lottieItem.destroy()}n.puppet?.end()});node.remove()}
 
@@ -194,7 +194,7 @@ function renderMacaco(){
   const s=streakInfo(),g=progress(),pet=petFor(s),key=JSON.stringify([s,g,pet,self.zecaMode?.()]);
   if(!box.firstChild){
     box.innerHTML=`<div class="top"><div class="spot"></div><div><div class="n"></div><small class="status"></small><div class="week"></div></div></div><div class="say"></div><div class="lv"><small class="note"></small><div class="xp"><i></i></div></div><button class="wide" style="margin-top:10px">🏠 Cantinho do macaco</button>`;
-    box.querySelector("button").onclick=den;
+    box.querySelector("button").onclick=()=>den();
   }
   if(key!==streakKey){
     streakKey=key;box.classList.toggle("off",!s.done);box.classList.toggle("wait",!s.done&&!!s.n);
@@ -202,7 +202,7 @@ function renderMacaco(){
     if(spot.dataset.k!==pet+s.done+!!s.n+self.zecaMode?.()){ // só recria a animação quando o humor muda
       spot.dataset.k=pet+s.done+!!s.n+self.zecaMode?.();
       let st=spot.firstChild;const fire=s.done||s.n>0,asleep=self.zecaMode?.()==="sono";
-      if(!st){st=stage(pet,fire,asleep);st.onclick=tapPet;spot.append(st)}
+      if(!st){st=stage(pet,fire,asleep);self.touchPet?touchPet(st,{home:1}):st.onclick=()=>tapPet();spot.append(st)}
       else{
         anim(st.querySelector(".pet"),pet);
         const f=st.querySelector(".fire");f.hidden=!fire;if(fire)anim(f,"fogo");
