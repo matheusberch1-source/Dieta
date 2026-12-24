@@ -103,7 +103,7 @@ self.onOuve=(s,t)=>{
 self.onSemVoz=t=>{form(t||"O que você quer dizer?",[["n","Escreva, ou use o microfone do teclado","text"]],v=>{if(v.n.trim())self.onSpeech(v.n)})};
 let ouveEst="";
 self.onOuveTem=s=>{ouveEst=s;offCard();
-  if(s==="baixar"&&!semNet()&&pref("ouvePed")!=="1"&&!$("dlg").open&&!document.hidden&&!session()&&!gps()){pref("ouvePed","1");const a=dialog("Quer que eu te ouça sem internet?","<p>O celular guarda o português uma vez só. Depois você fala comigo em qualquer lugar.</p>");a.append(button("Guardar tudo",()=>{$("dlg").close();semNetTudo()},"primary"),button("Depois",()=>$("dlg").close()))}
+  if(s==="baixar"&&!semNet()&&pref("ouvePed")!=="1"&&!$("dlg").open&&!document.hidden&&!session()&&!gps()?.on){pref("ouvePed","1");const a=dialog("Quer que eu te ouça sem internet?","<p>O celular guarda o português uma vez só. Depois você fala comigo em qualquer lugar.</p>");a.append(button("Guardar tudo",()=>{$("dlg").close();semNetTudo()},"primary"),button("Depois",()=>$("dlg").close()))}
 };
 const guardaPac=self.semNetTudo;self.semNetTudo=()=>{if(!semNet()&&self.Android?.ouveTem&&ouveEst==="baixar")baixaFala();guardaPac()};
 function baixaFala(){if(semNet())return toast("Precisa de internet só desta vez.");Android.ouveBaixa();ouveEst="baixando";offCard();toast("Guardando no celular. Pode continuar usando.");for(const s of[2e4,6e4,18e4])setTimeout(()=>Android.ouveTem(),s)}

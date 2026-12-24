@@ -115,24 +115,24 @@ function diary(){const l=[...Array(30)].map((_,i)=>dayAt(-i)).map(k=>[k,diaryOf(
 function weekDone(mon){const l=daysFrom(mon,7).filter(k=>k<=todayK()),w=new Set([...tr().logs,...tr().runs].map(x=>x.d));return{reg:l.filter(k=>day(k).items.length).length,tre:l.filter(k=>w.has(k)).length}}
 function giftWeek(){const now=mondayOf(todayK()),was=mondayOf(dayAt(-7)),got=xt().presentes||{};return[was,now].find(m=>{const w=weekDone(m);return!got[m]&&w.reg>=5&&w.tre>=3})}
 function openGift(){
-  const m=giftWeek();if(!m){const w=weekDone(mondayOf(todayK()));return dialog("Presente do "+zName(),`<p>Cumpra a semana e eu te dou um item raro.</p>${stats([[`${w.reg} de 5`,"dias registrados"],[`${w.tre} de 3`,"treinos"]])}<p class="note">Itens raros: ${RAROS.map(id=>SHOP.find(s=>s[0]===id)[2].toLowerCase()).join(", ")}.</p>`).closeBtn()}
-  const free=RAROS.filter(r=>!xt().own.includes(r)),id=free[Math.floor(Math.random()*free.length)]||"bananas";
+  const m=giftWeek();if(!m){const w=weekDone(mondayOf(todayK()));return dialog("Presente do "+zName(),`<p>Cumpra a semana e eu te dou 25 bananas 🍌.</p>${stats([[`${w.reg} de 5`,"dias registrados"],[`${w.tre} de 3`,"treinos"]])}`).closeBtn()}
+  const id="bananas";
   saveXt(x=>{if(x.presentes?.[m])return;x.presentes={...x.presentes,[m]:id};id==="bananas"?x.bonus+=25:x.own.push(id)});
-  const it=SHOP.find(s=>s[0]===id),a=dialog("Presente do "+zName()+" 🎁",it?`<div style="text-align:center"><img src="${ROUPA[id][0]}" alt="" style="width:120px"><p><b>${it[2]}</b><br>Item raro, por ter cumprido a semana!</p></div>`:"<p>Você já tem todos os raros. Tome 25 bananas! 🍌</p>");sfx("chestOpen");setTimeout(()=>sfx("achievement"),400);vib([40,60,40,60,160]);
+  const it=SHOP.find(s=>s[0]===id),a=dialog("Presente do "+zName()+" 🎁",it?`<div style="text-align:center"><img src="${ROUPA[id][0]}" alt="" style="width:120px"><p><b>${it[2]}</b><br>Item raro, por ter cumprido a semana!</p></div>`:"<p>Semana cumprida! Tome 25 bananas 🍌</p>");sfx("chestOpen");setTimeout(()=>sfx("achievement"),400);vib([40,60,40,60,160]);
   if(it)a.append(button("Usar agora",()=>{saveXt(x=>{x[it[4]]=id});$("dlg").close();wear()},"primary"));a.closeBtn();act("Presente aberto!",null,"bau");
 }
 /* amigos e mais */
 function friendsBox(){
   const s=streakInfo(),a=dialog("Quem fica com você",'<div class="friends" style="max-width:none"></div>'),f=$("dlg").querySelector(".friends");
-  for(const[id,name,need]of FRIENDS){const open=s.best>=need,b=el("button",id===myPet(s.best)?"sel":""),m=el("div","mini");b.disabled=!open;b.append(m,el("span",null,open?(id==="macaco"?esc(zName()):name):`🔒 ${need} dias`));b.onclick=()=>{pref("bicho",id);streakKey="";$("dlg").close();closeAnims(f);renderMacaco()};f.append(b);const q=anim(m,id);q.still=true;q.goToAndStop(0,true)}
+  for(const[id,name,need]of FRIENDS){const open=s.best>=need,b=el("button",id===myPet(s.best)?"sel":""),m=el("div","mini");b.disabled=!open;b.append(m,el("span",null,open?(id==="macaco"?esc(zName()):name):`🔒 ${need} dias`));b.onclick=()=>{pref("bicho",id);streakKey="";$("dlg").close();closeAnims(f);renderMacaco()};f.append(b);if(id==="macaco")petSnap("",0,{size:220}).then(c=>{c.style.cssText="width:100%;height:100%";m.append(c)}).catch(()=>{});else{const q=anim(m,id);q.still=true;q.goToAndStop(0,true)}}
   a.append(button("✏️ Mudar o nome",()=>form("Nome do macaco",[["n","Nome","text",zName()]],v=>{saveXt(x=>{x.nome=String(v.n).trim().slice(0,16)||"Zeca"})})));a.closeBtn();
 }
 const closeAnims=n=>n.querySelectorAll("*").forEach(q=>{if(q.lottieItem){seen?.unobserve(q);q.lottieItem.destroy()}});
 /* tudo do Zeca num lugar só */
 function zecaBox(){
   const g=progress(),a=dialog(esc(zName()),`<p style="margin:0">Nível ${g.level} · 🍌 ${g.bananas}</p><div class="xp"><i style="width:${g.pct}%"></i></div><small class="note">Faltam ${g.left} pontos para o próximo nível</small>`),go=f=>()=>{$("dlg").close();f()};a.style.gridTemplateColumns="1fr 1fr";
-  a.append(button("👕 Visual e roupas",go(()=>studio()),"primary"),button("🎁 Presente"+(giftWeek()?" ❗":""),openGift),button("🏅 Medalhas",()=>album()),button("📔 Diário",diary),button("📷 Foto dele",go(()=>photoBox())),button("💬 Figurinhas",go(()=>stickerBox())),button("🐵 Trocar de amigo",friendsBox),button("🎭 Animações",animList));
-  a.closeBtn();a.lastChild.style.gridColumn="1/-1";a.append(el("small","note","Arte: Google Noto Emoji (CC BY 4.0) e Microsoft Fluent Emoji (MIT). Vozes: Jordan Irwin (CC0) e Frédéric Berthommier (MIT). Efeitos: plinkfx (CC0)."));a.lastChild.style.gridColumn="1/-1";
+  a.append(button("🖼️ Nome, cenário e voz",go(()=>studio()),"primary"),button("🎁 Presente"+(giftWeek()?" ❗":""),openGift),button("🏅 Medalhas",()=>album()),button("📔 Diário",diary),button("📷 Foto dele",go(()=>photoBox())),button("💬 Figurinhas",go(()=>stickerBox())),button("🐵 Trocar de amigo",friendsBox));
+  a.closeBtn();a.lastChild.style.gridColumn="1/-1";a.append(el("small","note","Zeca: cabeça a partir de um mascote da Charmotion (charmotion.app, CC BY 4.0) e corpo a partir do Kabi mascot de Bryl Lim (github.com/bryllim/kabi-mascot, CC BY 4.0), os dois modificados; motor Rive (MIT). Arte: Google Noto Emoji (CC BY 4.0) e Microsoft Fluent Emoji (MIT). Vozes: Jordan Irwin (CC0) e Frédéric Berthommier (MIT). Efeitos: plinkfx (CC0)."));a.lastChild.style.gridColumn="1/-1";
 }
 /* a casa saiu na versão 25: as bananas gastas em móveis, paredes e pisos voltam */
 const REFUND={"m_quadro":8,"m_planta":10,"m_livros":12,"m_urso":15,"m_bola":10,"m_janela":18,"m_violao":20,"m_sofa":25,"m_tv":30,"m_cama":35,"m_trofeu":40,"w_menta":6,"w_ceu":6,"w_rosa":6,"w_lilas":6,"w_noite":6,"w_listra":9,"w_bola":9,"w_tijolo":10,"w_selva":12,"f_xadrez":8,"f_grama":6,"f_areia":6,"f_marmore":8,"f_tapete":8,"f_escuro":6,"f_neon":12};

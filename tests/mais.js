@@ -27,7 +27,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     const box = document.createElement('div'); document.body.append(box); const q = new Puppet(box, 'macaco'); q.on = false; box.append(q.root); let bad = [];
     for (const z of ZECA) for (const u of [0, .25, .5, .75, .99]) { try { zecaStill(q, z, u); if (q.root.innerHTML.includes('NaN') || q.root.innerHTML.includes('undefined')) bad.push(z.id); } catch (e) { bad.push(z.id + e.message); } }
     o.anims = new Set(ZECA.map(z => z.id)).size; o.bad = [...new Set(bad)].join();
-    q.now = null; q.nextIdle = 1e12; let spin = 0; for (let t = 0; t < 60000; t += 100) { q.draw(q.t0 + t); spin = Math.max(spin, Math.abs(q.pose.r), Math.abs(q.pose.x), Math.abs(q.pose.y)); } o.still = spin === 0;
+    q.now = null; q.nextIdle = 1e12; let spin = 0; for (let t = 0; t < 60000; t += 100) { q.draw(q.t0 + t); spin = Math.max(spin, Math.abs(q.sp.x.v), Math.abs(q.sp.y.v)); } o.still = spin === 0;
     o.idle = zGroup('parado').every(z => !z.r && !z.c && !z.lottie && !z.y); box.remove();
     // voz
     o.voice = ['dez com quarenta quilos', '10 com 40 kg', 'quarenta quilos dez repetições', '40 x 10', 'doze repetições com vinte e dois e meio', 'cento e vinte quilos oito vezes', 'oito', '22,5 kg 12 reps', 'pronto', 'bom dia', 'trinta e cinco por quinze', 'dez com vinte quilos e meio'].map(t => { const s = parseSet(t); return s ? `${s.kg ?? '-'}/${s.reps ?? '-'}` : 'x'; }).join(' ');

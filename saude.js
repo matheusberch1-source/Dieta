@@ -149,9 +149,9 @@ function challenge(){
 }
 function challengeCard(box){
   const q=challenge(),own=xt().own;box.replaceChildren();
-  if(!q){box.append(el("p","note",`Escolha um. Em 30 dias, cumpra pelo menos ${NEED} e o ${esc(zName())} ganha um item que não está à venda, mais 30 bananas.`));for(const[id,e,n,t,,it,pn]of CHALL)box.append(button(`${e} ${n}<small>${t}. ${own.includes(it)?"Prêmio já ganho: vale as bananas":"Prêmio: "+pn}</small>`,()=>saveXt(x=>{x.desafio={id,ini:todayK()}}),"plan wide"));return}
+  if(!q){box.append(el("p","note",`Escolha um. Em 30 dias, cumpra pelo menos ${NEED} e o ${esc(zName())} ganha 50 bananas para trocar por cenários.`));for(const[id,e,n,t,,it,pn]of CHALL)box.append(button(`${e} ${n}<small>${t}</small>`,()=>saveXt(x=>{x.desafio={id,ini:todayK()}}),"plan wide"));return}
   box.append(node(`<div><p><b>${q.def[1]} ${q.def[3]}</b><br>${q.ok} de ${NEED} dias cumpridos · pode falhar ${30-NEED}, falhou ${q.miss}</p><div class="trinta">${q.days.map((d,i)=>`<i class="${d.ok?"ok":d.past?"nao":d.k===todayK()?"hoje":""}" title="${br(d.k)}">${i+1}</i>`).join("")}</div></div>`));
-  if(q.won)box.append(button("🎁 Receber o prêmio",()=>{let got=false;saveXt(x=>{if(!x.desafio)return;got=true;if(!x.own.includes(q.def[5]))x.own.push(q.def[5]);x.bonus+=30;delete x.desafio;x.desafios=(x.desafios||0)+1});if(!got)return;sfx("achievement");act(`Desafio completo! Ganhei: ${q.def[6]} e 30 bananas!`,"premio","festa");toast(`🏁 ${q.def[6]} liberado em Criar o macaco.`)},"primary wide"));
+  if(q.won)box.append(button("🎁 Receber o prêmio",()=>{let got=false;saveXt(x=>{if(!x.desafio)return;got=true;x.bonus+=50;delete x.desafio;x.desafios=(x.desafios||0)+1});if(!got)return;sfx("achievement");act(`Desafio completo! Ganhei 50 bananas!`,"premio","festa");toast("🏁 50 bananas para trocar por cenários.")},"primary wide"));
   else if(q.lost)box.append(el("p","note","Passou do limite de falhas. Tudo bem: recomece hoje."),button("Recomeçar",()=>saveXt(x=>{x.desafio={id:q.c.id,ini:todayK()}}),"primary wide"));
   if(!q.won)box.append(button("Desistir",()=>form("Desistir deste desafio?",[],()=>saveXt(x=>{delete x.desafio})),"wide"));
 }

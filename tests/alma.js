@@ -15,17 +15,6 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   const poses = await p.evaluate(() => Object.keys(POSES2).map(id => [id, CAIXA[id]?.length === 2, CAIXA[id]?.flat().every(Number.isFinite)]).filter(q => !q[1] || !q[2]));
   ok(poses.length === 0 && await p.evaluate(() => Object.keys(POSES2).length) === 30, '30 poses novas, todas com o espaço medido', poses);
   const sem = await p.evaluate(() => { const l = []; for (const [k, v] of Object.entries(POSES_ABA)) for (const id in v) if (!CORPOS[id]) l.push(k + ':' + id); return l }); ok(!sem.length, 'cada aba só usa pose que existe', sem);
-  /* parado, nunca cobre texto nem botão, em todas as abas */
-  const usadas = await p.evaluate(async () => {
-    const out = { usadas: {}, tapa: [], fora: [] }, v = async t => { show(t); await new Promise(r => setTimeout(r, 260)); for (const y of [0, 500, 900, 1400]) { scrollTo(0, y); for (let i = 0; i < 6; i++) { Solto.uso = []; for (const d of poleiros().slice(0, 4)) { out.usadas[d.pose] = 1; const oc = ocupa(d.x, d.y, d.s, d.pose, d.lado); if (custo(tapados(), oc) > LIVRE * 1.5) out.tapa.push([t, d.pose]); if (oc[0].left < -8 || oc[0].right > innerWidth + 8) out.fora.push([t, d.pose, oc[0]]) } } } };
-    for (const t of ['hoje', 'treino', 'hist', 'fin', 'meta']) await v(t); out.usadas = Object.keys(out.usadas); return out
-  });
-  ok(usadas.usadas.length >= 14 && !usadas.tapa.length && !usadas.fora.length, 'usa muitas poses e nunca cobre nada', { n: usadas.usadas.length, novas: usadas.usadas.filter(q => /encost|umamao|encolh|barra/.test(q)), tapa: usadas.tapa.slice(0, 3), fora: usadas.fora.slice(0, 3) });
-
-  /* rosto */
-  const rosto = await p.evaluate(() => { const q = zecaVivo(); q.now && q.finish(); const ver = (e, m) => { q.hold_ = { e, m }; q.tn = 0; q.draw(performance.now()); q.tn = 0; q.draw(performance.now()); const g = q.q.brow.firstElementChild; return [q.q.brow.getAttribute('opacity'), g.children[0].getAttribute('transform'), g.children[1].getAttribute('transform'), q.q.boch.children[0].getAttribute('opacity')] }; const r = [ver('grande', 'uau'), ver('desconfia', 'torto'), ver('feliz', 'bico'), ver('bravo', 'dentes')]; q.hold_ = null; return r });
-  ok(+rosto[0][0] > .9 && rosto[1][1].split(')')[0] !== rosto[1][2].split(')')[0] && +rosto[2][3] > .3 && rosto[3][0] === '0', 'sobrancelhas e bochechas mudam com a emoção', rosto);
-
   /* comida */
   const com = await p.evaluate(() => Object.fromEntries(['Sopa de legumes', 'Sorvete de creme', 'Picanha grelhada', 'Limonada', 'Macarrão ao sugo', 'Ovo cozido', 'Whey protein', 'Pipoca', 'Brigadeiro', 'Arroz com feijão', 'Curry de frango', 'Abobrinha', 'Café com leite', 'Chá mate gelado'].map(n => [n, self.reacao(n)?.[0] || '-'])));
   ok(JSON.stringify(Object.values(com)) === JSON.stringify(['quente', 'frio', 'churrasco', 'azedo', 'fio', 'ovo', 'forca', 'croc', 'doce', 'prato', 'ardeu', '-', 'quente', 'frio']), 'cada comida tem a sua reação', com);
@@ -37,18 +26,7 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   const bebe = await p.evaluate(() => ({ f: faseZ(), q: self.idade().quatro, voz: self.evoVoz(), p: self.posesAgora(), tom: self.passoTom() })); await treinos(p, 150);
   const adulto = await p.evaluate(() => ({ f: faseZ(), q: self.idade().quatro, voz: self.evoVoz(), p: self.posesAgora(), tom: self.passoTom() }));
   ok(bebe.f === 0 && bebe.q && bebe.voz > 1.25 && adulto.f === 3 && adulto.q === false && adulto.voz < .9 && bebe.p.criancinha > adulto.p.criancinha * 3 && bebe.tom > adulto.tom, 'bebê engatinha e fala fino; adulto anda firme e fala grosso', { bebe: [bebe.voz, bebe.tom], adulto: [adulto.voz, adulto.tom] });
-  await treinos(p, 6); const anda = await p.evaluate(async () => { show('hoje'); await new Promise(r => setTimeout(r, 2500)); while (Solto.run) await new Promise(r => setTimeout(r, 50)); const d = { x: Solto.x > 200 ? 80 : 300, y: Solto.y, s: Solto.s, pose: 'sentado', lado: 1 }; Solto.poleiro = d; caminha(d); await new Promise(r => setTimeout(r, 350)); const v = [zecaVivo().pose0, Math.abs(Solto.r) > .05]; return v }); ok(anda[0] === 'quatro' && anda[1], 'bebê anda engatinhando e bambeando', anda); await p.close();
-
-  /* troca de aba */
-  p = await abre(15); let pula; for (let v = 0; v < 3 && !(pula?.l.some(q => q[1])); v++) pula = await p.evaluate(async () => {
-    const w = n => new Promise(r => setTimeout(r, n)); show('hoje'); for (let i = 0; i < 80 && (Solto.run || !Solto.poleiro || eating || !aVista()); i++) await w(100); await w(500); const x0 = Solto.x, l = []; document.getElementById('t-treino').click();
-    for (let i = 0; i < 30; i++) { await new Promise(r => requestAnimationFrame(r)); l.push([Math.round(Solto.x), zecaVivo().passo != null]) } for (let i = 0; i < 40 && (Solto.run || !Solto.poleiro || Solto.poleiro.aba); i++) await w(100); return { x0: Math.round(x0), l: l.filter((_, i) => i % 6 === 0), fim: [!!Solto.poleiro, Solto.run, zecaVivo().passo, Solto.r] }
-  });
-  ok(pula.l.some(q => q[1]) && pula.fim[0] && !pula.fim[1] && pula.fim[2] == null, 'corre e pula junto quando troca de aba', pula);
-  const cdp = await p.context().newCDPSession(p), toque = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  await p.evaluate(async () => { show('hoje'); await new Promise(r => setTimeout(r, 3500)) });
-  await toque('touchStart', 180, 365); for (let x = 165; x > 8; x -= 12) { await toque('touchMove', x, 365); await p.waitForTimeout(16) } const meio = await p.evaluate(() => [levado && true, zecaVivo().passo, zecaVivo().lado, tabNow()]); if (pasta) await p.screenshot({ path: pasta + '/arrasta.png' }); await toque('touchEnd'); await p.waitForTimeout(2600);
-  const fimA = await p.evaluate(() => [tabNow(), !!levado, zecaVivo().passo, !!Solto.poleiro]); ok(meio[0] && meio[1] < -1 && meio[2] === -1 && fimA[0] === 1 && !fimA[1] && fimA[2] == null && fimA[3], 'arrastando a tela, ele corre com o dedo e chega na outra aba', { meio, fimA }); await p.close();
+  await p.close();
 
   /* som e hora */
   const n = await abre(23.4), so = await n.evaluate(() => [self.sonsAgora(), self.horaVoz()]); await n.close(); const d = await abre(15), sd = await d.evaluate(() => { const a = self.horaVoz(); mem.set('sessao', { name: 'x', t: Date.now(), ex: [] }); const b = [self.sonsAgora().includes('wahoo'), self.horaVoz()]; mem.set('sessao', null); return [a, b] });

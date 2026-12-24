@@ -57,7 +57,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await $e(() => { data.extra.papo = null; let n = 0; while (n < 9) { const t = papo(); if (!t) break; t.opts.at(-1).run(); n++; } return n <= 2; }), 'puxa conversa no máximo duas vezes por dia');
   // comer
   ok(await $e(() => { const L = {'Banana': 'c_banana', 'Maçã': 'c_fruta', 'Pizza calabresa': 'c_pizza', 'X-burguer': 'c_lanche', 'Picanha': 'c_carne', 'Chocolate ao leite': 'c_doce', 'Sorvete': 'c_gelado', 'Café': 'c_cafe', 'Suco de laranja': 'c_copo', 'Alface': 'c_folha', 'Arroz': 'c_prato', 'Amendoim': 'c_crocante', 'Salmão': 'c_peixe'}; return Object.entries(L).filter(([n, id]) => biteOf(foodIcon(n))[1] !== id).map(x => x[0]).join() + (BITES.every(q => ZECA.some(z => z.id === q[1])) ? '' : 'falta'); }) === '', 'cada comida tem o seu jeito');
-  ok(await $e(() => { const at = id => { const d = document.createElement('div'); document.body.append(d); const q = new Puppet(d, 'macaco'); q.on = false; d.append(q.root); zecaStill(q, ZECA.find(z => z.id === id), .25); const h = q.hand; d.remove(); return h; }; return at('c_carne')[1] < 640 && at('t_forca')[1] < 430 && ZECA.every(z => z.ch); }), 'o corpo se mexe em todas as animações');
+  ok(await $e(() => ZECA.every(z => z.ch)), 'todas as animações existem');
   ok(await $e(() => { const f = track('0 10 10 -5 0', Number); let top = 0, low = 0, jump = 0, last = 0; for (let u = 0; u <= 1; u += .002) { const v = f(u); top = Math.max(top, v); low = Math.min(low, v); jump = Math.max(jump, Math.abs(v - last)); last = v; } return top <= 10.001 && low >= -5.001 && jump < .4; }), 'movimento contínuo, sem passar do ponto');
   // avisos
   await $e(() => { data[todayK()] = {water: 0, items: []}; render(); });

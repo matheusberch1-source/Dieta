@@ -64,11 +64,11 @@ const fazAlma=atividade;atividade=()=>{const p=zecaVivo(),d=Solto.poleiro,f=fase
 /* ---- som que combina com a hora: calmo à noite, animado no treino ---- */
 self.sonsAgora=()=>{
   const s=jeitoAgora().sons,m=nowMin(),bebe=faseZ()===0?["manha"]:[];if(!ready)return s;
-  if(session()||gps()||tread())return[...s,"wahoo","chama","ordem"];
+  if(session()||gps()?.on||tread())return[...s,"wahoo","chama","ordem"];
   if(pref("volauto")!=="0"){if(m>=bedMin()-60||m<300)return["ronrom","hmm","manha","bocejo"];if(m<450)return["bocejo","manha","curioso",...bebe];if(m>=bedMin()-150)return["hmm","manha","curioso",...bebe]}
   return[...s,...bebe];
 };
-self.horaVoz=()=>{if(!ready||pref("volauto")==="0")return{alt:1,ritmo:1};const m=nowMin();return session()||gps()||tread()?{alt:1.05,ritmo:.86}:m>=bedMin()-60||m<300?{alt:.9,ritmo:1.32}:m>=bedMin()-150||m<450?{alt:.95,ritmo:1.14}:{alt:1,ritmo:1}};
+self.horaVoz=()=>{if(!ready||pref("volauto")==="0")return{alt:1,ritmo:1};const m=nowMin();return session()||gps()?.on||tread()?{alt:1.05,ritmo:.86}:m>=bedMin()-60||m<300?{alt:.9,ritmo:1.32}:m>=bedMin()-150||m<450?{alt:.95,ritmo:1.14}:{alt:1,ritmo:1}};
 
 /* ---- rosto: cada sobrancelha sozinha, bochecha que sobe e enche, boca com mais formas ---- */
 Object.assign(EYES,{
@@ -162,7 +162,7 @@ function marcoDe(k=todayK()){
   return null;
 }
 const festaAlma=party_;party_=(k=todayK())=>{const f=festaAlma(k);if(f?.id==="niver"||!ready)return f;return marcoDe(k)||f};
-function dataVe(){if(!ready||session()||gps()||tread()||document.hidden||$("dlg").open||$("party"))return;const f=marcoDe();if(!f||pref("data")===f.id+todayK())return;pref("data",f.id+todayK());setTimeout(()=>{if(!$("party")){act(f.say,"festa",f.anim);wear()}},1600)}
+function dataVe(){if(!ready||session()||gps()?.on||tread()||document.hidden||$("dlg").open||$("party"))return;const f=marcoDe();if(!f||pref("data")===f.id+todayK())return;pref("data",f.id+todayK());setTimeout(()=>{if(!$("party")){act(f.say,"festa",f.anim);wear()}},1600)}
 const topicsAlma=topics;topics=s=>{const t=topicsAlma(s),n=tr().logs.length,a=MARCOS_T.find(q=>q>n),f=a-n;if(a>=25&&f<=3)t.push({id:"marco",peso:44,say:[f===1?`O próximo treino é o de número ${a}!`:`Faltam ${f} treinos para o de número ${a}.`]});
   const v=xt().niver;if(v){const h=new Date(todayK()+"T12:00:00"),d=new Date(h.getFullYear()+"-"+v+"T12:00:00");if(d<h)d.setFullYear(d.getFullYear()+1);const q=Math.round((d-h)/864e5);if(q>0&&q<=7)t.push({id:"niver",peso:48,say:[q===1?"Amanhã é seu aniversário! Já separei a cartola.":`Faltam ${q} dias para o seu aniversário!`]})}return t};
 

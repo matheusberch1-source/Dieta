@@ -37,7 +37,7 @@ function cleanHome(){
 function homeZeca(){
   const st=$("zeca");if(!st)return;
   if(!st.dataset.toque){st.dataset.toque=1;st.onclick=null;let n=0;touchPet(st,{home:1,say:t=>self.zDiz(n++%2?t:speak(streakInfo()))})}
-  const box=$("streak");let h=box.querySelector(".casa");if(!h){h=button("👕",()=>zecaBox(),"casa");h.setAttribute("aria-label","Roupas, medalhas e mais do Zeca");box.append(h)}
+  const box=$("streak");let h=box.querySelector(".casa");if(!h){h=button("🏅",()=>zecaBox(),"casa");h.setAttribute("aria-label","Medalhas, álbum e mais do Zeca");box.append(h)}
   let g=box.querySelector(".gift");if(giftWeek()){if(!g){g=button("🎁 Presente da semana",openGift,"wide gift");box.append(g)}}else g?.remove();
   const c=day(todayK()).items.length;$("nComi")&&($("nComi").textContent=c?`${c} ${c===1?"item":"itens"}`:"nada ainda");
 }

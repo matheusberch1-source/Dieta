@@ -38,3 +38,5 @@ Finanças: leitura dos bancos pelo [Meu Pluggy](https://www.pluggy.ai/meu-pluggy
 Ordem dos exercícios: [SortableJS](https://github.com/SortableJS/Sortable) (MIT, `vendor/sortable-LICENSE`). Lanches das redes (`mesa.js`): valores aproximados reunidos de cadastros públicos do [FatSecret Brasil](https://www.fatsecret.com.br); não são tabelas oficiais das lojas. Passos, sono, repetições e subidas são calculados no próprio celular, por código escrito aqui.
 
 Comparação de trajetos da corrida (Fréchet) adaptada de [curve-matcher](https://github.com/chanind/curve-matcher) (MIT).
+
+Zeca de fogo (versão 44): a cabeça é "Mascot by Charmotion (charmotion.app)", [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`mascote/cabeca-LICENSE`), modificada: orelhas, cara e rabo de macaco. O corpo é "Kabi mascot by Bryl Lim" (https://github.com/bryllim/kabi-mascot), CC BY 4.0 (`mascote/corpo/LICENSE`), modificado: cores, proporções e idades. Movimento: [Rive](https://github.com/rive-app/rive-wasm) (MIT, `vendor/rive-LICENSE`). O macaco anterior, do Noto Emoji, ficou no código só como apoio dos gestos.

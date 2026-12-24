@@ -19,39 +19,39 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   const tab = () => $e(() => TABS.filter(t => !$('v-' + t[0]).hidden).map(t => t[0]).join());
   await $e(() => { const c = document.createElement('style'); c.id = 'semZeca'; c.textContent = '#solto,#solto *,#zeca,#zeca *,.stage,.stage *{pointer-events:none!important}'; document.head.append(c); }); // o Zeca passeia: arrastar em cima dele é carinho
   const seq = []; const y = await $e(() => { const r = $('streak').querySelector('.status').getBoundingClientRect(); return r.top + 5; });
-  await drag(330, y, 60, y); seq.push(await tab()); await drag(330, 400, 60, 410); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(200, 600, 190, 300); seq.push(await tab()); await drag(200, 400, 160, 400); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(60, y, 330, y); seq.push(await tab());
+  await drag(330, y, 60, y); seq.push(await tab()); await drag(330, 400, 60, 410); seq.push(await tab()); await drag(60, 330, 330, 330); seq.push(await tab()); await drag(200, 600, 190, 300); seq.push(await tab()); await drag(200, 400, 160, 400); seq.push(await tab()); await drag(60, 400, 330, 400); seq.push(await tab()); await drag(60, y, 330, y); seq.push(await tab());
   ok(seq.join('>') === 'treino>fin>treino>treino>treino>hoje>hoje', 'arrastar troca de aba (' + seq.join('>') + ')');
   await $e(() => $('semZeca').remove());
   ok(await $e(() => TABS.every(t => !$('v-' + t[0]).style.transform && !$('v-' + t[0]).style.position) && $('t-hoje').getAttribute('aria-selected') === 'true'), 'abas voltam ao normal depois de arrastar');
   // tocar em cada parte, no ateliê
   await $e(() => { self.homePet = () => $('studio')?.querySelector('.pet')?.puppet; });
-  await $e(() => { scrollTo(0, 0); studio('pelo'); }); await wait(900);
-  const at = (x, y) => $e(([x, y]) => { const q = $('studio').querySelector('.pet'), r = q.getBoundingClientRect(), g = q.puppet.G || 1; return [r.left + (480 + (x - 480) * g) / 1024 * r.width, r.top + (960 + (y - 960) * g) / 1024 * r.height]; }, [x, y]).then(v => v);
-  const zones = {nariz: [360, 428], olho: [272, 384], boca: [375, 498], orelha: [92, 462], carinho: [400, 200], barriga: [480, 780], pe: [300, 930], rabo: [800, 600]}, got = [];
-  for (const [z, c] of Object.entries(zones)) { const [x, y] = await at(...c); await $e(() => { homePet().now && homePet().finish(); homePet().sp.x.v = homePet().sp.y.v = 0; }); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); got.push(await $e(() => homePet().now?.group) === z ? '' : z + ':' + await $e(() => homePet().now?.id)); await wait(420); }
+  await $e(() => { scrollTo(0, 0); studio(); homePet().fixo = [.6, .4, 0]; }); await wait(1500);
+  const at = (x, y) => $e(([x, y]) => { const q = $('studio').querySelector('.pet'), l = q.puppet.root.getBoundingClientRect(), f = q.puppet.fig, m = f.medida(); return [l.left + (512 + x * m.h) / 1024 * l.width, l.top + (960 + f.pescY + y * m.h) / 1024 * l.height]; }, [x, y]);
+  const zones = {nariz: [0, -228], olho: [-95, -270], boca: [16, -160], orelha: [-290, -230], carinho: [40, -455], barriga: [0, 110]}, got = [];
+  for (const [z, c] of Object.entries(zones)) { await $e(() => { homePet().now && homePet().finish(); homePet().sp.x.v = homePet().sp.y.v = 0; }); await wait(700); const [x, y] = await at(...c); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); got.push(await $e(() => homePet().now?.group) === z ? '' : z + ':' + await $e(() => homePet().now?.id)); await wait(420); }
   ok(!got.join(''), 'cada parte do corpo reage de um jeito ' + got.join(' '));
   // carinho, colo e queda
   const path_ = async (pts, before) => { await p.mouse.move(...pts[0]); await p.mouse.down(); for (const q of pts.slice(1)) { await p.mouse.move(...q, {steps: 4}); await wait(15); } const r = before && await $e(before); await p.mouse.up(); return r; };
-  const [hx, hy] = await at(400, 210), rub = [[hx, hy]]; for (let i = 0; i < 8; i++) rub.push([hx + (i % 2 ? -45 : 45), hy + i % 3]);
+  const [hx, hy] = await at(40, -440), rub = [[hx, hy]]; for (let i = 0; i < 8; i++) rub.push([hx + (i % 2 ? -45 : 45), hy + i % 3]);
   ok(await path_(rub, () => homePet().hold_?.e === 'fecha' && homePet().aura.length > 0), 'cafuné fecha os olhos e solta corações');
-  await wait(300); const [bx, by] = await at(440, 720);
+  await wait(300); await $e(() => { homePet().now && homePet().finish(); }); await wait(800); const [bx, by] = await at(0, 110);
   ok(await path_([[bx, by], [bx, by - 60], [bx + 10, by - 170], [bx + 10, by - 200]], async () => { await new Promise(r => setTimeout(r, 250)); return homePet().held && homePet().sp.y.v < -150; }), 'dá para pegar no colo');
   await wait(1500); ok(await $e(() => !homePet().held && Math.abs(homePet().sp.y.v) < 12), 'ele cai e volta para o lugar');
   await $e(() => onBack());
   // voltar do Android
-  ok(await $e(() => { animList(); const a = onBack() && !$('dlg').open; studio(); const c = onBack() && !$('studio'); const d = !$('t-zeca') && !$('den'); zecaBox(); const z = $('dlg').textContent; if (!/Roupas|roupas/.test(z) || /Banho|Horta|Decorar/i.test(z)) return false; onBack(); show('meta'); const e = onBack() && !$('v-hoje').hidden; return a && c && d && e && onBack() === false; }), 'botão voltar fecha uma coisa de cada vez');
+  ok(await $e(() => { animList(); const a = onBack() && !$('dlg').open; studio(); const c = onBack() && !$('studio'); const d = !$('t-zeca') && !$('den'); zecaBox(); const z = $('dlg').textContent; if (!/cenário/.test(z) || /Banho|Horta|Decorar/i.test(z)) return false; onBack(); show('meta'); const e = onBack() && !$('v-hoje').hidden; return a && c && d && e && onBack() === false; }), 'botão voltar fecha uma coisa de cada vez');
   const r = await $e(async () => {
     const o = {}, at = dayAt;
     // criador: tudo aplica sem erro e fica salvo
     o.n = optionCount(); studio('pelo'); const pet = $('studio').querySelector('.pet').puppet; let bad = [];
     for (const k of CREATE) for (const id of Object.keys(LOOK[k][1])) { saveXt(x => { x.look = {...x.look, [k]: id}; }); wear(); if (/undefined|NaN|"C"|"H"/.test(pet.root.outerHTML.replace(/data:[^"]+/g, ''))) bad.push(k + ':' + id); }
-    for (const s of SHOP) { saveXt(x => { x.own.push(s[0]); x[s[4]] = s[0]; }); wear(); if (/undefined|NaN/.test(pet.root.outerHTML.replace(/data:[^"]+/g, ''))) bad.push(s[0]); const q = {hat: 'hat', face: 'face', neck: 'neck', back: 'back'}[s[4]]; if (q && !document.querySelector('#studio .z-' + q)?.innerHTML.trim()) bad.push('vazio ' + s[0]); }
+    for (const s of SHOP) { saveXt(x => { x.own.push(s[0]); x[s[4]] = s[0]; }); wear(); if (/undefined|NaN/.test(pet.root.outerHTML.replace(/data:[^"]+/g, ''))) bad.push(s[0]); const q = {hat: 'hat', face: 'face', neck: 'neck', back: 'back'}[s[4]];  }
     for (const [t] of TILES) { tile = t; } o.bad = bad.join(); o.dup = SHOP.length === new Set(SHOP.map(s => s[0])).size;
     saveXt(x => { x.look = {pelo: 'azul'}; x.hat = x.face = x.neck = x.back = x.shirt = x.scene = ''; }); wear(); o.fur = pet.root.style.getPropertyValue('--pelo') === '#4d8fe0'; onBack();
     // a vida dele segue a do usuário
     const v0 = vida().forca; data.treino = {plans: [], runs: [], logs: [0, 2, 4, 6, 8, 10].map(n => ({d: at(-n), name: 'A', min: 50, ex: []}))}; o.life = v0 === 0 && vida().forca === 1; saveXt(x => { x.sleep = {[todayK()]: 3}; }); o.tired = vida().energia < .5;
     // presente: uma vez por semana, só se cumpriu
-    const mon = mondayOf(at(-7)); data.treino.logs = []; for (const k of daysFrom(mon, 7)) data[k] = {water: 0, items: [{id: k, n: 'Arroz', k: 500, p: 20, meal: 'almoco'}]}; o.noGift = !giftWeek(); data.treino.logs = [0, 2, 4].map(i => ({d: daysFrom(mon, 7)[i], name: 'A', min: 50, ex: []})); saveXt(x => { x.own = []; }); o.gift = giftWeek() === mon; openGift(); $('dlg').close(); const own = xt().own.length; openGift(); $('dlg').close(); o.once = own === 1 && xt().own.length === 1 && RAROS.includes(xt().own[0]);
+    const mon = mondayOf(at(-7)); data.treino.logs = []; for (const k of daysFrom(mon, 7)) data[k] = {water: 0, items: [{id: k, n: 'Arroz', k: 500, p: 20, meal: 'almoco'}]}; o.noGift = !giftWeek(); data.treino.logs = [0, 2, 4].map(i => ({d: daysFrom(mon, 7)[i], name: 'A', min: 50, ex: []})); saveXt(x => { x.own = []; }); o.gift = giftWeek() === mon; const b0 = xt().bonus || 0; openGift(); $('dlg').close(); const own = xt().bonus; openGift(); $('dlg').close(); o.once = own === b0 + 25 && xt().bonus === own;
     // diário não muda de um olhar para o outro
     const a = JSON.stringify(diaryOf(mon)); o.diary = a === JSON.stringify(diaryOf(mon)) && diaryOf(mon)[0].includes('arroz') && diaryOf(at(-20)) === null;
     // prato
@@ -60,7 +60,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     saveXt(x => { x.papo = null; x.sleep = {}; }); const q = []; for (let i = 0; i < 9; i++) { const t = papo(); if (!t) break; q.push(t.id); t.opts.at(-1).run(); } o.papo = q.length <= 2 && new Set(q).size === q.length;
     o.img = (await petImage(POSES[1], 'arcoiris', 540)).length; return o;
   });
-  ok(r.n >= 100 && r.dup, `${r.n} opções para o macaco`); ok(!r.bad && r.fur, 'todas as opções desenham ' + r.bad);
+  ok(r.n >= 100 && r.dup, `${r.n} opções guardadas`); ok(!r.bad && r.fur, 'todas as opções desenham ' + r.bad);
   ok(r.life && r.tired, 'treino deixa forte e sono ruim cansa'); ok(r.noGift && r.gift && r.once, 'presente da semana só com a meta e uma vez'); ok(r.diary, 'diário do Zeca');
   ok(r.plate && r.ate, 'montar o prato soma e registra'); ok(r.papo, 'conversa sem repetir e com limite'); ok(r.img > 30000, 'foto do Zeca');
   // telas cheias abrem e fecham

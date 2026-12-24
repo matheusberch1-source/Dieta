@@ -65,16 +65,17 @@ wear=function(){
 self.wear=wear;
 
 /* ateliê: o macaco ao vivo em cima e as opções embaixo */
-const TILES=[...CREATE.map(k=>[k,LOOK[k][0]]),...Object.entries(KINDS)];
-let tile="pelo";
+/* roupa e pelo eram do desenho antigo: ficaram o cenário e a voz */
+const TILES=[["scene",KINDS.scene],["voz",LOOK.voz[0]]];
+let tile="scene";
 function studio(open){
-  if(open)tile=open;$("studio")?.remove();
+  if(TILES.some(t=>t[0]===open))tile=open;$("studio")?.remove();
   const o=overlay("studio"),st=stage("macaco",false),bar=el("div","chips"),grid=el("div","opts"),top=el("div","stop"),done=button("Pronto",()=>{closeLayer(o);streakKey="";render()},"primary wide sair");
   const nm=button("",()=>form("Nome do macaco",[["n","Nome","text",zName()]],v=>{saveXt(x=>{x.nome=String(v.n).trim().slice(0,16)||"Zeca"});draw()}),"nome"),dice=button("🎲 Sortear",()=>{saveXt(x=>{x.look={...x.look};for(const k of CREATE)if(k!=="voz"){const l=Object.keys(LOOK[k][1]);x.look[k]=l[Math.floor(Math.random()*l.length)]}});say("coin");after()});
   top.append(nm,dice);o.append(top,st,bar,grid,done);self.touchPet?.(st,{full:1});
   const say=()=>sound("toque"),after=()=>{wear();poke(st,"roupa");draw()};
   function draw(){
-    nm.textContent="✏️ "+zName();dice.hidden=false;
+    nm.textContent="✏️ "+zName();dice.hidden=true;
     bar.replaceChildren(...TILES.map(([k,t])=>button(t,()=>{tile=k;grid.scrollTop=0;draw()},k===tile?"primary":"")));bar.querySelector(".primary")?.scrollIntoView({block:"nearest",inline:"center"});
     grid.replaceChildren();const l=look(),x=xt(),b=progress().bananas;
     if(LOOK[tile])for(const[id,q]of Object.entries(LOOK[tile][1])){const col=/^#/.test(q[1])?q[1]:null,k=button(`${col||tile==="olho"||tile==="boca"?`<i style="background:${col||(tile==="olho"?"#0b0b0b":"#ff6b18")}"></i>`:""}<span>${q[0]}</span>`,()=>{saveXt(y=>{y.look={...y.look,[tile]:id}});sound("toque");if(tile==="voz"){self.Android?.voice?.(voiceRate());sfx("macaco");speakOut(`Oi! Eu sou o ${zName()}`)}after()},l[tile]===id?"primary":"");if(/cabelo|marca|sobr|forma|corpo/.test(tile)&&tile!=="corcabelo"){const v=preview(st,tile,id);if(v)k.prepend(v)}grid.append(k)}
@@ -98,7 +99,7 @@ function preview(st,kind,id){
   if(kind==="corpo"){const w=Math.round(74*({magro:.88,fofo:1.08}[id]||1)+(id==="forte"?12:0));for(const n of["a","b"]){q(n).children[0].setAttribute("stroke-width",w)}const f={magro:.92,fofo:1.1,forte:1.05}[id]||1;q("body").setAttribute("transform",`translate(470 960) scale(${f} 1) translate(-470 -960)`)}
   return r;
 }
-shop=()=>studio("hat");
+shop=()=>studio("scene");
 (()=>{const css=document.createElement("style");css.textContent=`
 .esc,.iris{display:none}.esc-on .esc,.iris-on .iris{display:inline}
 #studio{position:fixed;inset:0;z-index:22;background:linear-gradient(#2f5b7c,#12261d 46%,var(--bg) 46%);color:var(--fg);display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}

@@ -1,6 +1,6 @@
 /* ---------- mais vida no Zeca: escala, mexe na tela, acompanha a rolagem, tem hora para tudo e nunca festeja igual ---------- */
 /* ---- sons: mais baixo à noite, mais alto no treino ---- */
-self.volAgora=()=>{if(pref("volauto")==="0"||!ready)return 1;const m=nowMin();if(session()||gps()||tread())return 1.35;return m>=bedMin()-60||m<390?.45:m>=bedMin()-150?.7:1};
+self.volAgora=()=>{if(pref("volauto")==="0"||!ready)return 1;const m=nowMin();if(session()||gps()?.on||tread())return 1.35;return m>=bedMin()-60||m<390?.45:m>=bedMin()-150?.7:1};
 let passoMeio=null,passoEm=0;
 /* cada pé que encosta faz um passinho */
 self.passinho=()=>{const p=zecaVivo();if(p?.passo==null){passoMeio=null;return}const n=Math.floor(p.passo*2),t=performance.now();if(n!==passoMeio&&passoMeio!=null&&t-passoEm>95&&self.userTouched&&!Solto.some){passoEm=t;VOZ.efeito(p.pose0==="quatro"?"mao":"passo")}passoMeio=n};

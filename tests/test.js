@@ -47,7 +47,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     const pet = document.querySelector('#zeca .pet');
     let empty = 0, frames = 0, on = true;
     const look = () => {
-      const drawn = [...pet.querySelectorAll('.layer')].some(l => getComputedStyle(l).visibility !== 'hidden' && [...l.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1));
+      const drawn = [...pet.querySelectorAll('.layer')].some(l => getComputedStyle(l).visibility !== 'hidden' && ([...l.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1) || (l.querySelector('canvas.fogo')?.width > 1 && (l.puppetOk ??= 1) && !!pet.puppet?.fig?.s)));
       frames++; if (!drawn) empty++;
       if (on) requestAnimationFrame(look);
     };
@@ -124,9 +124,9 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await p.evaluate(() => { self.zDiz('um comentário solto'); return window.SAID.trim() === 'Pode sim!'; }), 'comentário solto não fala por cima da conversa');
   await p.click('text=Registrar o que comi'); ok(await p.locator('dialog [data-g]').count() === 1, 'comida contada na conversa pede confirmação');
   await p.click('dialog button[type=button]');
-  await p.evaluate(() => shop()); await p.click('#studio .opts >> text=Cartola'); await p.click('#studio .chips >> text=' + await p.evaluate(() => KINDS.scene)); await p.click('#studio .opts >> text=Praia'); await p.click('#studio >> text=Pronto');
+  await p.evaluate(() => shop()); await p.click('#studio .chips >> text=' + await p.evaluate(() => KINDS.scene)); await p.click('#studio .opts >> text=Praia'); await p.click('#studio >> text=Pronto');
   await p.waitForTimeout(400);
-  ok(await p.evaluate(() => !!document.querySelector('#zeca .mkhead .mkhat') && !!$('ceu').dataset.k), 'chapéu e cenário aparecem no macaco');
+  ok(await p.evaluate(() => !!$('ceu').dataset.k), 'cenário aparece no céu');
   await p.evaluate(() => { show('treino'); sub = 'musc'; startSession('T', [['Leg_Press', 10]]); });
   await p.evaluate(() => $('party')?.remove());
   await p.click('.marcaS'); ok(await p.evaluate(() => window.REST === restFor(session().ex[0], session().ex[0].sets[0])), 'descanso vai para a notificação');

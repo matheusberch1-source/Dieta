@@ -18,34 +18,17 @@ const {chromium} = require('playwright'), path = require('path'); let fails = 0;
   ok(await e(() => Object.keys(CORPOS).every(k => CAIXA[k]) && Object.values(JEITO).every(j => Object.keys(j.poses).every(k => CORPOS[k]) && j.faz.every(f => ZECA.some(z => z.id === f)) && j.sons.every(s => VOZ.tem(s)))), 'cada jeito só usa poses, animações e sons que existem');
   // cada aba tem o seu
   const abas = {}; for (const t of ['hoje', 'treino', 'corrida', 'hist', 'meta']) { await e(t => { sub = t === 'corrida' ? 'run' : 'musc'; show(t === 'corrida' ? 'treino' : t); renderTreino(); }, t); await p.clock.runFor(4500);
-    abas[t] = await e(() => { const q = zecaVivo(); return {id: jeitoId(), casa: Solto.casa, pose: q.pose0 || 'sentado', faixa: !!q.q.jface.innerHTML, pesc: !!q.q.jneck.innerHTML, tenis: !!q.tenis, mao: q.leva || '', alt: VOZ.estilo.alt, diz: viewNow().querySelector('.canto:not([hidden]) .diz')?.textContent || '', larg: document.documentElement.scrollWidth}; }); }
-  ok(Object.entries(abas).every(([t, a]) => a.id === t && a.casa && a.larg <= 390), 'ele chega ao cantinho dele nas cinco telas ' + Object.entries(abas).map(([t, a]) => [t, a.id, a.casa, a.larg, a.pose].join(' '))); ok(abas.treino.faixa && abas.treino.pesc && abas.corrida.tenis && abas.corrida.mao === 'cronometro' && abas.hist.faixa && !abas.hist.pesc && abas.meta.mao === 'chave' && !abas.hoje.faixa, 'traje próprio em cada aba');
+    abas[t] = await e(() => { const q = zecaVivo(); return {id: jeitoId(), casa: Solto.casa, pose: q.pose0 || 'sentado', jeito: q.repouso.join(), alt: VOZ.estilo.alt, diz: viewNow().querySelector('.canto:not([hidden]) .diz')?.textContent || '', larg: document.documentElement.scrollWidth}; }); }
+  ok(Object.entries(abas).every(([t, a]) => a.id === t && a.casa && a.larg <= 390), 'ele chega ao cantinho dele nas cinco telas ' + Object.entries(abas).map(([t, a]) => [t, a.id, a.casa, a.larg, a.pose].join(' '))); ok(abas.treino.jeito === 'cintura,1' && abas.corrida.jeito === 'parado,1' && abas.hist.jeito === 'cruza,0' && abas.hoje.jeito === 'parado,0', 'camiseta no treino e postura própria em cada aba', JSON.stringify(abas));
   ok(['treino', 'corrida', 'hist', 'meta'].every(t => abas[t].diz.length > 8) && new Set(Object.values(abas).map(a => a.alt)).size === 5, 'fala e tom de voz próprios em cada aba');
-  // trocar de pose sem sair do lugar também muda o tamanho
-  { const p = await abre(); await p.evaluate(() => { show('hoje'); scrollTo(0, 608); }); await p.clock.runFor(3000);
-    const t = s => p.evaluate(s => { const el = $('water'), r = el.getBoundingClientRect(); vai({el, f: .5, x: r.left + r.width * .5, y: r.top + 2, s, pose: 'encolhido', lado: -1, c: 0}, 'ja'); }, s);
-    await t(.5); await p.clock.runFor(1500); await t(.42); await p.clock.runFor(400); const s = await p.evaluate(() => [Solto.s, Solto.poleiro.s]); await p.close();
-    ok(Math.abs(s[0] - s[1]) < .01, 'no mesmo lugar ele fica do tamanho que foi medido ' + s); }
-  // não fica sempre igual e, parado, não tapa nada: cada aba em uma página
-  const vistas = {}, tapou = []; let parado = 0, saiu = 0;
-  await Promise.all(['hoje', 'treino', 'fin', 'hist', 'meta'].map(async t => {
-    const p = await abre(), e = (f, a) => p.evaluate(f, a), s = new Set(); await e(t => show(t), t);
-    for (let i = 0; i < 8; i++) { await p.clock.runFor(7000); s.add(await e(() => zecaVivo().pose0 || 'sentado')); } vistas[t] = s.size;
-    for (let i = 0; i < 5; i++) {
-      await p.clock.runFor(4500); const r = await e(() => { const q = zecaVivo(), d = Solto.poleiro; if (d.fora) return {fora: 1}; return {c: custo(tapados(), ocupa(Solto.x, Solto.y - scrollY, Solto.s, q.now ? d.pose : q.pose0 || 'sentado', q.lado, d.giro || 0)), run: !!Solto.run || indo(), d: (d.lat ? 'lat ' : d.casa ? 'casa ' : '') + d.pose}; });
-      if (r.fora) saiu++; else if (!r.run) { parado++; if (r.c > .03) tapou.push(t + i + ' ' + r.d + ' ' + r.c.toFixed(3)); } await e(() => scrollBy(0, 380));
-    } await p.close();
-  }));
-  ok(Object.values(vistas).every(n => n >= 3), 'em um minuto ele troca de pose várias vezes ' + JSON.stringify(vistas));
-  ok(parado >= 10 && !tapou.length, `parado em ${parado} lugares (${saiu} fora) sem tapar texto nem botão ${tapou}`);
-  // sabe para onde vai
-  const ida = await e(() => { show('hoje'); scrollTo(0, 0); return new Promise(r => setTimeout(() => { confere = () => {}; const q = zecaVivo(), x = Solto.x, y = Solto.y - scrollY; vai({x: x - 150, y, s: 1, pose: 'sentado', lado: 1, casa: true, el: Solto.poleiro.el}); setTimeout(() => { const a = [q.lado, q.passo != null, Solto.x < x]; setTimeout(() => { const chegou = q.passo == null; vai({x, y, s: 1, pose: 'beira', lado: 1, casa: true, el: Solto.poleiro.el}); setTimeout(() => r([...a, chegou, q.lado, q.passo != null]), 900); }, 4500); }, 900); }, 3000)); }).catch(() => null) || [];
-  ok(ida.join() === '1,true,true,true,-1,true', 'olha para o destino, anda com as pernas e vira para o lado certo ' + ida);
+  // no alto de cada aba, sem tapar nada; ao descer a tela ele fica lá em cima e não vem atrás
+  const p2 = [], sobe = []; for (const t of ['hoje', 'treino', 'fin', 'hist', 'meta']) { await e(t => { sub = 'musc'; show(t); renderTreino(); scrollTo(0, 0); }, t); await p.clock.runFor(3000);
+    const m = () => e(() => { const z = $('zeca').getBoundingClientRect(), s = [...viewNow().querySelectorAll('.spot')].find(n => n.offsetParent).getBoundingClientRect(); return {dx: Math.round(z.left + z.width / 2 - s.left - s.width / 2), y: Math.round(z.top + z.height * FEET - s.bottom - 3 - z.height * 0), some: Solto.some, y0: Math.round(z.top + scrollY)}; });
+    const a = await m(); if (Math.abs(a.dx) > 2 || a.some) p2.push([t, a]); await e(() => scrollTo(0, 500)); await p.clock.runFor(4000); const c = await m(); if (Math.abs(c.y0 - a.y0) > 2) sobe.push([t, a.y0, c.y0]); }
+  ok(!p2.length, 'ele fica no lugar dele no alto das cinco abas ' + JSON.stringify(p2)); ok(!sobe.length, 'rolar a tela não faz ele andar ' + JSON.stringify(sobe));
   const mot = await e(() => { data[todayK()].water = 0; show('hoje'); const m = motivo(); return m?.id; }); ok(mot === 'agua', 'vai até a água quando ela está atrasada');
   // sons
   const som = await e(() => { const s = new Set(); for (let i = 0; i < 12; i++) s.add(JSON.stringify(VOZ.falaSeq('Bora treinar hoje!').seq)); VOZ.estilo = JEITO.treino.voz; const g = VOZ.falaSeq('Bora treinar!').seq.some(x => x[0] === 'g'); VOZ.estilo = JEITO.hoje.voz; return {n: s.size, g, h: VOZ.falaSeq('Bora treinar!').seq.some(x => x[0] === 'g')}; }); ok(som.n === 12 && som.g && !som.h, 'a mesma frase nunca sai igual e o personal fala mais grosso');
   const grav = await e(async () => { const o = {}; for (const n of ['ordem', 'hmm', 'manha', 'curioso', 'ofega', 'aha', 'macaco', 'riso']) { const a = await VOZ.grava(n, 22050); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); o[n] = +m.toFixed(2); } return o; }); ok(Object.values(grav).every(v => v > .03 && v <= 1.01), 'sons novos tocam ' + JSON.stringify(grav));
-  // toque em qualquer pose cai na parte certa
-  const toque = await e(() => { const q = zecaVivo(), out = []; for (const id of ['sentado', 'empe', 'brucos', 'agachado']) { Object.assign(q, {pose0: id, lado: 1, passo: null, now: null, tn: 0, cp: null}); q.draw(performance.now()); const c = q.cp, k = (q.G || 1) * (q.orig ? 1 : c.k), u = q.orig ? [0, 0] : c.u; out.push(zoneOf(q.local(480 + (360 + u[0] - 480) * k, 960 + (428 + u[1] - 960) * k))); } return out; }); ok(toque.every(z => z === 'nariz'), 'tocar no nariz funciona em todas as poses ' + toque);
   ok(!errors.length, 'sem erros na página ' + errors.slice(0, 2)); await b.close(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('FALHA ' + e.stack.slice(0, 500)); process.exit(1); });

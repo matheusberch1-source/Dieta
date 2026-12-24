@@ -15,20 +15,30 @@ def enxuga(v):
     if isinstance(v, list): return [enxuga(x) for x in v]
     if isinstance(v, dict): return {k: enxuga(x) for k, x in v.items() if k not in ('ix', 'mn', 'cix')}
     return v
+# do desenho antigo: o macaco inteiro e as roupas não aparecem mais em lugar nenhum, então não pesam no app
+FORA = ('macaco',)
+ENFEITES = ('natal', 'festa', 'bolo', 'mascara', 'coelho', 'milho', 'abobora')  # estes ficam ao lado dele nas datas
+def leve(js, texto):
+    if js not in ('roupas.js', 'comodos.js', 'mundo_arte.js', 'casa.js'): return texto
+    return re.sub(r'("(\w+)": ?\[?")data:image/webp;base64,[A-Za-z0-9+/=]+', lambda m: m[0] if m[2] in ENFEITES else m[1] + 'data:,', texto)
 def arte(texto):
     """tira de ANIM as animações prontas e deixa no lugar um leitor sob demanda"""
     for abre, troca in (('const ANIM={', 'const ANIM={};'), ('Object.assign(ANIM,{', '')):
         i = texto.find(abre)
         if i < 0: continue
         obj, fim = json.JSONDecoder().raw_decode(texto, i + len(abre) - 1)
+        obj = {k: a for k, a in obj.items() if k not in FORA}
         for nome, a in obj.items(): dado('anim-' + nome, enxuga(a))
         texto = texto[:i] + troca + 'for(const k of %s)Object.defineProperty(ANIM,k,{configurable:true,enumerable:true,get(){const v=JSON.parse(document.getElementById("d-anim-"+k).textContent);Object.defineProperty(ANIM,k,{value:v,enumerable:true});return v}})' % json.dumps(list(obj)) + texto[fim + (0 if troca else 1):]
     return texto
-for js in ('icones.js', 'corpo.js', 'vendor/simplify.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'poses.js', 'volume.js', 'exercicio.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'vozes.js', 'voz.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'foto.js', 'vivo.js', 'solto.js', 'mundo_arte.js', 'saude.js', 'fora.js', 'vendor/ufuzzy.min.js', 'comida.js', 'cardapio.js', 'progresso.js', 'offline.js', 'passos.js', 'vida.js', 'mesa.js', 'vendor/sortable.min.js', 'suor.js', 'livro.js', 'jeito.js', 'marmita.js', 'vivaz.js', 'corre.js', 'quadros.js', 'evolui.js', 'prosa.js', 'avisos.js', 'dinheiro.js', 'financas.js','tesouro.js', 'ferro.js', 'prato.js', 'trilha.js', 'noite.js', 'alma.js', 'perto.js', 'monta.js', 'tela.js', 'sabor.js', 'dedo.js', 'folego.js', 'bolso.js', 'porque.js', 'saldo.js', 'limpo.js', 'fala.js', 'pista.js', 'grana.js', 'vista.js'):
+for js in ('icones.js', 'corpo.js', 'vendor/simplify.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'poses.js', 'volume.js', 'exercicio.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'vozes.js', 'voz.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'foto.js', 'vivo.js', 'solto.js', 'mundo_arte.js', 'saude.js', 'fora.js', 'vendor/ufuzzy.min.js', 'comida.js', 'cardapio.js', 'progresso.js', 'offline.js', 'passos.js', 'vida.js', 'mesa.js', 'vendor/sortable.min.js', 'suor.js', 'livro.js', 'jeito.js', 'marmita.js', 'vivaz.js', 'corre.js', 'quadros.js', 'evolui.js', 'prosa.js', 'avisos.js', 'dinheiro.js', 'financas.js','tesouro.js', 'ferro.js', 'prato.js', 'trilha.js', 'noite.js', 'alma.js', 'perto.js', 'monta.js', 'tela.js', 'sabor.js', 'dedo.js', 'folego.js', 'bolso.js', 'porque.js', 'saldo.js', 'limpo.js', 'fala.js', 'pista.js', 'grana.js', 'vista.js', 'vendor/rive_motor.js', 'vendor/corpo_zeca.min.js', 'fogo.js'):
     tag = '<script src="%s"></script>' % js
     assert tag in h
-    h = h.replace(tag, '<script>\n' + arte(open(js, encoding='utf-8').read()) + '</script>', 1)
+    h = h.replace(tag, '<script>\n' + arte(leve(js, open(js, encoding='utf-8').read())) + '</script>', 1)
 exs = json.load(open('exercicios.json', encoding='utf-8'))
+import base64
+b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
+dado('fogo', {'w': b64('vendor/rive.wasm.gz'), 'c': b64('mascote/cabeca.riv'), 'v': [b64('mascote/velho%d.webp' % i) for i in (4, 5, 6)]})
 dado('como', {e[0]: e[5] for e in exs})
 dado('exs', [e[:5] + [None] + e[6:] for e in exs])
 dado('pacote', json.load(open('offline/pacote.json')))

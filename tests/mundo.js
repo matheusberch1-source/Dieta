@@ -44,7 +44,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   await $e(() => { for (let n = 1; n < 27; n++) data[dayAt(-n)] = {water: 2600, steps: 100, items: [{id: 'z' + n, n: 'Frango', g: 400, k: 1800, p: 150, meal: 'almoco', t: 1}]}; saveXt(x => { x.desafio = {id: 'agua', ini: dayAt(-26)}; }); });
   ok(await $e(() => challenge().won && challenge().ok === 26 && $('desafioBox').textContent.includes('Receber o prêmio') && $('desafioHoje').textContent.includes('26 de 25')), 'desafio de 30 dias conta os dias');
   const before = await $e(() => xt().bonus); await $e(() => [...$('desafioBox').querySelectorAll('button')].find(b => b.textContent.includes('Receber')).click());
-  ok(await $e(b => xt().own.includes('golfinho') && xt().bonus >= b + 30 && !xt().desafio, before), 'prêmio do desafio');
+  ok(await $e(b => xt().bonus >= b + 50 && !xt().desafio, before), 'prêmio do desafio');
   ok(await $e(() => { const s = weekStory(); return s.length >= 4 && !s.some(x => /NaN|undefined/.test(x[1])) && s.every(x => ZECA.some(z => z.id === x[0])) && !!s.focus; }), 'resumo da semana');
   await $e(() => weekBox()); await wait(200); for (let i = 0; i < 14; i++) await $e(() => [...document.querySelectorAll('#semana_ .primary')].at(-1)?.click()); ok(await $e(() => !$('semana_') && xt().foco?.t && !weekDue()), 'ver o resumo até o fim guarda o foco');
   }
