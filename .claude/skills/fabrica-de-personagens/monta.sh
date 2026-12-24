@@ -1,1 +1,1 @@
-set -e; cd "$(dirname "$0")"; for f in "$@"; do (cd fab; OMP_NUM_THREADS=2 ../bl/bin/python faz.py $f ../out/$f.glb) & done; wait; a=""; for f in "$@"; do a="$a out/$f.glb out/$f.m.glb"; done; node web/enxuga.mjs $a | grep -v prune
+set -e; cd "$(dirname "$0")"; for f in "$@"; do (cd fab; OMP_NUM_THREADS=2 ../bl/bin/python faz.py $f ../out/$f.glb --vox) & done; wait; a=""; for f in "$@"; do a="$a out/$f.glb out/$f.m.glb"; done; node web/enxuga.mjs $a | grep -v prune

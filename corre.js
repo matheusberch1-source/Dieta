@@ -57,9 +57,10 @@ function corridaMapa(run){
 /* na corrida ao vivo ele corre na ponta do trajeto */
 let vivoMapa=null;
 const tickCorre=liveTick;liveTick=()=>{tickCorre();const m=$("gMap"),s=m?.querySelector("svg");if(!s||calm())return;const c=[...s.querySelectorAll("circle")].at(-1);if(!c)return;
+  if(vivoMapa&&!vivoMapa.querySelector(".pet")?.puppet?.on)vivoMapa=(vivoMapa.remove(),null);
   if(!vivoMapa?.isConnected||vivoMapa.parentNode!==m){vivoMapa??=(()=>{const v=stage(myPet(streakInfo().best),false);v.classList.add("zmapa");v.querySelector(".pet").puppet.quiet=1;return v})();m.style.position="relative";m.append(vivoMapa)}
   const g=gps(),p=vivoMapa.querySelector(".pet").puppet,l=g?.points||[],para=!g||g.paused||g.auto,r=s.getBoundingClientRect(),b=m.getBoundingClientRect();vivoMapa.style.left=c.getAttribute("cx")/600*r.width+"px";vivoMapa.style.top=r.top-b.top+c.getAttribute("cy")/420*r.height+"px";
-  p.postura("empe");if(l.length>3){const dx=l.at(-1)[1]-l.at(-4)[1];if(Math.abs(dx)>1e-5)p.lado=dx>0?-1:1}if(para){p.passo=null}else if(p.passo==null){let t0=performance.now();const roda=t=>{if(p.passo==null||!vivoMapa?.isConnected)return;p.passo-=(t-t0)/1000*2.4;t0=t;requestAnimationFrame(roda)};p.passo=0;requestAnimationFrame(roda)}};
+  p.postura("empe");if(l.length>3){const dx=l.at(-1)[1]-l.at(-4)[1];if(Math.abs(dx)>1e-5)p.lado=dx>0?-1:1}if(para){p.passo=null}else if(p.passo==null){let t0=performance.now();const roda=t=>{if(p.passo==null)return;if(!vivoMapa?.isConnected)return void(p.passo=null);p.passo-=(t-t0)/1000*2.4;t0=t;requestAnimationFrame(roda)};p.passo=0;requestAnimationFrame(roda)}};
 
 /* ---- cadência: passos por minuto ---- */
 const cadFrase=c=>c>=170?"Passo leve e rápido. Está ótimo.":c>=155?"Bom ritmo de passos.":"Tente passos mais curtos e rápidos: cansa menos o joelho.";

@@ -1,69 +1,18 @@
-/* ---------- o Zeca de fogo: corpo com ossos no motor do Rive e a cabeça de macaco (cabeca.js) por cima ---------- */
-/* Corpo: Kabi, de Bryl Lim (CC BY 4.0), refeito como macaco e para crescer com os treinos.
-   Os quadros antigos (Puppet) continuam mandando: aqui só troca quem aparece na tela, então toque, comida, sons e voz seguem iguais. */
-const FOGO={R:null,corpos:new Map(),vivos:new Set(),suja:false,fila:[]};
-const b64bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-FOGO.dados=async()=>{const n=document.getElementById("d-fogo");if(n){const v=JSON.parse(n.textContent);n.remove();return b64bin(v.w)}return new Uint8Array(await(await fetch("vendor/rive.wasm.gz")).arrayBuffer())};
-FOGO.abre=()=>FOGO.pronto??=(async()=>{
-  const d=await FOGO.dados(),wasm=await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();FOGO.R=await RiveM({wasmBinary:wasm});for(const p of FOGO.vivos)p.draw(performance.now());return FOGO.R;
-})().catch(e=>{console.error("fogo",e);throw e});
-/* medidas do corpo: g = crescimento, m = músculo, f = barriga. Os passos são pequenos, para o corpo mudar aos poucos */
-const SO_CABECA=.03;
-FOGO.forma=([g,m,f])=>{const q=(v,n)=>Math.round(clamp(v)*n)/n,j=q((g-.2)/.6,8);return{j,m:q(m*(1-f*.8)*(.35+.65*j)+.12*j,12),f:q(f*1.25,12)}};
-const PRATEADO={body:"#a59d98",perna:"#948b86",braco:"#aaa29d",claro:"#d6d0cb",escuro:"#6f6762",escuro2:"#8a817c",fogo:"#d9531a",fogo2:"#ff9a35"};
-FOGO.corpo=async q=>{const k=[q.j,q.m,q.f,q.v].join();let c=FOGO.corpos.get(k);if(!c){c=FOGO.R.load(CorpoZeca.fazCorpo(q,q.v?PRATEADO:{}));FOGO.corpos.set(k,c);if(FOGO.corpos.size>24)FOGO.corpos.delete(FOGO.corpos.keys().next().value)}return c};
-/* o motor junta os desenhos do mesmo quadro e entrega todos de uma vez */
-FOGO.entrega=()=>{if(FOGO.suja)return;FOGO.suja=true;queueMicrotask(FOGO.solta)};
-FOGO.solta=()=>{FOGO.suja=false;FOGO.R.resolveAnimationFrame();for(const f of FOGO.fila.splice(0))f()}; /* o corpo primeiro, a cabeça por cima */
-/* a chama cresce com os dias seguidos: pequena no começo, cheia com um mês */
-FOGO.chama=()=>{const n=ready?streakInfo().now??streakInfo().n??0:0;return clamp(Math.log2(1+n)/5)};
-const entradaDe=(s,n)=>{for(let i=0;i<s.inputCount();i++){const q=s.input(i);if(q.name===n)return q}};
-const maquina=(a,n)=>{for(let i=0;i<a.stateMachineCount();i++){const s=a.stateMachineByIndex(i);if(!n||s.name===n)return new FOGO.R.StateMachineInstance(s,a)}};
-
-/* ---- uma figura: a cabeça presa no pescoço do corpo ---- */
-class Figura{
-  constructor(canvas){this.c=canvas;this.r=FOGO.R.makeRenderer(canvas);this.humor=this.pose=-1;this.cab=new Cabeca()}
-  async veste(e){
-    const velho=e[2]>=.55&&e[0]>.5,q={...FOGO.forma(e),v:velho?1:0},k=JSON.stringify([q,velho]);this.g=e[0];this.cab.veste(ease(clamp(e[0]/.6)),velho?1:0,velho?.25:e[3]??FOGO.chama());this.temCorpo=e[0]>=SO_CABECA;if(this.k===k)return;this.k=k;
-    const f=await FOGO.corpo(q);if(this.k!==k||this.fim)return;this.solta();
-    this.a=f.defaultArtboard();this.s=maquina(this.a);this.a.frameOrigin=false;
-    this.iPose=entradaDe(this.s,"pose").asNumber();this.iBlusa=entradaDe(this.s,"shirt").asBool();this.iBlusa.value=!!this.blusa;this.pesc=this.a.node("head");this.humor=this.pose=-1;
-    this.anda(1/60);this.pronta?.()
-  }
-  solta(){for(const x of[this.s,this.a])try{x?.delete()}catch{}this.s=this.a=null}
-  acaba(){this.fim=true;this.solta();try{this.r.delete()}catch{}}
-  poe(pose,humor,blusa){if(!this.s)return;if(pose!==this.pose)this.iPose.value=this.pose=pose;if(humor!==this.humor)this.cab.poe(this.humor=humor);if(!!blusa!==this.blusa)this.iBlusa.value=this.blusa=!!blusa}
-  anda(dt){if(!this.s)return;dt=Math.min(dt,.1);this.s.advance(dt);this.a.advance(dt);this.cab.anda(dt)}
-  /* medidas em unidades da caixa dele (1024): altura cheia, tamanho da cabeça e do corpo */
-  medida(real){
-    const g=this.g,cr=ease(clamp((g-SO_CABECA)/(1-SO_CABECA))),hs=.58-.05*cr,bs=this.temCorpo?.5+.5*cr:0,T=bs?588*hs+404*bs:664*hs,alt=real?900*(EVO.min+(EVO.max-EVO.min)*g**.85)/EVO.max:500+370*cr,k=alt/T;return{h:hs*k,b:bs*k,alt};
-  }
-  /* desenha com o chão em (cx, y), na escala u (pontos da tela por unidade) */
-  desenha(cx,y,u,o={}){
-    if(!this.s)return;const r=this.r,m=this.medida(o.real),amas=1-(o.q||0),B=m.b*u,H=m.h*u;r.clear();r.save();r.transform(1,0,0,1,cx+(o.x||0)*u,y+(o.y||0)*u);if(o.r)r.rotate(o.r*Math.PI/180);r.transform(1+(o.q||0)*.6,0,0,amas,0,0);
-    let nx=0,ny=0,a=0,py=338;
-    if(B){r.save();r.transform(B,0,0,B,-500*B,-1100*B);this.a.draw(r);r.restore();const w=this.pesc.worldTransform();nx=(w.tx-500)*B;ny=(w.ty-1100)*B+34*B+20*H;a=Math.atan2(w.xy,w.xx);py=CAB.PESC;}
-    a+=(o.hr||0)*Math.PI/180;r.restore();
-    const ctx=this.c.getContext("2d"),M=new DOMMatrix().translate(cx+(o.x||0)*u,y+(o.y||0)*u).rotate(o.r||0).scale(1+(o.q||0)*.6,amas).translate(nx+(o.hx||0)*u,ny+(o.hy||0)*u).rotate(a*180/Math.PI).scale(H*CAB.K).translate(0,-py),cab=this.cab;
-    FOGO.fila.push(()=>{ctx.save();ctx.setTransform(M);cab.desenha(ctx);ctx.restore()});FOGO.entrega();
-    this.topo=-m.alt;this.boca=[0,ny/u-(py-160)*CAB.K*m.h];this.larg=370*m.h;this.pescY=ny/u;
-  }
-}
-
-/* ---- qual corpo (0 a 32) e qual rosto (0 a 9) para cada coisa que ele faz ---- */
-const CP={parado:0,oi:1,musculo:2,agacha:3,polichinelo:4,corre:5,rosca:6,festa:7,cansado:8,dorme:9,alonga:10,pronto:11,flexao:12,prancha:13,afundo:14,burpee:15,boxe:16,corda:17,joelho:18,pensa:19,ombros:20,mostraE:21,mostraD:22,cintura:23,palmas:24,coracao:25,escuta:26,punho:27,cruza:28,senta:29,cocaC:30,cocaB:31,peito:32};
-const RT={normal:0,feliz:1,oi:2,pensa:3,triste:4,carrega:5,escuta:6,fala:7,dorme:8,alerta:9};
-const FAZ_GRUPO={parado:["parado","normal"],parado2:["parado","normal"],toque:["parado","feliz"],comer:["pensa","fala"],agua:["pensa","fala"],treino:["pronto","normal"],corrida:["corre","feliz"],festa:["festa","feliz"],ops:["ombros","triste"],fome:["parado","triste"],sede:["parado","triste"],sono:["parado","dorme"],fala:["mostraD","feliz"],premio:["punho","feliz"],clima:["parado","feliz"],nariz:["parado","alerta"],olho:["parado","alerta"],boca:["parado","fala"],orelha:["escuta","escuta"],carinho:["coracao","feliz"],barriga:["palmas","feliz"],rabo:["ombros","alerta"],mao:["punho","feliz"],pe:["joelho","feliz"],truque:["festa","feliz"]};
-const FAZ_ID={rosca:["rosca"],supino:["flexao"],agacha:["agacha"],peso:["agacha"],musculo:["musculo","feliz"],monstro:["musculo","feliz"],gorila:["peito","feliz"],polichinelo:["polichinelo","feliz"],corda:["corda","feliz"],suor:["cansado","triste"],socos:["boxe"],along:["alonga"],trofeu:["peito","feliz"],apita:["palmas","feliz"],vamos:["palmas","feliz"],
-  oi:["oi","feliz"],tchans:["festa","feliz"],coracaozinho:["coracao","feliz"],coracoes:["coracao","feliz"],beijinho:["coracao","feliz"],joinha:["punho","feliz"],sim:["punho","feliz"],susto:["ombros","alerta"],continencia:["oi","normal"],soco:["boxe","feliz"],escondeu:["ombros","feliz"],timido:["coracao","feliz"],
-  cansado:["cansado","triste"],chegada:["festa","feliz"],cronometra:["parado","pensa"],queixo:["pensa","pensa"],espreguica:["alonga","normal"],bocejo:["alonga","dorme"],ajeitar:["cintura","normal"],sorrisao:["cintura","feliz"],olha:["cruza","normal"],olhapraca:["cruza","normal"],cocar:["cocaC","pensa"],cocaCabeca:["cocaC","pensa"],cocaBarriga:["cocaB","normal"],
-  d_medalha:["peito","feliz"],d_forca:["peito","feliz"],d_tambor:["peito","feliz"],d_reverencia:["coracao","feliz"],d_volta:["corre","feliz"],d_gingado:["palmas","feliz"],danca2:["polichinelo","feliz"],danca3:["palmas","feliz"],violao:["palmas","feliz"],rei:["cruza","feliz"],
-  ideia:["punho","feliz"],eureca:["punho","feliz"],visao:["pensa","pensa"],escutar:["escuta","escuta"],telefone:["escuta","escuta"],professor:["mostraE","fala"],lupa:["pensa","pensa"],anotar:["pensa","pensa"],calculo:["pensa","pensa"],grafico:["mostraD","feliz"],ouvido:["escuta","escuta"],abraco:["coracao","feliz"],aplauso:["palmas","feliz"],calor:["cansado","triste"],frio:["ombros","triste"],abracinho:["coracao","triste"],segura:["festa","feliz"],delicia:["coracao","feliz"],barrigudo:["coracao","feliz"],
-  r_gelou:["ombros","alerta"],r_azedo:["ombros","alerta"],r_ardeu:["ombros","alerta"],r_forca:["musculo","feliz"],r_cheio:["coracao","feliz"],travesseiro:["dorme","dorme"],cochilo:["dorme","dorme"],ronco:["dorme","dorme"],sonhobom:["dorme","dorme"],veografico:["pensa","pensa"],contamoeda:["pensa","feliz"],aponta:["mostraE","feliz"]};
+/* ---------- o Zeca 3D no app: o que ele faz em cada hora e em cada aba (o desenho está em figura.js) ---------- */
+/*    Os quadros antigos (Puppet) continuam mandando: aqui só troca quem aparece na tela, então toque, comida, sons e voz seguem iguais. */
+const FAZ_GRUPO={parado:["parado","normal"],parado2:["parado","normal"],toque:["parado","feliz"],comer:["come","normal"],agua:["come","normal"],treino:["pronto","normal"],corrida:["corre","feliz"],festa:["festa","feliz"],ops:["ombros","triste"],fome:["parado","triste"],sede:["parado","triste"],sono:["parado","dorme"],fala:["mostraD","feliz"],premio:["punho","feliz"],clima:["parado","feliz"],nariz:["parado","alerta"],olho:["parado","alerta"],boca:["parado","fala"],orelha:["escuta","escuta"],carinho:["coracao","feliz"],barriga:["palmas","feliz"],rabo:["ombros","alerta"],mao:["punho","feliz"],pe:["joelho","feliz"],truque:["danca","feliz"]};
+const FAZ_ID={rosca:["rosca"],supino:["flexao"],agacha:["agacha"],peso:["agacha"],musculo:["musculo","feliz"],monstro:["musculo","feliz"],gorila:["peito","feliz"],polichinelo:["polichinelo","feliz"],corda:["corda","feliz"],suor:["cansado","cansa"],socos:["boxe"],along:["alonga"],trofeu:["peito","feliz"],apita:["palmas","feliz"],vamos:["palmas","feliz"],
+  oi:["oi","feliz"],tchans:["festa","feliz"],coracaozinho:["coracao","feliz"],coracoes:["coracao","feliz"],beijinho:["coracao","feliz"],joinha:["punho","feliz"],sim:["sim","feliz"],susto:["ombros","alerta"],continencia:["continencia","normal"],soco:["boxe","feliz"],escondeu:["ombros","feliz"],timido:["coracao","feliz"],
+  cansado:["cansado","cansa"],chegada:["festa","feliz"],cronometra:["parado","pensa"],queixo:["pensa","pensa"],espreguica:["alonga","normal"],bocejo:["alonga","dorme"],ajeitar:["cintura","normal"],sorrisao:["cintura","feliz"],olha:["cruza","normal"],olhapraca:["cruza","normal"],cocar:["cocaC","pensa"],cocaCabeca:["cocaC","pensa"],cocaBarriga:["cocaB","normal"],
+  d_medalha:["peito","feliz"],d_forca:["peito","feliz"],d_tambor:["peito","feliz"],d_reverencia:["coracao","feliz"],d_volta:["corre","feliz"],d_gingado:["danca","feliz"],danca2:["danca2","feliz"],danca3:["danca","feliz"],violao:["palmas","feliz"],rei:["cruza","feliz"],
+  ideia:["punho","feliz"],eureca:["punho","feliz"],visao:["pensa","pensa"],escutar:["escuta","escuta"],telefone:["escuta","escuta"],professor:["mostraE","fala"],lupa:["pensa","pensa"],anotar:["pensa","pensa"],calculo:["pensa","pensa"],grafico:["mostraD","feliz"],ouvido:["escuta","escuta"],abraco:["coracao","feliz"],aplauso:["palmas","feliz"],calor:["cansado","cansa"],frio:["ombros","triste"],abracinho:["coracao","triste"],segura:["festa","feliz"],delicia:["coracao","feliz"],barrigudo:["coracao","feliz"],
+  r_gelou:["ombros","alerta"],r_azedo:["ombros","alerta"],r_ardeu:["ombros","alerta"],r_forca:["musculo","feliz"],r_cheio:["coracao","feliz"],travesseiro:["cochila","dorme"],cochilo:["cochila","dorme"],ronco:["cochila","dorme"],sonhobom:["cochila","dorme"],veografico:["pensa","pensa"],contamoeda:["pensa","feliz"],aponta:["mostraE","feliz"]};
 /* exercícios: família de movimento -> corpo pronto; quem não tem fica só com as fotos */
 const FAZ_FAMILIA=[[/^agacha$/,"agacha"],[/^rosca$/,"rosca"],[/^flexao$/,"flexao"],[/^prancha$/,"prancha"],[/^afundo$/,"afundo"]];
-/* o jeito de ficar em cada aba, sempre calmo */
-const REPOUSO={hoje:["parado",0,"senta"],treino:["cintura",1],corrida:["parado",1],hist:["cruza",0,"senta"],fin:["cruza",0,"senta"],meta:["parado",0,"senta"]};
+/* o jeito de ficar em cada aba, sempre calmo: em Hoje ele fica sentado, com as mãos na frente (escolha da pessoa); nas outras, senta de vez em quando */
+const REPOUSO={hoje:["senta",1,"senta"],treino:["cintura",0],corrida:["parado",0],hist:["pensa",0,"senta"],fin:["cruza",0,"senta"],meta:["parado",0,"senta"]};
+/* estes ele faz em pé, mesmo se estava sentado */
+const EM_PE=/^(treino|corrida|festa|premio|truque)$/;
 Z("cocaCabeca","Coçar a cabeça","parado",3000,{a:"- -"});Z("cocaBarriga","Coçar a barriga","parado",3200,{a:"- -"});
 const CALMAS=["cocaCabeca","cocaBarriga","queixo","sorrisao","olha","espreguica"];
 /* de vez em quando ele senta como macaco, com as mãos nos pés, e depois levanta (só nas abas de ficar parado) */
@@ -71,7 +20,7 @@ FOGO.sentado=()=>Date.now()%150000>95000;
 FOGO.jeito=p=>{
   const z=p.now,m=p.mode();if(z){const q=(z.familia_&&[z.familia_,"normal"])||FAZ_ID[z.id]||FAZ_GRUPO[z.group]||["parado","feliz"];return[CP[q[0]],RT[q[1]||"normal"]]}
   if(p.passo!=null)return[CP.corre,RT.feliz];if(p.held)return[CP.polichinelo,RT.alerta];if(p.hold_)return[CP.parado,RT.feliz];
-  if(m==="sono")return[CP.parado,RT.dorme];const R=p.repouso||REPOUSO.hoje,r=CP[p.senta_&&R[2]||R[0]];return[r,m==="fome"||m==="sede"?RT.triste:RT.normal];
+  if(m==="sono")return[CP.cochila,RT.dorme];const R=p.repouso||REPOUSO.hoje,r=CP[p.senta_&&R[2]||R[0]];return[r,m==="fome"||m==="sede"?RT.triste:RT.normal];
 };
 
 /* ---- entra no lugar do desenho antigo ---- */
@@ -79,7 +28,7 @@ const drawVelho=Puppet.prototype.draw,playVelho=Puppet.prototype.play,endVelho=P
 const TELA={l:-.3,t:-.34,w:1.6,h:1.44}; /* a folha dele passa da caixa: braço aberto e pulo não cortam */
 Puppet.prototype.acende=function(){
   const s=this.root.querySelector("svg"),c=document.createElement("canvas");this.q.all.remove();this.q.shade.remove();s.style.cssText="position:absolute;inset:0;overflow:visible";
-  c.className="fogo";c.style.cssText=`position:absolute;left:${TELA.l*100}%;top:${TELA.t*100}%;width:${TELA.w*100}%;height:${TELA.h*100}%;pointer-events:none`;s.before(c);self.vigia?.(this,c);for(const k of["prop","fx","aura"])if(this.q[k]&&!s.contains(this.q[k]))s.append(this.q[k]);this.tela=c;this.fogo=true;this.t00=0;FOGO.vivos.add(this);FOGO.abre().catch(()=>{});
+  c.className="fogo";FOGO.poster(this,c);c.style.cssText=`position:absolute;left:${TELA.l*100}%;top:${TELA.t*100}%;width:${TELA.w*100}%;height:${TELA.h*100}%;pointer-events:none`;s.before(c);self.vigia?.(this,c);for(const k of["prop","fx","aura"])if(this.q[k]&&!s.contains(this.q[k]))s.append(this.q[k]);this.tela=c;this.fogo=true;this.t00=0;FOGO.vivos.add(this);FOGO.acorda();
 };
 Puppet.prototype.forma_=function(){return this.fixo||(ready?(e=>[e.g,e.m,e.f])(evo()):[0,0,0])};
 Puppet.prototype.draw=function(t){
@@ -93,9 +42,12 @@ Puppet.prototype.draw=function(t){
     else{
       if(!(t-(this.vt||-1e4)<400)||this.vf!==this.fixo){this.vt=t;this.vf=this.fixo;f.veste(this.forma_())}const w=this.larg_??this.tela.clientWidth;
       if(w&&f.s){this.senta_=!this.quiet&&!this.breath&&(this.fixaSenta??FOGO.sentado());const d=Math.min(2,devicePixelRatio||1),W=Math.round(w*d),H=Math.round(W*TELA.h/TELA.w);if(this.tela.width!==W||this.tela.height!==H){this.tela.width=W;this.tela.height=H}
-        const U=W/TELA.w/1024,fala=this.talk?this.talk(t):null,[po,hu]=FOGO.jeito(this),br=this.breath?this.breath(t):0;f.poe(po,fala!=null&&fala>.05?RT.fala:hu,(this.repouso||REPOUSO.hoje)[1]);
+        const U=W/TELA.w/1024,fala=this.talk?this.talk(t):null,[po,hu]=FOGO.jeito(this),R=this.repouso||REPOUSO.hoje,sent=!this.quiet&&!this.breath&&!this.hold_&&!this.held&&this.passo==null&&(R[1]||this.senta_)&&!(z&&(z.familia_||EM_PE.test(z.group)));
+        f.poe(po,fala!=null&&fala>.05?RT.fala:hu,sent);if(fala!=null)f.fala(fala);
+        if(z&&this.comeu_!==z){this.comeu_=z;if(z.group==="comer"||z.group==="agua"){const e=FOGO.coisa(z,this.food);if(e)f.come(e,z.group==="agua",z.ms)}}else if(!z)this.comeu_=null;
+        f.olha(S.lx.v/13,-S.ly.v/12);
         const dt=calm()||!this.live&&this.t00?.4:(t-(this.t00||t-16))/1000;for(let n=Math.max(1,Math.ceil(Math.min(dt,.4)/.05)),i=0;i<n;i++)f.anda(Math.min(dt,.4)/n);this.t00=t;
-        const q=clamp(S.q.v,-.2,.2)-br*(this.deep?.05:0);f.desenha((512-TELA.l*1024)*U,(960-TELA.t*1024)*U,U,{q,r:clamp(S.r.v+(this.lean||0)*.3,-26,26),x:S.x.v,y:S.y.v,hr:clamp(S.hr.v*.5,-7,7),hx:S.hx.v*.35,real:this.real})}
+        const q=clamp(S.q.v,-.2,.2)-(this.breath?this.breath(t)*(this.deep?.05:0):0);f.desenha((512-TELA.l*1024)*U,(960-TELA.t*1024)*U,U,{q,r:clamp(S.r.v+(this.lean||0)*.3,-26,26),x:S.x.v,y:S.y.v,real:this.real});FOGO.guarda(this)}
     }
   }
   if(f?.boca){const cy=960+f.boca[1];this.hand=[512+f.larg*.7,960+f.pescY+90];this.bocaXY=[512,cy]}
@@ -106,9 +58,8 @@ Puppet.prototype.draw=function(t){
 const EMOJI_Z={beber:"💧",garrafa:"💧"};
 FOGO.coisa=(z,food)=>{const p=(EMOJI_Z[z.id]||(z.p||"").split(" + ")[0].split(" ")[0]||"");return p==="FOOD"?food||"🍌":p};
 Puppet.prototype.enfeita=function(z,u,f){
-  const out=[],B=this.bocaXY||[512,640],L=f?.larg||200,T=960+(f?.topo||-500),e=FOGO.coisa(z,this.food),come=z.group==="comer"||z.group==="agua";
-  if(e&&come){const ida=ease(clamp(u/.28)),mord=u<.3?1:Math.max(0,1-Math.floor((u-.3)/.14)*.27),x=B[0]+L*1.25*(1-ida)+L*.1,y=B[1]+150*(1-ida)+48+(u>.3?8*Math.sin(u*46):0);if(mord>0&&u<.86)out.push([e,L*.62,`translate(${n1(x)} ${n1(y)}) scale(${(mord*Math.min(1,u*9)).toFixed(2)})`,1])}
-  else if(e&&!z.familia_&&!/BARRA|HALTER/.test(e))out.push([e,L*.6,`translate(${n1(B[0]+L*1.02)} ${n1(T+L*.42-8*Math.sin(u*9))}) scale(${pop_(Math.min(u*7,(1-u)*7)).toFixed?.(2)??pop_(Math.min(u*7,(1-u)*7))})`,1]);
+  const out=[],B=this.bocaXY||[512,640],L=f?.larg||200,T=960+(f?.topo||-500),e=z.group==="comer"||z.group==="agua"?"":FOGO.coisa(z,this.food); /* comida e água ficam na mão dele, em 3D */
+  if(e&&!z.familia_&&!/BARRA|HALTER/.test(e))out.push([e,L*.6,`translate(${n1(B[0]+L*1.02)} ${n1(T+L*.42-8*Math.sin(u*9))}) scale(${pop_(Math.min(u*7,(1-u)*7)).toFixed?.(2)??pop_(Math.min(u*7,(1-u)*7))})`,1]);
   this.paint(this.q.prop,out);
   if(z.f){const l=z.fl??=[...new Intl.Segmenter("pt",{granularity:"grapheme"}).segment(z.f)].map(s=>s.segment),o=[];for(let n=0;n<5;n++){const q=u*1.5-n*.12;if(q<=0||q>=1)continue;const s=n%2?1:-1;o.push([l[n%l.length],L*.34,`translate(${n1(512+s*(L*1.15+n%3*26)+14*Math.sin(q*6+n))} ${n1(B[1]-n%4*30-190*(1-(1-q)**1.7))}) scale(${pop_(q*5)})`,Math.min(1,(1-q)*2.5)])}this.paint(this.q.fx,o)}
 };
@@ -121,8 +72,8 @@ Puppet.prototype.end=function(){FOGO.vivos.delete(this);this.fig?.acaba();this.f
 Puppet.prototype.postura=function(id){this.pose0=id};
 /* o dedo na cabeça nova cai na mesma parte da cabeça antiga (nariz, olho, orelha, barriga…) */
 Puppet.prototype.local=function(rx,ry){
-  if(!this.rig||!this.fig?.boca)return localVelho.call(this,rx,ry);const f=this.fig,m=f.medida(this.real),x=(rx-512)/m.h,y=(ry-960-(f.temCorpo?f.pescY:0))/m.h+(f.temCorpo?880:930);
-  if(y<900||!f.temCorpo)return[360+x*.92,428+(y-650)*1.02];return ry>930?[380,930]:[clamp(480+x*.5,330,640),800];
+  if(!this.rig||!this.fig?.boca)return localVelho.call(this,rx,ry);const f=this.fig,m=f.medida(this.real),x=(rx-512)/m.h,y=(ry-960-f.pescY)/m.h+880;
+  if(y<900)return[360+x*.92,428+(y-650)*1.02];return ry>930?[380,930]:[clamp(480+x*.5,330,640),800];
 };
 /* o repouso muda com a aba: só a camiseta e o jeito de ficar em pé */
 veste=function(p,id){if(!p?.rig)return;p.repouso=REPOUSO[id]||REPOUSO.hoje};
@@ -145,20 +96,27 @@ zona=function(){const z=$("zeca"),f=zecaVivo()?.fig;if(!z||!f?.larg)return;const
 atividade=()=>{};trocaPose=()=>{};chegouPor=()=>{};carrega=()=>{};vemComer=()=>false;empurraAgua=()=>0;penduraRabo=()=>false;sacodeCartao=()=>false;
 self.arrastaZeca=self.soltaZeca=()=>{};self.pulaAba=self.alcanca=()=>false;
 
+/* enquanto o 3D acorda, aparece a última foto dele neste lugar: a tela nunca abre vazia */
+/* o app abre primeiro; o 3D só acorda depois que a tela já apareceu */
+FOGO.acorda=()=>{if(FOGO.pronto||FOGO.vai)return;const f=()=>{FOGO.vai=0;FOGO.abre().catch(()=>{})};if(performance.now()>4000)return void f();FOGO.vai=1;requestAnimationFrame(()=>setTimeout(()=>self.requestIdleCallback?requestIdleCallback(f,{timeout:500}):f(),60))};
+const chaveFoto=p=>p.root.closest("#zeca")&&!calm()?"zecaFoto":"";
+FOGO.poster=(p,c)=>{queueMicrotask(()=>{const k=chaveFoto(p);let u;try{u=k&&(localStorage.getItem(k)||JSON.parse(document.getElementById("d-z3foto")?.textContent||'""'))}catch{}if(!u)return;const i=new Image();let n=0;const poe=()=>{if(p.fig?.B||!p.on)return;if(!(Solto.casa&&(Solto.x||Solto.y))&&n++<120)return void requestAnimationFrame(poe);c.width=i.width;c.height=i.height;c.getContext("2d").drawImage(i,0,0)};i.onload=poe;i.src=u})};
+FOGO.guarda=p=>{if(p.guardou_||!p.fig.B||p.now||performance.now()-p.t0<4500||!/^senta/.test(p.fig.clipe)||p.mode()!=="normal")return;const k=chaveFoto(p);if(!k)return;p.guardou_=1;setTimeout(()=>p.tela.toBlob(b=>{if(!b)return;const r=new FileReader();r.onload=()=>{try{localStorage.setItem(k,r.result)}catch{}};r.readAsDataURL(b)},"image/webp",.86),0)};
+
 /* ---- foto dele: usada nas figurinhas, nos avisos, no widget e na abertura ---- */
 petSnap=async function(z,u=0,{size=1080,view,bare,breath,traje,cara,seg,faz}={}){
   await FOGO.abre();const box=el("div","pet"),p=puppet(box,"macaco");p.on=false;p.quiet=p.snap=1;p.nextIdle=1e12;box.style.cssText="position:fixed;left:-2000px;width:512px;height:512px";document.body.append(box);const c=document.createElement("canvas");c.width=c.height=size;const f=new Figura(c);
   try{
     const g=typeof z==="string"?ZECA.find(q=>q.id===z)||null:z;if(g)p.now=Object.assign(Object.create(g),{start:performance.now()});p.repouso=REPOUSO[traje]||REPOUSO.hoje;await f.veste(p.forma_());/* sem recorte pedido, o quadro acompanha a altura dele */if(!view){const L=Math.round(f.medida().alt*1.32);view=`${512-L/2} ${985-L} ${L} ${L}`}const[vx,vy,vw]=view.split(" ").map(Number),U=size/vw;
-    let[po,hu]=faz?[CP[faz[0]],RT[faz[1]]]:FOGO.jeito(p);if(!g&&!faz&&cara)hu=cara.e==="fecha"?RT.dorme:cara.e==="triste"?RT.triste:cara.m==="ri"?RT.feliz:hu;f.poe(po,hu,p.repouso[1]);
+    let[po,hu]=faz?[CP[faz[0]],RT[faz[1]]]:FOGO.jeito(p);if(!g&&!faz&&cara)hu=cara.e==="fecha"?RT.dorme:cara.e==="triste"?RT.triste:cara.m==="ri"?RT.feliz:hu;const sent=!faz&&p.repouso[1]&&!(g&&(g.familia_||EM_PE.test(g.group)));f.poe(po,hu,sent);f.novo=true;if(g&&(g.group==="comer"||g.group==="agua")){const e=FOGO.coisa(g,"🍌");if(e)f.come(e,g.group==="agua",g.ms)}
     for(let t=1.2+(seg??(g?u*Math.min(1.6,g.ms/1000):0)),i=0;t>1e-6&&i<400;i++){const d=Math.min(1/30,t);f.anda(d);t-=d}
-    f.desenha((512-vx)*U,(960-vy)*U,U,{q:breath!=null?-breath*.018:0});await Promise.resolve();FOGO.solta();
+    f.desenha((512-vx)*U,(960-vy)*U,U,{q:breath!=null?-breath*.018:0});
     if(g&&!g.familia_){p.fig=f;p.food="🍌";p.bocaXY=[512,960+f.boca[1]];p.enfeita(g,u,f);const s=p.root.querySelector("svg").cloneNode(true);s.setAttribute("xmlns",ZSVG);s.setAttribute("width",size);s.setAttribute("height",size);s.setAttribute("viewBox",view);s.removeAttribute("style");const i=new Image();i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(s));await i.decode();c.getContext("2d").drawImage(i,0,0,size,size);p.fig=null}
     return c;
-  }finally{f.acaba();p.end();box.remove()}
+  }finally{f.acaba();FOGO.encolhe();p.end();box.remove()}
 };
 /* os quadros que se repetem fora do app: uma volta certinha de cada movimento */
-const VOLTA={correr:.7,polichinelo:1,oi:2};
+const VOLTA={correr:1.17,polichinelo:1.25,oi:4.92};
 const looksFogo=self.looksNovos;self.looksNovos=()=>(looksFogo?.()||LOOKS()).map(([n,z,u,s,o])=>{
   const m=/^(zeca|pulo|ola)_(\d+)$/.exec(n);if(m){const k={zeca:["corre","feliz","correr",10],pulo:["polichinelo","feliz","polichinelo",8],ola:["oi","feliz","oi",8]}[m[1]];return[n,"",0,s,{...o,faz:k,seg:VOLTA[k[2]]*m[2]/k[3]}]}
 return[n,z,u,s,o];

@@ -62,7 +62,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     pref('claro', '0'); pref('tema', 'oceano'); theme(); o.theme = BARS === '#06141f' && getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() === '#4fd1ff'; pref('claro', '1'); theme(); o.theme &&= document.documentElement.dataset.theme === 'light' && !document.documentElement.dataset.tema; pref('claro', '0'); pref('tema', 'selva'); theme();
     lookCard($('lookBox')); [...$('lookBox').querySelectorAll('button')].find(x => x.textContent.includes('Trancar')).click(); o.lock = LOCK === 'on';
     tour(); for (let i = 0; i < 9 && $('tour'); i++) [...$('tour').querySelectorAll('button')].at(-1).click(); o.tour = !$('tour') && pref('tour') === '1';
-    breathe(1); await wait(1500); o.breathe = $('zen').textContent.includes('Inspire'); $('zen').querySelector('button').click(); o.breatheEnd = !$('zen');
+    breathe(1); for (let i = 0; i < 40 && !$('zen').textContent.includes('Inspire'); i++) await wait(100); o.breathe = $('zen').textContent.includes('Inspire'); $('zen').querySelector('button').click(); o.breatheEnd = !$('zen');
     o.game = typeof game === 'undefined' && typeof gamesBox === 'undefined' && !ZECA.some(z => /banho|brincar/.test(z.group));
     clean(); render(); show('hoje'); return o;
   });

@@ -2,16 +2,16 @@
 import numpy as np,sys,json
 from barro import *
 BASE=dict(cab=1.,perna=.62,pr1=.33,pr2=.24,quadril=.32,barriga=(.70,.62,.58),bz=.0,peito=(.56,.50,.50),tronco=1.18,ombro=.60,braco=1.04,br1=.235,br2=.19,mao=.215,pe=.30,
- musc=0,velho=0,papada=0,rosto=1,pesc=.86)
+ musc=0,velho=0,mole=.5,olhoR=(.170,.222),sobr=.82,umbigo=1,papada=0,rosto=1,pesc=.86)
 FASES=dict(
  bebe={},
- crianca=dict(cab=.93,perna=.86,pr1=.31,pr2=.22,tronco=1.36,barriga=(.64,.60,.57),peito=(.56,.52,.46),braco=1.24,ombro=.62,br1=.225,br2=.18),
- jovem=dict(cab=.84,perna=1.25,pr1=.30,pr2=.205,quadril=.30,tronco=1.66,barriga=(.57,.62,.48),peito=(.62,.58,.45),braco=1.62,ombro=.70,br1=.22,br2=.175,mao=.22,pe=.31,musc=.25,pesc=.84),
- forte=dict(cab=.80,perna=1.52,pr1=.42,pr2=.27,quadril=.36,tronco=2.02,barriga=(.60,.74,.48),peito=(.92,.66,.58),braco=1.98,ombro=1.02,br1=.33,br2=.25,mao=.28,pe=.36,musc=1,pesc=.80),
- gordo=dict(cab=.86,perna=1.22,pr1=.42,pr2=.29,quadril=.42,tronco=1.92,barriga=(1.12,.92,1.08),bz=.22,peito=(.80,.66,.66),braco=1.74,ombro=.86,br1=.29,br2=.21,mao=.25,pe=.35,papada=1,velho=1,pesc=.84))
+ crianca=dict(cab=.93,olhoR=(.163,.212),sobr=.88,mole=.35,perna=.90,pr1=.30,pr2=.215,quadril=.325,tronco=1.34,barriga=(.61,.57,.54),peito=(.56,.52,.46),braco=1.24,ombro=.62,br1=.225,br2=.18),
+ jovem=dict(cab=.84,olhoR=(.152,.198),sobr=.98,perna=1.25,mole=.12,pr1=.30,pr2=.205,quadril=.345,tronco=1.58,barriga=(.53,.56,.44),peito=(.66,.54,.45),braco=1.62,ombro=.70,br1=.22,br2=.175,mao=.22,pe=.31,musc=.25,pesc=.84),
+ forte=dict(cab=.80,olhoR=(.140,.178),sobr=1.22,perna=1.52,mole=0,pr1=.40,pr2=.265,quadril=.46,tronco=1.90,barriga=(.60,.62,.46),peito=(.94,.60,.56),braco=1.98,ombro=1.02,br1=.33,br2=.25,mao=.28,pe=.36,musc=1,pesc=.80),
+ gordo=dict(cab=.86,olhoR=(.142,.178),sobr=1.05,perna=1.22,mole=1,pr1=.42,pr2=.29,quadril=.46,tronco=1.92,barriga=(1.06,.84,.92),bz=.20,peito=(.84,.64,.66),braco=1.74,ombro=.86,br1=.29,br2=.21,mao=.25,pe=.35,papada=1,velho=1,pesc=.84))
 def cores(p):
     v=p['velho'];mix=lambda a,b,t:lin(a)*(1-t)+lin(b)*t
-    return dict(alto=mix('#e8702a','#c98a63',v*.8),baixo=mix('#b93c1c','#96573c',v*.8),atras=mix('#ef8b2d','#d09a72',v*.7),creme=mix('#ffe2b4','#f3dcc0',v*.6),creme2=mix('#f2b783','#dfb591',v*.5),rosa=lin('#f9a183'),nariz=lin('#8f3a22'),escuro=lin('#3a130e'),sobr=mix('#8a2a16','#efe6da',v))
+    return dict(alto=mix('#e8702a','#c98a63',v*.8),baixo=mix('#d04a1e','#96573c',v*.8),atras=mix('#ef8b2d','#d09a72',v*.7),creme=mix('#ffe2b4','#f3dcc0',v*.6),creme2=mix('#f2b783','#dfb591',v*.5),rosa=lin('#f9a183'),nariz=lin('#8f3a22'),escuro=lin('#3a130e'),sobr=mix('#8a2a16','#efe6da',v))
 def faz(nome):
     p={**BASE,**FASES[nome]};C=cores(p);R=p['cab'];pel=p['perna'];tr=p['tronco'];m=p['musc'];bx,by,bz=p['barriga']
     q=lambda x,y,z:np.array([x,y,z],float)
@@ -19,7 +19,7 @@ def faz(nome):
     hc=q(0,pel+tr+R*p['pesc']-.06,.04+.05*R)     # centro da cabeça
     head=q(0,hc[1]-R*.72,0);O={}
     ossos=[('root',None,q(0,0,0)),('hips','root',hips),('spine','hips',spine),('chest','spine',chest),('head','chest',head),
-     ('jaw','head',hc+q(0,-.15,.55)*R),('hair','head',hc+q(0,.96,.12)*R)]
+     ('jaw','head',hc+q(0,-.15,.55)*R),('hair','head',hc+q(0,.96,.12)*R),('bochL','head',hc+q(.52,-.14,.60)*R),('bochR','head',hc+q(-.52,-.14,.60)*R),('panca','spine',q(0,pel+tr*.30,bz+p['barriga'][2]*.6))]
     A=np.pi/4;dr=q(np.cos(A),-np.sin(A),0);L=p['braco'];pts={}
     for s,l in((1,'L'),(-1,'R')):
         f=q(s,1,1);om=q(p['ombro'],ombY,0);co=om+dr*L*.44;pu=om+dr*L*.86
@@ -38,6 +38,7 @@ def faz(nome):
        ('spine',lambda x:ov(x,(0,pel+tr*.46,bz*.8),(bx*.93,by*.78,p['barriga'][2]*.94))),
        ('chest',lambda x:ov(x,(0,pel+tr*.76,-.01),p['peito'])),
        ('chest',lambda x:cone(x,(0,pel+tr*.86,-.01),(0,pel+tr*1.12,.02),.36*R**.3+.10*m,.34*R))]
+    PEC=[]
     for l,s in(('L',1),('R',-1)):
         om,co,pu,qd,jo,to=pts[l];r1,r2=p['br1'],p['br2'];meio=(om+co)/2
         F+=[('armU'+l,lambda x,a=om,b=co:cone(x,a,b,r1*1.05,r1*.93)),('armL'+l,lambda x,a=co,b=pu:cone(x,a,b,r1*.95,r2*.86)),
@@ -46,23 +47,32 @@ def faz(nome):
             F+=[('armU'+l,lambda x,a=om,s=s:ov(x,a+q(s*.02,.02,0),(r1*(1+.42*m),)*3)),
                 ('armU'+l,lambda x,c=om*.42+co*.58:ov(x,c+q(0,.02,.09*m),(r1*1.02,r1*1.02,r1*(.95+.22*m)))),
                 ('armL'+l,lambda x,c=co*.72+pu*.28:ov(x,c,(r1*(.93+.13*m),)*3)),
-                ('chest',lambda x,s=s:ov(x,(s*p['peito'][0]*.46,pel+tr*.80,p['peito'][2]*.55),(p['peito'][0]*.52,.30*m+.12,.20+.13*m))),
                 ('legL'+l,lambda x,c=jo*.62+to*.38:ov(x,c+q(0,0,-.05*m),(p['pr2']*(1+.12*m),.26,p['pr2']*(1.05+.2*m))))]
+    for s in(1,-1):
+        if m>.1:PEC.append(lambda x,s=s:ov(x,(s*p['peito'][0]*(.44 if m>.5 else .42),pel+tr*.79,p['peito'][2]*(.62 if m>.5 else .60)),(p['peito'][0]*.45,.15+.17*m,.18+.14*m)))
+        if p['velho']:PEC.append(lambda x,s=s:ov(x,(s*.36,pel+tr*.70,.52),(.36,.27,.26)))
     def corpo(x):
-        tron=junta([f(x) for b,f in F if b in('hips','spine','chest')],.30);d=tron;per=[]
+        tron=junta([f(x) for b,f in F if b in('hips','spine','chest')],.30)
+        if PEC:tron=smin(tron,np.min([f(x) for f in PEC],0),.07 if m>.5 else .10)
+        d=tron;per=[]
         for l in 'LR':
             br=junta([f(x) for b,f in F if b in('armU'+l,'armL'+l)],.13);pr=junta([f(x) for b,f in F if b in('legU'+l,'legL'+l)],.16)
             d=smin(d,br,.17);per.append(smin(tron,pr,.20))
         return smin(d,smin(per[0],per[1],.05),.03)
     def pesos(x,extra=None):
         W=np.zeros((len(x),len(ossos)));k=.055
-        for b,f in F:
+        for b,f in F+[('chest',f_) for f_ in PEC]:
             W[:,idx[b]]=np.maximum(W[:,idx[b]],np.exp(-np.maximum(f(x),-.02 if b[:3] in('arm','leg') else -.25)/k))
         # ombro: divide com a clavícula perto do peito
         for l,s in(('L',1),('R',-1)):
+            co_,pu_=pts[l][1],pts[l][2];u_=np.clip(((x-co_)@(pu_-co_))/((pu_-co_)@(pu_-co_)),0,1);a=W[:,idx['armL'+l]];t_=passo(.45,1.0,u_)*.9;W[:,idx['hand'+l]]+=a*t_;W[:,idx['armL'+l]]=a*(1-t_)
             a=W[:,idx['armU'+l]];d=passo(p['ombro']*.62,p['ombro']*1.12,s*x[:,0]);W[:,idx['clav'+l]]=a*(1-d);W[:,idx['armU'+l]]=a*d
-            for b in('armU','armL','clav'):W[:,idx[b+l]]*=s*x[:,0]>-.02
+            for b in('armU','armL','clav','hand'):W[:,idx[b+l]]*=s*x[:,0]>-.02
             for b in('legU','legL'):W[:,idx[b+l]]*=passo(-.10,.12,s*x[:,0])
+        if p['mole']:      # barriga solta: balança com o andar
+            su=W.sum(1)+1e-9;tr_=(W[:,idx['hips']]+W[:,idx['spine']]+W[:,idx['chest']])/su;T=p['barriga'][2]
+            g=np.exp(-(((x[:,1]-(pel+tr*.28))/(by*.72))**2+(x[:,0]/(bx*.85))**2)**1.4)*passo(bz-.05,bz+T*.75,x[:,2])*tr_*.85
+            W=W*(1-g)[:,None];W[:,idx['panca']]=g*su
         return W
     # ---------- mãos e pés ----------
     def mao(l,s):
@@ -121,7 +131,7 @@ def faz(nome):
         for s in(1,-1):d=smax(d,-ov(y,(s*.095,-.005,.145),(.055,.042,.09)),.03)
         return d
     def sobr(y,s):
-        T_=np.linspace(0,1,9);P=[(s*(.13+.46*u),.505+.105*np.sin(np.pi*min(1,u*.93+.02))**.8-.03*u) for u in T_];r=[.022+.028*np.sin(np.pi*(u*.8+.12)) for u in T_];d=None
+        T_=np.linspace(0,1,9);P=[(s*(.13+.46*u),.505+.105*np.sin(np.pi*min(1,u*.93+.02))**.8-.03*u) for u in T_];r=[p['sobr']*(.024+.026*np.sin(np.pi*(u*.8+.12))) for u in T_];d=None
         for i in range(8):
             a,b=[np.array([X,Y,zf(X,Y)]) for X,Y in(P[i],P[i+1])];e=cone(y,a,b,r[i],r[i+1]);d=e if d is None else smin(d,e,.03)
         return d
@@ -161,8 +171,12 @@ def faz(nome):
         a=passo(0,topo,v[:,1])[:,None];c=C['baixo']*(1-a)+C['alto']*a;b=passo(.1,1,-n[:,2])[:,None]*.75;return c*(1-b)+C['atras']*b
     def pelocab(v,n):
         y=H(v);a=passo(-.9,.75,y[:,1])[:,None];c=C['baixo']*(1-a)+C['alto']*a;b=passo(.0,.95,-y[:,2])[:,None]*.8;c=c*(1-b)+C['atras']*b
-        j=passo(.10,-.02,masc(y))*(y[:,2]>.1);return c*(1-.45*j[:,None])       # friso escuro em volta do rosto
-    def creme(v,n):return np.repeat(C['creme'][None],len(v),0)
+        j=passo(.10,-.02,masc(y))*(y[:,2]>.1);c=c*(1-.45*j[:,None])
+        if p['velho']:
+            g=(passo(.88,1.02,np.hypot(y[:,0],(y[:,1]+.45)*.6))*passo(-.30,-.5,y[:,1])*passo(.35,.1,np.abs(y[:,2])))[:,None]*.85;c=c*(1-g)+lin('#efe6da')*g
+        return c       # friso escuro em volta do rosto
+    def creme(v,n):
+        g=np.exp(-((v[:,0]/.030)**2+((v[:,1]-(pel+tr*(.155 if m>.5 else .27)))/.042)**2)**1.5)[:,None]*.55;return C['creme']*(1-g)+lin('#c98a5c')*g
     def cormao(v,n):return C['creme']*.55+C['creme2']*.45+0*v
     def corcara(v,n):
         y=H(v);c=np.repeat(C['creme'][None],len(v),0)
@@ -177,17 +191,33 @@ def faz(nome):
     peca(corpo,(-lar,.02,-ze),(lar,pel+tr*1.2+.4,ze),.042,pelo,pesos,alvo=7000)
     # barriga creme: casca por cima do corpo, recortada
     alt=tr*.98
+    def zt(X,Y):
+        a,b=0.,3.
+        for _ in range(24):
+            m_=(a+b)/2;a,b=(m_,b) if corpo(np.array([[X,Y,m_]]))[0]<.018 else (a,m_)
+        return a
+    zg=[zt(0,pel+tr*(.235+.150*k)) for k in range(3)] if m>.5 else 0
     def placa(x):
-        d=corpo(x)-.018;c=(np.hypot(x[:,0]/(min(bx,p['peito'][0]*1.02)*.80),(x[:,1]-(pel+tr*.46))/(alt*.50))-1)*.42
+        d=corpo(x)-.018;u_=(x[:,1]-pel)/tr;la=min(bx,p['peito'][0]*1.02)*.80*(1+(.34*passo(.40,.78,u_)-.10*passo(.62,.40,u_) if m>.5 else .12*passo(.4,.8,u_)*(m>.1)));c=(np.hypot(x[:,0]/la,(u_-(.47 if m<.1 else .53))/(.49 if m<.1 else .43))-1)*.42
+        
+        if m>.5:
+            for k in range(3):
+                for s in(1,-1):
+                    yy=pel+tr*(.235+.150*k);z_=(x-np.array([s*.158,yy,zg[k]-.05]))/np.array([.150,tr*.070,.095]);d=smin(d,((np.abs(z_)**3.2).sum(1)**(1/3.2)-1)*.10,.028)
         return smax(smax(d,c,.03),-(x[:,2]-.02),.03)
-    peca(placa,(-1,pel-.4,0),(1,pel+tr*1.2,ze),.036,creme,pesos,alvo=1500)
+    peca(placa,(-1,pel-.4,0),(1,pel+tr*1.2,ze),.026,creme,pesos,alvo=2600)
     for l,s in(('L',1),('R',-1)):
         f,w,c,M=FM[l];peca(f,c-M*2.9,c+M*2.9,M*.105,cormao,w,alvo=1400,so=True)
         P=p['pe'];x0=pts[l][5][0];peca(pe(l,s),(x0-P*1.4,-.05,-P*1.3),(x0+P*1.4,P*1.4,P*1.9),P*.085,cormao,ligado('foot'+l),alvo=1100)
+    def wcara(x):      # queixo e bochechas mexem com a boca
+        y=H(x);W_=np.zeros((len(x),len(ossos)));j=passo(-.60,-.80,y[:,1])*passo(.25,.6,y[:,2])*.9;W_[:,idx['jaw']]=j;res=1-j
+        for l,s in(('L',1),('R',-1)):
+            g=np.exp(-((y[:,0]-s*.56)/.17)**2-((y[:,1]+.12)/.17)**2)*passo(.3,.5,y[:,2])*res*(np.abs(y[:,0])>.2);W_[:,idx['boch'+l]]=g;res=res-g
+        W_[:,idx['head']]=res;return W_
     W=lambda f:(lambda x:f(H(x))*R)
     box=lambda a,b:(hc+q(*a)*R,hc+q(*b)*R)
     peca(W(cranio2),*box((-1.25,-1.15,-1.15),(1.25,1.1,1.1)),.042*R,pelocab,ligado('head'),alvo=3800)
-    peca(W(cara),*box((-1.1,-1.05,.05),(1.1,.95,1.35)),.026*R,corcara,ligado('head'),alvo=4200)
+    peca(W(cara),*box((-1.1,-1.05,.05),(1.1,.95,1.35)),.026*R,corcara,wcara,alvo=4800)
     for l,s in(('L',1),('R',-1)):
         x=sorted((s*.6,s*1.75));peca(W(lambda y,s=s:orelha(y,s)),*box((x[0],-.6,-.4),(x[1],.7,.3)),.026*R,pelocab,ligado('ear'+l),alvo=1300)
         peca(W(lambda y,s=s:dentro(y,s)),*box((x[0],-.6,-.3),(x[1],.7,.2)),.018*R,lambda v,n:(lambda g:C['rosa']*g+C['creme2']*(1-g))(passo(.36,.10,np.hypot(H(v)[:,0]-s*1.17,H(v)[:,1]-.05))[:,None]*.7),ligado('ear'+l),alvo=800)
@@ -210,8 +240,21 @@ def faz(nome):
     d=cur[-1]-cur[-3];b2=cur[-1]+d/np.linalg.norm(d)*.02;e2=.42;peca(lambda x:fogo(x-b2,e2),b2+q(-.6,-.3,-.45)*e2*1.3,b2+q(.6,.8,.45)*e2*1.3,.034*e2,corfogo(b2,e2),ligado('tail7'),mat='fogor',alvo=1200,sombra=False)
     # mapa de profundidade do rosto (olhos e boca acompanham a pele)
     gx,gy=np.meshgrid(np.linspace(-.7,.7,29),np.linspace(-.85,.6,30))
-    extra=dict(fase=nome,R=R,hc=hc.tolist(),mapa=dict(x0=-.7,x1=.7,nx=29,y0=-.85,y1=.6,ny=30,z=np.round(zf(gx,gy),4).ravel().tolist()),creme=C['creme'].tolist(),creme2=C['creme2'].tolist(),altura=float(topo),fogoH=[float(b[1]),float(.80*e)],fogoR=[float(b2[1]),float(.80*e2)],perna=float(pel+.16),olho=.335,pe=[0,float(.17*p['pe']/.3),float(p['pe']*1.05)],mao=float(p['mao']),rj=float(p['pr1']*.8),larg=float(max(bx,p['ombro'])*1.55),
-     bate=[dict(o='hips',c=[0,float(pel+by*.80-hips[1]),float(bz)],r=[float(bx*.97),float(by*.97),float(p['barriga'][2]*.97)]),dict(o='chest',c=[0,float(pel+tr*.76-chest[1]),0],r=[float(z_*.95) for z_ in p['peito']]),
+    def obst():
+        L=[];P_={o[0]:o[2] for o in ossos}
+        def el(o,c,r,g):L.append(dict(o=o,c=np.round(np.array(c,float)-P_[o],4).tolist(),r=np.round(np.array(r,float),4).tolist(),g=g))
+        def cp(o,a,b,r,g):L.append(dict(o=o,a=np.round(np.array(a)-P_[o],4).tolist(),b=np.round(np.array(b)-P_[o],4).tolist(),r=round(float(r),4),g=g))
+        tz=p['barriga'][2];el('hips',(0,pel+by*.80,bz),(bx,by,tz),'t');el('spine',(0,pel+tr*.46,bz*.8),(bx*.93,by*.78,tz*.94),'t');el('chest',(0,pel+tr*.76,-.01),p['peito'],'t')
+        if m>.1:el('chest',(0,pel+tr*.80,p['peito'][2]*.55),(p['peito'][0]*.92,.32*m+.10,.24+.13*m),'t')
+        el('head',hc+q(0,.02,-.02)*R,q(1.02,1.0,1.0)*R,'c');el('head',hc+q(0,-.33,.50)*R,q(.80,.52,.64)*R,'c')
+        for l,s in(('L',1),('R',-1)):
+            _,_,_,qd,jo,to=pts[l];el('ear'+l,hc+q(s*1.17,.05,-.06)*R,q(.48,.49,.18)*R,'o');cp('legU'+l,qd,jo,p['pr1']*.92,'p');cp('legL'+l,jo,to,p['pr1']*.75,'p');cp('foot'+l,(to[0],p['pe']*.45,-.02),(to[0],p['pe']*.40,p['pe']*.95),p['pe']*.52,'p')
+        return L
+    if '--vox' in sys.argv:      # mapa cheio para o medidor de atravessar
+        for nm,fn,lo,hi in(('head',lambda x:np.minimum(np.minimum(cranio(H(x)),cara_(H(x))+np.maximum(masc(H(x)),0)*.5)*R,np.minimum(orelha(H(x),1),orelha(H(x),-1))*R),hc-1.75*R,hc+1.75*R),('tronco',lambda x:junta([f(x) for b,f in F if b in('hips','spine','chest')],.30),q(-1.5,pel-.5,-1.5),q(1.5,pel+tr*1.15,1.6))):
+            n_=56;ax=[np.linspace(lo[i],hi[i],n_) for i in range(3)];g_=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3);np.concatenate([[n_],lo,hi,fn(g_)]).astype(np.float32).tofile(f'../out/{nome}.{nm}.vox')
+    extra=dict(fase=nome,mole=p['mole'],pb=[bx,by,p['barriga'][2]],R=R,hc=hc.tolist(),mapa=dict(x0=-.7,x1=.7,nx=29,y0=-.85,y1=.6,ny=30,z=np.round(zf(gx,gy),4).ravel().tolist()),creme=C['creme'].tolist(),creme2=C['creme2'].tolist(),altura=float(topo),fogoH=[float(b[1]),float(.80*e)],fogoR=[float(b2[1]),float(.80*e2)],perna=float(pel+.16),olho=.335,oR=list(p['olhoR']),pe=[0,float(.17*p['pe']/.3),float(p['pe']*1.05)],mao=float(p['mao']),braco=[float(p['br1']),float(p['br2'])],compr=float(p['braco']*.86),rabo=float(.15*(1+.18*(p['pr2']/.24-1))),rj=float(p['pr1']*.8),larg=float(max(bx,p['ombro'])*1.55),
+     obst=obst(),bate=[dict(o='hips',c=[0,float(pel+by*.80-hips[1]),float(bz)],r=[float(bx*.97),float(by*.97),float(p['barriga'][2]*.97)]),dict(o='chest',c=[0,float(pel+tr*.76-chest[1]),0],r=[float(z_*.95) for z_ in p['peito']]),
        dict(o='head',c=(hc-head+q(0,0,.10*R)).tolist(),r=[float(R*.97),float(R*.95),float(R*1.02)])])
     return ossos,pecas,extra
 def bz_(p):return p['barriga'][2]

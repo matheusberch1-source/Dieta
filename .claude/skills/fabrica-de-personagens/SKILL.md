@@ -26,6 +26,12 @@ Junta o melhor de 20 repositórios num caminho só: **foto → escultura → esq
 - Coisa na mão vive no mundo do boneco e segue a mão; não prender no osso quando for para a boca.
 - Braço curto estica até 1,6 vez para alcançar; ninguém percebe.
 - Sentar: bumbum no chão primeiro, depois pés, depois mãos.
+- Osso de orelha, barriga e rabo com atraso (filtro por osso) tira o tranco dos movimentos prontos; velocidade por peso (`PESO`) dá idade.
+- Barriga com osso próprio (`panca`) balança; braço preso entre cabeça e barriga abre de lado devagar.
+- O que é medido na malha (sobrancelha, dentes) usa a posição de repouso, nunca a pose atual.
+- Dois modelos dividem o mesmo programa de cor: medida própria de cada um vai em uniform, não escrita dentro do shader.
+- Material com luz de ambiente demora a compilar: abra a tela antes, com uma foto no lugar.
+- `web/lote.sh` mede o que atravessa o corpo em todas as idades; `web/tab.py` resume.
 - Pele por baixo do rosto claro precisa ser empurrada para dentro, senão aparecem pontinhos.
 
 ## Os 20

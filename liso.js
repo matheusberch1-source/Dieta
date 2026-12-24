@@ -8,7 +8,8 @@ const endLiso=Puppet.prototype.end;Puppet.prototype.end=function(){if(this.tela)
 /* de quanto em quanto tempo ele redesenha: o dedo na tela vem primeiro; celular forte ganha mais quadros */
 let rolouEm=0;addEventListener("scroll",()=>{rolouEm=performance.now()},{passive:true});
 self.folgaDele=(p,t)=>{
-  const leve=(p.custo||2)<2.2;if(t-rolouEm<160)return 32;
+  const c=p.custo||2,leve=c<2.2;if(c>9)return Math.min(110,c*3); /* celular sem força para o 3D: menos quadros, app solto */
+  if(t-rolouEm<160)return 32;
   if(p.now||p.mexe||p.passo!=null||p.hold_||p.held||p.target||p.aura.length||p.talk)return leve?7:15;return leve?15:30;
 };
 

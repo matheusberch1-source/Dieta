@@ -31,14 +31,15 @@ def arte(texto):
         for nome, a in obj.items(): dado('anim-' + nome, enxuga(a))
         texto = texto[:i] + troca + 'for(const k of %s)Object.defineProperty(ANIM,k,{configurable:true,enumerable:true,get(){const v=JSON.parse(document.getElementById("d-anim-"+k).textContent);Object.defineProperty(ANIM,k,{value:v,enumerable:true});return v}})' % json.dumps(list(obj)) + texto[fim + (0 if troca else 1):]
     return texto
-for js in ('icones.js', 'corpo.js', 'vendor/simplify.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'poses.js', 'volume.js', 'exercicio.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'vozes.js', 'voz.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'foto.js', 'vivo.js', 'solto.js', 'mundo_arte.js', 'saude.js', 'fora.js', 'vendor/ufuzzy.min.js', 'comida.js', 'cardapio.js', 'progresso.js', 'offline.js', 'passos.js', 'vida.js', 'mesa.js', 'vendor/sortable.min.js', 'suor.js', 'livro.js', 'jeito.js', 'marmita.js', 'vivaz.js', 'corre.js', 'quadros.js', 'evolui.js', 'prosa.js', 'avisos.js', 'dinheiro.js', 'financas.js','tesouro.js', 'ferro.js', 'prato.js', 'trilha.js', 'noite.js', 'alma.js', 'perto.js', 'monta.js', 'tela.js', 'sabor.js', 'dedo.js', 'folego.js', 'bolso.js', 'porque.js', 'saldo.js', 'limpo.js', 'fala.js', 'pista.js', 'grana.js', 'vista.js', 'vendor/rive_motor.js', 'vendor/corpo_zeca.min.js', 'cabeca.js', 'fogo.js', 'arejado.js', 'liso.js', 'visual.js'):
+for js in ('icones.js', 'corpo.js', 'vendor/simplify.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'poses.js', 'volume.js', 'exercicio.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'vozes.js', 'voz.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'foto.js', 'vivo.js', 'solto.js', 'mundo_arte.js', 'saude.js', 'fora.js', 'vendor/ufuzzy.min.js', 'comida.js', 'cardapio.js', 'progresso.js', 'offline.js', 'passos.js', 'vida.js', 'mesa.js', 'vendor/sortable.min.js', 'suor.js', 'livro.js', 'jeito.js', 'marmita.js', 'vivaz.js', 'corre.js', 'quadros.js', 'evolui.js', 'prosa.js', 'avisos.js', 'dinheiro.js', 'financas.js','tesouro.js', 'ferro.js', 'prato.js', 'trilha.js', 'noite.js', 'alma.js', 'perto.js', 'monta.js', 'tela.js', 'sabor.js', 'dedo.js', 'folego.js', 'bolso.js', 'porque.js', 'saldo.js', 'limpo.js', 'fala.js', 'pista.js', 'grana.js', 'vista.js', 'vendor/boneco3d.min.js', 'figura.js', 'fogo.js', 'arejado.js', 'liso.js', 'visual.js'):
     tag = '<script src="%s"></script>' % js
     assert tag in h
     h = h.replace(tag, '<script>\n' + arte(leve(js, open(js, encoding='utf-8').read())) + '</script>', 1)
 exs = json.load(open('exercicios.json', encoding='utf-8'))
 import base64
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
-dado('fogo', {'w': b64('vendor/rive.wasm.gz')})
+for f in ('bebe', 'crianca', 'jovem', 'forte', 'gordo'): dado('z3' + f, b64('zeca3d/%s.glb' % f))
+dado('z3foto', 'data:image/webp;base64,' + b64('zeca3d/foto.webp')); dado('z3movj', b64('zeca3d/movs.json')); dado('z3movb', b64('zeca3d/movs.bin'))
 dado('como', {e[0]: e[5] for e in exs})
 dado('exs', [e[:5] + [None] + e[6:] for e in exs])
 dado('pacote', json.load(open('offline/pacote.json')))
