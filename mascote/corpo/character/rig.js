@@ -19,8 +19,8 @@ import { parsePath, transformContours, contoursToSvg } from '../riv/path.js';
 import { compose, mul, invert, angleOf, apply } from '../riv/math.js';
 
 export const PALETTE = {
-  body: '#ff962a', perna: '#f47c14', braco: '#ff9c33', pele: '#ffdcb0', fogo: '#ff4a12', fogo2: '#ffa62b', risco: '#d98a4a',
-  belly: '#ffe3bd',
+  body: '#a04420', perna: '#8c3a1a', braco: '#a84a24', pele: '#f3c292', fogo: '#ff4a12', fogo2: '#ffa62b', risco: '#c07a48',
+  belly: '#f8d3a4',
   horn: '#f0e7dc',
   hoof: '#050505',
   innerEar: '#777376',
@@ -45,7 +45,7 @@ export const PALETTE = {
   dbRim: '#5c5c63',
   rope: '#9c9ca4',
   shadow: '#00000030',
-  shirt: '#25a567', camisa1: '#3cc682', camisa2: '#15794a', claro: '#ffb24a', escuro: '#e56a0c', escuro2: '#f07f1a', belly1: '#fff0d8', belly2: '#f3c48f',
+  shirt: '#25a567', camisa1: '#3cc682', camisa2: '#15794a', claro: '#cd683a', escuro: '#6a2812', escuro2: '#863618', belly1: '#ffe6c2', belly2: '#dfa06a', borda: '#d08a58', dobra: '#b9703f',
   shirtShade: '#2a2a2e',
   logo: '#9a9aa0',
   outline: '#5c5b62',
@@ -65,15 +65,15 @@ export const OUTLINE_WIDTH = 14; // half of it shows outside the fill
 // plus LEG_RAISE: shortens the visible legs by sliding them up into the torso
 // (the ground rises with them, so every pose keeps the same leg geometry), and
 // LEG_IN: slides each leg toward the middle so they stand closer together.
-export const LEG_RAISE = 70;
+export const LEG_RAISE = 112;
 export const LEG_IN = 25;
 // Zeca: m = músculo, f = barriga, j = idade do corpo (0 criança, 1 adulto)
 export const P = { m: 0, f: 0, j: 1 };
 const mix = (a, b, f) => a + (b - a) * f;
-export const ombro = () => mix(96, 122, P.j) + 46 * P.m + 26 * P.f;
+export const ombro = () => mix(98, 124, P.j) + 66 * P.m + 26 * P.f;
 export function medidas() { // meia largura do tronco em cada altura
   const { m, f, j } = P, b = mix(.86, 1, j);
-  return [[352, 60 + 26 * m + 16 * f], [368, (92 + 44 * m + 24 * f) * b], [400, (112 + 52 * m + 34 * f) * b], [450, (116 + 50 * m + 64 * f) * b], [505, (112 + 20 * m + 118 * f) * b],
+  return [[350, 64 + 40 * m + 18 * f], [368, (98 + 66 * m + 26 * f) * b], [400, (120 + 82 * m + 36 * f) * b], [450, (124 + 74 * m + 64 * f) * b], [505, (120 + 34 * m + 118 * f) * b],
     [560, (112 + 2 * m + 146 * f) * b], [610, (116 + 2 * m + 128 * f) * b], [645, (96 + 4 * m + 70 * f) * b], [664, (52 + 40 * f) * b]];
 }
 const tronco = (k = 1, y0 = 0, y1 = 1e9, dy = 0) => {
@@ -84,8 +84,8 @@ export function setCorpo(p) {
   Object.assign(P, p);
   const o = ombro(), q = mix(52, 62, P.j) + 26 * P.f + 6 * P.m;
   RAW_JOINTS.armL = [[545 - o, 398]]; RAW_JOINTS.armR = [[545 + o, 398]];
-  const w = mix(.74, .8, P.j) + .22 * P.m + .1 * P.f, fw = w * (1 - .1 * P.f);
-  ARM.widths = [[0, 124 * w], [40, (126 + 14 * P.m) * w], [95, (118 + 10 * P.m) * w], [138, 104 * fw], [178, 106 * fw], [214, 92 * fw], [222, 104 * fw], [230, 108 * fw]];
+  const w = mix(.66, .74, P.j) + .34 * P.m + .1 * P.f, fw = w * (1 - .08 * P.f);
+  ARM.widths = [[0, 124 * w], [40, (126 + 14 * P.m) * w], [95, (118 + 10 * P.m) * w], [142, 106 * fw], [186, 112 * fw], [226, 94 * fw], [254, 84 * fw]];
   JOINTS.armL = armJoints('L'); JOINTS.armR = armJoints('R');
   for (const [s, x] of [['L', -1], ['R', 1]]) { const c = LEG0[s], dx = 545 + x * q - c[0][0]; JOINTS[`leg${s}`] = c.map(([a, b]) => [a + dx, b]); }
   PERNA.w = mix(.74, .82, P.j) + .2 * P.m + .18 * P.f;
@@ -118,7 +118,7 @@ const RAW_JOINTS = {
   earL: [[414, 226], [366, 218], [318, 208]],
   earR: [[678, 226], [726, 218], [774, 208]],
   hornL: [418, 186], hornR: [672, 186],
-  tail: [[640, 606], [690, 640], [742, 640], [782, 606], [794, 556], [780, 506], [772, 470]],
+  tail: [[628, 590], [690, 632], [762, 640], [826, 604], [852, 540], [836, 476], [786, 444], [736, 462], [722, 510], [750, 542], [784, 530]],
 };
 
 // The traced limbs splay outward; rotate them about the shoulder/hip so the arms
@@ -138,7 +138,7 @@ const rotPts = (pts, part) => pts.map(([x, y]) => { const m = rotAbout(...PART_R
 export const HAND = { at: 214, slope: 0.32, bow: 5 };
 export const ARM = {
   angle: 103, // screen angle of the left arm at rest (90 = straight down); mirrored for the right
-  upper: 138, fore: 78, hand: 14, // shoulder->elbow, elbow->wrist, wrist->hand centre
+  upper: 142, fore: 96, hand: 16, // shoulder->elbow, elbow->wrist, wrist->hand centre
   // full width along the arm (distance from shoulder, px)
   widths: [[0, 124], [40, 124], [95, 118], [138, 108], [178, 110], [216, 98], [230, 96]],
 };
@@ -237,14 +237,24 @@ function armOutline(S, T, cuff = null) {
 }
 
 // Perna e pé do Zeca
-function pernaOutline(L) {
-  const w = 92 * PERNA.w, l = [[0, 1.16], [.3, 1.14], [.55, 1], [.8, .9], [1, .92]], A = L[0], T = L[3], at = (f) => [A[0] + (T[0] - A[0]) * f, A[1] - 14 + (T[1] - A[1] + 14) * f];
-  const e = l.map(([f, k]) => { const p = at(f); return [p[0] - w * k / 2, p[1]]; }), d = l.map(([f, k]) => { const p = at(f); return [p[0] + w * k / 2, p[1]]; }).reverse();
+function pernaOutline(L, s) { // joelho para fora, como quem fica meio agachado
+  const w = 96 * PERNA.w, k0 = s === 'L' ? -1 : 1, l = [[0, 1.22, 0], [.28, 1.22, 9], [.52, 1.1, 13], [.78, .92, 8], [1, .84, 0]], A = L[0], T = L[3], at = ([f, , o]) => [A[0] + (T[0] - A[0]) * f + o * k0, A[1] - 14 + (T[1] - A[1] + 14) * f];
+  const e = l.map((q) => { const p = at(q); return [p[0] - w * q[1] / 2, p[1]]; }), d = l.map((q) => { const p = at(q); return [p[0] + w * q[1] / 2, p[1]]; }).reverse();
   return closedSmooth([...e, [T[0], T[1] + 8], ...d, [A[0], A[1] - 40]]);
 }
-function peOutline(L, s) {
-  const [x, y] = L[3], w = 58 * (.55 + .5 * PERNA.w), k = s === 'L' ? -1 : 1, X = (v) => x + v * w * k;
-  return closedSmooth([[X(-.78), y + 8], [X(-.7), y - 14], [X(-.3), y - 26], [X(.3), y - 26], [X(.85), y - 16], [X(1.2), y + 2], [X(1.16), y + 18], [X(.8), y + 25], [X(0), y + 26], [X(-.62), y + 23]]);
+// comprimento que vira largura: uma cápsula de A até B
+const capsula = (A, B, r) => { const a = Math.atan2(B[1] - A[1], B[0] - A[0]), p = []; for (let i = 0; i <= 6; i++) { const t = a + Math.PI / 2 + Math.PI * i / 6; p.push([A[0] + Math.cos(t) * r * .92, A[1] + Math.sin(t) * r * .92]); } for (let i = 0; i <= 6; i++) { const t = a - Math.PI / 2 + Math.PI * i / 6; p.push([B[0] + Math.cos(t) * r, B[1] + Math.sin(t) * r]); } return closedSmooth(p); };
+// mão de macaco: palma, quatro dedos compridos e o polegar para dentro
+function mao(S, T, s) {
+  const L = Math.hypot(T[0] - S[0], T[1] - S[1]), d = [(T[0] - S[0]) / L, (T[1] - S[1]) / L], n = [-d[1], d[0]], k = .86 * (.5 + .56 * ARM.widths[4][1] / 112) , din = s === 'L' ? -1 : 1, at = (l, o) => [T[0] + d[0] * l * k + n[0] * o * k * din, T[1] + d[1] * l * k + n[1] * o * k * din];
+  const dedos = [[-34, 52, 13], [-12, 63, 14], [11, 63, 14], [33, 53, 13]].map(([o, l, r]) => capsula(at(16, o * .86), at(l, o * 1.05), r * k));
+  return { palma: closedSmooth([at(-16, -30), at(-20, 0), at(-16, 30), at(8, 45), at(32, 43), at(42, 0), at(32, -43), at(8, -45)]), dedos, polegar: capsula(at(4, 34), at(36, 66), 14 * k), vaos: [[-23, 34, 52], [0, 36, 58], [22, 34, 52]].map(([o, a, b]) => `M${at(a, o)}L${at(b, o * 1.06)}`) };
+}
+// pé de macaco: comprido, com o dedão separado para dentro
+function peMacaco(L, s) {
+  const [x, y] = L[3], w = 58 * (.6 + .48 * PERNA.w), k = s === 'L' ? -1 : 1, X = (v) => x + v * w * k;
+  return { dedao: capsula([X(-.42), y + 6], [X(-1.12), y + 15], 12.5), sola: closedSmooth([[X(-.62), y + 10], [X(-.58), y - 12], [X(-.2), y - 25], [X(.35), y - 24], [X(.95), y - 13], [X(1.3), y + 3], [X(1.24), y + 18], [X(.7), y + 25], [X(0), y + 26], [X(-.5), y + 23]]),
+    dedos: [[.18, 21, 12], [.58, 21, 12], [.95, 18, 11.5], [1.27, 12, 10.5]].map(([v, h, r]) => ({ cx: X(v), cy: y + h - 2, r })), vaos: [.38, .77, 1.12].map((v, i) => `M${X(v)},${y + 9 - i * 2}L${X(v)},${y + 24 - i * 2}`) };
 }
 // T-shirt sleeve over the top of an arm: the arm's own tapered outline from the
 // round shoulder down to `end` px along the arm, `grow` px wider so it sits over
@@ -272,7 +282,7 @@ function sleeveOutline(S, T, { end, grow = 8, slope = 0 }) {
 }
 
 // 8 tail bones along a smooth curve through the tail's key points.
-export const TAIL_BONES = ['tail1', 'tail2', 'tail3', 'tail4', 'tail5', 'tail6', 'tail7', 'tail8'];
+export const TAIL_BONES = Array.from({ length: 14 }, (_, i) => `tail${i + 1}`);
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 // Long limb segments are split in two so a bend spreads over several joints
 // (the build distributes each elbow/knee rotation across them).
@@ -477,10 +487,10 @@ export function buildRig() {
   art('ropeBack', 'rope', { d: ROPE, stroke: { color: 'rope', width: 9, transformAffectsStroke: false }, opacity: 0 });
 
   // Tail: one stroked path skinned to a 6-bone chain; the tuft rides the tip.
-  worldArt('tailLine', 'tail', smoothThrough(JOINTS.tail), { stroke: { color: 'perna', width: 34, cap: 'round' }, skin: TAIL_BONES, skinFalloff: 3 });
+  worldArt('tailLine', 'tail', smoothThrough(JOINTS.tail), { stroke: { color: 'perna', width: 36, cap: 'round' }, skin: TAIL_BONES, skinFalloff: 3 });
   // The tuft's joint with the tail line sits at ~(916, 745) on the reference.
-  art('tailTuft', 'tailTip', { d: 'M-20 14C-34 -14 -18 -34 -14 -58C-2 -48 2 -40 4 -30C8 -52 22 -66 34 -78C32 -56 44 -48 46 -30C52 -36 54 -42 54 -50C66 -26 58 4 34 18C14 28 -10 26 -20 14Z', fill: 'fogo' });
-  art('tailTuft2', 'tailTip', { d: 'M-4 12C-12 -6 2 -16 6 -34C16 -22 30 -18 32 0C32 14 8 20 -4 12Z', fill: 'fogo2' });
+  art('tailTuft', 'tailTip', { d: 'M-20 14C-34 -14 -18 -34 -14 -58C-2 -48 2 -40 4 -30C8 -52 22 -66 34 -78C32 -56 44 -48 46 -30C52 -36 54 -42 54 -50C66 -26 58 4 34 18C14 28 -10 26 -20 14Z', fill: 'fogo', scaleX: .72, scaleY: .72 });
+  art('tailTuft2', 'tailTip', { d: 'M-4 12C-12 -6 2 -16 6 -34C16 -22 30 -18 32 0C32 14 8 20 -4 12Z', fill: 'fogo2', scaleX: .72, scaleY: .72 });
 
   // Pelvis: fills the join between torso and legs so the legs read as attached.
   worldArt('pelvis', 'body', tronco(.96 - .3 * P.f, 600, 1e9, 14), { fill: 'perna' });
@@ -491,15 +501,21 @@ export function buildRig() {
   for (const s of ['L', 'R']) {
     const bones = [`thigh${s}`, `thighB${s}`, `shin${s}`, `shinB${s}`, `foot${s}`];
     art(`kneeCap${s}`, `knee${s}`, { ellipse: { w: 84 * PERNA.w, h: 84 * PERNA.w }, fill: 'perna' });
-    worldArt(`leg${s}Shape`, `leg${s}`, pernaOutline(JOINTS[`leg${s}`]), { fill: 'perna', gw: [JOINTS[`leg${s}`][0][0] - 44, 640, JOINTS[`leg${s}`][0][0] + 48, 668, [[0, 'body'], [.55, 'perna'], [1, 'escuro']]], skin: bones, skinFalloff: 7 });
-    worldArt(`hoof${s}`, `leg${s}`, peOutline(JOINTS[`leg${s}`], s), { fill: 'pele', gw: [545, 755, 545, 806, [[0, 'belly1'], [.5, 'pele'], [1, 'belly2']]], skin: [`shinB${s}`, `foot${s}`], skinFalloff: 6 });
+    worldArt(`leg${s}Shape`, `leg${s}`, pernaOutline(JOINTS[`leg${s}`], s), { fill: 'perna', gw: [JOINTS[`leg${s}`][0][0] - 44, 640, JOINTS[`leg${s}`][0][0] + 48, 668, [[0, 'body'], [.55, 'perna'], [1, 'escuro']]], skin: bones, skinFalloff: 7 });
+    const pe = peMacaco(JOINTS[`leg${s}`], s), gw = [545, JOINTS[`leg${s}`][3][1] - 26, 545, JOINTS[`leg${s}`][3][1] + 30, [[0, 'belly1'], [.45, 'pele'], [1, 'belly2']]], pai = `foot${s}`;
+    worldArt(`dedao${s}`, pai, pe.dedao, { fill: 'pele', gw }); worldArt(`hoof${s}`, pai, pe.sola, { fill: 'pele', gw });
+    pe.dedos.forEach((q, i) => worldArt(`dedoPe${s}${i}`, pai, capsula([q.cx, q.cy - 3], [q.cx, q.cy], q.r), { fill: 'pele', gw }));
+    pe.vaos.forEach((d, i) => worldArt(`vaoPe${s}${i}`, pai, d, { stroke: { color: 'dobra', width: 4, cap: 'round' } }));
   }
 
   const SPINE = ['spine1', 'spine2', 'spine3'];
   // Barbell bar: behind the torso, so it reads as resting across his back.
   art('barbellBar', 'barbell', { d: rr(800, 14, 7), fill: 'dbHandle' });
   worldArt('torso', 'chest', `${tronco()}M513 372C513 330 ${510} 310 510 296C530 288 560 288 580 296C580 310 577 330 577 372Z`.replace(/^([^M]*M[^Z]*Z)(M.*)$/, '$1$2'), { fill: 'body', gw: [545 - medidas()[3][1], 380, 545 + medidas()[3][1] * .9, 640, [[0, 'claro'], [.45, 'body'], [1, 'escuro']]], skin: SPINE, skinFalloff: 3 });
-  worldArt('belly', 'chest', tronco(.66 + .06 * P.f, 400, 650, 4), { fill: 'belly', gw: [545 - medidas()[4][1] * .6, 420, 545 + medidas()[4][1] * .7, 650, [[0, 'belly1'], [.5, 'belly'], [1, 'belly2']]], skin: SPINE, skinFalloff: 3 });
+  // mancha clara: oval, com a borda macia
+  const oval = (k) => { const w = medidas(), a = w[3][1] * (.74 - .06 * P.m), b = w[5][1] * (.7 + .08 * P.f), y0 = 392 - 6 * k, y1 = 646 + 5 * k, l = []; for (let i = 0; i < 20; i++) { const t = i / 20 * 2 * Math.PI - Math.PI / 2, v = (1 + Math.sin(t)) / 2, L = (a + (b - a) * v) * 1.02 + 7 * k; l.push([545 + Math.cos(t) * L * (1 + .06 * Math.sin(t * 2) ** 2), y0 + (y1 - y0) * v]); } return closedSmooth(l); };
+  worldArt('bellyBorda', 'chest', oval(1.5), { fill: 'borda', skin: SPINE, skinFalloff: 3, opacity: .35 }); worldArt('bellyBorda2', 'chest', oval(.7), { fill: 'borda', skin: SPINE, skinFalloff: 3, opacity: .6 });
+  worldArt('belly', 'chest', oval(0), { fill: 'belly', gw: [545 - medidas()[4][1] * .6, 420, 545 + medidas()[4][1] * .7, 650, [[0, 'belly1'], [.5, 'belly'], [1, 'belly2']]], skin: SPINE, skinFalloff: 3 });
   // peito e abdômen aparecem com o músculo; umbigo com a barriga
   const mv = Math.max(0, Math.min(1, (P.m - .25) * 1.8)) * (1 - P.f), risco = (id, d, w = 6) => worldArt(id, 'chest', d, { stroke: { color: 'risco', width: w }, skin: SPINE, skinFalloff: 3, opacity: 0 + mv });
   if (mv > .02) {
@@ -534,9 +550,13 @@ export function buildRig() {
     art(`elbowCap${s}`, `elbow${s}`, { ellipse: { w: ARM.widths[3][1] * .94, h: ARM.widths[3][1] * .94 }, fill: 'braco' });
     worldArt(`arm${s}Shape`, `arm${s}`, armOutline(S, T), { fill: 'braco', gw: [S[0] - 62, S[1], S[0] + 66, S[1] + 26, [[0, 'claro'], [.5, 'braco'], [1, 'escuro2']]], skin: bones, skinFalloff: 4 });
     worldArt(`sleeve${s}`, `arm${s}`, sleeveOutline(S, T, { end: 84, grow: 10 }), { fill: 'shirt', skin: bones.slice(0, 4), skinFalloff: 4 });
-    // Black hoof-hand: the tip of the arm's own outline past a slanted cuff (higher
-    // on the inner side, like the reference), so it is always flush with the arm.
-    worldArt(`hand${s}Shape`, `arm${s}`, armOutline(S, T, { at: HAND.at, slope: HAND.slope * (s === 'L' ? 1 : -1), bow: HAND.bow }), { fill: 'pele', gw: [T[0] - 45, T[1] - 20, T[0] + 45, T[1] + 30, [[0, 'belly1'], [.5, 'pele'], [1, 'belly2']]], skin: [`forearmB${s}`, `wrist${s}`], skinFalloff: 5 });
+    // tufos de pelo no ombro e no cotovelo
+    const lado = s === 'L' ? -1 : 1, aw = ARM.widths[0][1] / 2, E = JOINTS[`arm${s}`][1], ew = ARM.widths[3][1] / 2, V = (x, y) => [S[0] + lado * x, S[1] + y], C = (x, y) => [E[0] + lado * x, E[1] + y];
+    worldArt(`tufo${s}`, `upperArm${s}`, `M${V(aw * .3, -aw * .82)}Q${V(aw * .9, -aw * .9)} ${V(aw * 1.22, -aw * .52)}Q${V(aw * 1.02, -aw * .5)} ${V(aw * .98, -aw * .36)}Q${V(aw * 1.2, -aw * .22)} ${V(aw * 1.27, aw * .1)}Q${V(aw * 1.05, 0)} ${V(aw * .9, aw * .2)}Z`, { fill: s === 'L' ? 'braco' : 'escuro2' });
+    worldArt(`tufoC${s}`, `forearmB${s}`, `M${C(ew * .84, 2)}Q${C(ew * 1.12, 14)} ${C(ew * 1.26, 34)}Q${C(ew * 1.06, 31)} ${C(ew * .98, 38)}Q${C(ew * 1.14, 47)} ${C(ew * 1.14, 62)}Q${C(ew * .9, 54)} ${C(ew * .78, 46)}Z`, { fill: s === 'L' ? 'braco' : 'escuro2' });
+    const m = mao(S, T, s), gw = [T[0] - 45, T[1] - 24, T[0] + 45, T[1] + 62, [[0, 'belly1'], [.5, 'pele'], [1, 'belly2']]], pai = `wrist${s}`;
+    worldArt(`polegar${s}`, pai, m.polegar, { fill: 'pele', gw }); m.dedos.forEach((d, i) => worldArt(`dedo${s}${i}`, pai, d, { fill: 'pele', gw }));
+    worldArt(`hand${s}Shape`, pai, m.palma, { fill: 'pele', gw }); m.vaos.forEach((d, i) => worldArt(`vao${s}${i}`, pai, d, { stroke: { color: 'dobra', width: 4, cap: 'round' } }));
   }
 
   art('ropeFront', 'rope', { d: ROPE, stroke: { color: 'rope', width: 9, transformAffectsStroke: false }, opacity: 0 });

@@ -152,7 +152,7 @@ const vaiLimpo=vaiPara;vaiPara=function(t,alvo){if(alvo&&alvo!=="Corrida"&&MAIS_
 const abreLimpo=abreF;abreF=function(id){if(["desejos","finMeses"].includes(id)){mostra_.fin=true;enxugaTudo()}return abreLimpo(id)};
 const treinoLimpo=renderTreino;renderTreino=function(...a){const r=treinoLimpo(...a);enxugaTudo();return r};
 const finLimpo=finDesenha;finDesenha=function(...a){const r=finLimpo(...a);enxugaTudo();return r};
-const showLimpo=show;show=(...a)=>{for(const v in mostra_)if(v!==a[0])mostra_[v]=false;const r=showLimpo(...a);enxugaTudo();return r};
+const showLimpo=show;show=(...a)=>{for(const v in mostra_)if(v!==a[0]&&!(v==="corrida"&&a[0]==="treino"))mostra_[v]=false;const r=showLimpo(...a);enxugaTudo();return r};
 const renderLimpo=self.renderIdeias;self.renderIdeias=()=>{renderLimpo();if(!ready)return;temCard();enxugaTudo();olhar()};
 /* destravou: ele cumprimenta já dentro do app */
 self.onAbriu=()=>{if(!ready)return;self.sfx?.("aha",{volume:.45});setTimeout(()=>zecaVivo()?.play(one(["oi","pulos","sorrisao"]),{quiet:1}),260)};

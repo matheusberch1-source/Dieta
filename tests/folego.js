@@ -17,7 +17,7 @@ let fails = 0; const ok = (c, n) => { console.log((c ? 'ok    ' : 'FALHA ') + n)
   // faltou
   const falta = await $e(() => { const mk = (d, n) => ({d, name: n, min: 55, h: 0, ex: [{id: 'Leg_Press', sets: [{kg: 100, reps: 10}]}]}); data.treino.logs = [mk(dayAt(-9), 'Segunda · Treino A'), mk(dayAt(-7), 'Quarta · Treino B'), mk(dayAt(-5), 'Sexta · Treino C')]; show('treino'); sub = 'musc'; renderTreino(); return remonta(); });
   ok(falta && falta.foi.join() === 'segunda' && falta.l.map(q => q.k + q.d).join() === 'Treino A2,Treino B4,Treino C6', 'faltou segunda: A na quarta, B na sexta, C no fim de semana, com folga ' + JSON.stringify(falta?.l)); await foto('falta');
-  await p.click('.remonta .primary'); ok(await $e(() => !document.querySelector('.remonta') && document.querySelector('.comeca').textContent.includes('Quarta · Treino A') && plansNow().find(q => q[0] === 0)[1] === 'Domingo · Treino C'), 'usar assim muda os dias só desta semana');
+  await p.click('.remonta .primary'); await p.click('#dlg .primary'); ok(await $e(() => !document.querySelector('.remonta') && document.querySelector('.comeca').textContent.includes('Quarta · Treino A') && plansNow().find(q => q[0] === 0)[1] === 'Domingo · Treino C'), 'usar assim muda os dias só desta semana');
   // treino limpo
   await $e(() => startSession(plansNow().find(q => q[0] === 3)[1], plansNow().find(q => q[0] === 3)[2])); await run(700);
   ok(await $e(() => !document.querySelector('.filaD').open && /Depois/.test(document.querySelector('.filaD summary').textContent) && document.querySelectorAll('.filaS .item').length >= 5 && document.querySelector('.filaD').textContent.includes('Cancelar treino')), 'no treino, só o exercício da vez; o resto fica guardado'); await foto('treino');
@@ -33,7 +33,7 @@ let fails = 0; const ok = (c, n) => { console.log((c ? 'ok    ' : 'FALHA ') + n)
   // plano de 12 semanas
   const pl = await $e(() => { saveXt(x => { x.plano12 = {ini: mondayOf(todayK())}; delete x.semT; }); const a = plansNow()[0][2].find(q => q[0] === 'Barbell_Bench_Press_-_Medium_Grip')[1]; saveXt(x => { x.plano12.ini = maisDia(mondayOf(todayK()), -21); }); planoLeve(); const lv = [planoSem(), light(), data.extra.leveAte]; saveXt(x => { delete x.leveAte; x.plano12.ini = maisDia(mondayOf(todayK()), -56); }); const c = plansNow()[0][2].find(q => q[0] === 'Barbell_Bench_Press_-_Medium_Grip')[1]; renderTreino(); return [a, ...lv, planoSem(), c]; });
   ok(JSON.stringify(pl) === '[10,4,true,"2026-08-16",9,6]', '12 semanas: mais repetições no começo, leve na 4, força no fim ' + JSON.stringify(pl));
-  await p.click('.p12b'); await run(300); ok(await $e(() => document.querySelectorAll('.p12 i.ok').length === 8 && document.querySelectorAll('.p12 i.eu').length === 1), 'mostra em que semana está'); await foto('plano12');
+  await $e(() => { document.querySelector('.outros').open = true; }); await run(100); await p.click('.p12b'); await run(300); ok(await $e(() => document.querySelectorAll('.p12 i.ok').length === 8 && document.querySelectorAll('.p12 i.eu').length === 1), 'mostra em que semana está'); await foto('plano12');
   await $e(() => { $('dlg').close(); saveXt(x => { delete x.plano12; }); });
   // corrida
   await $e(() => { self.RUN = {on: true, paused: false, auto: false, ms: 1870000, m: 5234, acc: 5, cad: 166, passos: 4000, points: [...Array(60)].map((_, i) => [-22.2 + i * 1e-3, -50.9, i * 30]), splits: [350000, 340000, 360000, 355000, 352000]}; sub = 'run'; renderTreino(); liveTick(); });

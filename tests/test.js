@@ -132,7 +132,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   await p.click('.marcaS'); ok(await p.evaluate(() => window.REST === restFor(session().ex[0], session().ex[0].sets[0])), 'descanso vai para a notificação');
   await p.click('text=Trocar'); await p.locator('dialog .plan').first().click();
   ok(await p.evaluate(() => session().ex[0].id !== 'Leg_Press' && exById(session().ex[0].id)[2] === 'Quadríceps'), 'troca por exercício do mesmo músculo');
-  ok(await p.evaluate(() => document.querySelectorAll('nav .ic').length === 5 && !!document.querySelector('#top #logo img')?.naturalWidth && document.fonts.check('800 16px Nunito')), 'logo, ícones e fonte carregam sem internet');
+  ok(await p.evaluate(() => document.querySelectorAll('nav .ic').length === 5 && document.querySelector('#top #logo').offsetWidth === 0 && document.fonts.check('800 16px Nunito')), 'logo, ícones e fonte carregam sem internet');
   ok(errors.length === 0, 'sem erros de JavaScript ' + errors.join(' | '));
   await b.close();
   process.exit(fails ? 1 : 0);

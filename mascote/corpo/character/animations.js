@@ -14,7 +14,7 @@ import { restBoneAngles } from './rig.js';
 
 export const POSES = ['idle', 'wave', 'flex', 'squat', 'jumpingJacks', 'run', 'curls', 'celebrate', 'tired', 'sleep', 'stretch', 'ready',
   'pushup', 'plank', 'lunge', 'burpee', 'boxing', 'jumpRope', 'highKnees',
-  'thinking', 'shrug', 'presentLeft', 'presentRight', 'handsOnHips', 'clap', 'heart', 'listen', 'fistPump', 'crossedArms'];
+  'thinking', 'shrug', 'presentLeft', 'presentRight', 'handsOnHips', 'clap', 'heart', 'listen', 'fistPump', 'crossedArms', 'sit', 'scratchHead', 'scratchBelly', 'chestBeat'];
 export const MOODS = ['neutral', 'happy', 'determined', 'tired', 'sad', 'surprised', 'sleepy', 'proud'];
 export const ONE_SHOTS = [
   { trigger: 'jump', animation: 'hop' },
@@ -353,6 +353,18 @@ const crossA = merge(armS('L', 54, 352), armS('R', 72, 8), { handLShape: { op: 0
 const crossB = merge(armS('L', 53, 350), armS('R', 71, 6), { handLShape: { op: 0 }, handRShape: { op: 0 } }, spine(0, 0, -2), { chest: { sx: 1.05, sy: 1.02 }, body: { dy: -2, dx: 2 }, head: { rot: 2 } });
 const crossedArms = anim('crossedArms', 3.6, [[0, crossA, 'sine'], [1.8, crossB, 'sine'], [3.6, crossA]]);
 
+// ---- gestos de macaco: sentar com as mãos nos pés, coçar a cabeça, coçar a barriga e bater no peito
+const sentaPernas = merge(legS('L', 170, 30), legS('R', 170, 30));
+const sitA = merge(armS('L', 124, 62, { wrist: -8 }), armS('R', 124, 62, { wrist: -8 }), sentaPernas, spine(0, 0, 2), { body: { dy: 86 }, chest: { sy: .97, sx: 1.02 }, head: { rot: 1, dy: 4 }, tail: { rot: 14 }, shadow: { s: 1.12 } });
+const sitB = merge(armS('L', 122, 60, { wrist: -5 }), armS('R', 122, 60, { wrist: -5 }), sentaPernas, spine(0, 0, -2), { body: { dy: 86 }, chest: { sy: 1.01, sx: 1 }, head: { rot: -1, dy: 0 }, tail: { rot: 14 }, shadow: { s: 1.12 } });
+const sit = anim('sit', 3.6, [[0, sitA, 'sine'], [1.8, sitB, 'sine'], [3.6, sitA]]);
+const cocaC = (f) => merge(armS('L', 166, f, { wrist: 34 }), armS('R', 104, 92), spine(0, 2, 8), { head: { rot: 6 }, body: { dy: 2 } });
+const scratchHead = anim('scratchHead', 2.4, [[0, cocaC(296), 'sine'], [.2, cocaC(284), 'sine'], [.4, cocaC(296), 'sine'], [.6, cocaC(284), 'sine'], [.8, cocaC(296), 'sine'], [1, cocaC(284), 'sine'], [1.3, cocaC(292), 'sine'], [2.4, cocaC(296)]]);
+const cocaB = (f, w) => merge(armS('R', 112, f, { wrist: w }), armS('L', 108, 92), spine(0, 1, -4), { head: { rot: -4, dy: 5 }, body: { dy: 2 } });
+const scratchBelly = anim('scratchBelly', 2.6, [[0, cocaB(26, 8), 'sine'], [.25, cocaB(38, -4), 'sine'], [.5, cocaB(26, 8), 'sine'], [.75, cocaB(38, -4), 'sine'], [1, cocaB(26, 8), 'sine'], [1.25, cocaB(38, -4), 'sine'], [1.6, cocaB(28, 6), 'sine'], [2.6, cocaB(26, 8)]]);
+const bate = (l, r, dx) => merge(armS('L', l ? 122 : 128, l ? 316 : 290), armS('R', r ? 122 : 128, r ? 316 : 290), spine(0, dx, -dx), { chest: { sx: 1.07, sy: 1.04 }, body: { dy: -2 }, head: { rot: dx } });
+const chestBeat = anim('chestBeat', .8, [[0, bate(1, 0, -2), 'easeInOut'], [.2, bate(0, 1, 2), 'easeInOut'], [.4, bate(1, 0, -2), 'easeInOut'], [.6, bate(0, 1, 2), 'easeInOut'], [.8, bate(1, 0, -2)]]);
+
 // ---- one-shots (triggers) ---------------------------------------------------
 const hop = anim('hop', 0.9, [
   [0, merge(arms(...REST_ARM), legs(...REST_LEG), { body: { dy: 0 }, chest: { sy: 1, sx: 1 }, shadow: { s: 1 } }), 'easeOut'],
@@ -659,7 +671,9 @@ const highKnees = anim('highKnees', 0.5, [[0, highA, 'sine'], [0.125, highMid, '
 
 export const BODY_ANIMATIONS = [idle, waveAnim, flex, squat, jacks, run, curls, celebrate, tired, sleep, stretch, ready,
   pushup, plank, lunge, burpee, boxing, jumpRope, highKnees,
-  thinking, shrugPose, presentLeft, presentRight, handsOnHips, clap, heart, listen, fistPump, crossedArms, hop, hi, poke];
+  thinking, shrugPose, presentLeft, presentRight, handsOnHips, clap, heart, listen, fistPump, crossedArms, sit, scratchHead, scratchBelly, chestBeat, hop, hi, poke];
+// o rabo levanta quando ele se anima
+for (const a of [waveAnim, flex, celebrate, jacks, fistPump, clap, chestBeat]) a.keys.push([0, { tail: { rot: -24 } }, 'easeInOut'], [a.duration / 2, { tail: { rot: -32 } }, 'easeInOut'], [a.duration, { tail: { rot: -24 } }]);
 
 // ---------------------------------------------------------------------------
 // Ambient layer: tail swishing through its 4 bones + ear flicks, always running
@@ -667,8 +681,8 @@ export const BODY_ANIMATIONS = [idle, waveAnim, flex, squat, jacks, run, curls, 
 const AMB = 6;
 export const AMBIENT_ANIMATIONS = [anim('ambient', AMB, [
   // A travelling wave down the 8 tail bones: each lags and swings a bit more.
-  ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => wave(`tail${i}`, 'rot', { amp: 2.4 + i * 1.5, period: 2, phase: -0.42 * (i - 1), duration: AMB })),
-  ...wave('tailTip', 'rot', { amp: 12, period: 2, phase: -3.6, duration: AMB }),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].flatMap((i) => wave(`tail${i}`, 'rot', { amp: 1.6 + i * .32, period: 3, phase: -0.42 * (i - 1), duration: AMB })),
+  ...wave('tailTip', 'rot', { amp: 10, period: 3, phase: -3.6, duration: AMB }),
   // Ear tips sway gently and trail behind each flick.
   ...wave('earL2', 'rot', { amp: 3, period: 3, duration: AMB, steps: 6 }),
   ...wave('earR2', 'rot', { amp: 3, period: 3, phase: 1.2, duration: AMB, steps: 6 }),

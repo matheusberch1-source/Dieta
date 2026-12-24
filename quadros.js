@@ -45,7 +45,7 @@ function contaMes(q,m=metric){
 }
 /* cartão com o rosto dele, embaixo do gráfico */
 function poeConta(box,k,texto,mes){
-  let c=box.querySelector(".contaD");if(!c){c=node('<div class="contaD" role="status"><i></i><div><b></b><p></p></div></div>');const v=$("logo")?.querySelector("svg")?.cloneNode(true);if(v)c.firstChild.append(v);box.querySelector(".lchart").after(c)}
+  let c=box.querySelector(".contaD");if(!c){c=node('<div class="contaD" role="status"><i></i><div><b></b><p></p></div></div>');const v=$("logo")?.querySelector("img")?.cloneNode(true);if(v)c.firstChild.append(v);box.querySelector(".lchart").after(c)}
   c.querySelector("b").textContent=mes?"O mês":new Date(k+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});c.querySelector("p").textContent=texto;c.querySelector("button")?.remove();
   if(!mes)c.lastChild.append(button("Ver o dia inteiro",()=>{month=new Date(k+"T12:00:00");month.setDate(1);picked=k;render();$("calendar").scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"})},"link verD"));else c.lastChild.append(button("Abrir este mês",()=>{span="mes";month=new Date(k.slice(0,7)+"-01T12:00:00");render()},"link verD"));
   c.style.animation="none";void c.offsetWidth;c.style.animation="";const p=zecaVivo();if(p&&!p.now&&!calm())p.play(ZECA.some(z=>z.id==="eureca")?"eureca":"aponta",{quiet:1});
