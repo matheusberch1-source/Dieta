@@ -48,7 +48,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     // baú e jogo só uma vez por dia
     clean(); data[at(0)] = {items: [food(300, 20, 'cafe')]}; render(); $('party')?.remove(); const b0 = xt().bonus; chest(); const b1 = xt().bonus; chest(); o.chest = b1 > b0 && xt().bonus === b1 && !$('streak').querySelector('.chest');
     // datas
-    o.easter = [2026, 2027, 2030].map(y => iso(easter(y))).join(); o.fest = ['2026-12-24', '2027-02-09', '2027-06-24', '2026-10-31', '2027-01-01', '2026-08-10'].map(k => party_(k)?.id || '-').join();
+    o.easter = [2026, 2027, 2030].map(y => iso(easter(y))).join(); saveXt(x => { x.evoD0 = '2020-01-03'; }); o.fest = ['2026-12-24', '2027-02-09', '2027-06-24', '2026-10-31', '2027-01-01', '2026-08-10'].map(k => party_(k)?.id || '-').join();
     // dias difíceis: toda sexta passa, no jantar
     clean(); for (let n = 1; n <= 56; n++) { const f = new Date(at(-n) + 'T12:00:00').getDay() === 5; data[at(-n)] = {items: [food(700, 50, 'almoco'), food(f ? 2000 : 400, 40, 'janta')]}; } const h = hardDays(); o.hard = h.worst.i === 5 && h.worst.n === 8 && h.worst.over === 8 && h.meal[0] === 'janta';
     // fome

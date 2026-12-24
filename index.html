@@ -9,14 +9,14 @@
 <link rel="stylesheet" href="fonte.css">
 <style>
 /* paleta selva + banana, em tons do Material 3 (material-color-utilities) */
-:root{--bg:#0b1511;--card:#18221d;--soft:#1f322a;--line:#33463e;--fg:#e8f4ec;--muted:#a6bbb0;--brand:#ffd23f;--ink:#2d2200;--leaf:#7dd666;--orange:#ffa033;--blue:#33d1f7;--red:#ff8b65}
-:root[data-theme=light]{--bg:#eef9f2;--card:#ffffff;--soft:#daf0e4;--line:#c4d9ce;--fg:#141e19;--muted:#4f635a;--brand:#ffc61a;--leaf:#2d831d;--orange:#c07000;--blue:#0090ac;--red:#cc4209}
+:root{--bg:#0b1511;--card:#18221d;--soft:#1f322a;--line:#33463e;--fg:#e8f4ec;--muted:#bccfc5;--brand:#ffd23f;--ink:#2d2200;--leaf:#7dd666;--orange:#ffa033;--blue:#33d1f7;--red:#ff8b65}
+:root[data-theme=light]{--bg:#eef9f2;--card:#ffffff;--soft:#daf0e4;--line:#c4d9ce;--fg:#141e19;--muted:#3d5047;--brand:#ffc61a;--leaf:#2d831d;--orange:#c07000;--blue:#0090ac;--red:#cc4209}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* outros temas */
 :root{--nav:#18221dee;--glow:#ffd23f1c}
-:root[data-tema=oceano]{--bg:#06141f;--card:#10222f;--soft:#18313f;--line:#2b4b5d;--fg:#e6f3fa;--muted:#9fb9c7;--brand:#4fd1ff;--ink:#00222e;--leaf:#5fe0b0;--blue:#6ab7ff;--nav:#10222fee;--glow:#4fd1ff1c}
-:root[data-tema=poente]{--bg:#1a0e13;--card:#2a181f;--soft:#3b232c;--line:#5a3843;--fg:#fdebee;--muted:#cfadb5;--brand:#ff9f5f;--ink:#331200;--leaf:#ffd166;--blue:#7cc7ff;--orange:#ffb703;--red:#ff7b8f;--nav:#2a181fee;--glow:#ff6b6b22}
-:root[data-tema=preto]{--bg:#000;--card:#0c0c0c;--soft:#1c1c1c;--line:#343434;--fg:#f2f2f2;--muted:#adadad;--nav:#0c0c0cee;--glow:transparent}
+:root[data-tema=oceano]{--bg:#06141f;--card:#10222f;--soft:#18313f;--line:#2b4b5d;--fg:#e6f3fa;--muted:#b6cdd9;--brand:#4fd1ff;--ink:#00222e;--leaf:#5fe0b0;--blue:#6ab7ff;--nav:#10222fee;--glow:#4fd1ff1c}
+:root[data-tema=poente]{--bg:#1a0e13;--card:#2a181f;--soft:#3b232c;--line:#5a3843;--fg:#fdebee;--muted:#dcc0c7;--brand:#ff9f5f;--ink:#331200;--leaf:#ffd166;--blue:#7cc7ff;--orange:#ffb703;--red:#ff7b8f;--nav:#2a181fee;--glow:#ff6b6b22}
+:root[data-tema=preto]{--bg:#000;--card:#0c0c0c;--soft:#1c1c1c;--line:#343434;--fg:#f2f2f2;--muted:#c0c0c0;--nav:#0c0c0cee;--glow:transparent}
 body{margin:0;background:radial-gradient(900px 420px at 50% -120px,var(--glow),transparent),var(--bg);min-height:100vh;color:var(--fg);font:500 16px/1.4 Nunito,system-ui,sans-serif}
 main{max-width:480px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .view{display:grid;gap:12px;min-width:0;animation:in .25s ease}
@@ -35,17 +35,17 @@ button:disabled{opacity:.4}
 .row{display:flex;gap:8px;align-items:center}
 .row>input{flex:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
 #mic{display:block;margin:4px auto 14px;width:112px;height:112px;border-radius:50%;font-size:48px;background:var(--brand);border:10px solid #ffd23f33;background-clip:padding-box}
 #mic.on{animation:pulse 1.2s infinite;background-color:var(--red);border-color:#ff8b6540}
 @keyframes pulse{50%{transform:scale(1.07)}}
-.note{font-size:13px;color:var(--muted);margin:8px 0 0;text-align:center}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0;text-align:center}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .top b{font-size:40px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .top span{color:var(--muted);font-size:14px}
 .bar{height:11px;border-radius:9px;background:var(--soft);overflow:hidden;margin:2px 0 14px}
 .bar i{display:block;height:100%;border-radius:9px;transition:width .5s cubic-bezier(.2,.8,.2,1);background:var(--brand)}
-.meds{display:grid;grid-template-columns:1fr 1fr;gap:18px}.med small{display:block;color:var(--muted);font-weight:700;font-size:13px}.med b{font-size:32px;line-height:1.15;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin-right:4px}.med span{color:var(--muted);font-size:13px}.med .bar{margin:4px 0 4px}
+.meds{display:grid;grid-template-columns:1fr 1fr;gap:18px}.med small{display:block;color:var(--muted);font-weight:700;font-size:14px}.med b{font-size:32px;line-height:1.15;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin-right:4px}.med span{color:var(--muted);font-size:14px}.med .bar{margin:4px 0 4px}
 .water{display:grid;grid-template-columns:2fr 2fr 1fr;gap:8px}
 .water .b{background:var(--blue);border-color:var(--blue);color:#04202e}
 .item{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
@@ -55,7 +55,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
 .meal h2{margin-bottom:6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
 .cal button{padding:10px 0;font-weight:500}
-.cal span{color:var(--muted);font-size:13px}
+.cal span{color:var(--muted);font-size:14px}
 .cal .has{border-color:var(--leaf)}
 .chart{display:flex;align-items:flex-end;gap:2px;height:110px}
 .chart i{flex:1;background:var(--brand);border-radius:4px 4px 0 0;min-height:2px}
@@ -89,8 +89,8 @@ dialog::backdrop{background:#000a}
 .fold h2:empty{display:none}
 button.item{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;font-weight:400}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.grid3 button{font-size:13px;padding:11px 4px}
-.plan{text-align:left}.plan.primary,.themes .primary{border-radius:14px}.plan.primary small{color:var(--ink)}.plan small,summary small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.grid3 button{font-size:14px;padding:11px 4px}
+.plan{text-align:left}.plan.primary,.themes .primary{border-radius:14px}.plan.primary small{color:var(--ink)}.plan small,summary small{display:block;color:var(--muted);font-weight:400;font-size:14px}
 .link{background:none;border:0;padding:0;text-align:left;font-size:17px}
 .set{display:grid;grid-template-columns:18px 1fr auto 1fr auto 46px;gap:6px;align-items:center;margin-top:6px}
 .set small{color:var(--muted)}.set.done button{background:var(--leaf);color:var(--ink)}
@@ -155,13 +155,13 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 42</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 43</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
 <script>
 /* a última tela aparece na hora, enquanto o resto acorda; sai sozinha quando o app fica pronto */
-try{const c=JSON.parse(localStorage.getItem("zeca-capa")),t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");if(c&&c.d===k){const o=document.createElement("div"),s=o.attachShadow({mode:"open"});if(c.tema)document.documentElement.dataset.theme=c.tema;o.id="capa";o.setAttribute("aria-hidden","true");o.inert=true;o.style.cssText="position:fixed;inset:0;z-index:30;overflow:hidden;background:var(--bg);"+c.vars;s.innerHTML="<style>"+document.querySelector("style").textContent+"</style><style>"+c.css+"</style><main>"+c.h+"</main><nav>"+c.nav+"</nav>";document.body.append(o);setTimeout(()=>o.remove(),6000)}}catch{}
+if(!self.Android?.runEasy)/* com a abertura do celular na frente ninguém a vê, e ela atrasa */try{const c=JSON.parse(localStorage.getItem("zeca-capa")),t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");if(c&&c.d===k){const o=document.createElement("div"),s=o.attachShadow({mode:"open"});if(c.tema)document.documentElement.dataset.theme=c.tema;o.id="capa";o.setAttribute("aria-hidden","true");o.inert=true;o.style.cssText="position:fixed;inset:0;z-index:30;overflow:hidden;background:var(--bg);"+c.vars;s.innerHTML="<style>"+document.querySelector("style").textContent+"</style><style>"+c.css+"</style><main>"+c.h+"</main><nav>"+c.nav+"</nav>";document.body.append(o);setTimeout(()=>o.remove(),6000)}}catch{}
 </script>
 <div id="toast" hidden role="status"></div>
 <dialog id="dlg"></dialog>
@@ -190,7 +190,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=42;
+const TACO=591, VERSAO=43;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -215,7 +215,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 function addItems(list,key=iso(new Date())){
   if(!ready||!list.length)return;
-  const d=day(key), added=list.map(i=>({id:uid(),n:String(i.n).slice(0,80),g:Math.round(num(i.g)),k:Math.round(num(i.k)),p:r1(num(i.p)),c:r1(num(i.c)),l:r1(num(i.l)),...nut(i),t:Date.now(),meal:MEALS[i.meal]?i.meal:$("meal").value}));
+  const d=day(key), added=list.map(i=>({id:uid(),n:String(i.n).slice(0,80),g:Math.round(num(i.g)),k:Math.round(num(i.k)),p:r1(num(i.p)),c:r1(num(i.c)),l:r1(num(i.l)),...nut(i),...(i.mm?{mm:1}:{}),t:Date.now(),meal:MEALS[i.meal]?i.meal:$("meal").value}));
   d.items.push(...added); save(key,d);
   const ids=new Set(added.map(a=>a.id));
   toast(`${added.length>1?added.length+" itens":added[0].n.slice(0,34)} · ${added.reduce((s,a)=>s+a.k,0)} kcal`,()=>{const x=day(key);x.items=x.items.filter(i=>!ids.has(i.id));save(key,x)},()=>adjustItems(ids,key));
@@ -316,7 +316,7 @@ Relato: ${JSON.stringify(text)}`));
     }else items=limpa(aqui.out);
     if(!items.length){msg("Não reconheci nenhum alimento. Tente escrever de outro jeito.");return"vazio"}
     if(sample&&q){confirmItems(items.map(i=>({...sane(i),meal:MEALS[i.meal]?i.meal:meal})),q.day);msg("Confira antes de salvar.");return"ok"}
-    if(sample){addItems(items.map(i=>({...sane(i),meal:MEALS[i.meal]?i.meal:meal})));$("text").value="";hints();msg("");return"ok"}
+    if(sample){addItems(items.map(i=>({...sane(i),mm:1,meal:MEALS[i.meal]?i.meal:meal})));$("text").value="";hints();msg("");return"ok"}
     addItems(items);$("text").value="";hints();
     const miss=sample?[]:aqui.miss;
     msg(miss.length?"Não reconheci: "+miss.join(", "):"");
@@ -373,7 +373,7 @@ function mealCards(box,key){
     const c=el("details","card meal",`<summary><span class="mt"><h2>${title}</h2><small>${esc(list.map(i=>i.n.split(/[,(]/)[0].trim()).join(", "))}</small></span><b>${Math.round(s("k"))}<small>kcal</small></b></summary><div class="mc"><p class="ml">${Math.round(s("k"))} kcal · ${Math.round(s("p"))} g prot${goal?` · meta ${goal} kcal`:""}</p>${goal?`<div class="bar"><i style="width:${Math.min(100,s("k")/Math.max(1,goal)*100)}%;background:var(${s("k")>goal*1.1?"--orange":"--brand"})"></i></div>`:""}</div>`),body=c.lastChild;
     c.open=mealOpen.has(id);c.ontoggle=()=>c.open?mealOpen.add(id):mealOpen.delete(id);
     for(const it of list){
-      const w=el("div","desl",'<i class="e">Corrigir</i><i class="d">Apagar</i>'),row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?it.g+" g · ":""}${it.k} kcal · ${it.p} g prot</small></div><span aria-hidden="true">⋯</span>`);
+      const w=el("div","desl",'<i class="e">Corrigir</i><i class="d">Apagar</i>'),row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?it.g+" g · ":""}${it.mm?"≈ ":""}${it.k} kcal · ${it.p} g prot${it.mm?'<em class="mm">mais ou menos</em>':""}</small></div><span aria-hidden="true">⋯</span>`);
       row.onclick=()=>itemMenu(key,it);w.append(row);self.rowTouch?.(w,row,key,it);body.append(w);
     }
     self.mealGrade?.(c,title,list);const n=c.querySelector("summary .notap");if(n)body.querySelector(".ml").append(n);
@@ -390,7 +390,10 @@ function listRows(box,list,empty,onAdd,onDel){
     box.append(row);
   });
 }
+/* na abertura a tela era montada três vezes seguidas; agora os pedidos se juntam em uma no fim */
+let nascendo=0;
 function render(){
+  if(nascendo){nascendo=2;return}
   const g=goals(), t=iso(new Date()), d=day(t);
   const sum=(x,f)=>x.items.reduce((s,i)=>s+i[f],0);
   const meter=(v,goal,unit,name,color)=>`<div class="med"><small>${name}</small><b>${Math.round(v)}</b><span>/ ${goal} ${unit}</span><div class="bar"><i style="width:${Math.min(100,v/goal*100)}%;background:var(${color})"></i></div><span>${v<=goal?"faltam "+Math.round(goal-v):"passou "+Math.round(v-goal)} ${unit}</span></div>`;
@@ -569,7 +572,7 @@ const startApp=async()=>{
     }else{
       try{for(const k of Object.keys(localStorage))if(k.startsWith("dieta2:"))data[k.slice(7)]=JSON.parse(localStorage.getItem(k))}catch{}
     }
-    document.getElementById("capa")?.remove();ready=true;fillForms();render();self.Android?.booted?.();self.afterReady?.();self.Android?.steps?.();checkShared();
+    document.getElementById("capa")?.remove();ready=true;fillForms();render();self.Android?.booted?.();nascendo=1;try{self.afterReady?.()}finally{const q=nascendo;nascendo=0;if(q===2)render()}self.Android?.steps?.();checkShared();
     msg("");
   }catch(e){console.error(e);msg("Seus dados não carregaram. Feche e abra de novo.")}
 };
@@ -620,5 +623,9 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="porque.js"></script>
 <script src="saldo.js"></script>
 <script src="limpo.js"></script>
+<script src="fala.js"></script>
+<script src="pista.js"></script>
+<script src="grana.js"></script>
+<script src="vista.js"></script>
 </body>
 </html>

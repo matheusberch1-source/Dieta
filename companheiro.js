@@ -32,9 +32,9 @@ function meters2(){
 let table=[],eating=false,espera=0;
 function serve(steps){table.push(...steps);if(table.length>8)table=table.slice(-8);if(!eating){eating=true;setTimeout(nextBite,60)}}
 function nextBite(){
-  if(table[0]&&!table[0].then&&espera<14&&vemComer()){espera++;return void setTimeout(nextBite,200)}espera=0;
+  if(table[0]&&!table[0].then&&tabNow()===0&&espera<14&&vemComer()){espera++;return void setTimeout(nextBite,200)}espera=0;
   const s=table.shift();$("streak")?.classList.remove("papeia");if(!s){eating=false;homePapo();return}
-  if(document.hidden||calm()){if(s.text){const b=$("streak")?.querySelector(".say");if(b)b.textContent=s.text}s.then?.();return void setTimeout(nextBite,0)}
+  if(document.hidden||calm()||tabNow()!==0&&(s.food||s.fly)){if(s.text){const b=$("streak")?.querySelector(".say");if(b)b.textContent=s.text}s.then?.();return void setTimeout(nextBite,0)}
   if(s.then){s.then();return void setTimeout(nextBite,s.ms||0)}
   const st=$("zeca"),p=zecaVivo();if(p?.pose0==="espia"&&!Solto.poleiro?.lat)p.postura("sentado");
   if(s.text)self.zDiz(s.text,{voz:!s.food&&!s.sound});
@@ -142,5 +142,5 @@ function refundHouse(){
   toast(`A casa do ${zName()} saiu. Suas ${n} bananas voltaram 🍌`);return n;
 }
 (()=>{const css=document.createElement("style");css.textContent=`
-#corpoz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.sente{display:flex;gap:8px;align-items:center}.sente>div{flex:1;min-width:0}.sente b{font-size:13px;line-height:1.1}.sente span{font-size:22px}.sente .bar{height:8px;margin:4px 0 0}.sente .bar i{transition:width 1.2s cubic-bezier(.2,.8,.2,1),background .6s}
+#corpoz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.sente{display:flex;gap:8px;align-items:center}.sente>div{flex:1;min-width:0}.sente b{font-size:14px;line-height:1.1}.sente span{font-size:22px}.sente .bar{height:8px;margin:4px 0 0}.sente .bar i{transition:width 1.2s cubic-bezier(.2,.8,.2,1),background .6s}
 `;document.head.append(css)})();

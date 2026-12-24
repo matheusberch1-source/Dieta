@@ -103,6 +103,6 @@ const readyMesa=self.afterReady;self.afterReady=()=>{readyMesa();
   const g=document.querySelector(".ideias4");if(g&&!g.querySelector(".redes"))g.append(button("📍 Restaurantes",()=>redesBox(),"redes"));
 };
 (()=>{const css=document.createElement("style");css.textContent=`
-.saldo{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.saldo span{display:block;position:relative;height:96px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}.saldo i{position:absolute;left:50%;width:20px;margin-left:-10px;border-radius:4px}.saldo b,.saldo small{display:block;text-align:center;font-size:11px;min-height:15px;font-variant-numeric:tabular-nums}.saldo small{color:var(--muted)}
+.saldo{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.saldo span{display:block;position:relative;height:96px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}.saldo i{position:absolute;left:50%;width:20px;margin-left:-10px;border-radius:4px}.saldo b,.saldo small{display:block;text-align:center;font-size:13px;min-height:15px;font-variant-numeric:tabular-nums}.saldo small{color:var(--muted)}
 #redeL{display:grid;gap:8px;margin-top:10px}#redeL .plan{width:100%}
 `;document.head.append(css)})();

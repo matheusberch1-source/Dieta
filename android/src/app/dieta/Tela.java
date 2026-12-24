@@ -26,9 +26,10 @@ public class Tela extends Activity {
     private volatile String shared = "";
 
     // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
-    private File saved() { return new File(getFilesDir(), "app-21.html"); }
-    private File previous() { return new File(getFilesDir(), "app-21.anterior.html"); }
+    private File saved() { return new File(getFilesDir(), "app-24.html"); }
+    private File previous() { return new File(getFilesDir(), "app-24.anterior.html"); }
     private volatile boolean booted;
+    private int opening; // qual abertura está valendo
     // trava: digital, rosto ou senha do próprio celular
     private static final long LOCK_AFTER = 5 * 60 * 1000;
     private boolean locked, askingLock, lockCancelled;
@@ -38,8 +39,8 @@ public class Tela extends Activity {
     private String heard; // fala recebida antes de a página ficar pronta
 
     private static byte[] bytes(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
+        ByteArrayOutputStream out = new ByteArrayOutputStream(Math.max(8192, in.available()));
+        byte[] buf = new byte[65536];
         for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
         in.close();
         return out.toByteArray();
@@ -48,15 +49,24 @@ public class Tela extends Activity {
     private void open() {
         booted = false;
         if (saved().exists()) {
-            try {
-                web.loadDataWithBaseURL(PAGE, new String(bytes(new FileInputStream(saved())), "UTF-8"), "text/html", "UTF-8", null);
+            final int turn = ++opening;
+            // lê fora da linha que desenha: o anel da abertura não engasga
+            new Thread(new Runnable() { public void run() {
+                String page = null;
+                try { page = new String(bytes(new FileInputStream(saved())), "UTF-8"); } catch (IOException e) { saved().delete(); }
+                final String html = page;
+                runOnUiThread(new Runnable() { public void run() {
+                    if (turn != opening || isDestroyed()) return;
+                    if (html == null) web.loadUrl(PAGE); else web.loadDataWithBaseURL(PAGE, html, "text/html", "UTF-8", null);
+                }});
+            }}).start();
                 // se a versão baixada não abrir, volta sozinho para a anterior
                 web.postDelayed(new Runnable() { public void run() {
                     if (!booted && saved().exists()) { rollbackNow(); Toast.makeText(Tela.this, "A atualização falhou. Voltei para a anterior.", Toast.LENGTH_LONG).show(); }
                 }}, 40000);
                 return;
-            } catch (IOException e) { saved().delete(); }
         }
+        opening++;
         web.loadUrl(PAGE);
     }
 
@@ -318,6 +328,9 @@ public class Tela extends Activity {
                 }});
             }
             @JavascriptInterface public void runPlan(String json) { RunService.plan(json); }
+            @JavascriptInterface public void runEasy(int s) { RunService.easy(s); }
+            @JavascriptInterface public String runSaying() { return RunService.saying(Tela.this); }
+            @JavascriptInterface public void runSay(String s) { getSharedPreferences("app", 0).edit().putString("runSay", s).commit(); }
             @JavascriptInterface public void runBack(double m) { RunService.back(m); }
             @JavascriptInterface public boolean runVoiceOn() { return RunService.voiceOn(Tela.this); }
             @JavascriptInterface public void runVoice(boolean on) { getSharedPreferences("app", 0).edit().putBoolean("runVoice", on).commit(); }
@@ -369,10 +382,11 @@ public class Tela extends Activity {
         if (state == null || locked) hello();
         hideRecents();
         if (state == null) receive(getIntent());
+        for (String old : new String[]{"app-21.html", "app-21.anterior.html"}) new File(getFilesDir(), old).delete(); // cópias da página de um APK antigo
         open();
     }
 
-    // ---------- abertura: amarela com o Zeca até a página abrir e a digital destravar ----------
+    // ---------- abertura: o Zeca no portal até a página abrir e a digital destravar ----------
     private android.widget.FrameLayout all;
     private Abre cover;
     private boolean party, oldLock;
@@ -382,7 +396,7 @@ public class Tela extends Activity {
         if (cover != null) all.removeView(cover);
         all.addView(cover = new Abre(this));
         cover.setOnClickListener(new android.view.View.OnClickListener() { public void onClick(android.view.View v) { askLock(); }});
-        paint(Abre.BANANA);
+        paint(cover.tom());
         late();
     }
     /** nunca segura a tela: destravado e sem resposta da página, sai assim mesmo */
@@ -511,7 +525,7 @@ public class Tela extends Activity {
                 askingLock = false;
                 if (r == Trava.OK) { unlock(); return; }
                 if (r == Trava.OUTRO) { oldLock = true; if (front) askLock(); return; } // digital bloqueada ou sem leitor: tela de senha do celular
-                if (cover != null) cover.hint(true); // fechou a folha: fica no amarelo, um toque pede de novo
+                if (cover != null) cover.hint(true); // fechou a folha: fica no portal, um toque pede de novo
             }}) != null) return;
             askingLock = false; oldLock = true;
         }

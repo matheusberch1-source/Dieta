@@ -61,11 +61,13 @@ function casaPares(){
   for(const g of bank)if(g.s==="-"&&g.k!=="m"&&/transf|pix|\bted\b|\bdoc\b/.test(semAcento(g.n+" "+(g.cat||"")))){const p=ent.find(e=>!usados.has(e.id)&&e.cc!==g.cc&&Math.abs(e.v-g.v)<.005&&Math.abs(diaN(e.d)-diaN(g.d))<=2);if(p){usados.add(p.id);g.k=p.k="m";g.par=p.par=1;g.c=p.c=""}}
 }
 /* anotado na hora (aviso, fala) e depois o banco trouxe a mesma compra: fica uma só, com o que a pessoa já tinha dito */
+/* conta marcada como paga: o banco pode trazer um valor um pouco diferente */
+const casaPaga=(t,n)=>!!t.paga&&Math.abs(t.v-n.v)<=n.v*.35&&(t.paga.fat?/fatura|pagamento/.test(semAcento(n.n)):!!lojaKey(t.n)&&(lojaKey(t.n)===lojaKey(n.n)||lojaKey(n.n).split(" ").some(w=>w.length>4&&lojaKey(t.n).includes(w))));
 function juntaTx(novos){
   const soltos=fin.tx.filter(t=>t.o!=="b"&&!t.junto);
   for(const n of novos.slice().sort((a,b)=>a.d<b.d?-1:1)){
-    const p=soltos.filter(t=>!t.junto&&t.s===n.s&&Math.abs(t.v-n.v)<.005&&diaN(n.d)-diaN(t.d)<=5&&diaN(n.d)-diaN(t.d)>=-1).sort((a,b)=>Math.abs(diaN(a.d)-diaN(n.d))-Math.abs(diaN(b.d)-diaN(n.d)))[0];
-    if(p){p.junto=n.id;n.d=p.d;n.dj=1;if(p.cm)n.cm=p.cm;if(p.km)n.km=p.km;if(p.nm)n.n=p.n;poeTipo(n)}
+    const p=soltos.filter(t=>!t.junto&&t.s===n.s&&(Math.abs(t.v-n.v)<.005||casaPaga(t,n))&&diaN(n.d)-diaN(t.d)<=5&&diaN(n.d)-diaN(t.d)>=-1).sort((a,b)=>Math.abs(diaN(a.d)-diaN(n.d))-Math.abs(diaN(b.d)-diaN(n.d)))[0];
+    if(p){p.junto=n.id;n.d=p.d;n.dj=1;if(p.cm)n.cm=p.cm;if(p.km)n.km=p.km;if(p.paga)n.paga=p.paga;if(p.nm)n.n=p.n;poeTipo(n)}
   }
   fin.tx=fin.tx.filter(t=>!t.junto);
 }
@@ -111,12 +113,12 @@ async function sincroniza(){
       it.nome=nomeBanco(contas)||it.nome;it.st=info.status||"";it.em=info.statusDetail?.accounts?.lastUpdatedAt||info.lastUpdatedAt||"";const em=Date.parse(it.em)||0;it.vence=diaDe(info.consentExpiresAt);it.erro=/LOGIN_ERROR|OUTDATED|ERROR/.test(info.status||"")?"renovar":"";
       const novas=contas.map(c=>({id:c.id,item:it.id,banco:it.nome,em,tipo:c.type==="CREDIT"?"cartao":"conta",nome:c.type==="CREDIT"?"Cartão":/SAVINGS/.test(c.subtype||"")?"Poupança":"Conta",final:String(c.number||"").replace(/\D/g,"").slice(-4),saldo:cent(c.balance),moeda:c.currencyCode||"BRL",...(c.creditData?{...limiteDe(c),venc:diaDe(c.creditData.balanceDueDate),fecha:diaDe(c.creditData.balanceCloseDate)}:{})}));
       /* um saldo mais novo que já tínhamos não volta a ser o velho */
-      for(const c of novas){const v=fin.contas.find(x=>x.id===c.id);if(v&&c.tipo==="conta"){c.ag=v.ag;if(v.em>c.em){c.saldo=v.saldo;c.em=v.em}}}
+      for(const c of novas){const v=fin.contas.find(x=>x.id===c.id);if(v&&c.tipo==="conta"){c.ag=v.ag;if(v.em>c.em){c.saldo=v.saldo;c.em=v.em;if(v.q)c.q=v.q}else if(v.saldo===c.saldo)c.q=v.q||v.em}}
       fin.contas=[...fin.contas.filter(c=>c.item!==it.id),...novas];
       for(const c of novas){
         const tinha=it.lv===2&&fin.tx.some(t=>t.cc===c.id),desde=tinha&&it.leu?iso(new Date(it.leu-12*864e5)):dayAt(-365),bruto=(await bancoTx(c.id,desde)).filter(t=>t.date&&Number.isFinite(+(t.amountInAccountCurrency??t.amount))),velhos=fin.tx.filter(t=>t.cc===c.id&&t.o==="b"&&t.d>=desde),deu=new Set();
         const ant=new Map(velhos.map(t=>[t.id,t])),novos=[];
-        for(const b of bruto){const t=txDoBanco(b,c.id);if(deu.has(t.id))continue;deu.add(t.id);const v=ant.get(t.id)||velhos.find(x=>!deu.has(x.id)&&x.v===t.v&&x.s===t.s&&x.pend&&Math.abs(diaN(x.d)-diaN(t.d))<5);if(v){if(v.cm)t.cm=v.cm;if(v.km)t.km=v.km;if(v.d<t.d&&v.dj)t.d=v.d;ant.delete(v.id)}t.novo=!v;novos.push(poeTipo(t))}
+        for(const b of bruto){const t=txDoBanco(b,c.id);if(deu.has(t.id))continue;deu.add(t.id);const v=ant.get(t.id)||velhos.find(x=>!deu.has(x.id)&&x.v===t.v&&x.s===t.s&&x.pend&&Math.abs(diaN(x.d)-diaN(t.d))<5);if(v){if(v.cm)t.cm=v.cm;if(v.km)t.km=v.km;if(v.paga)t.paga=v.paga;if(v.d<t.d&&v.dj)t.d=v.d;ant.delete(v.id)}t.novo=!v;novos.push(poeTipo(t))}
         fin.tx=[...fin.tx.filter(t=>!(t.cc===c.id&&t.o==="b"&&t.d>=desde)),...novos];const frescos=novos.filter(t=>t.novo);for(const t of novos)delete t.novo;juntaTx(frescos);
         if(c.tipo==="cartao")try{fin.fat=[...fin.fat.filter(f=>f.cc!==c.id),...(await bancoTudo("/bills?accountId="+c.id)).map(f=>({id:f.id,cc:c.id,venc:diaDe(f.dueDate),fecha:diaDe(f.billClosingDate),v:cent(f.totalAmount),pago:(f.payments||[]).length>0,pagoV:cent((f.payments||[]).reduce((s,p)=>s+Math.abs(num(p.amount)),0))})).filter(f=>f.venc>=dayAt(-200))]}catch{}
       }
@@ -145,12 +147,12 @@ function leGasto(txt){
   const s=semAcento(txt).replace(/\s+/g," ").trim(),v=GASTEI.exec(s);if(!v)return null;const ent=/recebi|ganhei|entrou|caiu/.test(v[1]),m=VALOR.exec(s);if(!m)return null;
   const din=/r\$|\breais\b|\breal\b|\bcontos?\b|\bpila\b/.test(s);if(!din&&/comprei|ganhei|entrou|caiu/.test(v[1]))return null;if(!din&&/\b(kcal|calorias|kg|quilos?|gramas?|min|minutos?|km|horas?)\b/.test(s))return null;
   let n=+m[1].replace(/\.(?=\d{3}\b)/g,"").replace(",",".");if(m[2])n*=1000;const c=/\be (\d{2})(?: centavos)?\b/.exec(s.slice(m.index+m[0].length));if(c&&din&&/reais|conto/.test(m[3]||""))n+=+c[1]/100;if(!(n>0)||n>1e6)return null;
-  const o=String(txt).normalize("NFC").replace(/\s+/g," ").trim(),lugar=/\b(?:no|na|nos|nas|em|com|de|da|do|pro|pra|para|pela|pelo)\s+(?!(?:r\$|reais|real|hoje|ontem|cart[aã]o|dinheiro|pix)\b|\d)([^,.]{2,50})/i.exec(o.replace(/(\d)[.,](\d)/g,"$1;$2").replace(VALOR,"  "));
+  const o=String(txt).normalize("NFC").replace(/\s+/g," ").trim(),lugar=/\b(?:no|na|nos|nas|em|com|de|da|do|pro|pra|para|pela|pelo)\s+(?!(?:r\$|reais|real|hoje|ontem|cart[aã]o|dinheiro|pix|d[eé]bito|cr[eé]dito)(?!\p{L})|\d)([^,.]{2,50})/iu.exec(o.replace(/(\d)[.,](\d)/g,"$1;$2").replace(VALOR,"  "));
   let q=(lugar?.[1]||"").replace(/\b(hoje|ontem|agora|no cart[aã]o|no pix|no d[eé]bito|no cr[eé]dito|em dinheiro|de manh[aã]|[aà] (tarde|noite))\b.*$/i,"").replace(/^(o|a|os|as|um|uma|meu|minha)\s+/i,"").trim();
   if(!q&&/comprei/.test(s))q=o.replace(/^.*?comprei\s+/i,"").replace(/\s+(por|de|a)\s+.*$/i,"").trim();
   return{v:cent(n),s:ent?"+":"-",n:q?lojaNome(q):ent?"Recebido":"Gasto",d:/\bontem\b/.test(s)?dayAt(-1):todayK()};
 }
-function anota(g){finLe();const t=poeTipo({id:"m"+uid(),d:g.d,h:Date.now(),v:g.v,s:g.s,n:g.n,cat:"",cc:"",o:"m",nm:1,...(g.c?{cm:g.c}:{})});fin.tx.push(t);finGuarda();self.finMuda?.();return t}
+function anota(g){finLe();const t=poeTipo({id:"m"+uid(),d:g.d,h:g.d<todayK()?Date.parse(g.d+"T20:00:00"):Date.now(),v:g.v,s:g.s,n:g.n,cat:"",cc:"",o:"m",nm:1,...(g.c?{cm:g.c}:{}),...(g.km?{km:g.km}:{}),...(g.cp?{cp:g.cp}:{}),...(g.paga?{paga:g.paga}:{})});fin.tx.push(t);finGuarda();self.finMuda?.();return t}
 function tiraTx(id){fin.tx=fin.tx.filter(t=>t.id!==id);finGuarda();self.finMuda?.()}
 /* corrigiu uma vez, vale para a loja toda, antes e depois */
 function ensina(t,c){const k=lojaKey(t.n);if(t.k==="m"||t.k==="e"){t.km=t.s==="-"?"g":"r"}t.cm=c;t.k=t.km||t.k;t.c=c;let n=1;if(k&&!/^(?:compra|gasto|pix|transferencia|pagamento|recebido)\b/.test(k)&&t.k!=="m"){fin.aprendi[k]=c;for(const x of fin.tx)if(x!==t&&lojaKey(x.n)===k&&!x.cm&&(x.k==="g"||x.k==="r")&&x.c!==c){x.c=c;n++}}finGuarda();self.finMuda?.();return n}
@@ -158,14 +160,17 @@ function ensina(t,c){const k=lojaKey(t.n);if(t.k==="m"||t.k==="e"){t.km=t.s==="-
 /* ---- contas do mês ---- */
 let finMapa=null;
 const mesDe=k=>k.slice(0,7),diasNoMes=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate(),mesMais=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+n,1,12);return iso(d).slice(0,7)};
+/* o mês da pessoa: pode começar no dia em que ela recebe. O nome é o do mês que tem mais dias dele */
+const diaIni=()=>Math.min(28,Math.max(1,Math.round(+finLe().diaMes)||1)),perDe=d=>{const S=diaIni();if(S===1)return mesDe(d);const m=+d.slice(8)>=S?mesDe(d):mesMais(mesDe(d),-1);return S>15?mesMais(m,1):m};
+const iniPer=m=>{const S=diaIni();return`${S>15?mesMais(m,-1):m}-${String(S).padStart(2,"0")}`},fimPer=m=>maisDia(iniPer(mesMais(m,1)),-1),diaPer=d=>diaN(d)-diaN(iniPer(perDe(d)))+1,perAgora=()=>perDe(todayK());
 /* tudo do mês até hoje; parcela futura não conta ainda */
-const txMes=m=>{finLe();if(!finMapa||finMapa.h!==todayK()){finMapa={h:todayK()};for(const t of fin.tx)if(t.d<=finMapa.h)(finMapa[mesDe(t.d)]??=[]).push(t)}return finMapa[m]||[]};
+const txMes=m=>{finLe();if(!finMapa||finMapa.h!==todayK()){finMapa={h:todayK()};for(const t of fin.tx)if(t.d<=finMapa.h)(finMapa[perDe(t.d)]??=[]).push(t)}return finMapa[m]||[]};
 function mesResumo(m){const l=txMes(m),cats={};let g=0,e=0;for(const t of l){const v=sinal(t);if(v){g+=v;cats[t.c]=(cats[t.c]||0)+v}if(t.k==="e")e+=t.v}return{g:cent(g),e:cent(e),cats:Object.entries(cats).map(([c,v])=>[c,cent(v)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),n:l.length}}
 const saldoTotal=()=>cent(finLe().contas.filter(c=>c.tipo==="conta"&&c.moeda==="BRL").reduce((s,c)=>s+valorDe(c,c.saldo),0));
 /* o que se repete todo mês: mesmo lugar, valor parecido, cerca de 30 dias entre um e outro */
 function repetidas(){
   finLe();const g={};for(const t of fin.tx)if(t.k==="g"&&!t.p&&t.d>=dayAt(-210)&&t.d<=todayK()){const k=lojaKey(t.n);if(k&&!["mercado","fora","entrega","transporte","pessoas"].includes(t.c))(g[k]??=[]).push(t)}
-  const o=[];for(const[k,l]of Object.entries(g)){if(l.length<2||fin.nao.includes(k))continue;l.sort((a,b)=>a.d<b.d?-1:1);const u=l.at(-1),p=l.at(-2),gap=diaN(u.d)-diaN(p.d),porMes=new Set(l.map(t=>mesDe(t.d))).size;if(gap<24||gap>38||l.length>porMes*1.4||diaN(todayK())-diaN(u.d)>42)continue;const luz=u.c==="casa",dif=Math.abs(u.v-p.v)/p.v;if(dif>(luz?.8:.35))continue;if(l.length<3&&u.c!=="assina"&&!luz&&dif>.03)continue;
+  const o=[];for(const[k,L]of Object.entries(g)){if(L.length<2||fin.nao.includes(k))continue;const l=L.map(t=>t.paga?.d?{...t,d:t.paga.d}:t).sort((a,b)=>a.d<b.d?-1:1);const u=l.at(-1),p=l.at(-2),gap=diaN(u.d)-diaN(p.d),porMes=new Set(l.map(t=>mesDe(t.d))).size;if(gap<24||gap>38||l.length>porMes*1.4||diaN(todayK())-diaN(u.d)>42)continue;const luz=u.c==="casa",dif=Math.abs(u.v-p.v)/p.v;if(dif>(luz?.8:.35))continue;if(l.length<3&&u.c!=="assina"&&!luz&&dif>.03)continue;
     const dia=+u.d.slice(8),m=mesMais(mesDe(u.d),1);o.push({k,n:u.n,v:u.v,c:u.c,prox:`${m}-${String(Math.min(dia,diasNoMes(m))).padStart(2,"0")}`,subiu:u.v>p.v*1.03&&!luz?cent(u.v-p.v):0,ult:u.d})}
   return o.sort((a,b)=>b.v-a.v);
 }
@@ -194,23 +199,23 @@ function cartoes(){
 /* próximos vencimentos: o que se repete, o que a pessoa pôs e as faturas dos cartões */
 function vencendo(ate=35){
   const h=todayK(),fim=dayAt(ate),o=[];for(const r of repetidas())if(r.prox>=h&&r.prox<=fim)o.push({d:r.prox,n:r.n,v:r.v,c:r.c,auto:1});
-  for(const f of fin.fixas){let m=mesDe(h);for(let i=0;i<2;i++,m=mesMais(m,1)){const d=`${m}-${String(Math.min(f.dia,diasNoMes(m))).padStart(2,"0")}`;if(d>=h&&d<=fim&&!(f.pago===m)){o.push({d,n:f.n,v:f.v,c:"casa",fixa:f.id});break}}}
+  for(const f of fin.fixas){let m=mesDe(h);for(let i=0;i<2;i++,m=mesMais(m,1)){const d=`${m}-${String(Math.min(f.dia,diasNoMes(m))).padStart(2,"0")}`;if(d>=h&&d<=fim&&!(f.pago===m)&&!fin.tx.some(t=>t.paga?.fixa===f.id&&t.paga.d===d)){o.push({d,n:f.n,v:f.v,c:"casa",fixa:f.id});break}}}
   for(const g of cartoes()){for(const f of g.velhas)if(f.venc<=fim)o.push({d:f.venc,n:`Fatura ${g.banco}`,v:f.v,c:"fatura"});if(g.v>0&&g.venc>=h&&g.venc<=fim)o.push({d:g.venc,n:`Fatura ${g.banco}`,v:g.v,c:"fatura",aberta:1})}
   return o.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.v-a.v);
 }
 /* quanto dá para gastar hoje: o que entra no mês, menos contas fixas e o que quer guardar, dividido pelos dias que faltam */
 function podeHoje(){
-  finLe();if(!fin.renda)return null;const h=todayK(),m=mesDe(h),l=txMes(m),rep=repetidas(),ch=new Set([...rep.map(r=>r.k),...fin.fixas.map(f=>lojaKey(f.n))]);
+  finLe();if(!fin.renda)return null;const h=todayK(),m=perDe(h),l=txMes(m),rep=repetidas(),ch=new Set([...rep.map(r=>r.k),...fin.fixas.map(f=>lojaKey(f.n))]);
   let fixo=0;for(const r of rep)fixo+=r.v;for(const f of fin.fixas)if(!rep.some(r=>r.k===lojaKey(f.n)))fixo+=f.v;
   let antes=0,hoje=0;for(const t of l){const v=sinal(t);if(!v||ch.has(lojaKey(t.n)))continue;t.d===h?hoje+=v:antes+=v}
-  const livre=fin.renda-fin.guardar-fixo,dias=diasNoMes(m)-+h.slice(8)+1,dia=Math.max(0,(livre-antes)/dias);
+  const livre=fin.renda-fin.guardar-fixo,dias=diaN(fimPer(m))-diaN(h)+1,dia=Math.max(0,(livre-antes)/dias);
   return{v:cent(dia-hoje),dia:cent(dia),hoje:cent(hoje),antes:cent(antes),fixo:cent(fixo),livre:cent(livre),dias,estourou:livre-antes<0?cent(antes-livre):0};
 }
-const rendaAchada=()=>{const l=[1,2,3].map(n=>mesResumo(mesMais(mesDe(todayK()),-n)).e).filter(v=>v>0);return l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length):0};
+const rendaAchada=()=>{const l=[1,2,3].map(n=>mesResumo(mesMais(perAgora(),-n)).e).filter(v=>v>0);return l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length):0};
 /* o que o celular precisa para avisar e desenhar o widget com o app fechado */
 let tabelaKey="";
 function finTabela(){
-  if(!self.Android?.moneyTable||!fin)return;const m=mesDe(todayK()),r=mesResumo(m),p=podeHoje(),h=cent(txMes(m).filter(t=>t.d===todayK()).reduce((s,t)=>s+sinal(t),0)),cats={};for(const[c,l]of Object.entries(fin.lim))if(l>0&&TIPOS[c])cats[c]={n:TIPOS[c][1],l,g:r.cats.find(x=>x[0]===c)?.[1]||0};
-  const s=JSON.stringify({dia:todayK(),mes:m,hoje:h,noMes:r.g,...(p?{resta:p.v}:{}),...(fin.amanha_?{amanha:fin.amanha_}:{}),cats,aprendi:fin.aprendi,regras:REGRAS});if(s!==tabelaKey){tabelaKey=s;Android.moneyTable(s)}
+  if(!self.Android?.moneyTable||!fin)return;const m=perAgora(),r=mesResumo(m),p=podeHoje(),h=cent(txMes(m).filter(t=>t.d===todayK()).reduce((s,t)=>s+sinal(t),0)),cats={};for(const[c,l]of Object.entries(fin.lim))if(l>0&&TIPOS[c])cats[c]={n:TIPOS[c][1],l,g:r.cats.find(x=>x[0]===c)?.[1]||0};
+  const s=JSON.stringify({dia:todayK(),mes:mesDe(todayK()),hoje:h,noMes:r.g,...(p?{resta:p.v}:{}),...(fin.amanha_?{amanha:fin.amanha_}:{}),cats,aprendi:fin.aprendi,regras:REGRAS});if(s!==tabelaKey){tabelaKey=s;Android.moneyTable(s)}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&finTimer)finGrava()});

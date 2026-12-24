@@ -14,8 +14,8 @@
 .xp{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}
 .xp i{display:block;height:100%;background:linear-gradient(90deg,#7dd666,#ffd23f);transition:width 1s cubic-bezier(.3,1.4,.4,1)}
 .week{display:flex;gap:5px;margin-top:8px}
-.week span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
-.week i{display:block;aspect-ratio:1;max-width:24px;margin:2px auto 0;border-radius:50%;background:var(--soft);font-style:normal;font-size:12px;line-height:2}
+.week span{flex:1;text-align:center;font-size:13px;color:var(--muted)}
+.week i{display:block;aspect-ratio:1;max-width:24px;margin:2px auto 0;border-radius:50%;background:var(--soft);font-style:normal;font-size:13.5px;line-height:2}
 .week .ok i{background:linear-gradient(#ffd23f,#ffa033);color:#3b1600}
 .week .hoje i{outline:2px solid #ffa033;outline-offset:1px}
 .fly{position:fixed;z-index:30;font-size:34px;pointer-events:none;transition:transform .8s cubic-bezier(.4,-.4,.5,1),opacity .8s}
@@ -27,7 +27,7 @@
 #party button,#den>button,#den>.say{width:100%;max-width:340px;flex:none}
 #party>u{position:absolute;top:-20px;width:9px;height:15px;text-decoration:none;animation:fall 2.6s linear infinite}
 .friends{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:340px;flex:none}
-.friends button{display:flex;flex-direction:column;align-items:center;padding:6px;font-size:12px;border:2px solid transparent;background:#18221d;color:#e8f4ec}
+.friends button{display:flex;flex-direction:column;align-items:center;padding:6px;font-size:13.5px;border:2px solid transparent;background:#18221d;color:#e8f4ec}
 .friends button.sel{border-color:#7dd666}
 .friends button:disabled{opacity:.35;filter:grayscale(1)}
 .friends .mini{width:64px;height:64px}

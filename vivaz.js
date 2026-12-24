@@ -57,8 +57,8 @@ function empurraAgua(de,ate){
     if(Solto.poleiro!==d||!i.isConnected)return volta();self.somMov("pouso");p.lado=-1;p.passo=0;pose(p,{a:HAND.frente,b:HAND.meio,e:"bravo",m:"dentes"});
     anda(1100,u=>{const f=a+(b-a)*easeIO(u);i.style.width=f*100+"%";Solto.x=X(f);Solto.y=y;p.passo=-(f-a)*r.width/(260*k)-u},volta)});return 1900;
 }
-const comeVivaz=petEats;petEats=items=>{const pr=Math.round(items.reduce((s,i)=>s+i.p,0)),kc=Math.round(items.reduce((s,i)=>s+i.k,0)),h=total(day(todayK()),"p"),g=goals().p;comeVivaz(items);if(kc>0)serve([{then:()=>numeroNaMao(pr>=8?`+${pr} g de proteína`:`+${kc} kcal`,pr>=8?"var(--leaf)":"var(--brand)"),ms:1950}]);if(g&&h>=g&&h-pr<g)serve([{then:()=>festeja("prot","Proteína do dia: batida! 💪"),ms:2600}])};
-const bebeVivaz=petDrinks;petDrinks=ml=>{const w=day(todayK()).water,g=goals().w;bebeVivaz(ml);serve([{then:()=>empurraAgua(w-ml,w),ms:1950}]);if(w>=g&&w-ml<g)serve([{then:()=>festeja("agua"),ms:2400}])};
+const comeVivaz=petEats;petEats=items=>{const pr=Math.round(items.reduce((s,i)=>s+i.p,0)),kc=Math.round(items.reduce((s,i)=>s+i.k,0)),h=total(day(todayK()),"p"),g=goals().p;comeVivaz(items);if(kc>0)serve([{then:()=>tabNow()===0&&numeroNaMao(pr>=8?`+${pr} g de proteína`:`+${kc} kcal`,pr>=8?"var(--leaf)":"var(--brand)"),ms:1950}]);if(g&&h>=g&&h-pr<g)serve([{then:()=>festeja("prot","Proteína do dia: batida! 💪"),ms:2600}])};
+const bebeVivaz=petDrinks;petDrinks=ml=>{const w=day(todayK()).water,g=goals().w;bebeVivaz(ml);serve([{then:()=>tabNow()===0&&empurraAgua(w-ml,w),ms:1950}]);if(w>=g&&w-ml<g)serve([{then:()=>festeja("agua"),ms:2400}])};
 
 /* ---- rolagem: segura firme se for rápida; se ficou para trás, vem correndo ---- */
 let rolY=scrollY,rolT=0,solta_;

@@ -66,6 +66,6 @@ html{overflow-x:clip}main{overflow-x:clip}.desliza{animation:none!important}.arr
 #streak .say{text-align:center}#streak .say::before,#papo p::before{left:50%}#streak .gift,#streak .chest{margin-top:10px;padding:9px;font-size:14px}#streak .chest~.gift{display:none}#streak .casa{position:absolute;right:12px;top:12px;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}#streak .casa .ic{margin:0;width:24px;height:24px}
 #streak.papeia .say{display:none}#papo p{margin:10px 0 8px;text-align:center;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;position:relative}#papo p::before{content:"";position:absolute;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--soft)}#streak:not(.papeia) #papo{display:none}
 .miolo{display:grid;gap:12px;padding:0 10px 12px}.miolo>.card,.miolo .fold{background:var(--soft);border:0}.miolo>.view{gap:8px}summary small{margin-left:8px}.ideias4 button{font-size:14px;padding:12px 6px}
-.nutr{margin:10px 0 0}.nutr>summary{color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;list-style:none;text-align:center}.nutr>summary::after{content:"›";display:inline-block;margin-left:6px;transform:rotate(90deg)}
+.nutr{margin:10px 0 0}.nutr>summary{color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;list-style:none;text-align:center}.nutr>summary::after{content:"›";display:inline-block;margin-left:6px;transform:rotate(90deg)}
 `;document.head.append(css)})();
 if(ready)self.afterReady();

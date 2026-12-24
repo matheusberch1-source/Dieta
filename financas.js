@@ -19,7 +19,7 @@ const R$=(v,c)=>escondido()?"R$ ••••":reais(v,c);
 
 /* ---- o que ele diz: sempre dos números de verdade ---- */
 function falasFin(){
-  const o=[],m=mesDe(todayK()),a=mesResumo(m),p=podeHoje(),d=+todayK().slice(8),ant=txMes(mesMais(m,-1)).filter(t=>+t.d.slice(8)<=d).reduce((s,t)=>s+sinal(t),0);
+  const o=[],m=perAgora(),a=mesResumo(m),p=podeHoje(),d=diaPer(todayK()),ant=txMes(mesMais(m,-1)).filter(t=>diaPer(t.d)<=d).reduce((s,t)=>s+sinal(t),0);
   if(!fin.tx.length)return["Me conta um gasto ou liga seus bancos. Eu cuido do resto."];
   if(p)o.push(p.v>0?`Hoje dá para gastar ${R$(p.v)} sem apertar o mês.`:p.estourou?`O mês já passou ${R$(p.estourou)} do planejado. Bora segurar os extras.`:"Hoje já foi o que dava. Amanhã entra mais.");
   for(const[c,l]of Object.entries(fin.lim)){const g=a.cats.find(x=>x[0]===c)?.[1]||0;if(l>0&&g>=l*.8)o.push(g>l?`${TIPOS[c][1]} passou ${R$(g-l)} do limite.`:`${TIPOS[c][1]}: só restam ${R$(l-g)} até o limite.`)}
@@ -51,7 +51,7 @@ function txBox(t){
   a.closeBtn();
 }
 function cardHoje(){
-  const p=podeHoje(),m=mesDe(todayK()),r=mesResumo(m),c=el("div","card finH"),olho=button(escondido()?"🙈":"👁️",()=>esconde(!escondido()),"olho");olho.setAttribute("aria-label",escondido()?"Mostrar valores":"Esconder valores");
+  const p=podeHoje(),m=perAgora(),r=mesResumo(m),c=el("div","card finH"),olho=button(escondido()?"🙈":"👁️",()=>esconde(!escondido()),"olho");olho.setAttribute("aria-label",escondido()?"Mostrar valores":"Esconder valores");
   if(p){const neg=p.v<0;c.innerHTML=`<small>${p.estourou?"O mês passou do planejado em":neg?"Passou do que dava para hoje":"Dá para gastar hoje"}</small><b class="${neg||p.estourou?"neg":""}">${R$(p.estourou||Math.abs(p.v))}</b><p>Já saiu <b>${R$(p.hoje)}</b> hoje e <b>${R$(r.g)}</b> no mês</p>`;const q=button("Como cheguei nisso",()=>contaBox(),"link");c.append(q)}
   else{c.innerHTML=`<small>Gasto em ${mesTit(m).toLowerCase()}</small><b>${R$(r.g)}</b>`;c.append(button("Ver quanto posso gastar por dia",()=>rendaBox(),"primary wide"))}
   c.append(olho);return c;
@@ -60,7 +60,7 @@ function contaBox(){
   const p=podeHoje(),l=(n,v,s)=>`<div class="item"><div class="t">${n}</div><b>${s||""}${R$(v)}</b></div>`;
   dialog("Quanto dá para gastar hoje",`${l("Entra por mês",fin.renda)}${l("Contas que se repetem",p.fixo,"- ")}${l("Quero guardar",fin.guardar,"- ")}${l("Já gastei antes de hoje",p.antes,"- ")}<div class="item"><div class="t">Dividido por ${p.dias} ${p.dias===1?"dia":"dias"} até o fim do mês</div><b>${R$(p.dia)}</b></div>${l("Já gastei hoje",p.hoje,"- ")}<p class="note">Compra no cartão conta no dia da compra, então a fatura não entra de novo.</p>`).append(button("✏️ Mudar quanto entra e quanto guardar",()=>{$("dlg").close();rendaBox()},"primary"),button("Fechar",()=>$("dlg").close()));
 }
-function rendaBox(){finLe();const s=fin.renda||rendaAchada();form("Seu mês",[["r","Quanto entra por mês (R$)","number",s||""],["g","Quanto quer guardar (R$)","number",fin.guardar||0]],v=>{fin.renda=cent(v.r);fin.guardar=Math.min(cent(v.g),cent(v.r));finGuarda();finDesenha();zecaVivo()?.play("contamoeda",{quiet:1})})}
+function rendaBox(){finLe();const s=fin.renda||rendaAchada(),dr=fin.diaMes||diaRecebe();form("Seu mês",[["r","Quanto entra por mês (R$)","number",s||""],["g","Quanto quer guardar (R$)","number",fin.guardar||0],["d",`Dia em que recebe: o mês começa nele${fin.diaMes||dr<2?"":` (parece ser o ${dr})`}. 1 é o mês normal`,"number",fin.diaMes||1]],v=>{fin.diaMes=Math.min(28,Math.max(1,Math.round(num(v.d))||1));finMes="";finMapa=null;fin.renda=cent(v.r);fin.guardar=Math.min(cent(v.g),cent(v.r));finGuarda();finDesenha();zecaVivo()?.play("contamoeda",{quiet:1})})}
 function cardAnota(){
   const c=el("form","card finA");c.innerHTML='<input id="finT" placeholder="Gastei 35 no mercado" aria-label="Contar um gasto" autocomplete="off" enterkeyhint="send">';const vai=t=>{const g=leGasto(t)||leGasto("gastei "+t);if(!g)return toast("Me diga o valor. Ex.: gastei 35 no mercado");anotou(anota(g));$("finT")&&($("finT").value="")};
   const b=button("✅",()=>{},"primary");b.type="submit";b.setAttribute("aria-label","Anotar");c.append(b);if(self.Android?.listen){const mic=button("🎤",()=>{self.speechTo=vai;Android.listen("Quanto e onde você gastou?")});mic.setAttribute("aria-label","Falar um gasto");c.append(mic)}
@@ -69,7 +69,7 @@ function cardAnota(){
 function anotou(t){const p=podeHoje(),n=t.k==="g"?TIPOS[t.c][1]:"entrou";toast(`${t.n} · ${reais(t.v)} · ${n}`,()=>tiraTx(t.id),t.k==="g"?()=>txBox(t):null);const z=zecaVivo();z?.play(t.s==="+"?"guardasaco":p&&p.v<0?"conselho":"abaco",{quiet:1});sfx(t.s==="+"?"aha":"hmm",{volume:.5});if(p&&t.k==="g")self.zDiz(p.v>=0?`Anotei. Ainda dá ${R$(p.v)} para hoje.`:"Anotei. Por hoje, melhor parar por aqui.")}
 /* para onde foi: uma cor só, a barra é o tamanho e o risco é o limite */
 function cardTipos(){
-  const m=finMes||mesDe(todayK()),r=mesResumo(m),c=el("div","card"),t=el("div","mesF"),ant=button("‹",()=>{finMes=mesMais(m,-1);finDesenha()}),prox=button("›",()=>{finMes=mesMais(m,1);finDesenha()});ant.setAttribute("aria-label","Mês anterior");prox.setAttribute("aria-label","Próximo mês");prox.disabled=m>=mesDe(todayK());ant.disabled=!fin.tx.some(x=>x.d<m);t.append(ant,el("h2",null,`Para onde foi · ${mesTit(m)}`),prox);c.append(t);
+  const m=finMes||perAgora(),r=mesResumo(m),c=el("div","card"),t=el("div","mesF"),ant=button("‹",()=>{finMes=mesMais(m,-1);finDesenha()}),prox=button("›",()=>{finMes=mesMais(m,1);finDesenha()});ant.setAttribute("aria-label","Mês anterior");prox.setAttribute("aria-label","Próximo mês");prox.disabled=m>=perAgora();ant.disabled=!fin.tx.some(x=>x.d<iniPer(m));t.append(ant,el("h2",null,`Para onde foi · ${mesTit(m)}`),prox);c.append(t);
   const lims=Object.keys(fin.lim).filter(k=>fin.lim[k]>0&&!r.cats.some(x=>x[0]===k)).map(k=>[k,0]),l=[...r.cats,...lims];
   if(!l.length){c.append(el("p","note","Nenhum gasto neste mês ainda."));return c}
   const mx=Math.max(...l.map(([k,v])=>Math.max(v,fin.lim[k]||0)),1);l.slice(0,finTodos?99:6).forEach(([k,v])=>{const L=fin.lim[k]||0,q=el("button","tipoF",`<i data-emoji>${TIPOS[k][0]}</i><span>${TIPOS[k][1]}${self.tipoSelo?.(k,m)||""}</span><b>${R$(v)}</b><div class="barF"><u style="width:${(v/mx*100).toFixed(1)}%" class="${L&&v>L?"passou":""}"></u>${L?`<s style="left:${(L/mx*100).toFixed(1)}%"></s>`:""}</div>${L?`<small>${v>L?`⚠️ passou ${R$(v-L)} do limite de ${R$(L,1)}`:`restam ${R$(L-v)} de ${R$(L,1)}`}</small>`:""}`);q.type="button";q.onclick=()=>tipoBox(k,m);c.append(q)});
@@ -78,7 +78,7 @@ function cardTipos(){
 let finTodos=false;
 function tipoBox(k,m){
   const o=folha("tipo_",`${TIPOS[k][1]} · ${mesTit(m)}`),pinta=()=>{o.querySelectorAll(".card").forEach(x=>x.remove());const l=txMes(m).filter(t=>t.c===k&&sinal(t)).sort(maisNovo),v=l.reduce((s,t)=>s+sinal(t),0),L=fin.lim[k]||0,c=el("div","card",`<div class="finH"><small>${l.length} ${l.length===1?"compra":"compras"}</small><b>${R$(v)}</b>${self.tipoNormal?.(k,m)||""}</div>`);
-    c.append(button(L?`🎚️ Limite por mês: ${R$(L,1)}`:"🎚️ Pôr um limite por mês",()=>{const med=[1,2,3].map(n=>mesResumo(mesMais(mesDe(todayK()),-n)).cats.find(x=>x[0]===k)?.[1]||0).filter(Boolean),s=med.length?Math.ceil(med.reduce((a,b)=>a+b)/med.length/10)*10:"";form(`Limite de ${TIPOS[k][1].toLowerCase()}`,[["v",`Por mês, em R$ (0 tira o limite)${s?`. Sua média é ${reais(s,1)}`:""}`,"number",L||s]],x=>{fin.lim[k]=cent(x.v);if(!fin.lim[k])delete fin.lim[k];finGuarda();finDesenha();pinta()})},"wide"));
+    c.append(button(L?`🎚️ Limite por mês: ${R$(L,1)}`:"🎚️ Pôr um limite por mês",()=>{const med=[1,2,3].map(n=>mesResumo(mesMais(perAgora(),-n)).cats.find(x=>x[0]===k)?.[1]||0).filter(Boolean),s=med.length?Math.ceil(med.reduce((a,b)=>a+b)/med.length/10)*10:"";form(`Limite de ${TIPOS[k][1].toLowerCase()}`,[["v",`Por mês, em R$ (0 tira o limite)${s?`. Sua média é ${reais(s,1)}`:""}`,"number",L||s]],x=>{fin.lim[k]=cent(x.v);if(!fin.lim[k])delete fin.lim[k];finGuarda();finDesenha();pinta()})},"wide"));
     const q=el("div","card");listaTx(q,l);if(!l.length)q.append(el("p","note","Nada neste mês."));const x=self.tipoExtra?.(k);o.append(c,...(x?[x]:[]),q)};pinta();
 }
 /* cada cartão: a fatura de agora em destaque, o limite separado embaixo */
@@ -114,7 +114,7 @@ function contasCard(b){
 }
 /* duas barras por mês: entrou e saiu, com legenda e valor no toque */
 function mesesCard(b){
-  if(!b)return;const m=mesDe(todayK()),l=[...Array(6)].map((_,i)=>mesMais(m,i-5)).map(k=>({k,...mesResumo(k)}));b.replaceChildren();if(!l.some(x=>x.e||x.g)){b.append(el("p","note","Preciso de alguns gastos para desenhar."));return}
+  if(!b)return;const m=perAgora(),l=[...Array(6)].map((_,i)=>mesMais(m,i-5)).map(k=>({k,...mesResumo(k)}));b.replaceChildren();if(!l.some(x=>x.e||x.g)){b.append(el("p","note","Preciso de alguns gastos para desenhar."));return}
   const mx=Math.max(...l.flatMap(x=>[x.e,x.g]),1),W=340,H=170,T=22,B=24,w=W/6,Y=v=>T+(1-v/mx)*(H-T-B),bar=(x,v,c)=>{const y=Y(v),h=H-B-y,r=Math.min(4,h);return v>0?`<path fill="var(${c})" d="M${x},${H-B}V${y+r}q0,${-r} ${r},${-r}h${18-2*r}q${r},0 ${r},${r}V${H-B}Z"/>`:""},cx=node('<div class="lchart"></div>');
   cx.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Entrou e saiu nos últimos 6 meses"><line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>${l.map((x,i)=>`<g>${bar(i*w+w/2-19,x.e,"--entrou")}${bar(i*w+w/2+1,x.g,"--saiu")}<text class="eixo" x="${i*w+w/2}" y="${H-7}" text-anchor="middle">${MES[+x.k.slice(5)-1].slice(0,3)}</text></g>`).join("")}</svg><div class="legN"><i style="background:var(--entrou)"></i>Entrou<i style="background:var(--saiu)"></i>Saiu</div><p class="lidoF"></p>`;
   const lido=cx.querySelector(".lidoF"),diz=i=>{const x=l[i];cx.querySelectorAll("g").forEach((g,n)=>g.style.opacity=n===i?1:.45);const s=x.e-x.g;lido.innerHTML=`<b>${mesTit(x.k)}</b>: entrou ${R$(x.e)}, saiu ${R$(x.g)}. ${s>=0?"Sobrou":"Faltou"} <b>${R$(Math.abs(s))}</b>.`};cx.firstChild.onclick=cx.firstChild.onpointermove=e=>{const r=cx.firstChild.getBoundingClientRect();diz(Math.min(5,Math.max(0,Math.floor((e.clientX-r.left)/r.width*6))))};diz(5);b.append(cx);self.mesesExtra?.(b);
@@ -163,7 +163,8 @@ let finAberto={};
 function finDesenha(){
   const v=$("v-fin");if(!v||!ready||v.hidden)return;finLe();self.poeHumor?.();const foco=document.activeElement?.id==="finT";if(!$("finBox")){const b=el("div","view");b.id="finBox";v.append(b);
     for(const[id,t,f]of[["finContas","🧾 Contas e assinaturas",contasCard],["finMeses","📊 Entrou e saiu",mesesCard],["finInv","📈 Investimentos",investeCard],["finBancos","🏦 Saldo e bancos",bancosCard]]){const d=fold(t,id);d.addEventListener("toggle",()=>{finAberto[id]=d.open;if(d.open)f($(id))});v.append(d)}}
-  const cardA=foco?$("finT").closest("form"):cardAnota(),novos=[cardHoje(),cardA,...(self.avisosFin?.()||[]),...(temBanco()&&!fin.itens.length&&fin.tx.length<30?[convite()]:[]),cardCartoes(),cardTipos(),cardUltimas()].filter(Boolean);if(foco){[...$("finBox").children].forEach(c=>c!==cardA&&c.remove());cardA.before(novos[0]);cardA.after(...novos.slice(2))}else $("finBox").replaceChildren(...novos);
+  const cardA=foco?$("finT").closest("form"):cardAnota(),novos=[cardHoje(),cardA,...(self.avisosFin?.()||[]),...(temBanco()&&!fin.itens.length&&fin.tx.length<30?[convite()]:[])].filter(Boolean);if(foco){[...$("finBox").children].forEach(c=>c!==cardA&&c.remove());cardA.before(novos[0]);cardA.after(...novos.slice(2))}else $("finBox").replaceChildren(...novos);
+  self.g3?.();
   for(const[id,f]of[["finContas",contasCard],["finMeses",mesesCard],["finInv",investeCard],["finBancos",bancosCard]])if($(id).closest("details").open)f($(id));
 }
 const convite=()=>{const c=el("div","card","<h2>🏦 Ligue seus bancos</h2><p>Eu leio saldo, compras, faturas e investimentos sozinho, todo dia. Só leio, não mexo.</p>");c.append(button("Começar",ligaBox,"primary wide"));return c};
@@ -184,7 +185,7 @@ function respondeFin(t){
   if(/posso gastar|da para gastar|dar para gastar/.test(s)){const p=podeHoje();return p?p.v>0?`Hoje dá para gastar ${R$(p.v)}.`:"Hoje já foi o que dava. Amanhã entra mais.":"Me diz em Finanças quanto entra por mês e eu calculo."}
   if(/fatura/.test(s)){const l=cartoes().filter(g=>g.sabe);return l.length?l.map(g=>`${g.banco}: fatura atual em ${R$(g.v)}${g.fecha?`, fecha ${quandoF(g.fecha,g.est)}`:""}${g.velhas.map(f=>`. A que já fechou é ${R$(f.v)} e vence ${quando(f.venc)}`).join("")}`).join(". ")+".":"Ainda não li nenhum cartão."}
   if(/contas? (para|a) (pagar|vencer)/.test(s)){const v=vencendo(35).slice(0,3);return v.length?v.map(x=>`${x.n}, ${quando(x.d)}: ${R$(x.v)}`).join(". ")+".":"Nada vencendo que eu saiba."}
-  const pas=/mes passado/.test(s),hoje=/\bhoje\b/.test(s),sem=/semana/.test(s),m=pas?mesMais(mesDe(todayK()),-1):mesDe(todayK()),c=Object.entries(TIPOS).find(([k,[,n]])=>semAcento(n).split(/ e | /).some(w=>w.length>3&&s.includes(w.replace(/s$/,"")))),l=(sem?fin.tx.filter(x=>x.d>dayAt(-7)&&x.d<=todayK()):txMes(m)).filter(x=>!hoje||x.d===todayK()),q=hoje?"hoje":sem?"nos últimos 7 dias":pas?"no mês passado":"neste mês";
+  const pas=/mes passado/.test(s),hoje=/\bhoje\b/.test(s),sem=/semana/.test(s),m=pas?mesMais(perAgora(),-1):perAgora(),c=Object.entries(TIPOS).find(([k,[,n]])=>semAcento(n).split(/ e | /).some(w=>w.length>3&&s.includes(w.replace(/s$/,"")))),l=(sem?fin.tx.filter(x=>x.d>dayAt(-7)&&x.d<=todayK()):txMes(m)).filter(x=>!hoje||x.d===todayK()),q=hoje?"hoje":sem?"nos últimos 7 dias":pas?"no mês passado":"neste mês";
   if(/entrou|recebi|salario/.test(s))return`Entrou ${R$(l.filter(x=>x.k==="e").reduce((a,x)=>a+x.v,0))} ${q}.`;
   const v=l.filter(x=>!c||x.c===c[0]).reduce((a,x)=>a+sinal(x),0);return`${c?c[1][1]+": ":"Você gastou "}${R$(v)} ${q}.`;
 }

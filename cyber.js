@@ -1,6 +1,6 @@
 /* ---------- Zeca: nutrientes, refeições, restaurante, reserva, delivery, humor, café, lembretes, chefão, casa, medalhas e retrospectiva ---------- */
 (()=>{const css=document.createElement("style");css.textContent=`
-.nuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}.nuts b{display:block;color:var(--fg);font-size:15px}.nuts .bar{height:5px;margin-top:5px}
+.nuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;font-size:13.5px;color:var(--muted)}.nuts b{display:block;color:var(--fg);font-size:15px}.nuts .bar{height:5px;margin-top:5px}
 .meal .bar{height:5px;margin:2px 0 8px}
 .faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.faces button{font-size:26px;padding:8px 0}
 .boss{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;padding-bottom:12px}.boss .art{width:104px;height:104px;position:relative}.boss.hit .art{animation:hit .5s}.boss.dead .art{filter:grayscale(1);opacity:.45;transform:rotate(-12deg)}
@@ -10,9 +10,9 @@
 .stage>.mama{position:absolute;right:2%;bottom:4%;width:26%}
 .room{position:relative;width:100%;max-width:340px;height:300px;flex:none;border-radius:26px;overflow:hidden;background:linear-gradient(#2f5b7c 0 66%,#7a4a2b 66% 67.5%,#a8683c 67.5%)}
 .room>img{position:absolute}.room>.stage{position:absolute;left:50%;bottom:6px;width:190px!important;margin-left:-95px}.room .stage>.scene{display:none}
-.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-size:12px}.medals i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 5px;border-radius:50%;font-style:normal;font-size:27px;background:linear-gradient(145deg,#ffe58a,#e09a12);box-shadow:inset 0 0 0 4px #ffffff40}.medals .no{opacity:.45}.medals .no i{background:var(--soft);filter:grayscale(1);box-shadow:none}.medals small{display:block;color:var(--muted)}
-.eff[hidden]{display:none}.eff:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}.eff button{font-size:12px;padding:7px 2px}
-.lchart{position:relative;touch-action:pan-y}.lchart output{position:absolute;top:0;transform:translateX(-50%);padding:5px 9px;border-radius:9px;background:var(--fg);color:var(--bg);font-size:12px;white-space:nowrap;pointer-events:none}
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-size:13.5px}.medals i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 5px;border-radius:50%;font-style:normal;font-size:27px;background:linear-gradient(145deg,#ffe58a,#e09a12);box-shadow:inset 0 0 0 4px #ffffff40}.medals .no{opacity:.45}.medals .no i{background:var(--soft);filter:grayscale(1);box-shadow:none}.medals small{display:block;color:var(--muted)}
+.eff[hidden]{display:none}.eff:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}.eff button{font-size:13.5px;padding:7px 2px}
+.lchart{position:relative;touch-action:pan-y}.lchart output{position:absolute;top:0;transform:translateX(-50%);padding:5px 9px;border-radius:9px;background:var(--fg);color:var(--bg);font-size:13.5px;white-space:nowrap;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.boss.hit .art{animation:none}}`;document.head.append(css)})();
 
 const pt=n=>Math.round(n).toLocaleString("pt-BR"),money=v=>"R$ "+v.toFixed(2).replace(".",",");
@@ -162,17 +162,17 @@ function planSlots(){
 }
 function syncSlots(){
   if(!self.Android?.slots)return;
-  const{s,l}=planSlots(),d=day(todayK()),g=goals(),done=[...new Set(d.items.map(i=>i.meal)),...s.filter(q=>q.par!=null&&(d.water>=g.w||d.water>=q.par)).map(q=>q.id),...(tr().logs.some(x=>x.d===todayK())?["treino"]:[]),...(xt().suplOk?.[todayK()]||[])],dk=todayK()+done;
+  const{s,l}=planSlots(),d=day(todayK()),g=goals(),done=[...new Set(d.items.map(i=>i.meal)),...s.filter(q=>q.par!=null&&(d.water>=g.w||d.water>=q.par)).map(q=>q.id),...(tr().logs.some(x=>x.d===todayK())?["treino"]:[]),...(xt().suplOk?.[todayK()]||[]),...(self.foraHoje?.()||[])],dk=todayK()+done;
   const k=JSON.stringify(s.map(({par,...q})=>q));if(k!==slotKey){slotKey=k;Android.slots(k)}
   if(dk!==doneKey){doneKey=dk;Android.slotsDone(todayK(),JSON.stringify(done))}
-  const names={cafe:"café",almoco:"almoço",lanche:"lanche",janta:"jantar",agua1:"água",agua2:"água",treino:"treino"},wd=String(new Date().getDay()),left=s.filter(q=>names[q.id]&&!done.includes(q.id)&&q.t>nowMin()&&(!q.w||q.w.map(String).includes(wd))).sort((a,b)=>a.t-b.t);
+  const names={cafe:"café",almoco:"almoço",lanche:"lanche",janta:"jantar",agua1:"água",agua2:"água",treino:"treino"},wd=String(new Date().getDay()),left=s.filter(q=>names[q.id]&&!done.includes(q.id)&&q.t>nowMin()&&(!q.w||q.w.map(String).includes(wd))&&(!q.so||q.so===todayK())&&!q.nao?.includes(todayK())).sort((a,b)=>a.t-b.t);
   $("rem").querySelector(".note").textContent=`${left.length?"Ainda hoje, se faltar: "+left.map(q=>`${names[q.id]} ${hm(q.t)}`).join(", ")+".":"Nada mais para lembrar hoje."} Só aviso o que você ainda não registrou. ${Object.keys(l).length?"Os horários são os seus, aprendidos pelo que você registra.":"Os horários se ajustam aos seus em poucos dias."}`;
 }
 /* toques no widget e nas notificações enquanto o app estava fechado */
 function takePending(){
   if(!ready||!self.Android?.pending)return;let p;try{p=JSON.parse(Android.pending())}catch{return}
   for(const[k,ml]of Object.entries(p.water||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&num(ml)){const d=day(k);d.water+=Math.min(10000,num(ml));save(k,d)}
-  if(p.day===todayK())for(const id of p.taken||[])if((xt().supl||[]).some(s=>s.id===id))suplTook(id);
+  if(p.day===todayK())for(const id of p.taken||[])if((xt().supl||[]).some(s=>s.id===id)||(xt().lembr||[]).some(s=>s.id===id))suplTook(id);
 }
 
 /* fases do Zeca */

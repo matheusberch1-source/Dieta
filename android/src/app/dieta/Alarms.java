@@ -37,11 +37,45 @@ public class Alarms extends BroadcastReceiver {
             when.set(Calendar.MINUTE, t % 60);
             when.set(Calendar.SECOND, 0);
             if (when.getTimeInMillis() <= System.currentTimeMillis()) when.add(Calendar.DATE, 1);
+            if (s.optBoolean("exato")) { // a pessoa marcou a hora: toca nela, e só no dia certo
+                for (int k = 0; k < 8 && !today(s, when); k++) when.add(Calendar.DATE, 1);
+                if (!today(s, when)) continue;
+                if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when.getTimeInMillis(), p);
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when.getTimeInMillis(), p);
+                continue;
+            }
             am.setInexactRepeating(AlarmManager.RTC_WAKEUP, when.getTimeInMillis(), AlarmManager.INTERVAL_DAY, p);
         }
     }
 
-    static void done(Context c, String day, String ids) { prefs(c).edit().putString("doneDay", day).putString("doneIds", ids).apply(); }
+    /** o aviso vale neste dia? dia da semana, data única e datas de folga */
+    private static boolean today(JSONObject s, Calendar d) {
+        String day = String.format(Locale.US, "%04d-%02d-%02d", d.get(Calendar.YEAR), d.get(Calendar.MONTH) + 1, d.get(Calendar.DAY_OF_MONTH));
+        JSONArray w = s.optJSONArray("w"), no = s.optJSONArray("nao");
+        return (w == null || contains(w.toString(), String.valueOf(d.get(Calendar.DAY_OF_WEEK) - 1))) && (!s.has("so") || day.equals(s.optString("so"))) && (no == null || !contains(no.toString(), day));
+    }
+
+    static void done(Context c, String day, String ids) { prefs(c).edit().putString("doneDay", day).putString("doneIds", ids).apply(); if (Widget.today().equals(day)) clear(c, ids); }
+
+    /** registrou no app: o aviso que ainda estava na tela do celular sai sozinho. O que juntava vários só sai com todos feitos */
+    private static void clear(Context c, String ids) {
+        try {
+            JSONObject up = new JSONObject(prefs(c).getString("naTela", "{}")), left = new JSONObject();
+            for (Iterator<String> i = up.keys(); i.hasNext(); ) {
+                String note = i.next(); JSONArray of = up.optJSONArray(note); boolean all = of != null && of.length() > 0;
+                for (int k = 0; all && k < of.length(); k++) all = contains(ids, of.optString(k));
+                if (all) ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(Integer.parseInt(note)); else left.put(note, of);
+            }
+            prefs(c).edit().putString("naTela", left.toString()).apply();
+        } catch (JSONException e) { prefs(c).edit().remove("naTela").apply(); }
+    }
+    private static void remember(Context c, int note, String id, JSONArray with) {
+        try {
+            JSONArray of = new JSONArray().put(id);
+            for (int i = 0; with != null && i < with.length(); i++) of.put(with.optString(i));
+            prefs(c).edit().putString("naTela", new JSONObject(prefs(c).getString("naTela", "{}")).put(String.valueOf(note), of).toString()).apply();
+        } catch (JSONException e) { prefs(c).edit().remove("naTela").apply(); }
+    }
 
     private static boolean contains(String json, String id) {
         try { JSONArray a = new JSONArray(json); for (int i = 0; i < a.length(); i++) if (id.equals(a.optString(i))) return true; } catch (JSONException e) { /* lista vazia */ }
@@ -78,6 +112,7 @@ public class Alarms extends BroadcastReceiver {
         int n = i.getIntExtra("n", -1);
         JSONArray all = list(c);
         JSONObject s = all.optJSONObject(n);
+        if (s != null && s.optBoolean("exato")) schedule(c); // a hora marcada toca uma vez: já deixa a próxima pronta
         if (s == null || !due(c, s)) return;
         String id = s.optString("id");
         if ("depois".equals(i.getAction()) && !id.equals(i.getStringExtra("id"))) return; // a lista mudou enquanto ele esperava
@@ -99,8 +134,7 @@ public class Alarms extends BroadcastReceiver {
     private static boolean due(Context c, JSONObject s) {
         String id = s.optString("id"), day = Widget.today();
         if (!on(c) && !s.optBoolean("sempre")) return false;
-        JSONArray days = s.optJSONArray("w");
-        if (days != null && !contains(days.toString(), String.valueOf(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1))) return false;
+        if (!today(s, Calendar.getInstance())) return false;
         SharedPreferences p = prefs(c);
         return !(day.equals(p.getString("doneDay", "")) && contains(p.getString("doneIds", "[]"), id)) // já registrado
             && !(day.equals(p.getString("takenDay", "")) && contains(p.getString("taken", "[]"), id))
@@ -118,10 +152,10 @@ public class Alarms extends BroadcastReceiver {
         SharedPreferences p = prefs(c);
         try {
             JSONArray a = Widget.today().equals(p.getString("juntoDay", "")) ? new JSONArray(p.getString("juntos", "[]")) : new JSONArray();
-            StringBuilder b = new StringBuilder(words(s));
-            for (int i : with) { JSONObject o = vary(all.getJSONObject(i)); b.append("\n").append(words(o)); a.put(ids[i]); if (ids[i].startsWith("agua")) s.put("comAgua", true); }
+            StringBuilder b = new StringBuilder(words(s)); JSONArray com = new JSONArray();
+            for (int i : with) { JSONObject o = vary(all.getJSONObject(i)); b.append("\n").append(words(o)); a.put(ids[i]); com.put(ids[i]); if (ids[i].startsWith("agua")) s.put("comAgua", true); }
             p.edit().putString("juntoDay", Widget.today()).putString("juntos", a.toString()).apply();
-            return s.put("dia", Widget.today()).put("hoje", b.toString());
+            return s.put("dia", Widget.today()).put("hoje", b.toString()).put("com", com);
         } catch (JSONException e) { return s; }
     }
 
@@ -285,12 +319,13 @@ public class Alarms extends BroadcastReceiver {
         b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFFFD23F).setLargeIcon(Look.face(c, face(id)))
             .setContentTitle(s.optString("tit", "Zeca")).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, 400 + (id.hashCode() & 0xffff), new Intent(c, Tela.class).putExtra("aviso", id).putExtra("mostrou", at), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT));
-        if (always && !id.equals("pausa") && !id.equals("dormir") && !id.equals("resumo") && !id.equals("andar")) b.addAction(new Notification.Action.Builder(null, "✅ Tomei", PendingIntent.getBroadcast(c, note,
+        if (always && !id.equals("pausa") && !id.equals("dormir") && !id.equals("resumo") && !id.equals("andar")) b.addAction(new Notification.Action.Builder(null, s.optBoolean("exato") ? "✅ Feito" : "✅ Tomei", PendingIntent.getBroadcast(c, note,
             new Intent(c, Alarms.class).setAction("tomei").putExtra("id", id).putExtra("mostrou", at).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         if (id.matches("cafe|almoco|lanche|janta|agua\\d*") || s.optBoolean("pergunta")) reply(b, c, id, at, note);
         if (id.startsWith("agua") || s.optBoolean("comAgua")) b.addAction(new Notification.Action.Builder(null, "💧 Bebi 250 ml", PendingIntent.getBroadcast(c, 2000 + (id.hashCode() & 0xffff),
             new Intent(c, Alarms.class).setAction("bebi").putExtra("id", id).putExtra("mostrou", at).putExtra("nota", note), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         showed(c, id, at);
         nm.notify(note, b.build());
+        remember(c, note, id, s.optJSONArray("com"));
     }
 }
