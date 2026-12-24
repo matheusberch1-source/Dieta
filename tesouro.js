@@ -47,9 +47,9 @@ function cenaMes(m){
   if(f.a.e)o.push({a:f.sobra>=0?"guardasaco":"conselho",g:`<i>R$</i> ${vv(Math.abs(f.sobra))}`,n:f.sobra>=0?"sobraram no mês":"faltaram no mês",c:f.sobra>=0?"--leaf":"--red",fala:f.sobra>=0?"Guarda uma parte antes que ela suma.":"Saiu mais do que entrou. No próximo, a gente segura junto."});
   o.L=f.meses.map(k=>N(k)[0].toUpperCase());return o;
 }
-const mesPassado=()=>mesMais(mesDe(todayK()),-1);
+const mesPassado=()=>mesMais(perAgora(),-1);
 function fechaBox(m=mesPassado()){finLe();if(mesResumo(m).n<5)return toast("Ainda tenho poucas contas desse mês.");emCena(cenaMes(m),"fechou_",`Como foi ${mesTit(m).toLowerCase()}`,()=>{if(m===mesPassado()){fin.fechou=m;finGuarda();finDesenha()}})}
-function cardFechou(){const m=mesPassado();if(+todayK().slice(8)>10||fin.fechou===m||mesResumo(m).n<5)return null;const c=el("div","card",`<h2>📖 ${mesTit(m)} fechou</h2><p>Fiz as contas do mês inteiro para você.</p>`);c.append(button("Ver como foi",()=>fechaBox(m),"primary wide"));return c}
+function cardFechou(){const m=mesPassado();if(diaPer(todayK())>10||fin.fechou===m||mesResumo(m).n<5)return null;const c=el("div","card",`<h2>📖 ${mesTit(m)} fechou</h2><p>Fiz as contas do mês inteiro para você.</p>`);c.append(button("Ver como foi",()=>fechaBox(m),"primary wide"));return c}
 self.mesesExtra=b=>{const m=mesPassado();if(mesResumo(m).n>=5)b.append(button(`📖 Como foi ${mesTit(m).toLowerCase()}`,()=>fechaBox(m),"wide"))};
 
 /* ---- quanto rendeu: guarda a primeira e a última leitura de cada mês e tira o que a pessoa colocou ---- */
@@ -100,7 +100,7 @@ const slotsTes=self.moreSlots;self.moreSlots=()=>{
   const s=slotsTes();if(!self.Android?.moneyTable||!fin?.tx.length)return s;const wd=k=>[String(new Date(k+"T12:00:00").getDay())],h=todayK();
   const g=cartoes().filter(g=>g.v>0&&g.fecha&&diaN(g.fecha)-diaN(h)>=2&&diaN(g.fecha)-diaN(h)<=8).sort((a,b)=>a.fecha<b.fecha?-1:1)[0];if(g)s.push({id:"fatura",t:1110,w:wd(maisDia(g.fecha,-2)),txt:`A fatura do ${g.banco} fecha ${g.est?"por volta do dia ":"dia "}${br(g.fecha)}${escondido()?"":` e está em ${reais(g.v)}`}. Depois disso, a compra cai na próxima.`});
   if(estranhas().length)s.push({id:"confere",t:1050,txt:"Vi uma cobrança que vale conferir. Está em Finanças."});
-  const m=mesMais(mesDe(h),1)+"-01";if(h.endsWith("-01")?fin.fechou!==mesPassado()&&mesResumo(mesPassado()).n>=5:diaN(m)-diaN(h)<=6&&mesResumo(mesDe(h)).n>=5)s.push({id:"mes",t:620,w:wd(h.endsWith("-01")?h:m),txt:"O mês fechou! Vem ver como ele foi, em Finanças."});
+  const m=iniPer(mesMais(perDe(h),1)),d1=diaPer(h)===1;if(d1?fin.fechou!==mesPassado()&&mesResumo(mesPassado()).n>=5:diaN(m)-diaN(h)<=6&&mesResumo(perDe(h)).n>=5)s.push({id:"mes",t:620,w:wd(d1?h:m),txt:"O mês fechou! Vem ver como ele foi, em Finanças."});
   return s;
 };
 self.avisosFin=()=>[cardFechou(),cardEstranhas()];

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <style name="App" parent="@android:style/Theme.Material.NoActionBar">
-    <item name="android:windowBackground">@color/banana</item>
-    <item name="android:statusBarColor">@color/banana</item>
-    <item name="android:navigationBarColor">@color/banana</item>
+    <item name="android:windowBackground">@color/abre</item>
+    <item name="android:statusBarColor">@color/abre</item>
+    <item name="android:navigationBarColor">@color/abre</item>
     <item name="android:colorAccent">@color/banana</item>
-    <item name="android:windowSplashScreenBackground">@color/banana</item>
+    <item name="android:windowSplashScreenBackground">@color/abre</item>
   </style>
 </resources>

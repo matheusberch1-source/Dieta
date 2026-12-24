@@ -103,13 +103,14 @@ self.onOuve=(s,t)=>{
 self.onSemVoz=t=>{form(t||"O que você quer dizer?",[["n","Escreva, ou use o microfone do teclado","text"]],v=>{if(v.n.trim())self.onSpeech(v.n)})};
 let ouveEst="";
 self.onOuveTem=s=>{ouveEst=s;offCard();
-  if(s==="baixar"&&!semNet()&&pref("ouvePed")!=="1"&&!$("dlg").open&&!document.hidden&&!session()&&!gps()){pref("ouvePed","1");const a=dialog("Quer que eu te ouça sem internet?","<p>O celular guarda o português uma vez só. Depois você fala comigo em qualquer lugar.</p>");a.append(button("Guardar agora",()=>{$("dlg").close();baixaFala()},"primary"),button("Depois",()=>$("dlg").close()))}
+  if(s==="baixar"&&!semNet()&&pref("ouvePed")!=="1"&&!$("dlg").open&&!document.hidden&&!session()&&!gps()){pref("ouvePed","1");const a=dialog("Quer que eu te ouça sem internet?","<p>O celular guarda o português uma vez só. Depois você fala comigo em qualquer lugar.</p>");a.append(button("Guardar tudo",()=>{$("dlg").close();semNetTudo()},"primary"),button("Depois",()=>$("dlg").close()))}
 };
-function baixaFala(){if(semNet())return toast("Precisa de internet só desta vez.");Android.ouveBaixa();ouveEst="baixando";offCard();toast("O celular está guardando o português. Pode continuar usando.");for(const s of[2e4,6e4,18e4])setTimeout(()=>Android.ouveTem(),s)}
+const guardaPac=self.semNetTudo;self.semNetTudo=()=>{if(!semNet()&&self.Android?.ouveTem&&ouveEst==="baixar")baixaFala();guardaPac()};
+function baixaFala(){if(semNet())return toast("Precisa de internet só desta vez.");Android.ouveBaixa();ouveEst="baixando";offCard();toast("Guardando no celular. Pode continuar usando.");for(const s of[2e4,6e4,18e4])setTimeout(()=>Android.ouveTem(),s)}
 const offLimpo=offCard;offCard=function(so){
   offLimpo(so);const c=$("offCard");if(!c||!self.Android||c.querySelector(".falaOff"))return;const b=el("div","falaOff"),novo=!!Android.ouveTem,T={pronto:"✅",baixando:"guardando…",baixar:"falta",talvez:"depende do celular",nao:"pelo teclado"}[ouveEst]||(novo?"vendo…":"arquivo novo");
   b.append(el("div","item",`<div class="t">Falar com o Zeca</div><b>${T}</b>`));
-  if(novo&&ouveEst==="baixar")b.append(button("Guardar a fala no celular",baixaFala,"primary wide"));
+  if(novo&&ouveEst==="baixar"){const p=c.querySelector("p");if(p?.textContent.startsWith("✅"))p.textContent="Só falta guardar a fala para usar tudo sem internet.";if(!baixando&&!c.querySelector("button"))b.append(button("Guardar tudo",()=>semNetTudo(),"primary wide"))}
   else if(novo&&(ouveEst==="talvez"||ouveEst==="nao"))b.append(el("p","note",ouveEst==="nao"?"Este celular não ouve sozinho sem internet. Sem conexão, abro o campo de escrever, e o microfone do teclado funciona se o português estiver baixado nele.":"Se a fala não funcionar sem internet, baixe o português nos ajustes de voz do celular."),button("Abrir ajustes de voz",()=>Android.ouveAjustes(),"wide"));
   else if(!novo)b.append(el("p","note","Para falar sem internet, instale o arquivo novo do app."));
   c.append(b)};

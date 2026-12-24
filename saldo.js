@@ -15,7 +15,7 @@ async function saldosAgora(pediu){
     if(c.tipo!=="conta"||!pediu&&Date.now()-(c.ag||0)<6e5)continue;
     try{const r=await bancoLe(`/accounts/${c.id}/balance`),v=r?.balance;if(typeof v!=="number"||!Number.isFinite(v))throw{st:502};
       const agora=Date.now(),dito=Date.parse(r.updateDateTime),em=dito&&dito<agora-36e5?dito:agora;c.ag=agora;
-      if(em>=(c.em||0)){c.saldo=cent(v);c.em=em;c.vivo=1}mudou++}
+      if(em>=(c.em||0)){/* o mesmo valor de antes: o banco ainda não viu o gasto que a pessoa contou */if(cent(v)!==c.saldo)delete c.q;else c.q??=c.em||agora;c.saldo=cent(v);c.em=em;c.vivo=1}mudou++}
     catch(e){if(e?.st===0)break;c.ag=Date.now();c.vivo=0;mudou++} // o banco não responde na hora: fica o último valor, com a data dele
   }if(mudou)finGuarda()}finally{vendoSaldo=false;if(mudou)self.finMuda?.()}
 }

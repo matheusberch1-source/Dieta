@@ -21,6 +21,11 @@ const {chromium} = require('playwright'), path = require('path'); let fails = 0;
     abas[t] = await e(() => { const q = zecaVivo(); return {id: jeitoId(), casa: Solto.casa, pose: q.pose0 || 'sentado', faixa: !!q.q.jface.innerHTML, pesc: !!q.q.jneck.innerHTML, tenis: !!q.tenis, mao: q.leva || '', alt: VOZ.estilo.alt, diz: viewNow().querySelector('.canto:not([hidden]) .diz')?.textContent || '', larg: document.documentElement.scrollWidth}; }); }
   ok(Object.entries(abas).every(([t, a]) => a.id === t && a.casa && a.larg <= 390), 'ele chega ao cantinho dele nas cinco telas ' + Object.entries(abas).map(([t, a]) => [t, a.id, a.casa, a.larg, a.pose].join(' '))); ok(abas.treino.faixa && abas.treino.pesc && abas.corrida.tenis && abas.corrida.mao === 'cronometro' && abas.hist.faixa && !abas.hist.pesc && abas.meta.mao === 'chave' && !abas.hoje.faixa, 'traje próprio em cada aba');
   ok(['treino', 'corrida', 'hist', 'meta'].every(t => abas[t].diz.length > 8) && new Set(Object.values(abas).map(a => a.alt)).size === 5, 'fala e tom de voz próprios em cada aba');
+  // trocar de pose sem sair do lugar também muda o tamanho
+  { const p = await abre(); await p.evaluate(() => { show('hoje'); scrollTo(0, 608); }); await p.clock.runFor(3000);
+    const t = s => p.evaluate(s => { const el = $('water'), r = el.getBoundingClientRect(); vai({el, f: .5, x: r.left + r.width * .5, y: r.top + 2, s, pose: 'encolhido', lado: -1, c: 0}, 'ja'); }, s);
+    await t(.5); await p.clock.runFor(1500); await t(.42); await p.clock.runFor(400); const s = await p.evaluate(() => [Solto.s, Solto.poleiro.s]); await p.close();
+    ok(Math.abs(s[0] - s[1]) < .01, 'no mesmo lugar ele fica do tamanho que foi medido ' + s); }
   // não fica sempre igual e, parado, não tapa nada: cada aba em uma página
   const vistas = {}, tapou = []; let parado = 0, saiu = 0;
   await Promise.all(['hoje', 'treino', 'fin', 'hist', 'meta'].map(async t => {

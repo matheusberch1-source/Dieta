@@ -21,6 +21,8 @@ async function abrePacote(){
   offCard();
 }
 const temLeitor=()=>!!pac.leitor;
+/* um toque só: fotos dos exercícios, leitor de prints e, no celular, a fala (limpo.js) */
+self.semNetTudo=()=>baixaPacote(true);
 async function baixaPacote(pedido){
   if(baixando)return;const falta=Object.keys(PACOTE).filter(n=>!pac[n]);if(!falta.length)return;
   if(semNet()){pacErro=pedido?"Sem internet agora. Baixo quando a conexão voltar.":"";return offCard()}
@@ -42,7 +44,7 @@ function offCard(so){
   const c=$("offCard");if(!c)return;const mb=n=>(n/1048576).toLocaleString("pt-BR",{maximumFractionDigits:1})+" MB",falta=Object.keys(PACOTE).filter(n=>!pac[n]);
   if(so&&baixando){const p=Math.min(100,baixando.v/baixando.de*100),i=c.querySelector(".bar i");if(i){i.style.width=p+"%";c.querySelector("#offPct").textContent=`Baixando… ${Math.round(p)}%`;return}}
   c.innerHTML=`<p style="margin:0 0 10px">${falta.length?"Registrar comida, treino, corrida, água e avisos já funcionam sem internet. Falta guardar no celular:":"✅ Tudo guardado. O app funciona no modo avião."}</p>${Object.entries(PARTES).map(([n,t])=>`<div class="item"><div class="t">${t}</div><b data-emoji>${pac[n]?"✅":mb(PACOTE[n]?.[0]||0)}</b></div>`).join("")}${baixando?`<div class="bar" style="margin-top:12px"><i style="width:0"></i></div><p class="note" id="offPct" role="status">Baixando…</p>`:pacErro?`<p class="note">${pacErro}</p>`:""}<p class="note" style="text-align:left">Ainda precisam de internet: foto de prato (fica na fila e é lida depois), clima, mapa de lugar novo e atualizar o app.<br>Para falar sem internet, baixe o português no app Google, em Configurações › Voz › Reconhecimento de fala off-line.</p>`;
-  if(falta.length&&!baixando)c.querySelector(".note").before(button("Baixar agora ("+mb(falta.reduce((s,n)=>s+PACOTE[n][0],0))+")",()=>baixaPacote(true),"primary wide"));
+  if(falta.length&&!baixando)c.querySelector(".note").before(button("Guardar tudo ("+mb(falta.reduce((s,n)=>s+PACOTE[n][0],0))+")",()=>semNetTudo(),"primary wide"));
   const bt=c.querySelector("button");if(bt)bt.style.margin="12px 0 8px";
 }
 /* arquivos dentro do pacote */
@@ -152,14 +154,14 @@ function zecaAqui(txt){
   if(/trein|malhar|academia/.test(t)&&/hoje|qual|que dia|proximo/.test(t)){const a=(self.plansNow?.()||PLANS).find(x=>x[0]===new Date().getDay());return{fala:a?`Hoje é ${a[1]}, com ${a[2].length} exercícios. Bora!`:"Hoje é dia de descanso. Uma caminhada leve cai bem."}}
   if(!/\?/.test(txt)&&/\b(comi|tomei|bebi|almocei|jantei|lanchei)\b/.test(t)){const r=entende(txt);if(r.out.length)return{fala:`Anotei aqui: ${Math.round(r.out.reduce((s,i)=>s+i.k,0))} kcal. Confira e registre.`,itens:limpa(r.out)}}
   const q=parseAsk(txt);if(q)return{fala:answer(q)};
-  return{fala:phrase(streakInfo())[0]};
+  return{fala:phrase(streakInfo())[0],vazio:1};
 }
 
 /* aviso discreto no topo e volta da conexão */
 function netChip(){let c=$("netChip");if(!c){c=el("span",null,"sem internet");c.id="netChip";$("topDate").before(c)}c.hidden=!semNet()}
 addEventListener("offline",netChip);addEventListener("online",()=>{netChip();setTimeout(()=>{baixaPacote();self.drain?.()},3000)});
 (()=>{const css=document.createElement("style");css.textContent=`
-#netChip{margin-left:auto;margin-right:8px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}#netChip[hidden]{display:none}
+#netChip{margin-left:auto;margin-right:8px;font-size:13.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}#netChip[hidden]{display:none}
 .mov{position:relative;border-radius:14px;overflow:hidden;background:#fff;margin:8px 0;cursor:pointer}.mov[hidden]{display:none}.mov img{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:0;margin:0}.mov img+img{position:absolute;inset:0;height:100%;animation:troca 3.2s ease-in-out infinite}@keyframes troca{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 .mov.par{display:grid;grid-template-columns:1fr 1fr;gap:2px}.mov.par[hidden]{display:none}.mov.par img+img{position:static;animation:none;height:auto}
 #offCard .item b{white-space:nowrap}`;document.head.append(css)})();

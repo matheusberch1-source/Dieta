@@ -27,9 +27,15 @@ public class RunService extends Service implements LocationListener, android.har
     private static double back, nextBack;
     private static int backSaid;
     static synchronized void back(double m) { nextBack = Math.max(0, m); }
+    // ritmo leve: segundos por km; mais rápido que isso, a voz pede para segurar
+    private static int easy, nextEasy;
+    private static final Leve calm = new Leve();
+    static synchronized void easy(int s) { nextEasy = Math.max(0, s); }
+    /** o que a pessoa quer ouvir a cada km */
+    static String saying(android.content.Context c) { return c.getSharedPreferences("app", 0).getString("runSay", "distancia,ritmo,tempo"); }
     private static long[] ghost = new long[0]; // tempo do seu melhor em cada km
     private final Handler clock = new Handler(Looper.getMainLooper());
-    private final Runnable tick = new Runnable() { public void run() { guide(); rhythm(); if (++ticks % 5 == 0) live(); if (ticks % 15 == 0) new Thread(new Runnable() { public void run() { if (on) keep(getApplicationContext()); }}).start(); clock.postDelayed(this, 1000); }};
+    private final Runnable tick = new Runnable() { public void run() { guide(); rhythm(); hold(); if (++ticks % 5 == 0) live(); if (ticks % 15 == 0) new Thread(new Runnable() { public void run() { if (on) keep(getApplicationContext()); }}).start(); clock.postDelayed(this, 1000); }};
 
     // ---------- a corrida fica guardada a cada 15 s: se o celular fechar o app ou desligar, dá para continuar ----------
     private static final Object DISK = new Object();
@@ -41,7 +47,7 @@ public class RunService extends Service implements LocationListener, android.har
     private static synchronized String snapshot() {
         try {
             return new JSONObject().put("ms", elapsed()).put("m", meters).put("points", points).put("splits", splits).put("kmStart", kmStart).put("sobe", climb.up).put("desce", climb.down)
-                .put("plan", plan).put("back", back).put("backSaid", backSaid).put("passos", cad == null ? 0 : cad.total).put("fim", System.currentTimeMillis()).toString();
+                .put("plan", plan).put("leve", easy).put("back", back).put("backSaid", backSaid).put("passos", cad == null ? 0 : cad.total).put("fim", System.currentTimeMillis()).toString();
         } catch (JSONException e) { return ""; }
     }
     private static void keep(android.content.Context c) {
@@ -155,6 +161,14 @@ public class RunService extends Service implements LocationListener, android.har
         if (voiceOn(this)) Voice.say(this, "Seus passos caíram para " + n + " por minuto. Passo mais curto e rápido.");
     }
 
+    /** correndo leve: avisa quando passa do ritmo */
+    private void hold() {
+        synchronized (RunService.class) {
+            if (easy <= 0 || !on || paused || auto() || !calm.fast(elapsed(), meters, easy)) return;
+        }
+        Voice.say(this, "Está rápido para um dia leve. Segure um pouco.");
+    }
+
     private void guide() {
         String text;
         synchronized (RunService.class) {
@@ -226,13 +240,13 @@ public class RunService extends Service implements LocationListener, android.har
             since = SystemClock.elapsedRealtime();
             points = new JSONArray(); splits = new JSONArray();
             plan = nextPlan; nextPlan = new JSONArray(); phase = -1; warned = -1;
-            back = nextBack; nextBack = 0; backSaid = 0;
+            back = nextBack; nextBack = 0; backSaid = 0; easy = nextEasy; nextEasy = 0; calm.clear();
             if (old != null) { // continua a que estava guardada; o caminho no meio não conta
                 activeMs = old.optLong("ms"); meters = old.optDouble("m"); kmStart = old.optLong("kmStart"); movedAt = since;
                 if (old.optJSONArray("points") != null) points = old.optJSONArray("points");
                 if (old.optJSONArray("splits") != null) splits = old.optJSONArray("splits");
                 if (old.optJSONArray("plan") != null) plan = old.optJSONArray("plan");
-                back = old.optDouble("back", 0); backSaid = old.optInt("backSaid");
+                easy = old.optInt("leve"); back = old.optDouble("back", 0); backSaid = old.optInt("backSaid");
                 if (plan.length() > 0) phase = where()[0];
             }
         }
@@ -279,7 +293,8 @@ public class RunService extends Service implements LocationListener, android.har
                     splits.put(lap);
                     kmStart = elapsed();
                     int km = splits.length();
-                    if (voiceOn(this)) Voice.say(this, km + (km == 1 ? " quilômetro. " : " quilômetros. ") + "Último em " + spoken(lap / 1000) + ". Tempo total, " + spoken(elapsed() / 1000) + "." + versus(km));
+                    String say = saying(this), text = (say.contains("distancia") ? km + (km == 1 ? " quilômetro. " : " quilômetros. ") : "") + (say.contains("ritmo") ? "Último em " + spoken(lap / 1000) + ". " : "") + (say.contains("tempo") ? "Tempo total, " + spoken(elapsed() / 1000) + "." : "") + versus(km);
+                    if (voiceOn(this) && !text.trim().isEmpty()) Voice.say(this, text);
                 }
             }
             if (!air && l.hasAltitude()) altitude = climb.add(l.getAltitude(), .12);

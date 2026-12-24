@@ -19,7 +19,7 @@ class Look {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(b, 0, b.length, o);
-            if (o.outWidth < 1 || o.outWidth > 400 || o.outHeight > 400) return;
+            if (o.outWidth < 1 || o.outWidth > 512 || o.outHeight > 512) return;
             FileOutputStream f = new FileOutputStream(new File(dir(c, "visual_novo"), name + ".png"));
             f.write(b);
             f.close();

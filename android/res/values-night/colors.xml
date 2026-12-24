@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- a tela do sistema antes da abertura, com o celular no escuro -->
+  <color name="abre">#07110D</color>
+</resources>

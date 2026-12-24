@@ -15,7 +15,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await $e(() => $('comiBox').contains($('meals')) && $('maisHoje').contains($('missBox')) && !!$('streak').querySelector('.casa') && !$('streak').textContent.includes('Cantinho')), 'tela inicial limpa, com o resto recolhido');
   // arrastar entre abas, com toques de verdade
   const cdp = await p.context().newCDPSession(p), touch = (t, x, y) => cdp.send('Input.dispatchTouchEvent', {type: t, touchPoints: t === 'touchEnd' ? [] : [{x, y}]});
-  const drag = async (x0, y0, x1, y1) => { await touch('touchStart', x0, y0); for (let i = 1; i <= 10; i++) { await touch('touchMove', x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10); await wait(12); } await touch('touchEnd'); await wait(450); };
+  const drag = async (x0, y0, x1, y1) => { await touch('touchStart', x0, y0); for (let i = 1; i <= 10; i++) { await touch('touchMove', x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10); await wait(12); } await touch('touchEnd'); await p.waitForFunction(() => !document.documentElement.classList.contains('arrasta'), null, {timeout: 5000}); await wait(450); };
   const tab = () => $e(() => TABS.filter(t => !$('v-' + t[0]).hidden).map(t => t[0]).join());
   await $e(() => { const c = document.createElement('style'); c.id = 'semZeca'; c.textContent = '#solto,#solto *,#zeca,#zeca *,.stage,.stage *{pointer-events:none!important}'; document.head.append(c); }); // o Zeca passeia: arrastar em cima dele é carinho
   const seq = []; const y = await $e(() => { const r = $('streak').querySelector('.status').getBoundingClientRect(); return r.top + 5; });
