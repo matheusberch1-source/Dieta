@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; export NODE_PATH=$(npm root -g); (node web/movs.mjs lista.json out/movs) & (cd web; npx esbuild boneco.js --bundle --minify --format=iife --global-name=Z3 --outfile=boneco.b.js 2>&1 | grep -E "rror") & [ -n "$1" ] && sh monta.sh $1; wait
