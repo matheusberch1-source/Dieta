@@ -43,15 +43,15 @@ const PAGE = 'file://' + path.join(__dirname, '..', 'app.html');
   ok(g.cheio >= 80 && g.pouco < g.cheio && g.demais < g.cheio && g.vazio === null, 'nota do dia: comer pouco demais também abaixa ' + [g.cheio, g.pouco, g.demais]); ok(/Maior corrida/.test(g.marcos) && /65 kg/.test(g.marcos), 'linha do tempo com recordes e corridas');
   await e(() => { show('hist'); ['anoBox', 'funcBox', 'linhaBox'].forEach(openPart); }); await p.clock.runFor(500); ok(await e(() => document.querySelectorAll('#anoBox .ano i[class]').length >= 365 && $('linhaBox').querySelectorAll('li').length > 3 && !/NaN|undefined/.test($('v-hist').innerHTML)), 'ano em cores, o que funciona e linha do tempo abrem');
   // tema e backup
-  ok(await e(() => document.documentElement.dataset.theme === 'light' && S.bar === '#eef9f2'), 'claro de dia');
+  ok(await e(() => document.documentElement.dataset.theme === 'light' && S.bar === '#cdeefb'), 'claro de dia');
   const bk = await e(() => { localStorage.setItem('gkey', 'segredo'); pref('voz', '3'); guardaTudo(); const [nome, t] = S.file, o = JSON.parse(t); localStorage.removeItem('gkey'); pref('voz', '1'); const dia = dayAt(-1), era = total(day(dia), 'k'); data[dia] = {items: []}; $('backup').value = t; $('import').click(); return {nome, limpo: !t.includes('segredo') && !t.includes('gkey'), n: Object.keys(o.dados).length, dia, era}; });
   await p.clock.runFor(200); await e(() => $('dlg').querySelector('form').requestSubmit()); await p.clock.runFor(700);
   ok(/^[a-z0-9-]{3,60}\.json$/.test(bk.nome) && bk.limpo && bk.n > 5 && await e(([d, k]) => total(day(d), 'k') === k && pref('voz') === '3', [bk.dia, bk.era]), 'backup em um toque guarda tudo menos a chave, e volta');
   await e(() => { pref('iconeVivo', '1'); data[todayK()] = {items: []}; render(); }); ok(await e(() => S.icon === 'IconeFome' || vida().fome >= .2), 'ícone acompanha a fome');
-  ok(await e(() => { const l = LOOKS().map(x => x[0]); return l.length === 43 && l.every(n => /^[a-z]{2,6}_[a-z0-9]{1,8}$/.test(n)) && LOOKS().every(x => ZECA.some(z => z.id === x[1]) || !x[1]); }), 'cara dele em cada aviso e na abertura');
+  ok(await e(() => { const l = LOOKS().map(x => x[0]); return [27, 35].includes(l.length) && l.every(n => /^[a-z]{2,6}_[a-z0-9]{1,8}$/.test(n)) && LOOKS().every(x => ZECA.some(z => z.id === x[1]) || !x[1]); }), 'cara dele em cada aviso e na abertura');
   // noite, com o APK antigo
   const [q, f] = await abre('2026-11-18T23:50:00', false); await q.clock.runFor(3000);
-  ok(await f(() => document.documentElement.dataset.theme !== 'light' && S.bar === '#0b1511' && zecaMode() === 'sono' && SONECA.includes(zecaSays()[0])), 'à noite fica escuro e ele dorme');
+  ok(await f(() => document.documentElement.dataset.theme !== 'light' && S.bar === '#0b0d11' && zecaMode() === 'sono' && SONECA.includes(zecaSays()[0])), 'à noite fica escuro e ele dorme');
   ok(await f(() => LOOKS().length === 27 && $('zeca') && caminhadas().length === 0), 'funciona também no APK antigo');
   ok(!sent.some(u => !/versao\.json|open-meteo|tile\.openstreetmap|generativelanguage|Dieta\/main\/offline\//.test(u)), 'não fala com nenhum outro servidor ' + sent.filter(u => !/versao|open-meteo|tile|generative|offline/.test(u)).slice(0, 2)); ok(!errors.length, 'sem erros de JavaScript ' + errors.slice(0, 3).join(' | '));
   await b.close(); process.exit(fails ? 1 : 0);

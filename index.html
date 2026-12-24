@@ -13,10 +13,10 @@
 :root[data-theme=light]{--bg:#eef9f2;--card:#ffffff;--soft:#daf0e4;--line:#c4d9ce;--fg:#141e19;--muted:#3d5047;--brand:#ffc61a;--leaf:#2d831d;--orange:#c07000;--blue:#0090ac;--red:#cc4209}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* outros temas */
-:root{--nav:#18221dee;--glow:#ffd23f1c}
-:root[data-tema=oceano]{--bg:#06141f;--card:#10222f;--soft:#18313f;--line:#2b4b5d;--fg:#e6f3fa;--muted:#b6cdd9;--brand:#4fd1ff;--ink:#00222e;--leaf:#5fe0b0;--blue:#6ab7ff;--nav:#10222fee;--glow:#4fd1ff1c}
-:root[data-tema=poente]{--bg:#1a0e13;--card:#2a181f;--soft:#3b232c;--line:#5a3843;--fg:#fdebee;--muted:#dcc0c7;--brand:#ff9f5f;--ink:#331200;--leaf:#ffd166;--blue:#7cc7ff;--orange:#ffb703;--red:#ff7b8f;--nav:#2a181fee;--glow:#ff6b6b22}
-:root[data-tema=preto]{--bg:#000;--card:#0c0c0c;--soft:#1c1c1c;--line:#343434;--fg:#f2f2f2;--muted:#c0c0c0;--nav:#0c0c0cee;--glow:transparent}
+:root{--nav:#18221d;--glow:#ffd23f1c}
+:root[data-tema=oceano]{--bg:#06141f;--card:#10222f;--soft:#18313f;--line:#2b4b5d;--fg:#e6f3fa;--muted:#b6cdd9;--brand:#4fd1ff;--ink:#00222e;--leaf:#5fe0b0;--blue:#6ab7ff;--nav:#10222f;--glow:#4fd1ff1c}
+:root[data-tema=poente]{--bg:#1a0e13;--card:#2a181f;--soft:#3b232c;--line:#5a3843;--fg:#fdebee;--muted:#dcc0c7;--brand:#ff9f5f;--ink:#331200;--leaf:#ffd166;--blue:#7cc7ff;--orange:#ffb703;--red:#ff7b8f;--nav:#2a181f;--glow:#ff6b6b22}
+:root[data-tema=preto]{--bg:#000;--card:#0c0c0c;--soft:#1c1c1c;--line:#343434;--fg:#f2f2f2;--muted:#c0c0c0;--nav:#0c0c0c;--glow:transparent}
 body{margin:0;background:radial-gradient(900px 420px at 50% -120px,var(--glow),transparent),var(--bg);min-height:100vh;color:var(--fg);font:500 16px/1.4 Nunito,system-ui,sans-serif}
 main{max-width:480px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .view{display:grid;gap:12px;min-width:0;animation:in .25s ease}
@@ -59,8 +59,8 @@ label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
 .cal .has{border-color:var(--leaf)}
 .chart{display:flex;align-items:flex-end;gap:2px;height:110px}
 .chart i{flex:1;background:var(--brand);border-radius:4px 4px 0 0;min-height:2px}
-nav{position:fixed;inset:auto 0 0 0;background:var(--nav);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-:root[data-theme=light] nav{background:#ffffffee}
+nav{position:fixed;inset:auto 0 0 0;background:var(--nav);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+:root[data-theme=light] nav{background:#ffffff}
 nav button{flex:1;max-width:120px;border:0;background:none;color:var(--muted);font-size:13px;padding:8px 2px}
 nav button[aria-selected=true]{color:var(--brand)}
 nav b{display:grid;place-items:center;width:60px;height:32px;margin:0 auto 3px;border-radius:99px;font-size:23px;transition:background .25s,color .25s}
@@ -155,7 +155,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 46</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 47</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -190,7 +190,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=46;
+const TACO=591, VERSAO=47;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -632,5 +632,7 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="cabeca.js"></script>
 <script src="fogo.js"></script>
 <script src="arejado.js"></script>
+<script src="liso.js"></script>
+<script src="visual.js"></script>
 </body>
 </html>

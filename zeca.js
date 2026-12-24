@@ -257,7 +257,8 @@ class Puppet{
     if(!this.root.isConnected){if(this.lived)return this.end();return void(this.wait=setTimeout(()=>requestAnimationFrame(this.frame),200))}
     this.lived=true;if(!this.on)return;
     if(document.hidden||this.root.offsetParent===null)return void setTimeout(()=>requestAnimationFrame(this.frame),400);
-    if(this.now||this.mexe||this.passo!=null||this.hold_||this.held||this.target||this.aura.length||this.talk||t-(this.last||0)>30){this.last=t;this.draw(t)}
+    if(this.fora_){if(this.now&&t-this.now.start>this.now.ms)this.finish()} /* fora da tela não gasta nada */
+    else if(t-(this.last||0)>=(self.folgaDele?.(this,t)??(this.now||this.mexe||this.passo!=null||this.hold_||this.held||this.target||this.aura.length||this.talk?0:30))){const a=performance.now();this.last=t;this.draw(t);this.custo=(this.custo||2)*.9+(performance.now()-a)*.1}
     requestAnimationFrame(this.frame);
   }
   end(){this.on=false;clearTimeout(this.wait);this.lot?.destroy();this.cart?.destroy()}

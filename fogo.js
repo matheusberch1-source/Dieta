@@ -79,7 +79,7 @@ const drawVelho=Puppet.prototype.draw,playVelho=Puppet.prototype.play,endVelho=P
 const TELA={l:-.3,t:-.34,w:1.6,h:1.44}; /* a folha dele passa da caixa: braço aberto e pulo não cortam */
 Puppet.prototype.acende=function(){
   const s=this.root.querySelector("svg"),c=document.createElement("canvas");this.q.all.remove();this.q.shade.remove();s.style.cssText="position:absolute;inset:0;overflow:visible";
-  c.className="fogo";c.style.cssText=`position:absolute;left:${TELA.l*100}%;top:${TELA.t*100}%;width:${TELA.w*100}%;height:${TELA.h*100}%;pointer-events:none`;s.before(c);for(const k of["prop","fx","aura"])if(this.q[k]&&!s.contains(this.q[k]))s.append(this.q[k]);this.tela=c;this.fogo=true;this.t00=0;FOGO.vivos.add(this);FOGO.abre().catch(()=>{});
+  c.className="fogo";c.style.cssText=`position:absolute;left:${TELA.l*100}%;top:${TELA.t*100}%;width:${TELA.w*100}%;height:${TELA.h*100}%;pointer-events:none`;s.before(c);self.vigia?.(this,c);for(const k of["prop","fx","aura"])if(this.q[k]&&!s.contains(this.q[k]))s.append(this.q[k]);this.tela=c;this.fogo=true;this.t00=0;FOGO.vivos.add(this);FOGO.abre().catch(()=>{});
 };
 Puppet.prototype.forma_=function(){return this.fixo||(ready?(e=>[e.g,e.m,e.f])(evo()):[0,0,0])};
 Puppet.prototype.draw=function(t){
@@ -91,7 +91,7 @@ Puppet.prototype.draw=function(t){
   if(FOGO.R){
     if(!f){this.fig=new Figura(this.tela);this.fig.pronta=()=>{if(!this.on||calm())queueMicrotask(()=>this.draw(performance.now()))};this.fig.veste(this.forma_())}
     else{
-      f.veste(this.forma_());const w=this.tela.clientWidth;
+      if(!(t-(this.vt||-1e4)<400)||this.vf!==this.fixo){this.vt=t;this.vf=this.fixo;f.veste(this.forma_())}const w=this.larg_??this.tela.clientWidth;
       if(w&&f.s){this.senta_=!this.quiet&&!this.breath&&(this.fixaSenta??FOGO.sentado());const d=Math.min(2,devicePixelRatio||1),W=Math.round(w*d),H=Math.round(W*TELA.h/TELA.w);if(this.tela.width!==W||this.tela.height!==H){this.tela.width=W;this.tela.height=H}
         const U=W/TELA.w/1024,fala=this.talk?this.talk(t):null,[po,hu]=FOGO.jeito(this),br=this.breath?this.breath(t):0;f.poe(po,fala!=null&&fala>.05?RT.fala:hu,(this.repouso||REPOUSO.hoje)[1]);
         const dt=calm()||!this.live&&this.t00?.4:(t-(this.t00||t-16))/1000;for(let n=Math.max(1,Math.ceil(Math.min(dt,.4)/.05)),i=0;i<n;i++)f.anda(Math.min(dt,.4)/n);this.t00=t;
@@ -161,7 +161,7 @@ petSnap=async function(z,u=0,{size=1080,view,bare,breath,traje,cara,seg,faz}={})
 const VOLTA={correr:.7,polichinelo:1,oi:2};
 const looksFogo=self.looksNovos;self.looksNovos=()=>(looksFogo?.()||LOOKS()).map(([n,z,u,s,o])=>{
   const m=/^(zeca|pulo|ola)_(\d+)$/.exec(n);if(m){const k={zeca:["corre","feliz","correr",10],pulo:["polichinelo","feliz","polichinelo",8],ola:["oi","feliz","oi",8]}[m[1]];return[n,"",0,s,{...o,faz:k,seg:VOLTA[k[2]]*m[2]/k[3]}]}
-  if(n==="abre_0"||n==="abre_1")return[n,"",0,s,{...o,faz:["festa","feliz"],seg:n==="abre_0"?.35:.7}];return[n,z,u,s,o];
+return[n,z,u,s,o];
 });
 
 /* ---- exercícios: ele mostra só os que sabe fazer certo; os outros ficam com as fotos ---- */

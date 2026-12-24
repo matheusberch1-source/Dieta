@@ -15,10 +15,10 @@
 :root[data-theme=light]{--bg:#eef9f2;--card:#ffffff;--soft:#daf0e4;--line:#c4d9ce;--fg:#141e19;--muted:#3d5047;--brand:#ffc61a;--leaf:#2d831d;--orange:#c07000;--blue:#0090ac;--red:#cc4209}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* outros temas */
-:root{--nav:#18221dee;--glow:#ffd23f1c}
-:root[data-tema=oceano]{--bg:#06141f;--card:#10222f;--soft:#18313f;--line:#2b4b5d;--fg:#e6f3fa;--muted:#b6cdd9;--brand:#4fd1ff;--ink:#00222e;--leaf:#5fe0b0;--blue:#6ab7ff;--nav:#10222fee;--glow:#4fd1ff1c}
-:root[data-tema=poente]{--bg:#1a0e13;--card:#2a181f;--soft:#3b232c;--line:#5a3843;--fg:#fdebee;--muted:#dcc0c7;--brand:#ff9f5f;--ink:#331200;--leaf:#ffd166;--blue:#7cc7ff;--orange:#ffb703;--red:#ff7b8f;--nav:#2a181fee;--glow:#ff6b6b22}
-:root[data-tema=preto]{--bg:#000;--card:#0c0c0c;--soft:#1c1c1c;--line:#343434;--fg:#f2f2f2;--muted:#c0c0c0;--nav:#0c0c0cee;--glow:transparent}
+:root{--nav:#18221d;--glow:#ffd23f1c}
+:root[data-tema=oceano]{--bg:#06141f;--card:#10222f;--soft:#18313f;--line:#2b4b5d;--fg:#e6f3fa;--muted:#b6cdd9;--brand:#4fd1ff;--ink:#00222e;--leaf:#5fe0b0;--blue:#6ab7ff;--nav:#10222f;--glow:#4fd1ff1c}
+:root[data-tema=poente]{--bg:#1a0e13;--card:#2a181f;--soft:#3b232c;--line:#5a3843;--fg:#fdebee;--muted:#dcc0c7;--brand:#ff9f5f;--ink:#331200;--leaf:#ffd166;--blue:#7cc7ff;--orange:#ffb703;--red:#ff7b8f;--nav:#2a181f;--glow:#ff6b6b22}
+:root[data-tema=preto]{--bg:#000;--card:#0c0c0c;--soft:#1c1c1c;--line:#343434;--fg:#f2f2f2;--muted:#c0c0c0;--nav:#0c0c0c;--glow:transparent}
 body{margin:0;background:radial-gradient(900px 420px at 50% -120px,var(--glow),transparent),var(--bg);min-height:100vh;color:var(--fg);font:500 16px/1.4 Nunito,system-ui,sans-serif}
 main{max-width:480px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .view{display:grid;gap:12px;min-width:0;animation:in .25s ease}
@@ -61,8 +61,8 @@ label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
 .cal .has{border-color:var(--leaf)}
 .chart{display:flex;align-items:flex-end;gap:2px;height:110px}
 .chart i{flex:1;background:var(--brand);border-radius:4px 4px 0 0;min-height:2px}
-nav{position:fixed;inset:auto 0 0 0;background:var(--nav);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-:root[data-theme=light] nav{background:#ffffffee}
+nav{position:fixed;inset:auto 0 0 0;background:var(--nav);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+:root[data-theme=light] nav{background:#ffffff}
 nav button{flex:1;max-width:120px;border:0;background:none;color:var(--muted);font-size:13px;padding:8px 2px}
 nav button[aria-selected=true]{color:var(--brand)}
 nav b{display:grid;place-items:center;width:60px;height:32px;margin:0 auto 3px;border-radius:99px;font-size:23px;transition:background .25s,color .25s}
@@ -157,7 +157,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="aiCard" hidden><h2>🤖 Leitura de prints (Gemini)</h2><button class="wide" id="aiKey"></button><p class="note">Crie uma chave grátis em aistudio.google.com/apikey e cole aqui. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
   <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
-  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 46</p></div>
+  <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 47</p></div>
 </div>
 </main>
 <nav id="nav"></nav>
@@ -978,7 +978,8 @@ class Puppet{
     if(!this.root.isConnected){if(this.lived)return this.end();return void(this.wait=setTimeout(()=>requestAnimationFrame(this.frame),200))}
     this.lived=true;if(!this.on)return;
     if(document.hidden||this.root.offsetParent===null)return void setTimeout(()=>requestAnimationFrame(this.frame),400);
-    if(this.now||this.mexe||this.passo!=null||this.hold_||this.held||this.target||this.aura.length||this.talk||t-(this.last||0)>30){this.last=t;this.draw(t)}
+    if(this.fora_){if(this.now&&t-this.now.start>this.now.ms)this.finish()} /* fora da tela não gasta nada */
+    else if(t-(this.last||0)>=(self.folgaDele?.(this,t)??(this.now||this.mexe||this.passo!=null||this.hold_||this.held||this.target||this.aura.length||this.talk?0:30))){const a=performance.now();this.last=t;this.draw(t);this.custo=(this.custo||2)*.9+(performance.now()-a)*.1}
     requestAnimationFrame(this.frame);
   }
   end(){this.on=false;clearTimeout(this.wait);this.lot?.destroy();this.cart?.destroy()}
@@ -1612,7 +1613,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=46;
+const TACO=591, VERSAO=47;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -2690,7 +2691,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)takePendin
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🐵 Agora eu sou macaco de verdade: orelhas grandes, mãos, pés e rabo enrolado. O fogo ficou no topete e cresce com seus dias seguidos", "🧼 Telas mais limpas. Comida em um lugar só, treino do dia em destaque e o resto guardado", "💧 Água em um botão: toque para 250 ml, segure para outras quantidades", "🔥 Fico no topo de cada aba, calmo, e me animo quando você come, bebe ou treina", "📏 Começo só cabeça e vou ganhando corpo até 1,93 m: forte se você treinar, gordo e velho se parar", "🍌 O presente da semana e o desafio agora dão bananas", "🍽️ O prato da janta vem em porção de verdade, numa tela só, e eu aprendo o que você troca", "⏰ Diga “me lembra às 9 de ligar”, “estou doente” ou “hoje não vai dar para treinar”: eu resolvo", "💰 Gasto falado já desce do saldo. “Paguei a luz” dá baixa na conta. Finanças agora são 3 cartões", "🏃 Você escolhe o que a voz fala na corrida. Treino esquecido aberto se fecha sozinho", "🌀 Com o arquivo novo: abertura em portal 3D, aviso que some quando você registra e folga nos feriados"];
+const NEWS=["🎨 Visual novo: vidro colorido de dia e escuro com luz à noite, troca sozinho", "⚡ Tudo mais liso: o app usa a velocidade máxima da tela do seu celular", "🐵 Abertura simples: eu sentadinho no amarelo, sem portal", "🐵 Agora eu sou macaco de verdade: orelhas grandes, mãos, pés e rabo enrolado. O fogo ficou no topete e cresce com seus dias seguidos", "🧼 Telas mais limpas. Comida em um lugar só, treino do dia em destaque e o resto guardado", "💧 Água em um botão: toque para 250 ml, segure para outras quantidades", "🔥 Fico no topo de cada aba, calmo, e me animo quando você come, bebe ou treina", "📏 Começo só cabeça e vou ganhando corpo até 1,93 m: forte se você treinar, gordo e velho se parar", "🍌 O presente da semana e o desafio agora dão bananas", "🍽️ O prato da janta vem em porção de verdade, numa tela só, e eu aprendo o que você troca", "⏰ Diga “me lembra às 9 de ligar”, “estou doente” ou “hoje não vai dar para treinar”: eu resolvo", "💰 Gasto falado já desce do saldo. “Paguei a luz” dá baixa na conta. Finanças agora são 3 cartões", "🏃 Você escolhe o que a voz fala na corrida. Treino esquecido aberto se fecha sozinho", "🌀 Com o arquivo novo: abertura em portal 3D, aviso que some quando você registra e folga nos feriados"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -3991,7 +3992,7 @@ function challengeCard(box){
 /* ---------- fora do app: seu Zeca no widget, figurinhas e despertador. E a montagem da versão 24 ---------- */
 /* o visual criado vai para o widget, as notificações e o despertador */
 const novoApk28=()=>!!self.Android?.body;
-const LOOKS=()=>[...[0,1,2,3,4,5].map(i=>["zp_"+i,"",0,200,{breath:-Math.cos(i/6*2*Math.PI),bare:1}]),...[...Array(10)].map((_,i)=>["zeca_"+i,"correr",.125+i/10*.5,96,{bare:1}]),["mk_feliz","sorrisao",.5,160,{bare:1}],["mk_espera","olha",0,160,{bare:1}],["mk_dorme","cochilo",.5,160,{bare:1}],...[...Array(8)].map((_,i)=>["pulo_"+i,"polichinelo",.1+i/8*.4,300,{bare:1}]),...(novoApk28()?[["nt_agua","beber",.4],["nt_cafe","oi",.5],["nt_fome","fome",.4],["nt_treino","rosca",.35],["nt_dormir","cochilo",.5],["nt_passos","correr",.3],["nt_festa","confete",.45],["nt_remedio","joinha",.5]].map(([a,b,c])=>[a,b,c,160,{bare:1}]):[]),...(novoApk28()?[...Array(8)].map((_,i)=>["ola_"+i,"oi",.12+i/8*.7,self.Android?.runEasy?480:360,{bare:1}]):[]),...(self.Android?.ouveTem?[["abre_0","pulos",.17,self.Android?.runEasy?480:360,{bare:1}],["abre_1","mortal",.2,self.Android?.runEasy?480:360,{bare:1}]]:[])];
+const LOOKS=()=>[...[0,1,2,3,4,5].map(i=>["zp_"+i,"",0,200,{breath:-Math.cos(i/6*2*Math.PI),bare:1}]),...[...Array(10)].map((_,i)=>["zeca_"+i,"correr",.125+i/10*.5,96,{bare:1}]),["mk_feliz","sorrisao",.5,160,{bare:1}],["mk_espera","olha",0,160,{bare:1}],["mk_dorme","cochilo",.5,160,{bare:1}],...[...Array(8)].map((_,i)=>["pulo_"+i,"polichinelo",.1+i/8*.4,300,{bare:1}]),...(novoApk28()?[["nt_agua","beber",.4],["nt_cafe","oi",.5],["nt_fome","fome",.4],["nt_treino","rosca",.35],["nt_dormir","cochilo",.5],["nt_passos","correr",.3],["nt_festa","confete",.45],["nt_remedio","joinha",.5]].map(([a,b,c])=>[a,b,c,160,{bare:1}]):[])];
 async function shot(name,u,size,o){if(o?.justo)o={...o,view:await enquadra(name,u,o)};const img=await petSnap(name,u,{size,...o}),c=document.createElement("canvas");c.width=c.height=size;c.getContext("2d").drawImage(img,0,0,size,size);return c}
 const lookKey=()=>JSON.stringify([look(),[...new Set(SHOP.map(q=>q[4]))].filter(k=>k!=="scene").map(k=>xt()[k]),phase(),Math.round(evo().g*25),Math.round(evo().m*8),Math.round(evo().f*8),myPet(streakInfo().best),VERSAO,!!self.Android?.avisos,!!self.Android?.moneyTable,!!self.Android?.runEasy]);
 let lookBusy=false;
@@ -9611,7 +9612,7 @@ const drawVelho=Puppet.prototype.draw,playVelho=Puppet.prototype.play,endVelho=P
 const TELA={l:-.3,t:-.34,w:1.6,h:1.44}; /* a folha dele passa da caixa: braço aberto e pulo não cortam */
 Puppet.prototype.acende=function(){
   const s=this.root.querySelector("svg"),c=document.createElement("canvas");this.q.all.remove();this.q.shade.remove();s.style.cssText="position:absolute;inset:0;overflow:visible";
-  c.className="fogo";c.style.cssText=`position:absolute;left:${TELA.l*100}%;top:${TELA.t*100}%;width:${TELA.w*100}%;height:${TELA.h*100}%;pointer-events:none`;s.before(c);for(const k of["prop","fx","aura"])if(this.q[k]&&!s.contains(this.q[k]))s.append(this.q[k]);this.tela=c;this.fogo=true;this.t00=0;FOGO.vivos.add(this);FOGO.abre().catch(()=>{});
+  c.className="fogo";c.style.cssText=`position:absolute;left:${TELA.l*100}%;top:${TELA.t*100}%;width:${TELA.w*100}%;height:${TELA.h*100}%;pointer-events:none`;s.before(c);self.vigia?.(this,c);for(const k of["prop","fx","aura"])if(this.q[k]&&!s.contains(this.q[k]))s.append(this.q[k]);this.tela=c;this.fogo=true;this.t00=0;FOGO.vivos.add(this);FOGO.abre().catch(()=>{});
 };
 Puppet.prototype.forma_=function(){return this.fixo||(ready?(e=>[e.g,e.m,e.f])(evo()):[0,0,0])};
 Puppet.prototype.draw=function(t){
@@ -9623,7 +9624,7 @@ Puppet.prototype.draw=function(t){
   if(FOGO.R){
     if(!f){this.fig=new Figura(this.tela);this.fig.pronta=()=>{if(!this.on||calm())queueMicrotask(()=>this.draw(performance.now()))};this.fig.veste(this.forma_())}
     else{
-      f.veste(this.forma_());const w=this.tela.clientWidth;
+      if(!(t-(this.vt||-1e4)<400)||this.vf!==this.fixo){this.vt=t;this.vf=this.fixo;f.veste(this.forma_())}const w=this.larg_??this.tela.clientWidth;
       if(w&&f.s){this.senta_=!this.quiet&&!this.breath&&(this.fixaSenta??FOGO.sentado());const d=Math.min(2,devicePixelRatio||1),W=Math.round(w*d),H=Math.round(W*TELA.h/TELA.w);if(this.tela.width!==W||this.tela.height!==H){this.tela.width=W;this.tela.height=H}
         const U=W/TELA.w/1024,fala=this.talk?this.talk(t):null,[po,hu]=FOGO.jeito(this),br=this.breath?this.breath(t):0;f.poe(po,fala!=null&&fala>.05?RT.fala:hu,(this.repouso||REPOUSO.hoje)[1]);
         const dt=calm()||!this.live&&this.t00?.4:(t-(this.t00||t-16))/1000;for(let n=Math.max(1,Math.ceil(Math.min(dt,.4)/.05)),i=0;i<n;i++)f.anda(Math.min(dt,.4)/n);this.t00=t;
@@ -9693,7 +9694,7 @@ petSnap=async function(z,u=0,{size=1080,view,bare,breath,traje,cara,seg,faz}={})
 const VOLTA={correr:.7,polichinelo:1,oi:2};
 const looksFogo=self.looksNovos;self.looksNovos=()=>(looksFogo?.()||LOOKS()).map(([n,z,u,s,o])=>{
   const m=/^(zeca|pulo|ola)_(\d+)$/.exec(n);if(m){const k={zeca:["corre","feliz","correr",10],pulo:["polichinelo","feliz","polichinelo",8],ola:["oi","feliz","oi",8]}[m[1]];return[n,"",0,s,{...o,faz:k,seg:VOLTA[k[2]]*m[2]/k[3]}]}
-  if(n==="abre_0"||n==="abre_1")return[n,"",0,s,{...o,faz:["festa","feliz"],seg:n==="abre_0"?.35:.7}];return[n,z,u,s,o];
+return[n,z,u,s,o];
 });
 
 /* ---- exercícios: ele mostra só os que sabe fazer certo; os outros ficam com as fotos ---- */
@@ -9781,6 +9782,103 @@ main,.view{gap:16px}.card,.fold,.g3,.p12>div,#temBox.feito{border-color:transpar
 .correC #kmMes{padding-top:16px;cursor:pointer;min-width:0}.correC>.note{display:none}
 #g3_gastos{border-radius:22px 22px 0 0}#g3_contasF{border-radius:0}#g3_guardF{border-radius:0 0 22px 22px}.g3{margin-bottom:0;border:0;box-shadow:none!important}#g3_contasF,#g3_guardF{margin-top:-16px}#g3_contasF>summary,#g3_guardF>summary{position:relative}#g3_contasF>summary::before,#g3_guardF>summary::before{content:""!important;position:absolute;left:60px;right:18px;top:0;height:1px;background:var(--line);opacity:.6}
 `}));
+</script>
+<script>
+/* ---------- liso: a tela acompanha o celular (até 180 quadros por segundo) porque o app só trabalha no que aparece ---------- */
+
+/* ---- o Zeca só é desenhado quando está à vista, e o tamanho dele não é medido a cada quadro ---- */
+const olhoZ=self.IntersectionObserver&&new IntersectionObserver(l=>{for(const e of l)e.target.dono_.fora_=!e.isIntersecting&&e.boundingClientRect.width>0},{rootMargin:"40px"});
+const reguaZ=self.ResizeObserver&&new ResizeObserver(l=>{for(const e of l){const p=e.target.dono_;p.larg_=e.contentRect.width||undefined;if(calm()||!p.on)p.draw(performance.now())}});
+self.vigia=(p,c)=>{c.dono_=p;for(const q of p.root.querySelectorAll("svg"))q.style.contain="layout size style";olhoZ?.observe(c);reguaZ?.observe(c)};
+const endLiso=Puppet.prototype.end;Puppet.prototype.end=function(){if(this.tela){olhoZ?.unobserve(this.tela);reguaZ?.unobserve(this.tela)}endLiso.call(this)};
+/* de quanto em quanto tempo ele redesenha: o dedo na tela vem primeiro; celular forte ganha mais quadros */
+let rolouEm=0;addEventListener("scroll",()=>{rolouEm=performance.now()},{passive:true});
+self.folgaDele=(p,t)=>{
+  const leve=(p.custo||2)<2.2;if(t-rolouEm<160)return 32;
+  if(p.now||p.mexe||p.passo!=null||p.hold_||p.held||p.target||p.aura.length||p.talk)return leve?7:15;return leve?15:30;
+};
+
+/* contas que olham semanas de dados e mudam devagar: na troca de aba vale a conta do último minuto */
+const guardaMin=(f,ms)=>{const g=new Map;return function(...a){if(!abaJa)return f.apply(this,a);const k=todayK()+JSON.stringify(a),q=g.get(k),t=Date.now();if(q&&t-q.t<ms&&t>=q.t)return q.v;const v=f.apply(this,a);g.set(k,{t,v});return v}};
+let abaJa=0;funciona=guardaMin(funciona,6e4);const cantosLiso=cantos;cantos=(...a)=>{abaJa++;try{return cantosLiso(...a)}finally{abaJa--}};
+
+/* ---- trocar de aba: cada parte da tela se monta uma vez só ---- */
+let trocando=0;const pede=new Set;
+const umaVez=f=>function(...a){if(trocando){pede.add(f);return}return f.apply(this,a)};
+cantos=umaVez(cantos);enxugaTudo=umaVez(enxugaTudo);
+const showLiso=show;show=(...a)=>{trocando++;try{return showLiso(...a)}finally{if(!--trocando){const l=[...pede];pede.clear();for(const f of l)f()}}};
+</script>
+<script>
+/* ---------- visual da versão 47: vidro colorido de dia, escuro com luz à noite, e movimentos de mola ---------- */
+/* escolhido pela pessoa em fotos. As cores ficam numa folha parada atrás de tudo: a tela rola sem repintar o fundo. */
+
+/* ---- a cor das barras do celular é a mesma do alto da tela ---- */
+const BARRA_V={dia:"#cdeefb",noite:"#0b0d11"};
+const temaVisual=theme;theme=function(...a){
+  const r=temaVisual(...a),d=document.documentElement,dia=d.dataset.theme==="light";if(dia||!d.dataset.tema)self.Android?.bars?.(dia?self.Android.body?BARRA_V.dia:"#0b1511":BARRA_V.noite);return r;
+};
+
+/* ---- mola: vai, passa um pouco do ponto e assenta. Tudo em "transform" e "opacity", que o celular anima sozinho, no ritmo da tela dele ---- */
+const MOLA=(()=>{const n=40,z=.62,w=2*Math.PI*1.15,wd=w*Math.sqrt(1-z*z),l=[];for(let i=0;i<=n;i++){const t=i/n;l.push(i===n?1:+(1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))).toFixed(4))}const s=`linear(${l.join()})`;return self.CSS?.supports?.("transition-timing-function",s)?s:"cubic-bezier(.2,1.25,.35,1)"})();
+document.documentElement.style.setProperty("--mola",MOLA);
+/* os cartões que estão à vista sobem um depois do outro; o canto do Zeca fica no lugar, para ele não perder o chão */
+function molaCartoes(v){
+  if(calm()||!v)return;const l=[];for(const n of v.children)n.classList.contains("view")?l.push(...n.children):l.push(n);let i=0;
+  for(const n of l){if(n.matches(".canto,#streak,#solto")||!n.offsetHeight)continue;const r=n.getBoundingClientRect();if(r.top>innerHeight)break;if(r.bottom<0)continue;
+    n.animate([{transform:"translateY(44px) scale(.97)",opacity:0},{opacity:1,offset:.3},{transform:"none",opacity:1}],{duration:560,delay:i++*38,easing:MOLA,fill:"backwards"})}
+}
+/* anéis e barras enchem do zero */
+function encheTudo(v){
+  if(calm()||!v)return;const vis=n=>{const r=n.getBoundingClientRect();return r.height&&r.top<innerHeight&&r.bottom>0};
+  let i=0;for(const c of v.querySelectorAll(".dia4 circle[stroke-dasharray],.anel circle[stroke-dasharray]"))if(vis(c)){const[,t]=c.getAttribute("stroke-dasharray").split(" ");c.animate([{strokeDasharray:`0 ${t}`},{strokeDasharray:c.getAttribute("stroke-dasharray")}],{duration:900,delay:120+i++*70,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}
+  for(const b of v.querySelectorAll(".bar>i"))if(vis(b.parentNode))b.animate([{transform:"scaleX(0)"},{transform:"none"}],{duration:800,delay:120,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
+}
+const entraTela=(cartoes=true)=>{const v=viewNow();if(cartoes)molaCartoes(v);encheTudo(v)};
+const showVisual=show;show=(...a)=>{const de=tabNow(),dedo=document.documentElement.classList.contains("arrasta"),r=showVisual(...a);if(ready&&!trocando&&de!==tabNow())entraTela(!dedo);return r};
+const readyVisual=self.afterReady;self.afterReady=()=>{
+  readyVisual();if(!ready)return;
+  /* quem tinha outro tema passa uma vez para o par novo; depois disso vale o que escolher em Ajustes */
+  if(pref("visual47")!=="1"){pref("visual47","1");pref("claro","auto");pref("tema","selva");theme()}
+  requestAnimationFrame(()=>entraTela());
+};
+if(!$("fundo")){const f=el("div");f.id="fundo";f.setAttribute("aria-hidden","true");document.body.prepend(f)}
+
+(()=>{const P=":root:not([data-tema=oceano]):not([data-tema=poente]):not([data-tema=preto])",D=`${P}[data-theme=light]`,N=`${P}:not([data-theme=light])`,C="main .card:not(#streak):not(.fold .card):not(.g3 .card):not(.card .card)",F="main .fold:not(.card .fold):not(.g3 .fold):not(.fold .fold)";
+document.head.append(Object.assign(document.createElement("style"),{textContent:`
+#fundo{position:fixed;inset:0;z-index:-2;pointer-events:none;transform:translateZ(0)}
+/* formas, para todos os temas */
+main,.view{gap:14px}.view{animation:none}.card,.fold{border-radius:28px}main .card:not(details){padding:18px}#reg.card{padding:14px}#v-hoje>#streak.card{padding:0}:is(.fold,.g3) .card:not(details){padding:0 16px 16px}main .card.umaL{padding:12px 12px 12px 20px}
+#top h1{font-size:31px;font-weight:900;letter-spacing:-1px}#g3_gastos{border-radius:28px 28px 0 0}#g3_guardF{border-radius:0 0 28px 28px}#v-fin{gap:14px}#g3_contasF,#g3_guardF{margin-top:-14px}
+.wide:not(.plan),#quick button,#treinoTabs button,.refe select{border-radius:99px}.doDia .comeca{border-radius:26px;text-align:center;padding:28px 18px;font-size:25px}.finH>b{font-weight:900;letter-spacing:-2px}#water .top b{font-weight:900}
+nav b{height:36px;width:62px}.dia4 b{font-weight:800}dialog{border-radius:28px}
+button{transition:transform .5s var(--mola)}button:not(#mao):not(.view button[disabled]):active{transform:scale(.93);transition:transform .07s}summary{transition:transform .5s var(--mola)}summary:active{transform:scale(.98);transition:transform .07s}.bar>i{transform-origin:0 50%}
+${P} #ceu:not(.cena){display:none}${P} body{background:var(--bg)}
+
+/* dia: vidro colorido */
+${D}{--bg:#eaf6f5;--soft:#e1f0ef;--line:#d3e3e4;--fg:#10201c;--muted:#3b524b;--nav:#fff}
+${D} #fundo{background:linear-gradient(#cdeefb,#cdeefb00 90px),linear-gradient(0deg,#cdeefb,#cdeefb00 70px),radial-gradient(90% 420px at 100% 0,#ffd98a,#ffd98a00),radial-gradient(100% 520px at 0 90px,#8fe6ff,#8fe6ff00),radial-gradient(110% 560px at 100% 62%,#b9a8ff99,#b9a8ff00),radial-gradient(110% 480px at 0 100%,#7ff0b8aa,#7ff0b800),#eaf6f5}
+${D} :is(${C},${F},.g3){--soft:#ffffffc4;background:linear-gradient(150deg,#ffffffdb,#ffffff96);border:1.5px solid #ffffffe0;box-shadow:0 6px 18px #2a5a6a1f!important}${D} .g3{border-width:0 1.5px}${D} #g3_gastos{border-top-width:1.5px}${D} #g3_guardF{border-bottom-width:1.5px}
+${D} :is(#treinoTabs button:not(.primary),#top button,.canto .diz,#streak .say,.casa,.papear,#maisOlhar,.maisL){background-color:#ffffffc4}${D} #reg input,${D} .finA input{background:#fff}
+${D} nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 6px;border-radius:32px;background:#fff;border:0;box-shadow:0 8px 24px #1b3b4b30;max-width:480px;margin:auto}
+${D} main{padding-bottom:calc(124px + env(safe-area-inset-bottom))}${D} #mao{bottom:calc(112px + env(safe-area-inset-bottom))}${D} #toast{bottom:calc(110px + env(safe-area-inset-bottom))}${D} body.comMao #toast{bottom:calc(182px + env(safe-area-inset-bottom))}
+${D} #water .b{background:linear-gradient(140deg,#0b84d6,#1d5fe0);color:#fff;box-shadow:0 6px 16px #1d5fe03d}${D} #water .bar i{background:linear-gradient(90deg,#0b84d6,#25b8e8)}
+
+${D} body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(84px + env(safe-area-inset-bottom));z-index:3;pointer-events:none;background:linear-gradient(#cdeefb00,#cdeefb 62%)}
+${D} .bar,${D} .correC #kmMes .trilha{background:#cfe0e2}${D} #streak .n{color:#b05400}${D} .aguaM .b{background:#0b62b8;color:#fff}
+
+/* noite: escuro com luz */
+${N}{--bg:#07090c;--card:#141920;--soft:#1f262f;--line:#2b3440;--fg:#f5f8fb;--muted:#aeb9c6;--nav:#0d1116;--blue:#3ad3ff;--leaf:#5ef08a;--kcal:#ffc53d}
+${N} #fundo{background:linear-gradient(#0b0d11,#0b0d1100 70px),radial-gradient(120% 460px at 80% -60px,#ff7a1a5c,#ff7a1a00),radial-gradient(90% 420px at 0 0,#ffc53d30,#ffc53d00),radial-gradient(100% 420px at 0 100%,#1f6bff26,#1f6bff00),#07090c}
+${N} :is(${C},${F},.g3){background:linear-gradient(180deg,#1a2028,#12161b);box-shadow:inset 0 1px 0 #ffffff14!important;border-color:transparent}${N} :is(#g3_contasF,#g3_guardF){box-shadow:none!important}
+${N} nav{border:0;background:#0b0d11}
+${N} #water .b{background:linear-gradient(135deg,#4be0ff,#2b95ff);color:#001a2c;box-shadow:0 0 22px #2aa6ff4d}${N} #water .bar i{background:linear-gradient(90deg,#1f8bff,#4be0ff);box-shadow:0 0 12px #2aa6ff99}
+
+/* o botão principal é o mesmo nos dois */
+${P} :is(.primary,#reg #send,#mao){--ink:#2a1600;background:linear-gradient(140deg,#ffd94f,#ff9f33);color:#2a1600;border-color:transparent}${P} nav button[aria-selected=true] b{background:linear-gradient(140deg,#ffd94f,#ff9f33);color:#2a1600}
+${D} :is(.wide.primary,#send,.comeca){box-shadow:0 6px 16px #ff9d2e47}${N} :is(.wide.primary,#send,.comeca){box-shadow:0 0 22px #ff9a2e4d}${N} nav button[aria-selected=true] b{box-shadow:0 0 18px #ff9a2e59}
+@media(prefers-reduced-motion:reduce){button,summary,button:active{transition:none!important}}
+`}))})();
+if(ready)theme();
 </script>
 </body>
 </html>

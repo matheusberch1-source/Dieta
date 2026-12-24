@@ -50,7 +50,7 @@ public class Tela extends Activity {
         booted = false;
         if (saved().exists()) {
             final int turn = ++opening;
-            // lê fora da linha que desenha: o anel da abertura não engasga
+            // lê fora da linha que desenha: a abertura não engasga
             new Thread(new Runnable() { public void run() {
                 String page = null;
                 try { page = new String(bytes(new FileInputStream(saved())), "UTF-8"); } catch (IOException e) { saved().delete(); }
@@ -371,6 +371,7 @@ public class Tela extends Activity {
             }
         }, "Android");
         now = this;
+        liso();
         all = new android.widget.FrameLayout(this);
         all.addView(web);
         setContentView(all);
@@ -386,7 +387,7 @@ public class Tela extends Activity {
         open();
     }
 
-    // ---------- abertura: o Zeca no portal até a página abrir e a digital destravar ----------
+    // ---------- abertura: o Zeca parado no amarelo até a página abrir e a digital destravar ----------
     private android.widget.FrameLayout all;
     private Abre cover;
     private boolean party, oldLock;
@@ -406,7 +407,7 @@ public class Tela extends Activity {
         if (c == null || locked || c.leaving()) return;
         boolean p = party;
         party = false;
-        c.leave(p, new Runnable() { public void run() {
+        c.leave(new Runnable() { public void run() {
             all.post(new Runnable() { public void run() { all.removeView(c); }});
             if (cover == c) { cover = null; bars(); }
         }});
@@ -420,6 +421,22 @@ public class Tela extends Activity {
     private void paint(int k) {
         getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k);
         if (android.os.Build.VERSION.SDK_INT >= 26) getWindow().getDecorView().setSystemUiVisibility(android.graphics.Color.luminance(k) > .5f ? 0x2010 : 0);
+    }
+
+    /** pede ao celular os quadros por segundo mais altos que a tela dele tem (90, 120, 144, 180…), na mesma resolução */
+    private void liso() {
+        try {
+            android.view.Display t = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode a = t.getMode(), m = a;
+            for (android.view.Display.Mode q : t.getSupportedModes())
+                if (q.getPhysicalWidth() == a.getPhysicalWidth() && q.getPhysicalHeight() == a.getPhysicalHeight() && q.getRefreshRate() > m.getRefreshRate() + .5f) m = q;
+            android.view.WindowManager.LayoutParams l = getWindow().getAttributes();
+            l.preferredDisplayModeId = m.getModeId();
+            l.preferredRefreshRate = m.getRefreshRate();
+            getWindow().setAttributes(l);
+            // Android 15 em diante: cada parte da tela diz o ritmo que quer (-4 = alto)
+            if (android.os.Build.VERSION.SDK_INT >= 35) android.view.View.class.getMethod("setRequestedFrameRate", float.class).invoke(web, -4f);
+        } catch (Exception e) { /* fica no ritmo que o celular escolher */ }
     }
 
     // ---------- avisos e botões de fora falando com a página aberta ----------
@@ -525,7 +542,7 @@ public class Tela extends Activity {
                 askingLock = false;
                 if (r == Trava.OK) { unlock(); return; }
                 if (r == Trava.OUTRO) { oldLock = true; if (front) askLock(); return; } // digital bloqueada ou sem leitor: tela de senha do celular
-                if (cover != null) cover.hint(true); // fechou a folha: fica no portal, um toque pede de novo
+                if (cover != null) cover.hint(true); // fechou a folha: fica na abertura, um toque pede de novo
             }}) != null) return;
             askingLock = false; oldLock = true;
         }
