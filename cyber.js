@@ -247,8 +247,7 @@ async function recapImage(month,weight){
   await document.fonts.ready;
   const r=recap(month),c=document.createElement("canvas"),x=c.getContext("2d"),W=c.width=1080,H=c.height=1920,name=new Date(month+"-15T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#123a2c");bg.addColorStop(1,"#0b1511");x.fillStyle=bg;x.fillRect(0,0,W,H);
-  const svg=$("logo").querySelector("svg").cloneNode(true);svg.setAttribute("width",300);svg.setAttribute("height",300);
-  const img=new Image();img.src="data:image/svg+xml,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));await img.decode();x.drawImage(img,W/2-150,130,300,300);
+x.drawImage(await petSnap("",0,{size:400,faz:["oi","feliz"]}),W/2-190,60,380,380);
   const text=(s,y,size,color,xx=W/2,max=940)=>{x.fillStyle=color;x.textAlign="center";let z=size;do{x.font=`800 ${z}px Nunito,sans-serif`}while(x.measureText(s).width>max&&(z-=2)>16);x.fillText(s,xx,y)};
   text("Zeca",520,72,"#ffd23f");text("Meu mês: "+name,596,46,"#e8f4ec");
   const cells=[[r.dias,"dias registrados"],[r.treinos,"treinos"],[pt(r.kg),"kg levantados"],[r.km.toFixed(1).replace(".",","),"km corridos"],[r.prot+" g","proteína por dia"],[r.fogo,"recorde de dias seguidos"]];

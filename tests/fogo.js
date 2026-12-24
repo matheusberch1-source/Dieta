@@ -20,6 +20,7 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   r = await e(() => { const v = evoDe([], [], maisDia('2026-01-05', 200), '2026-01-05'); return [v.cm, +v.f.toFixed(2)] }); ok(r[0] > 120 && r[1] > .9, 'sem treinar também cresce, mas engorda', r);
   r = await e(async () => { const ruim = [], F = party_; for (const f of ['natal', 'festa', 'bolo', 'mascara', 'coelho', 'milho', 'abobora']) { const i = new Image(); i.src = ROUPA[f][0]; await i.decode().catch(() => ruim.push(f)) } for (const t of ['hoje', 'treino', 'fin', 'hist', 'meta']) { show(t); await new Promise(r => setTimeout(r, 200)); for (const i of document.querySelectorAll('img,image')) if ((i.getAttribute('src') || i.getAttribute('href')) === 'data:,') ruim.push(t) } return ruim });
   ok(!r.length, 'enfeites de datas inteiros e nenhuma imagem quebrada nas abas', r);
+  r = await e(async () => { const u = await recapImage(todayK().slice(0, 7), true), i = new Image(); i.src = u; await i.decode(); self.mes_ = u; return [i.width, i.height] }); ok(r.join() === '1080,1920', 'imagem do mês sai com ele', r);
   if (pasta) await p.screenshot({ path: pasta + '/fogo.png' });
   ok(!erros.length, 'sem erros', erros.slice(0, 3)); await b.close(); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('FALHA', e.stack.slice(0, 500)); process.exit(1) });
