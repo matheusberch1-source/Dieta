@@ -354,7 +354,7 @@
     ctx.translate(ox, oy); ctx.scale(sc, sc);
     const forma = shapeParams(cfg), alt = Math.max(0, p.raizY), e = Math.max(.5, 1 - alt / 130);
     ctx.fillStyle = `rgba(0,0,0,${(.26 * e).toFixed(3)})`;
-    ctx.beginPath(); ctx.ellipse(160 + p.raizX + p.quadX * .5, 309, (52 + forma.chubby * 12 + forma.muscle * 8) * e, 9 * e, 0, 0, Math.PI * 2); ctx.fill();
+    const sw = (56 + forma.chubby * 12 + forma.muscle * 8) * e, sh = 7.5 * e; ctx.beginPath(); ctx.roundRect(160 + p.raizX + p.quadX * .5 - sw, 309 - sh, sw * 2, sh * 2, sh); ctx.fill();
     const ad = ap?.prop || (c.cn.adereco && !c.ato ? c.cn.adereco : null);
     self.ZecaRigs.drawMonkeyRig(ctx, { p, pal: getPal(cfg), cfg, forma, modo, t, prop: ad && ((g, E, D, q) => {
       if (NOVOS[ad]) NOVOS[ad](g, E, D, q, t); else if (!q.tras) { g.save(); g.translate(0, -308); desenhaAdereco(g, ad, [E.x + 0, E.y + 308], [D.x, D.y + 308], t, -160); g.restore(); }

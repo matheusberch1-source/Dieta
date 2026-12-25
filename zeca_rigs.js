@@ -1013,7 +1013,7 @@
 
   /* mão com três dedos e polegar. f = fechada, d = dedos abertos, lado = de que lado fica o polegar */
   function mao(ctx, x, y, ang, f, d, lado, cor, sombra, k = 1) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(lado, k); lado = Math.sign(lado);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(lado * Math.min(k, 1.44 / k), k); lado = Math.sign(lado);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     const dedos = () => {
       for (let i = -1; i <= 1; i++) {
@@ -1029,22 +1029,18 @@
       if (f < .55) { ctx.lineWidth = 8.2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - S(pol) * pc, py - C(pol) * pc); ctx.stroke(); }
       ctx.restore();
     }
-    if (f >= .55) {                          // punho: nós dos dedos em cima e o polegar cruzado na frente
-      ctx.strokeStyle = sombra; ctx.lineWidth = 2; ctx.globalAlpha = (f - .55) / .45;
-      ctx.beginPath(); for (const i of [-3, 3]) { ctx.moveTo(i, -16); ctx.lineTo(i, -11); } ctx.stroke();
-      ctx.globalAlpha = 1; ctx.lineWidth = 9.4; ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(2, -5.5); ctx.stroke();
+    if (f >= .55) {                          // punho: o polegar cruza na frente
+      ctx.strokeStyle = sombra; ctx.lineWidth = 9.4; ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(2, -5.5); ctx.stroke();
       ctx.strokeStyle = cor; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(2, -6.5); ctx.stroke();
     }
     ctx.restore();
   }
 
   function pe(ctx, x, y, r, lado, cor, sombra) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.scale(lado, 1);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.scale(lado * 1.1, 1.06);
     const F = [[-11, -7], [2, -10], [14, -6], [22, 2], [20, 9], [6, 11], [-9, 11], [-14, 3]];
     ctx.fillStyle = sombra; macia(ctx, F); ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = cor; macia(ctx, F, 0, -3); ctx.fill(); ctx.restore();
-    ctx.strokeStyle = sombra; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath();
-    ctx.moveTo(15, 3); ctx.lineTo(16.5, 7); ctx.moveTo(8.5, 4); ctx.lineTo(9, 8); ctx.stroke();
     ctx.restore();
   }
 
@@ -1058,11 +1054,11 @@
       ctx.strokeStyle = C0.traco; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(-rx * .82, m + inc * 4); ctx.quadraticCurveTo(0, m + b * 1.5, rx * .82, m - inc * 4); ctx.stroke();
       ctx.restore(); return;
     }
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.save(); ctx.clip();
+    ctx.beginPath(); ctx.roundRect(-rx, -ry, rx * 2, ry * 2, rx); ctx.save(); ctx.clip();
     ctx.fillStyle = "#fff"; ctx.fillRect(-rx, -ry, rx * 2, ry * 2);
-    const px = lx * rx * .34, py = ly * ry * .4 + 1, a = rx * .69 * pup, b = ry * .69 * pup;
+    const px = lx * rx * .34, py = ly * ry * .4 + 1, a = rx * .66 * pup, b = ry * .64 * pup;
     ctx.fillStyle = C0.pupila; ctx.beginPath(); ctx.ellipse(px, py, a, b, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(px - a * .3, py - b * .4, a * .36, b * .34, 0, 0, TAU); ctx.ellipse(px + a * .38, py + b * .42, a * .16, b * .15, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(px - a * .3, py - b * .42, a * .4, b * .34, 0, 0, TAU); ctx.fill();
     /* pálpebras */
     ctx.fillStyle = C0.palpebra;
     const q = inc * rx * .5;
@@ -1100,7 +1096,7 @@
     const cab = modo === "treino" ? "faixa" : modo === "chef" ? "chef" : cfg.cabeca;
     const oculos = modo === "financas" ? "rosa" : cfg.oculos;
     ctx.save(); ctx.lineCap = ctx.lineJoin = "round";
-    ctx.translate(160 + p.raizX, 308 - p.raizY); ctx.scale(.9, .9);
+    ctx.translate(160 + p.raizX, 308 - p.raizY); ctx.scale(.87, .87);
     const e = prende(p.estica, -.24, .24); ctx.scale(1 / (1 + e), 1 + e);
     if (p.giro) { ctx.translate(0, -118); ctx.rotate(p.giro); ctx.translate(0, 118); }
 
@@ -1114,7 +1110,7 @@
     { const r0 = Q.p(-18 - go * 8, 4), base = [2.75, 2.95, 3.45, 4.15, 5.0, 6.0, 7.05], L = [r0]; let x = r0[0], y = r0[1];
       const an = base.map((b, i) => b + p.raboR + p.raboC * i * .16 + prende(m.rabo[i].x * .6, -.5, .5) + S(t * 2.3 - i * .62) * .085 * p.raboO * (.4 + i * .16) + Q.r);
       for (let i = 0; i < 20; i++) { const u = i / 20 * (an.length - 1), k = u | 0, a = mistura(an[k], an[k + 1], u - k); x += C(a) * 8.2; y += S(a) * 8.2; L.push([x, y]); }
-      membro(ctx, L, 15, 12, pal.furDark); membro(ctx, L, 11.5, 9, pal.fur, -1, -1.4); }
+      membro(ctx, L, 17, 14, pal.furDark); membro(ctx, L, 14.4, 11.6, pal.fur, -.8, -.9); }
 
     /* ---- capa ---- */
     if (roupa === "capa") {
@@ -1128,11 +1124,11 @@
     }
 
     /* ---- pernas ---- */
-    const grossa = 20 + mu * 5 + go * 5;
+    const grossa = 23 + mu * 5 + go * 5;
     for (const l of [-1, 1]) {
       const s = l < 0 ? "E" : "D", q = Q.p(l * (15 + go * 5 + mu * 3), 2), px = l * (21 + go * 5 + mu * 4) + p["pe" + s + "x"], py = -9 - p["pe" + s + "y"], r = p["pe" + s + "r"];
       const tx = px - S(r) * 6 * l, ty = py - 5, j = junta(q[0], q[1], tx, ty, 23, 23, -l * .85), L = curvaDe(q, j, [tx, ty], 8);
-      membro(ctx, L, grossa, 15 + mu * 3, pal.furDark); membro(ctx, L, grossa - 4, 11 + mu * 3, pal.fur, -1.4, -1);
+      membro(ctx, L, grossa, 18 + mu * 3, pal.furDark); membro(ctx, L, grossa - 2.4, 15.6 + mu * 3, pal.fur, -1.2, -.6);
       pe(ctx, px, py, r, l, pal.skin, pal.skinShade);
     }
 
@@ -1142,7 +1138,7 @@
     const corpo = [...sq, ...sd];
     ctx.fillStyle = pal.furDark; macia(ctx, corpo); ctx.fill();
     ctx.save(); ctx.clip();
-    ctx.fillStyle = pal.fur; macia(ctx, corpo, -5, -3.5); ctx.fill();
+    ctx.fillStyle = pal.fur; macia(ctx, corpo, -3.2, -2); ctx.fill();
     const bv = p.vira * 3, B = [T.p(bv, 4), T.p(15 + bv + mu * 5, 11), Q.p(baW * g + bv, -20), Q.p(baW * 1.02 * g + bv, 0), Q.p(baW * .6 + bv, 14), Q.p(bv, 17), Q.p(-baW * .6 + bv, 14), Q.p(-baW * 1.02 * g + bv, 0), Q.p(-baW * g + bv, -20), T.p(-15 + bv - mu * 5, 11)];
     ctx.fillStyle = pal.skinShade; macia(ctx, B); ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = pal.skin; macia(ctx, B, -3, -3); ctx.fill(); ctx.restore();
     if (mu > .35) { const a = T.p(-17, 20), b = T.p(0, 25), c = T.p(17, 20); ctx.strokeStyle = pal.skinShade; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2, a[1] + 8, b[0], b[1] - 3); ctx.quadraticCurveTo((c[0] + b[0]) / 2, c[1] + 8, c[0], c[1]); ctx.stroke(); }
@@ -1155,15 +1151,15 @@
     ctx.restore();
 
     /* ---- braços ---- */
-    const CO = 42, grB = 17 + mu * 7 + go * 3, maos = {};
+    const CO = 42, grB = 20 + mu * 7 + go * 3, maos = {};
     for (const l of [-1, 1]) {
       const s = l < 0 ? "E" : "D", o = T.p(l * (larg - 3), 1 - p["omb" + s]), a = p["m" + s + "a"], r = p["m" + s + "r"] * CO * 2;
       const lx = l * S(a) * r, ly = C(a) * r, c = C(T.r), n = S(T.r), w = [o[0] + lx * c - ly * n, o[1] + lx * n + ly * c];
       const j = junta(o[0], o[1], w[0], w[1], CO, CO, -l * prende(p["m" + s + "c"], -1, 1)), L = curvaDe(o, j, w), f = L[L.length - 1], h = L[L.length - 3];
       maos[s] = { x: w[0], y: w[1], L, ang: Math.atan2(f[1] - h[1], f[0] - h[0]) + PI / 2 + l * p["m" + s + "g"], l, f: prende(p["m" + s + "f"], 0, 1), d: prende(p["m" + s + "d"], 0, 1.2), fina: 1 / Math.sqrt(j.k), palma: a > 1.15 ? prende((a - 1.15) * 5, .7, 1) : -prende((1.15 - a) * 5, .7, 1), z: p["m" + s + "z"] };
     }
-    const braco = h => { membro(ctx, h.L, grB * h.fina, 13 + mu * 4, pal.furDark, .6, .8); membro(ctx, h.L, (grB - 4) * h.fina, 9.6 + mu * 4, pal.fur, -1.2, -1.2); };
-    const punho = h => mao(ctx, h.x, h.y, h.ang, h.f, h.d, h.l * h.palma, pal.skin, pal.skinShade, .98 + mu * .12);
+    const braco = h => { membro(ctx, h.L, grB * h.fina, 16 + mu * 4, pal.furDark, .6, .9); membro(ctx, h.L, (grB - 2.6) * h.fina, 13.4 + mu * 4, pal.fur, -.7, -.7); };
+    const punho = h => mao(ctx, h.x, h.y, h.ang, h.f, h.d, h.l * h.palma, pal.skin, pal.skinShade, (1.2 + mu * .1) * (1 + p["rap" + (h.l < 0 ? "E" : "D")]));
     const segura = tras => R.prop && R.prop(ctx, maos.E, maos.D, { tras, cabeca: K, centro: hc, peito: T });
     segura(true);
     for (const h of [maos.E, maos.D]) { if (h.z < 1.5) braco(h); if (h.z < .5) punho(h); }
@@ -1190,7 +1186,7 @@
     }
 
     /* ---- cabeça ---- */
-    ctx.save(); ctx.translate(hc[0], hc[1]); ctx.rotate(K.r); ctx.scale(1.02, 1.02);
+    ctx.save(); ctx.translate(hc[0], hc[1]); ctx.rotate(K.r); { const am = prende(m.cabeca.x, -.13, .13); ctx.translate(0, 53); ctx.scale(1.08 * (1 - am * .8), 1.08 * (1 + am)); ctx.translate(0, -53); }
     const vi = prende(p.vira, -1.2, 1.2), inc = prende(p.inclina, -1.2, 1.2), X = (x, d) => x * (1 - abs(vi) * .07) + vi * 13 * d, Y = (y, d) => y + inc * 11 * d;
     for (const l of [-1, 1]) {
       const mo = l < 0 ? m.orE : m.orD;
@@ -1200,19 +1196,19 @@
       ctx.fillStyle = pal.earIn; ctx.beginPath(); ctx.ellipse(l * 8, 1, 13, 14, 0, 0, TAU); ctx.fill();
       ctx.restore();
     }
-    /* topete: três mechas enroladas para o lado, cada uma com a sua demora */
+    /* topete: duas mechas enroladas para o lado, cada uma com a sua demora */
     const mecha = (x, y, an, k, c1, c2) => {
-      ctx.save(); ctx.translate(X(x, .15), Y(y, .15)); ctx.rotate(an + m.topete.x * (1.1 + k * .3)); ctx.scale(k, k * (1 - m.topeteS.x));
+      ctx.save(); ctx.translate(X(x, .15), Y(y, .15)); ctx.rotate(an + m.topete.x * (1.1 + k * .3)); ctx.scale(k, k * (1 - prende(m.topeteS.x, -.16, .4)));
       ctx.beginPath(); ctx.moveTo(-15, 12); ctx.bezierCurveTo(-23, -14, -9, -34, 15, -33); ctx.bezierCurveTo(27, -32, 28, -17, 17, -17); ctx.bezierCurveTo(9, -17, 10, -7, 15, 12); ctx.closePath();
       ctx.fillStyle = c1; ctx.fill();
       if (c2) { ctx.strokeStyle = c2; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-8, -9); ctx.quadraticCurveTo(-4, -22, 8, -26); ctx.stroke(); }
       ctx.restore();
     };
     const cobre = cab === "bone" || cab === "chef";
-    if (!cobre) { mecha(17, -50, .5, .72, pal.furDark); mecha(-15, -51, -.55, .74, pal.tuft); }
+    if (!cobre) mecha(20, -49, .55, .8, pal.furDark);
     ctx.fillStyle = pal.furDark; macia(ctx, COURO); ctx.fill();
-    ctx.save(); ctx.clip(); ctx.fillStyle = pal.fur; macia(ctx, COURO, -6, -5); ctx.fill(); ctx.restore();
-    if (!cobre) mecha(0, -52, -.04, 1.02, pal.tuft, pal.tuftHi);
+    ctx.save(); ctx.clip(); ctx.fillStyle = pal.fur; macia(ctx, COURO, -3.8, -3); ctx.fill(); ctx.restore();
+    if (!cobre) mecha(1, -50, -.02, 1.16, pal.tuft, pal.tuftHi);
 
     /* rosto */
     const face = ROSTO.map(([x, y]) => [X(x, .72), Y(y, .55) + (y > 20 ? p.bO * 3 : 0)]);
@@ -1224,19 +1220,19 @@
     for (const l of [-1, 1]) {
       const pa = l < 0 ? p.palE : p.palD, k = 1 + p.infla * .55;
       if (p.infla > .05) { ctx.fillStyle = pal.skin; ctx.beginPath(); ctx.arc(X(l * 36, .8), Y(27, .8), 15 * k, 0, TAU); ctx.fill(); }
-      ctx.globalAlpha = prende(p.boch, 0, 1); ctx.fillStyle = pal.cheek; ctx.beginPath(); ctx.ellipse(X(l * 39, .85), Y(23 - pa * 4, .8), 10 * k * (1 - prende(l * vi, 0, 1) * .3), 6.5 * k, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = prende(p.boch, 0, 1); ctx.fillStyle = pal.cheek; ctx.beginPath(); ctx.ellipse(X(l * 40, .85), Y(26 - pa * 4, .8), 10 * k * (1 - prende(l * vi, 0, 1) * .3), 6.5 * k, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
     }
     for (const l of [-1, 1]) {
-      const s = l < 0 ? "E" : "D", est = 1 - prende(l * vi, 0, 1.2) * .16, ex = X(l * 19.5, 1), ey = Y(-5, .95);
-      olho(ctx, ex, ey, 17.5 * est, 21, p["olho" + s], p["pal" + s] + Math.max(0, p.bS - .6) * .22, -l * p.lidR, p.olhX, p.olhY, p.pup, C0);
-      const by = Y(-33, .9) - p["sob" + s] * 8, br = l * p["sobR" + s] * .5;
+      const s = l < 0 ? "E" : "D", est = 1 - prende(l * vi, 0, 1.2) * .16, ex = X(l * 20, 1), ey = Y(-6, .95);
+      olho(ctx, ex, ey, 18.6 * est, 23.5, p["olho" + s], p["pal" + s] + Math.max(0, p.bS - .6) * .22, -l * p.lidR, p.olhX, p.olhY, p.pup, C0);
+      const by = Y(-37, .9) - p["sob" + s] * 8, br = l * p["sobR" + s] * .5;
       ctx.save(); ctx.translate(X(l * 21, .95), by); ctx.rotate(-br);
-      ctx.strokeStyle = C0.traco; ctx.lineWidth = 5.6; ctx.beginPath(); ctx.moveTo(-10 * est, 2 - (l < 0 ? 0 : 1)); ctx.quadraticCurveTo(0, -4.5, 10 * est, 2 - (l < 0 ? 1 : 0)); ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = C0.traco; ctx.lineWidth = 6.4; ctx.beginPath(); ctx.moveTo(-10 * est, 2 - (l < 0 ? 0 : 1)); ctx.quadraticCurveTo(0, -4.5, 10 * est, 2 - (l < 0 ? 1 : 0)); ctx.stroke(); ctx.restore();
     }
-    { const nx = X(0, 1.45), ny = Y(17, 1.35) - p.bO * 1.5;
+    { const nx = X(0, 1.45), ny = Y(19, 1.35) - p.bO * 1.5;
       ctx.fillStyle = C0.traco; ctx.beginPath(); ctx.moveTo(nx - 7.5, ny - 3); ctx.quadraticCurveTo(nx, ny - 7, nx + 7.5, ny - 3); ctx.quadraticCurveTo(nx + 6, ny + 4.5, nx, ny + 5); ctx.quadraticCurveTo(nx - 6, ny + 4.5, nx - 7.5, ny - 3); ctx.fill();
       pill(ctx, nx - 2.5, ny - 2.6, 5, 2.4, -.2, "rgba(255,255,255,.55)");
-      boca(ctx, X(p.bX, 1.25), Y(31, 1.2), Math.max(3, p.bW), p.bS, p.bO, p.dente, C0); }
+      boca(ctx, X(p.bX, 1.25), Y(33, 1.2), Math.max(3, p.bW), p.bS, p.bO, p.dente, C0); }
 
     /* óculos e chapéus acompanham a virada do rosto */
     if (oculos && oculos !== "nenhum") {

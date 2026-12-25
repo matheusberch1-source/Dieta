@@ -86,8 +86,8 @@
     const mola = () => ({ x: 0, v: 0 });
     let s = Math.floor(semente * 233280) || 7;
     return { cena: null, t: 0, tb: 9, dif: {}, vdif: {}, sai: null, vel: {}, pose: {}, resto: 0,
-      m: { topete: mola(), topeteS: mola(), orE: mola(), orD: mola(), pano: mola(), pano2: mola(), barriga: mola(), olhar: mola(), olharY: mola(), rabo: Array.from({ length: N_RABO }, mola) },
-      ant: null, pisca: 1.4, piscaT: 9, ultPisca: 9, sorte: () => (s = (s * 9301 + 49297) % 233280) / 233280 };
+      m: { topete: mola(), topeteS: mola(), orE: mola(), orD: mola(), pano: mola(), pano2: mola(), barriga: mola(), cabeca: mola(), maoE: mola(), maoD: mola(), olhar: mola(), olharY: mola(), rabo: Array.from({ length: N_RABO }, mola) },
+      ant: null, salto: 0, saltoT: .8, saltoX: 0, saltoY: 0, pisca: 1.4, piscaT: 9, ultPisca: 9, sorte: () => (s = (s * 9301 + 49297) % 233280) / 233280 };
   }
 
   const W_TROCA = 21; // a diferença entre as poses some em cerca de 200 ms
@@ -127,6 +127,13 @@
     p.olhX = prende(p.olhX + ox * .95, -1.1, 1.1); p.olhY = prende(p.olhY + oy * .9, -1.1, 1.1);
     p.vira += a.m.olhar.x * .5; p.inclina += a.m.olharY.x * .45; p.cabR += a.m.olhar.x * .05;
 
+    /* olho vivo nunca fica parado: pequenos desvios, secos e em intervalos irregulares */
+    if (!x.calmo) {
+      a.saltoT -= dt;
+      if (a.saltoT <= 0) { a.saltoT = .5 + a.sorte() * 1.5; a.saltoX = (a.sorte() - .5) * .22; a.saltoY = (a.sorte() - .5) * .12; }
+      p.olhX += a.saltoX; p.olhY += a.saltoY;
+    }
+
     /* toque: pulinho e amassada */
     p.raizY += x.pulo || 0; p.estica -= x.amassa || 0;
     if (x.carinho) {
@@ -146,10 +153,11 @@
 
     /* molas: o que é mole chega atrasado e assenta */
     const agora = { cx: p.raizX + p.quadX * 1.2 + p.cabX + (p.peitoR + p.quadR) * 60 + p.cabR * 50, cy: -p.raizY + p.quadY + p.cabY - p.estica * 200, cr: p.cabR + p.peitoR * .6 + p.giro,
-      qx: p.raizX + p.quadX, qy: -p.raizY + p.quadY, qr: p.quadR + p.giro };
+      qx: p.raizX + p.quadX, qy: -p.raizY + p.quadY, qr: p.quadR + p.giro, me: p.mEa * p.mEr, md: p.mDa * p.mDr };
     const an = a.ant || agora, v = {};
     for (const k in agora) v[k] = dt > 0 ? prende((agora[k] - an[k]) / dt, -700, 700) : 0;
     a.ant = agora;
+    v.me = prende(v.me, -16, 16); v.md = prende(v.md, -16, 16);
     if (abs(v.cr) > 12) v.cr = 12 * Math.sign(v.cr);
     const m = a.m;
     a.resto = min(a.resto + dt, .1);
@@ -162,6 +170,9 @@
       passoMola(m.pano, prende(-v.qx * .003 - v.cr * .1 - p.peitoR * .8, -1.1, 1.1), 120, 8, H);
       passoMola(m.pano2, prende(v.qy * .0032, -.3, 1.5), 130, 9, H);
       passoMola(m.barriga, prende(-v.qy * .0007, -.16, .16), 240, 11, H);
+      passoMola(m.cabeca, prende(-v.qy * .0007, -.11, .11), 300, 13, H);      // a cabeça amassa no impacto e volta
+      passoMola(m.maoE, prende(-v.me * .055, -.75, .75), 260, 15, H);          // a mão fica para trás do braço
+      passoMola(m.maoD, prende(-v.md * .055, -.75, .75), 260, 15, H);
       passoMola(m.olhar, ox, 60, 15, H); passoMola(m.olharY, oy, 60, 15, H);
       let pai = prende(v.qx * .0022 - v.qr * .06, -.6, .6) + prende(v.qy * .0011, -.5, .5);
       for (let i = 0; i < N_RABO; i++) {      // cada pedaço do rabo segue o anterior
@@ -170,6 +181,8 @@
       }
     }
     if (x.calmo) for (const k in m) for (const s of [m[k]].flat()) s.x = s.v = 0;
+    p.mEg += m.maoE.x; p.mDg += m.maoD.x;
+    p.rapE = min(.2, abs(m.maoE.x) * .3); p.rapD = min(.2, abs(m.maoD.x) * .3); // mão rápida estica no caminho
     p.m = m;
     return a.pose = p;
   }

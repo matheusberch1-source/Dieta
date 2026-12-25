@@ -9,7 +9,7 @@
   /* Em casa: peso numa perna, uma mão na cintura, a outra solta. Nada simétrico. */
   const CASA = {
     quadX: 5, quadR: .05, peitoR: -.055, cabR: .045, vira: .1,
-    mEa: .5, mEr: .84, mEc: .8, mEg: -.1, mEf: .35, mEd: .15,
+    mEa: .5, mEr: .77, mEc: .8, mEg: -.1, mEf: .12, mEd: .2,
     mDa: .3, mDr: .74, mDc: 1, mDg: -.35, mDf: 1, mDd: 0,
     peEx: -3, peEr: -.05, peDx: 2, peDr: .03,
     bW: 15, bS: .7, bX: 2, sobD: .15
@@ -26,7 +26,7 @@
     { t: 2.2, e: "seco", p: { olhX: .1, ...L("sob", 0, .15) } },
     { t: 2.5, e: "molinha", p: { vira: .15, cabR: .02, cabX: 0 } },
     { t: 2.62, p: { quadX: 0, quadR: 0, quadY: -1.5, peitoR: 0 } },
-    { t: 2.95, e: "molinha", p: { quadX: -7, quadR: -.06, quadY: 1, peitoR: .06, cabR: -.05, mEa: .3, mEr: .9 } },
+    { t: 2.95, e: "molinha", p: { quadX: -7, quadR: -.06, quadY: 1, peitoR: .06, cabR: -.05, mEa: .3, mEr: .82 } },
     { t: 3.35, e: "seco", p: { olhX: .15, olhY: 0 } },
     { t: 3.5, e: "seco", p: { olhX: .1, olhY: -1, ...L("sob", 1), bW: 9, bS: .1, bX: 0, bO: 0 } },
     { t: 3.7, e: "molinha", p: { inclina: -.6, vira: 0, infla: 0 } },
@@ -37,13 +37,13 @@
     { t: 4.72, p: { bO: 0, bW: 13, bS: .5, olhY: -1, inclina: -.6, peitoY: 0 } },
     { t: 4.95, e: "seco", p: { olhX: 0, olhY: 0, sobE: 0, sobD: 1 } },
     { t: 5.15, e: "molinha", p: { inclina: .05, cabY: 0, vira: .12, cabR: .09, bW: 17, bS: 1, bX: 4, palD: .28 } },
-    { t: 5.75, p: { cabR: .09, sobD: 1, bW: 17, bS: 1, bX: 4, palD: .28, quadX: -7, quadR: -.06, quadY: 1, peitoR: .06, boch: .55, mEa: .3, mEr: .9 } },
+    { t: 5.75, p: { cabR: .09, sobD: 1, bW: 17, bS: 1, bX: 4, palD: .28, quadX: -7, quadR: -.06, quadY: 1, peitoR: .06, boch: .55, mEa: .3, mEr: .82 } },
     { t: 6.0, p: { quadX: 0, quadR: 0, quadY: -1.5, peitoR: 0 } }
   ], eventos: [{ t: 4.18, tipo: "sopro" }] });
 
   // coça a cabeça sem lembrar de alguma coisa, e disfarça
   Z.repouso2 = cena({ dur: 7.2, volta: true, base: CASA, chaves: [
-    { t: .9, p: { olhX: 0, mEa: .5, mEr: .84, mEf: .35, mEz: 0, vira: .1, cabR: .045, peitoR: -.055, olhY: 0 } },
+    { t: .9, p: { olhX: 0, mEa: .5, mEr: .77, mEf: .12, mEz: 0, vira: .1, cabR: .045, peitoR: -.055, olhY: 0 } },
     { t: 1.05, e: "seco", p: { olhX: .7, olhY: -.75, sobE: -.1, sobD: .8, bW: 9, bS: -.1, bX: 3 } },
     { t: 1.15, p: { mEa: .2, mEr: .78 } },
     { t: 1.5, e: "molinha", p: { mEa: 2.72, mEr: 1.08, mEc: 1, mEf: .3, mEd: .3, mEg: .95, mEz: 1, vira: .3, inclina: -.25, cabR: .13, peitoR: -.02, ombE: 5, quadX: 7 } },
@@ -54,12 +54,12 @@
     { t: 3.3, p: { mEa: 2.72, mEf: .3, mEr: 1.08, mEz: 1, ombE: 5, bW: 19, bS: 1, ...L("pal", .3), boch: .6, mEc: 1, mEd: .1 } },
     { t: 3.7, p: { mEa: 1.2, mEr: .85, mEf: .1, mEd: .7, mEz: 0, mEg: .2, ombE: 7, ombD: 5, cabY: 3, cabR: -.08 } },
     { t: 4.05, p: { mEa: 1.2, ombE: 7, ombD: 5, cabY: 3, cabR: -.08, quadX: 7, peitoR: -.02 } },
-    { t: 4.5, e: "molinha", p: { mEa: .5, mEr: .84, mEg: -.1, mEf: .35, mEd: .15, ombE: 0, ombD: 0, cabY: 0, cabR: .045, quadX: 5, peitoR: -.055 } }
+    { t: 4.5, e: "molinha", p: { mEa: .5, mEr: .77, mEg: -.1, mEf: .12, mEd: .15, ombE: 0, ombD: 0, cabY: 0, cabR: .045, quadX: 5, peitoR: -.055 } }
   ] });
 
   // o próprio rabo chama a atenção dele
   Z.repouso3 = cena({ dur: 7, volta: true, base: CASA, chaves: [
-    { t: 1, p: { raboC: 0, raboR: 0, raboO: 1, vira: .1, inclina: 0, olhX: 0, olhY: 0, cabR: .045, quadX: 5, peitoR: -.055, mEa: .5, mEr: .84 } },
+    { t: 1, p: { raboC: 0, raboR: 0, raboO: 1, vira: .1, inclina: 0, olhX: 0, olhY: 0, cabR: .045, quadX: 5, peitoR: -.055, mEa: .5, mEr: .77 } },
     { t: 1.35, e: "mola", p: { raboC: -.3, raboR: .28, raboO: 2.2 } },
     { t: 1.5, e: "seco", p: { olhX: -1, olhY: .35, ...L("sob", .8, .6), ...L("olho", 1.12) } },
     { t: 1.75, e: "molinha", p: { vira: -.95, inclina: .3, cabR: -.13, cabX: -4, peitoR: -.09, quadX: 9, mEa: .3, mEr: .74, mEf: 1, mEd: 0, mEg: -.35, bW: 8, bS: .2, bO: .16 } },
@@ -69,7 +69,7 @@
     { t: 2.95, p: { ...L("olho", 1), ...L("sob", .1, .7), bW: 16, bS: 1, bO: 0, ...L("pal", .2), cabR: -.18 } },
     { t: 3.3, p: { olhX: -1, olhY: .35, vira: -.95, inclina: .3, cabR: -.18, raboC: .25, raboR: -.16, raboO: 2.2, peitoR: -.09, quadX: 9, mEa: .3, mEr: .74, mEf: 1, mEd: 0, mEg: -.35 } },
     { t: 3.55, e: "seco", p: { olhX: 0, olhY: 0 } },
-    { t: 3.9, e: "molinha", p: { vira: .1, inclina: 0, cabR: .06, cabX: 0, peitoR: -.055, quadX: 5, mEa: .5, mEr: .84, mEf: .35, mEd: .15, mEg: -.1, raboC: 0, raboR: 0, raboO: 1 } },
+    { t: 3.9, e: "molinha", p: { vira: .1, inclina: 0, cabR: .06, cabX: 0, peitoR: -.055, quadX: 5, mEa: .5, mEr: .77, mEf: .12, mEd: .15, mEg: -.1, raboC: 0, raboR: 0, raboO: 1 } },
     { t: 4.6, p: { ...L("pal", .2), bS: 1, bW: 16, sobD: .7, sobE: .1 } }
   ] });
 
@@ -78,52 +78,52 @@
     { t: .02, p: { olhX: 0, olhY: 0 } },
     { t: .2, p: { quadY: 9, quadX: 1, peitoR: .07, cabR: .1, cabY: 3, vira: 0, inclina: .12, mDa: .55, mDr: .72, mDf: .9, mDg: -.5, mEa: .5, ...L("sob", .7), ...L("olho", 1.1), bW: 11, bS: .5, ombD: -3 } },
     { t: .28, p: { quadY: 9 } },
-    { t: .52, e: "molinha", p: { quadY: -4, quadX: 9, quadR: .09, peitoR: -.13, cabR: -.14, cabY: -2, inclina: -.1, estica: .03, vira: .15, ombD: 5, mDa: 2.38, mDr: 1.1, mDf: 0, mDd: 1, mDg: .1, mDc: .9, mDz: 1,
+    { t: .52, e: "molinha", p: { quadY: -4, quadX: 9, quadR: .09, peitoR: -.13, cabR: -.14, cabY: -2, inclina: -.1, estica: .03, vira: .15, ombD: 5, mDa: 2.21, mDr: 1.30, mDf: 0, mDd: 1, mDg: .1, mDc: .9, mDz: 1,
         bW: 21, bS: 1, bO: .72, bX: 0, ...L("pal", .22), boch: .65, ...L("sob", .9), raboC: .3, raboO: 2 } },
     { t: .52, e: "molinha", p: { mEa: .3, mEr: .74, mEc: 1, mEf: 1, mEg: -.35, peEy: 3, peEr: -.32, peEx: -5 } },
-    { t: .72, p: { mDa: 2.02, mDr: 1.04, mDg: .42, cabR: -.09 } },
-    { t: .92, p: { mDa: 2.4, mDr: 1.07, mDg: -.4, cabR: -.16, estica: 0 } },
-    { t: 1.12, p: { mDa: 2.04, mDr: 1.04, mDg: .4, cabR: -.1, bO: .55 } },
-    { t: 1.31, p: { mDa: 2.36, mDr: 1.07, mDg: -.32, cabR: -.16 } },
-    { t: 1.49, p: { mDa: 2.1, mDr: 1.05, mDg: .25, bO: .45, ...L("olho", 1.1), ...L("sob", .9), palD: .22 } },
+    { t: .72, p: { mDa: 1.85, mDr: 1.24, mDg: .42, cabR: -.09 } },
+    { t: .92, p: { mDa: 2.23, mDr: 1.27, mDg: -.4, cabR: -.16, estica: 0 } },
+    { t: 1.12, p: { mDa: 1.87, mDr: 1.24, mDg: .4, cabR: -.1, bO: .55 } },
+    { t: 1.31, p: { mDa: 2.19, mDr: 1.27, mDg: -.32, cabR: -.16 } },
+    { t: 1.49, p: { mDa: 1.93, mDr: 1.25, mDg: .25, bO: .45, ...L("olho", 1.1), ...L("sob", .9), palD: .22 } },
     { t: 1.62, e: "seco", p: { olhoD: 0, palD: .55, sobD: -.35, sobE: 1.2, bX: 5 } },
-    { t: 1.72, e: "molinha", p: { mDa: 2.3, mDg: .1, cabR: -.2, cabX: 2 } },
-    { t: 2.02, p: { olhoD: 0, palD: .55, sobD: -.35, sobE: 1.2, bX: 5, mDa: 2.3, mDr: 1.06, mDg: .1, cabR: -.2, bO: .45, bW: 21, bS: 1, quadY: -4, quadX: 9, quadR: .09, peitoR: -.13, mDd: 1, mDf: 0, mDz: 1, ombD: 5, peEy: 3, peEr: -.32, peEx: -5, mEa: .3, mEr: .74, mEf: 1, mEg: -.35, inclina: -.1, cabX: 2, raboC: .3, raboO: 2, boch: .65, palE: .22 } },
+    { t: 1.72, e: "molinha", p: { mDa: 2.13, mDg: .1, cabR: -.2, cabX: 2 } },
+    { t: 2.02, p: { olhoD: 0, palD: .55, sobD: -.35, sobE: 1.2, bX: 5, mDa: 2.13, mDr: 1.26, mDg: .1, cabR: -.2, bO: .45, bW: 21, bS: 1, quadY: -4, quadX: 9, quadR: .09, peitoR: -.13, mDd: 1, mDf: 0, mDz: 1, ombD: 5, peEy: 3, peEr: -.32, peEx: -5, mEa: .3, mEr: .74, mEf: 1, mEg: -.35, inclina: -.1, cabX: 2, raboC: .3, raboO: 2, boch: .65, palE: .22 } },
     { t: 2.16, p: { olhoD: 1, palD: .22 } },
     { t: 2.1, p: { peEx: -5 } }, { t: 2.18, p: { peEy: 8 } }, { t: 2.25, p: { peEx: -3 } }, { t: 2.29, e: "cai", p: { peEy: 0, peEr: -.05 } },
     { t: 2.32, p: { mDa: 1.1, mDr: .86, mDf: .35, mDd: .4, mDz: 0, mDg: .1, quadY: 3, bO: 0, cabR: .02, peitoR: -.02 } },
-    { t: 2.62, e: "molinha", p: { mDa: .3, mDr: .74, mDg: -.35, mDf: 1, mDd: 0, quadY: 0, quadX: 5, quadR: .05, peitoR: -.055, cabR: .045, mEa: .5, mEr: .84, mEf: .35, mEg: -.1, inclina: 0, cabX: 0, ombD: 0 } }
+    { t: 2.62, e: "molinha", p: { mDa: .3, mDr: .74, mDg: -.35, mDf: 1, mDd: 0, quadY: 0, quadX: 5, quadR: .05, peitoR: -.055, cabR: .045, mEa: .5, mEr: .77, mEf: .12, mEg: -.1, inclina: 0, cabX: 0, ombD: 0 } }
   ] });
 
   /* ---- comemorar: susto bom, agacha apertando os punhos, salto, pousa com peso, segundo pulinho e punho no alto ---- */
   Z.comemorar = cena({ dur: 3.7, pisca: false, base: CASA, quieto: 2.3, chaves: [
     { t: .12, e: "seco", p: { ...L("olho", 1.25), pup: .86, ...L("sob", 1.3), bW: 8, bS: .1, bO: .42, bX: 0, cabY: -5, inclina: -.1, vira: 0, olhX: 0, estica: .035, quadX: 0, quadR: 0, peitoR: 0, cabR: 0 } },
-    { t: .3, p: { ...L("olho", 1.25), pup: .86, ...L("sob", 1.3), bW: 8, bS: .1, bO: .42, cabY: -5, estica: .035, inclina: -.1, quadY: 0, mEa: .5, mEr: .84, mDa: .3, mDr: .74, mEf: .35, mDf: 1 } },
+    { t: .3, p: { ...L("olho", 1.25), pup: .86, ...L("sob", 1.3), bW: 8, bS: .1, bO: .42, cabY: -5, estica: .035, inclina: -.1, quadY: 0, mEa: .5, mEr: .77, mDa: .3, mDr: .74, mEf: .12, mDf: 1 } },
     { t: .58, p: { quadY: 24, estica: -.07, cabY: 5, inclina: .5, peitoR: .03, cabR: -.05, mEa: .72, mEr: .74, mDa: .8, mDr: .7, mEf: 1, mDf: 1, mEg: .3, mDg: .3, ...L("omb", 6), ...L("olho", 0), ...L("pal", .75), ...L("sobR", .7), ...L("sob", -.5), bW: 19, bS: .75, bO: .16, boch: .7, pup: 1 } },
     { t: .72, p: { quadY: 26, estica: -.09, raizY: 0, mEa: .72, mDa: .8, mEr: .74, mDr: .7, ...L("olho", 0), ...L("pal", .75), ...L("sobR", .7), ...L("sob", -.5), bO: .16, inclina: .5, cabY: 5, mEz: 0, mDz: 0, ...L("omb", 6), giro: 0, peEx: -3, peEy: 0, peEr: -.05, peDx: 2, peDy: 0, peDr: .03 } },
-    { t: .84, e: "cai", p: { quadY: -8, estica: .13, raizY: 6, cabY: 0, inclina: -.25, mEa: 1.7, mDa: 1.6, mEr: .95, mDr: .95, peEr: .35, peDr: -.35 } },
+    { t: .84, e: "cai", p: { quadY: -8, estica: .1, raizY: 5, cabY: 0, inclina: -.25, mEa: 1.7, mDa: 1.6, mEr: .95, mDr: .95, peEr: .35, peDr: -.35 } },
     { t: 1.0, e: "seco", p: { ...L("olho", 1), ...L("pal", .3), ...L("sobR", 0), ...L("sob", 1), bW: 24, bS: 1, bO: 1, mEf: 0, mDf: 0, mEd: 1.1, mDd: 1.1 } },
-    { t: 1.08, e: "molinha", p: { mEa: 2.3, mDa: 2.5, mEr: 1.16, mDr: 1.24, mEz: 1, mDz: 1, mEg: .1, mDg: .05, estica: .03, giro: .07, cabR: .1, raboC: -.15, raboR: .2 } },
-    { t: 1.12, e: "sai", p: { raizY: 44, quadY: 0, peEx: -9, peEy: 15, peEr: -.5, peDx: 4, peDy: 5, peDr: .35 } },
+    { t: 1.08, e: "molinha", p: { mEa: 2.16, mDa: 2.34, mEr: 1.3, mDr: 1.4, mEz: 1, mDz: 1, mEg: .1, mDg: .05, estica: .03, giro: .07, cabR: .1, raboC: -.15, raboR: .2 } },
+    { t: 1.12, e: "sai", p: { raizY: 40, quadY: 0, peEx: -9, peEy: 15, peEr: -.5, peDx: 4, peDy: 5, peDr: .35 } },
     { t: 1.4, p: { ...L("olho", 1), ...L("pal", .3) } },
-    { t: 1.18, p: { mEa: 2.3, mDa: 2.5, giro: .07, peEy: 15, peDy: 5, peEr: -.5 } },
+    { t: 1.18, p: { mEa: 2.16, mDa: 2.34, giro: .07, peEy: 15, peDy: 5, peEr: -.5 } },
     { t: 1.4, e: "cai", p: { raizY: 0, estica: .08, giro: 0, peEx: -6, peEy: 0, peEr: -.05, peDx: 6, peDy: 0, peDr: .05, raboR: 0, raboC: 0 } },
     { t: 1.5, e: "sai", p: { quadY: 23, estica: -.12, cabY: 6, inclina: .3, mEa: 1.35, mDa: 1.2, mEr: .85, mDr: .74, mEf: .4, mDf: 1, mEz: 0, ...L("olho", 0), ...L("pal", .8), bO: .6, cabR: 0 } },
     { t: 1.58, p: { quadY: 21, estica: -.09, mDa: 1.0, mDr: .66, mEa: .9, raizY: 0 } },
     { t: 1.7, e: "cai", p: { peEx: -6, peEy: 0, peDx: 6, quadY: -5, estica: .07, raizY: 4, cabY: 0, inclina: -.2 } },
     { t: 1.84, e: "sai", p: { raizY: 18, estica: .03, quadX: 7, peEx: -11, peEy: 11, peEr: -.45, peDx: 2 } },
-    { t: 1.88, e: "mola", p: { mDa: 2.42, mDr: 1.26, mDz: 1, mDf: 1, mDg: .05, mDd: 0, ombD: 9, peitoR: -.15, quadR: .1, cabR: .1, vira: .25, mEa: .3, mEr: .74, mEf: 1, mEg: -.35 } },
+    { t: 1.88, e: "mola", p: { mDa: 2.36, mDr: 1.46, mDz: 1, mDf: 1, mDg: .05, mDd: 0, ombD: 9, peitoR: -.15, quadR: .1, cabR: .1, vira: .25, mEa: .3, mEr: .74, mEf: 1, mEg: -.35 } },
     { t: 2.0, e: "cai", p: { raizY: 0, bO: .85 } },
     { t: 2.1, e: "sai", p: { quadY: 8, estica: -.05, peEy: 0, peEx: -9, peEr: -.12 } },
     { t: 2.28, e: "molinha", p: { quadY: -2, estica: 0, cabR: .15, ...L("olho", 0), ...L("pal", .8), ...L("sob", 1.1), bW: 23, bS: 1, bO: .7, boch: .75, peEy: 3, peEr: -.3 } },
-    { t: 2.74, p: { quadY: -2, quadX: 7, quadR: .1, peitoR: -.15, cabR: .15, ...L("olho", 0), ...L("pal", .8), ...L("sob", 1.1), bW: 23, bS: 1, bO: .7, mDa: 2.42, mDr: 1.26, mDz: 1, mDf: 1, ombD: 9, mEa: .3, mEr: .74, mEf: 1, mEg: -.35, vira: .25, inclina: -.2, boch: .75, peEy: 3, peEr: -.3, peEx: -9 } },
+    { t: 2.74, p: { quadY: -2, quadX: 7, quadR: .1, peitoR: -.15, cabR: .15, ...L("olho", 0), ...L("pal", .8), ...L("sob", 1.1), bW: 23, bS: 1, bO: .7, mDa: 2.36, mDr: 1.46, mDz: 1, mDf: 1, ombD: 9, mEa: .3, mEr: .74, mEf: 1, mEg: -.35, vira: .25, inclina: -.2, boch: .75, peEy: 3, peEr: -.3, peEx: -9 } },
     { t: 2.9, e: "seco", p: { ...L("olho", 1), palE: .1, palD: .35, sobE: 0, sobD: 1, bO: 0, bW: 19, bX: 4 } },
     { t: 2.88, p: { peEx: -9, peEy: 4 } },
     { t: 2.98, p: { peEy: 9 } },
     { t: 3.08, e: "cai", p: { peEy: 0, peEr: -.05 } },
     { t: 3.05, p: { peEx: -3 } },
     { t: 3.06, p: { mDa: 1.5, mDr: .78, mDz: 0, quadY: 5, peitoR: -.02, cabR: -.04 } },
-    { t: 3.36, e: "molinha", p: { mDa: .3, mDr: .74, mDf: 1, mDg: -.35, ombD: 0, quadY: 0, quadX: 5, quadR: .05, peitoR: -.055, cabR: .06, inclina: 0, mEa: .5, mEr: .84, mEf: .35, mEg: -.1, vira: .1 } }
+    { t: 3.36, e: "molinha", p: { mDa: .3, mDr: .74, mDf: 1, mDg: -.35, ombD: 0, quadY: 0, quadX: 5, quadR: .05, peitoR: -.055, cabR: .06, inclina: 0, mEa: .5, mEr: .77, mEf: .12, mEg: -.1, vira: .1 } }
   ], eventos: [{ t: 1.4, tipo: "pouso" }, { t: 1.9, tipo: "brilho" }] });
 
   /* ---- modos do app: ainda simples, serão refeitos na próxima etapa ---- */
