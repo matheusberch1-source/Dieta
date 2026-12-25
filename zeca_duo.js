@@ -311,10 +311,19 @@
     const excited = st.excited > now ? (st.excited - now) / 1200 : 0;
     const act = st.act;
 
-    const sc = Math.min(W / 320, H / 340);
-    const ox = (W - 320 * sc) * 0.5, oy = (H - 340 * sc) * 0.5;
+    const isStage = !!overrideCfg?.sceneBg;
+    const sc = Math.min(W / 320, H / 340) * (isStage ? 0.85 : 1);
+    const ox = (W - 320 * sc) * 0.5, oy = (H - 340 * sc) * 0.5 + (isStage ? 18 * dpr : 0);
 
     ctx.save();
+    if (overrideCfg?.sceneBg && self.ZecaRigs?.drawSceneBg) {
+      const bgSc = Math.max(W / 320, H / 340);
+      ctx.save();
+      ctx.translate((W - 320 * bgSc) * 0.5, (H - 340 * bgSc) * 0.5);
+      ctx.scale(bgSc, bgSc);
+      self.ZecaRigs.drawSceneBg(ctx, especie, t);
+      ctx.restore();
+    }
     ctx.translate(ox, oy);
     ctx.scale(sc, sc);
 
@@ -332,7 +341,7 @@
     }
 
     /* Linhas de velocidade na Corrida / Sprint! */
-    if (modo === "corrida" || act === "sprint" || act === "corrida" || act === "gecko_turbo") {
+    if (modo === "corrida" || act === "sprint" || act === "corrida" || act === "corrida_savana") {
       ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.lineWidth = 4; ctx.lineCap = "round";
       for (let i = 0; i < 4; i++) {
         const lx = ((t * 480 + i * 90) % 240);
@@ -372,6 +381,18 @@
     }
     ctx.scale(bodySX, bodySY);
     ctx.translate(-160, -308);
+
+    /* Rigs 100% dedicados para Kung Fu Panda, Rei Leão e Coala Zen! */
+    if (self.ZecaRigs && (especie === "panda" || especie === "leao" || especie === "coala")) {
+      const rigP = { t, st, ap, modo, muscle, chubby, excited, now, cfg };
+      if (especie === "panda") self.ZecaRigs.drawPandaRig(ctx, rigP);
+      else if (especie === "leao") self.ZecaRigs.drawLionRig(ctx, rigP);
+      else self.ZecaRigs.drawKoalaRig(ctx, rigP);
+      ctx.restore();
+      stepAndDrawParticles(ctx, st, dt);
+      ctx.restore();
+      return;
+    }
 
     /* ===== CAPA DE HERÓI ATRÁS DO CORPO (física esvoaçante 60fps!) ===== */
     const roupa = modo === "financas" ? "plumas" : (modo === "festa" ? "medalha" : cfg.roupa);
@@ -1368,7 +1389,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       };
     }
     const aj = document.querySelector("#v-meta .z48-versao");
-    if (aj) aj.textContent = "🐾 Zeca v64";
+    if (aj) aj.textContent = "🐾 Zeca v66";
   }
 
   const obs = new MutationObserver(() => { fixaNosPalcos(); const s = document.getElementById("streak"); if (s && !s.querySelector(".zduo-atalhos")) limpaESubstitui(); });

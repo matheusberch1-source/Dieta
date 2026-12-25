@@ -1,20 +1,20 @@
-/* ---------- Zeca v65 · Onboarding Play Store com Apresentação Temática por Personagem ----------
- * 1. Palco cinemático exclusivo para cada animal (Macaco, Panda Kung Fu, Leão Rei da Savana, Coala)
- *    com fundo temático, apresentação animada ao vivo, golpes/ações exclusivas e nome personalizado
+/* ---------- Zeca v66 · Seleção de Personagem Estilo Play Store (Poster + Apresentação ao Vivo) ----------
+ * 1. Palco cinemático com cenário animado exclusivo de cada mundo (Selva, Dojo Kung Fu, Savana Rei Leão,
+ *    Floresta de Eucalipto), barra de apresentação contínua (reel de golpes) + 4 cartões com imagem oficial
  * 2. Objetivo e Perfil
  * 3. Metas Diárias Calculadas + Visual Inicial */
 (() => {
-  const KEY_DONE = "zeca_onboard_v65";
+  const KEY_DONE = "zeca_onboard_v66";
 
   const SHOWCASE = {
     macaco: {
       badge: "🌿 SELVA & ACROBACIA",
-      bg: "radial-gradient(circle at 50% 35%, rgba(88,204,2,.45), rgba(16,64,28,.95) 68%, #091d10 100%)",
+      title: "Zeca, o Macaco",
       border: "#58CC02",
       accent: "#89E219",
-      tagline: "Ágil, divertido e cheio de energia da selva!",
+      tagline: "Ágil, brincalhão e cheio de energia da selva!",
       moves: [
-        { id: "bater_peito", label: "🦍 Bater Peito" },
+        { id: "bater_peito", label: "🦍 Peito" },
         { id: "cipo_selva",  label: "🌿 Cipó" },
         { id: "chuva_banana",label: "🍌 Bananas" },
         { id: "salto_galho", label: "🌳 Salto" }
@@ -22,41 +22,41 @@
     },
     panda: {
       badge: "🥋 MESTRE DO KUNG FU",
-      bg: "radial-gradient(circle at 50% 35%, rgba(250,204,21,.34), rgba(22,52,44,.95) 68%, #0a1816 100%)",
+      title: "Pipo, o Panda",
       border: "#FACC15",
       accent: "#FDE047",
-      tagline: "Inspirado no Kung Fu: forte, zen e mestre do bambu!",
+      tagline: "Mestre das artes marciais, do bambu e do foco!",
       moves: [
         { id: "kung_fu_panda",  label: "🥋 Kung Fu" },
-        { id: "chute_bambu",    label: "🐉 Chute Dragão" },
-        { id: "mastigar_bambu", label: "🎋 Bambu" },
-        { id: "panda_zen",      label: "☯️ Mestre Zen" }
+        { id: "chute_bambu",    label: "🐉 Dragão" },
+        { id: "rolar_panda",    label: "🎋 Bastão" },
+        { id: "mastigar_bambu", label: "🥟 Baozi" }
       ]
     },
     leao: {
       badge: "👑 O REI DA SAVANA",
-      bg: "radial-gradient(circle at 50% 32%, rgba(251,146,60,.52), rgba(124,45,18,.94) 68%, #230d06 100%)",
+      title: "Léo, o Leão",
       border: "#F59E0B",
       accent: "#FCD34D",
-      tagline: "Majestoso como o Rei Leão: coragem e força nos treinos!",
+      tagline: "Corajoso, majestoso e imbatível nos treinos!",
       moves: [
         { id: "rugido_rei",   label: "🦁 Rugido" },
-        { id: "sacudir_juba", label: "✨ Juba" },
-        { id: "salto_savana", label: "⚡ Salto" },
+        { id: "salto_savana", label: "⚡ Bote" },
+        { id: "patada_leao",  label: "💥 Patada" },
         { id: "leao_coroa",   label: "👑 Rei" }
       ]
     },
     coala: {
       badge: "🍃 GUARDIÃO DO EUCALIPTO",
-      bg: "radial-gradient(circle at 50% 35%, rgba(56,189,248,.34), rgba(22,58,68,.95) 68%, #0a1c22 100%)",
+      title: "Kiko, o Coala",
       border: "#38BDF8",
       accent: "#7DD3FC",
-      tagline: "Fofo, tranquilo e parceiro fiel da sua rotina saudável!",
+      tagline: "Carinhoso, calmo e parceiro fiel da sua rotina!",
       moves: [
-        { id: "abracar_tronco", label: "🐨 Abraço" },
-        { id: "mastigar_folha", label: "🌿 Eucalipto" },
-        { id: "coala_zen",      label: "🧘 Zen" },
-        { id: "coala_coracao",  label: "💙 Carinho" }
+        { id: "abracar_tronco", label: "🐨 Galho" },
+        { id: "mastigar_folha", label: "🌿 Folha" },
+        { id: "coala_soneca",   label: "🫧 Soneca" },
+        { id: "coala_escalada", label: "✨ Orelhas" }
       ]
     }
   };
@@ -66,27 +66,36 @@
   css.textContent = `
     #zecaOnboard{position:fixed;inset:0;z-index:9999;background:#0b1511;color:#e8f4ec;display:flex;flex-direction:column;font-family:Nunito,system-ui,sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch}
     #zecaOnboard[hidden]{display:none}
-    .zob-in{width:100%;max-width:460px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100%;gap:12px}
+    .zob-in{width:100%;max-width:460px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100%;gap:10px}
     .zob-bar{display:flex;align-items:center;gap:10px}
-    .zob-track{flex:1;height:9px;background:#1f322a;border-radius:99px;overflow:hidden}
+    .zob-track{flex:1;height:8px;background:#1f322a;border-radius:99px;overflow:hidden}
     .zob-fill{height:100%;background:linear-gradient(90deg,#58CC02,#89E219);border-radius:99px;transition:width .3s ease}
-    .zob-skip{background:none;border:none;color:#94b8a5;font-size:13px;font-weight:700;padding:6px 8px;cursor:pointer}
-    .zob-title{font-size:23px;font-weight:900;margin:0;line-height:1.18;text-align:center}
-    .zob-sub{font-size:13.5px;color:#b2cec0;text-align:center;margin:0}
-    .zob-stage{position:relative;border-radius:26px;border:2px solid #58CC02;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45)}
-    .zob-badge{font-size:11px;font-weight:900;letter-spacing:.08em;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.18)}
-    .zob-stage-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px}
-    .zob-nav{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:#fff;font-size:20px;font-weight:900;cursor:pointer;flex:0 0 auto}
-    .zob-stage canvas{width:205px;height:215px;display:block}
-    .zob-moves{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
-    .zob-move{background:rgba(0,0,0,.36);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:6px 11px;font:800 12px Nunito,sans-serif;cursor:pointer}
-    .zob-move:active{transform:scale(.95)}
-    .zob-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-    .zob-tab{background:#15241e;border:2px solid #283f35;border-radius:16px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#e8f4ec;cursor:pointer;font:800 12px Nunito,sans-serif}
-    .zob-tab span{font-size:22px}
-    .zob-tab.on{border-color:#58CC02;background:#193424;box-shadow:0 0 0 2px rgba(88,204,2,.25)}
-    .zob-hero{display:flex;justify-content:center;align-items:center;height:156px;margin:4px 0}
-    .zob-hero canvas{width:150px;height:156px}
+    .zob-skip{background:none;border:none;color:#94b8a5;font-size:13px;font-weight:700;padding:4px 8px;cursor:pointer}
+    .zob-title{font-size:22px;font-weight:900;margin:0;line-height:1.15;text-align:center}
+    .zob-sub{font-size:13px;color:#b2cec0;text-align:center;margin:0}
+    .zob-trailer{position:relative;border-radius:24px;border:2.5px solid #58CC02;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.5);background:#0c1c14}
+    .zob-canvas-wrap{position:relative;width:100%;height:252px}
+    .zob-canvas-wrap canvas{width:100%;height:100%;display:block}
+    .zob-top-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+    .zob-badge{font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.52);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2)}
+    .zob-now{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.52);color:#fff}
+    .zob-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.46);color:#fff;font-size:22px;line-height:1;font-weight:900;cursor:pointer;z-index:2}
+    .zob-nav.l{left:8px}.zob-nav.r{right:8px}
+    .zob-reel-bars{position:absolute;bottom:8px;left:12px;right:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    .zob-reel-seg{height:4px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+    .zob-reel-seg i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .25s linear}
+    .zob-reel-seg.done i{width:100%}.zob-reel-seg.cur i{width:100%;background:#89E219}
+    .zob-panel{padding:10px 12px 12px;background:rgba(10,20,15,.92);display:flex;flex-direction:column;gap:8px;align-items:center}
+    .zob-moves{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+    .zob-move{background:#182b22;border:1px solid #2b473a;color:#e8f4ec;border-radius:12px;padding:7px 4px;font:800 11px Nunito,sans-serif;cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .zob-move.on{border-color:#89E219;background:#214228;color:#fff}
+    .zob-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .zob-card{background:#15241e;border:2.5px solid #263d33;border-radius:18px;padding:5px 5px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#e8f4ec;cursor:pointer;font:800 12px Nunito,sans-serif;transition:transform .12s,border-color .15s}
+    .zob-card:active{transform:scale(.95)}
+    .zob-card.on{border-color:#58CC02;background:#1a3824;box-shadow:0 0 0 2px rgba(88,204,2,.28)}
+    .zob-card img{width:100%;aspect-ratio:1/1;border-radius:13px;object-fit:cover;display:block}
+    .zob-hero{display:flex;justify-content:center;align-items:center;height:165px;border-radius:22px;overflow:hidden;border:2px solid #58CC02}
+    .zob-hero canvas{width:100%;height:100%;display:block}
     .zob-goals{display:grid;gap:8px}
     .zob-goal{background:#15241e;border:2px solid #283f35;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;color:#e8f4ec}
     .zob-goal.on{border-color:#58CC02;background:#193424}
@@ -105,7 +114,7 @@
     .zob-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .zob-chip{background:#15241e;border:2px solid #283f35;border-radius:14px;padding:10px;color:#e8f4ec;font-weight:700;cursor:pointer}
     .zob-chip.on{border-color:#58CC02;background:#193424}
-    .zob-foot{margin-top:auto;display:flex;gap:10px;padding-top:6px}
+    .zob-foot{margin-top:auto;display:flex;gap:10px;padding-top:4px}
     .zob-btn{flex:1;padding:14px;border-radius:16px;border:none;font:900 16px Nunito,sans-serif;cursor:pointer}
     .zob-btn.pri{background:linear-gradient(180deg,#68E00B,#58CC02);color:#0b2400;box-shadow:0 4px 0 #3F9E00}
     .zob-btn.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #3F9E00}
@@ -113,7 +122,7 @@
   `;
   document.head.appendChild(css);
 
-  let root = null, step = 0, rafId = 0, liveItem = null, demoTimer = 0;
+  let root = null, step = 0, rafId = 0, liveItem = null, demoTimer = 0, curMoveIdx = 0;
 
   const getInitialState = () => {
     const cfg = self.ZECA_DUO?.loadCfg?.() || { especie: "macaco", nome: "Zeca", roupa: "cachecol" };
@@ -155,7 +164,7 @@
     const tick = now => {
       if (!root || root.hidden || !liveItem) { rafId = 0; return; }
       if (liveItem.cv.isConnected && self.ZECA_DUO?.renderZeca) {
-        self.ZECA_DUO.renderZeca(liveItem.cv, "oi", liveItem.st, now, { especie: S.especie, pele: "duo", roupa: S.roupa });
+        self.ZECA_DUO.renderZeca(liveItem.cv, "oi", liveItem.st, now, { especie: S.especie, pele: "duo", roupa: S.roupa, sceneBg: true });
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -199,28 +208,43 @@
     stopLoop();
     const pct = ((step + 1) / 3) * 100;
     const meta = self.ZECA_DUO?.SPECIES_META || {};
+    const posters = self.ZECA_POSTERS || {};
     const goals = calcGoals();
     const sc = SHOWCASE[S.especie] || SHOWCASE.macaco;
 
     let body = "";
     if (step === 0) {
+      curMoveIdx = 0;
       body = `
         <h1 class="zob-title">Escolha seu companheiro</h1>
-        <div class="zob-stage" style="background:${sc.bg};border-color:${sc.border}">
-          <span class="zob-badge" style="color:${sc.accent}">${sc.badge}</span>
-          <div class="zob-stage-row">
-            <button type="button" class="zob-nav" id="zobPrev">‹</button>
+        <div class="zob-trailer" style="border-color:${sc.border}">
+          <div class="zob-canvas-wrap">
             <canvas id="zobHeroCv"></canvas>
-            <button type="button" class="zob-nav" id="zobNextSp">›</button>
+            <div class="zob-top-hud">
+              <span class="zob-badge" style="color:${sc.accent}">${sc.badge}</span>
+              <span class="zob-now" id="zobNow">${sc.moves[0].label}</span>
+            </div>
+            <button type="button" class="zob-nav l" id="zobPrev">‹</button>
+            <button type="button" class="zob-nav r" id="zobNextSp">›</button>
+            <div class="zob-reel-bars" id="zobBars">
+              ${sc.moves.map((_, i) => `<span class="zob-reel-seg ${i === 0 ? "cur" : ""}"><i></i></span>`).join("")}
+            </div>
           </div>
-          <b style="font-size:20px">${meta[S.especie]?.emoji || "🐾"} ${meta[S.especie]?.label || S.especie}</b>
-          <p class="zob-sub" style="color:#e6f6ec">${sc.tagline}</p>
-          <div class="zob-moves">
-            ${sc.moves.map(m => `<button type="button" class="zob-move" data-mv="${m.id}">${m.label}</button>`).join("")}
+          <div class="zob-panel">
+            <div style="text-align:center">
+              <b style="font-size:18px;color:#fff">${sc.title}</b>
+              <p class="zob-sub" style="margin-top:2px">${sc.tagline}</p>
+            </div>
+            <div class="zob-moves">
+              ${sc.moves.map((m, i) => `<button type="button" class="zob-move ${i === 0 ? "on" : ""}" data-mv="${i}">${m.label}</button>`).join("")}
+            </div>
           </div>
         </div>
-        <div class="zob-tabs">
-          ${ORDER.map(k => `<button type="button" class="zob-tab ${S.especie === k ? "on" : ""}" data-sp="${k}"><span>${meta[k]?.emoji || "🐾"}</span>${meta[k]?.label || k}</button>`).join("")}
+        <div class="zob-cards">
+          ${ORDER.map(k => `<button type="button" class="zob-card ${S.especie === k ? "on" : ""}" style="${S.especie === k ? `border-color:${SHOWCASE[k].border}` : ""}" data-sp="${k}">
+            ${posters[k] ? `<img src="${posters[k]}" alt="${meta[k]?.label || k}">` : `<span style="font-size:32px">${meta[k]?.emoji || "🐾"}</span>`}
+            <span>${meta[k]?.label || k}</span>
+          </button>`).join("")}
         </div>
         <div class="zob-field full">
           <label>Nome do seu companheiro</label>
@@ -253,7 +277,7 @@
       `;
     } else {
       body = `
-        <div class="zob-hero"><canvas id="zobFinalCv"></canvas></div>
+        <div class="zob-hero" style="border-color:${sc.border}"><canvas id="zobFinalCv"></canvas></div>
         <h1 class="zob-title">Tudo pronto com ${S.nome}! 🎉</h1>
         <p class="zob-sub">Suas metas diárias estão configuradas:</p>
         <div class="zob-stats">
@@ -303,22 +327,28 @@
     if (step === 0) {
       const cv = root.querySelector("#zobHeroCv");
       const st = self.ZECA_DUO?.newState?.() || {};
-      let mvIdx = 0;
-      self.ZECA_DUO?.triggerAct?.(st, sc.moves[0].id, 2.8);
+      const playIdx = idx => {
+        curMoveIdx = idx;
+        const mv = sc.moves[idx];
+        self.ZECA_DUO?.triggerAct?.(st, mv.id, 2.8);
+        const nowEl = root.querySelector("#zobNow");
+        if (nowEl) nowEl.textContent = mv.label;
+        root.querySelectorAll("#zobBars .zob-reel-seg").forEach((s, i) => {
+          s.classList.toggle("done", i < idx);
+          s.classList.toggle("cur", i === idx);
+        });
+        root.querySelectorAll("[data-mv]").forEach((b, i) => b.classList.toggle("on", i === idx));
+      };
       liveItem = { cv, st };
       startLoop();
-      demoTimer = setInterval(() => {
-        mvIdx = (mvIdx + 1) % sc.moves.length;
-        self.ZECA_DUO?.triggerAct?.(st, sc.moves[mvIdx].id, 2.8);
-      }, 3400);
+      playIdx(0);
+      demoTimer = setInterval(() => playIdx((curMoveIdx + 1) % sc.moves.length), 3000);
 
       const pickSp = sp => { S.especie = sp; S.nome = meta[sp]?.defNome || "Zeca"; renderStep(); };
       root.querySelector("#zobPrev").onclick = () => pickSp(ORDER[(ORDER.indexOf(S.especie) + ORDER.length - 1) % ORDER.length]);
       root.querySelector("#zobNextSp").onclick = () => pickSp(ORDER[(ORDER.indexOf(S.especie) + 1) % ORDER.length]);
       root.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => pickSp(b.dataset.sp));
-      root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
-        self.ZECA_DUO?.triggerAct?.(st, b.dataset.mv, 2.8);
-      });
+      root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => playIdx(Number(b.dataset.mv) || 0));
     } else if (step === 1) {
       root.querySelectorAll("[data-obj]").forEach(b => b.onclick = () => {
         S.obj = b.dataset.obj;

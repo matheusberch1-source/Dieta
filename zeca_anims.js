@@ -403,167 +403,245 @@
     }))
   ];
 
+  // Helper multi-fase estilo Duolingo/Pixar: antecipação -> explosão -> impacto -> retorno
+  const phase = (u, a, b) => Math.max(0, Math.min(1, (u - a) / Math.max(0.001, b - a)));
+  const easeOutBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
   // =========================================================================
-  // 7. EXCLUSIVAS POR ESPÉCIE (12 cada = 48 exclusivas!)
+  // 7. EXCLUSIVAS POR ESPÉCIE — CADA ANIMAL 100% ÚNICO (12+ assinaturas ricas)
   // =========================================================================
   const EXC_MACACO = [
-    mk("bater_peito", "Bater no Peito", "exclusivas", "🦍", 2.4, (u, t) => ({
-      bobY: -A(S(t * 12)) * 5, scaleX: 1.07, lArm: -1.0 + S(t * 16) * .6, rArm: -1.0 - S(t * 16) * .6,
-      lHand: "fist", rHand: "fist", mouth: "o", brow: "determined", pType: "spark", pRate: .22
-    }), { species: "macaco" }),
-    mk("cipo_selva", "Cipó da Selva", "exclusivas", "🌿", 2.6, (u, t) => ({
-      shiftX: S(t * 5) * 20, bobY: -14 + A(S(t * 5)) * 10, tilt: S(t * 5) * .3, lArm: -2.5, rArm: -1.8, mouth: "grin", eye: "happy", pType: "spark", pRate: .24
-    }), { species: "macaco" }),
+    mk("bater_peito", "Bater no Peito", "exclusivas", "🦍", 2.4, (u, t) => {
+      const prep = u < .18 ? phase(u, 0, .18) : 0;
+      const beat = u >= .18 ? S((t * 15)) : 0;
+      return { bobY: prep * 10 - A(beat) * 6, kneeBend: prep * .55 + .2, scaleX: 1 + prep * .1, scaleY: 1 - prep * .08, turnX: beat * .35, lArm: -1.1 + beat * .65, rArm: -1.1 - beat * .65, lBend: -1.25, rBend: -1.25, lHand: "fist", rHand: "fist", mouth: "o", brow: "determined", smear: "wind", pType: "spark", pRate: .2 };
+    }, { species: "macaco" }),
+    mk("cipo_selva", "Cipó da Selva", "exclusivas", "🌿", 2.6, (u, t) => {
+      const sw = S(u * PI * 2);
+      return { shiftX: sw * 22, bobY: -16 + A(sw) * 10, tilt: sw * .3, turnX: sw * .6, lArm: -2.5, rArm: -1.8, lBend: -.3, rBend: -.8, mouth: "grin", eye: "happy", smear: "wind", pType: "spark", pRate: .22 };
+    }, { species: "macaco" }),
     mk("chuva_banana", "Chuva de Bananas", "exclusivas", "🍌", 2.6, (u, t) => ({
-      bobY: -A(S(t * 8)) * 12, lArm: -2.2, rArm: -2.2, mouth: "grin", eye: "star", prop: "banana", pType: "confetti", pRate: .14
+      bobY: -A(S(t * 7)) * 12, kneeBend: .2, turnX: S(t * 4) * .45, lArm: -2.1, rArm: -2.1, lBend: -.5, rBend: -.5, mouth: "grin", eye: "star", prop: "banana", pType: "confetti", pRate: .14
     }), { species: "macaco" }),
     mk("escalada", "Escalando Árvore", "exclusivas", "🧗", 2.6, (u, t) => ({
-      bobY: -A(S(t * 10)) * 10, lArm: -1.8 + S(t * 10) * .8, rArm: -1.8 - S(t * 10) * .8, legKick: S(t * 10) * .4, mouth: "effort", pType: "dust", pRate: .24
+      bobY: -A(S(t * 9)) * 10, kneeBend: .3, turnY: -.4, lArm: -1.9 + S(t * 9) * .8, rArm: -1.9 - S(t * 9) * .8, lBend: -.8, rBend: -.8, legKick: S(t * 9) * .45, mouth: "effort", pType: "dust", pRate: .24
     }), { species: "macaco" }),
     mk("rabo_helicop", "Rabo Helicóptero", "exclusivas", "🚁", 2.6, (u, t) => ({
-      hover: 20 + S(t * 8) * 6, tailFreq: 24, tailAmp: 2.2, lArm: -1.6, rArm: -1.6, mouth: "grin", eye: "happy", pType: "spark", pRate: .2
+      hover: 22 + S(t * 7) * 6, tailFreq: 24, tailAmp: 2.3, turnX: S(t * 5) * .5, lArm: -1.55, rArm: -1.55, lBend: -.25, rBend: -.25, mouth: "grin", eye: "happy", smear: "wind", pType: "spark", pRate: .2
     }), { species: "macaco" }),
     mk("macaco_rei", "Rei da Selva", "exclusivas", "👑", 2.6, (u, t) => ({
-      bobY: -6, scaleX: 1.06, lArm: -2.1, rArm: -.7, mouth: "grin", eye: "star", aura: "#FACC15", pType: "spark", pRate: .18
+      bobY: -4, kneeBend: .15, scaleX: 1.07, turnX: S(t * 2.5) * .35, lArm: -1.8, rArm: -.7, lBend: -1.1, rBend: .75, lHand: "fist", rHand: "fist", mouth: "grin", eye: "star", aura: "#58CC02", pType: "spark", pRate: .18
     }), { species: "macaco" }),
-    mk("soco_kong", "Soco Kong", "exclusivas", "💥", 2.2, (u, t) => ({
-      bobY: -S(u * PI) * 16, tilt: .18, lArm: -2.2, rArm: -.4 + S(t * 14) * 1.4, lHand: "fist", rHand: "fist", mouth: "o", brow: "determined", pType: "dust", pRate: .16
-    }), { species: "macaco" }),
+    mk("soco_kong", "Soco da Selva", "exclusivas", "💥", 2.2, (u, t) => {
+      const prep = u < .3 ? phase(u, 0, .3) : 0;
+      const hit = u >= .3 && u < .72 ? easeOutBack(phase(u, .3, .55)) : 0;
+      return { bobY: prep * 10 - hit * 10, kneeBend: prep * .6 + hit * .3, turnX: -prep * .6 + hit * .8, lArm: -.7, rArm: -1.6 + hit * 1.3, lBend: .8, rBend: -.3, lHand: "fist", rHand: "fist", mouth: "o", brow: "determined", smear: hit > .2 ? "wind" : null, pType: "dust", pRate: .16 };
+    }, { species: "macaco" }),
     mk("cocar_cabeca", "Coçar Cabeça", "exclusivas", "🐒", 2.4, (u, t) => ({
-      headTilt: .2, rArm: -2.0 + S(t * 12) * .2, lArm: -.3, mouth: "smirk", eye: "look"
+      headTilt: .22, turnX: .45, turnY: -.25, rArm: -2.0 + S(t * 12) * .2, rBend: -1.25, lArm: -.3, mouth: "smirk", eye: "look"
     }), { species: "macaco" }),
     mk("grito_selva", "Grito da Selva!", "exclusivas", "📣", 2.2, (u, t) => ({
-      bobY: -8, scaleY: 1.08, lArm: -2.3, rArm: -2.3, mouth: "o", eye: "wide", aura: "#58CC02", pType: "spark", pRate: .16
+      bobY: -8, scaleY: 1.08, turnY: -.45, lArm: -2.3, rArm: -2.3, lBend: -.5, rBend: -.5, mouth: "o", eye: "wide", aura: "#58CC02", pType: "spark", pRate: .16
     }), { species: "macaco" }),
     mk("bananada", "Festa Bananada", "exclusivas", "🍌", 2.6, (u, t) => ({
-      bobY: -A(S(t * 10)) * 10, tilt: S(t * 6) * .18, lArm: -1.5, rArm: -1.9, mouth: "grin", prop: "juggle", pType: "spark", pRate: .22
+      bobY: -A(S(t * 9)) * 10, tilt: S(t * 5) * .16, turnX: S(t * 5) * .4, lArm: -1.5, rArm: -1.9, lBend: -.7, rBend: -.7, mouth: "grin", prop: "juggle", pType: "spark", pRate: .22
     }), { species: "macaco" }),
-    mk("salto_galho", "Salto no Galho", "exclusivas", "🌳", 2.2, (u, t) => ({
-      bobY: -S(u * PI) * 32, shiftX: S(u * PI * 2) * 16, lArm: -2.2, rArm: -1.7, mouth: "grin", eye: "happy", pType: "dust", pRate: .2
-    }), { species: "macaco" }),
+    mk("salto_galho", "Salto no Galho", "exclusivas", "🌳", 2.2, (u, t) => {
+      const prep = u < .22 ? phase(u, 0, .22) : 0;
+      const air = u >= .22 && u < .76 ? S(phase(u, .22, .76) * PI) : 0;
+      const land = u >= .76 ? S(phase(u, .76, 1) * PI) : 0;
+      return { bobY: -air * 38 + (prep + land) * 11, kneeBend: (prep + land) * .65, scaleX: 1 + (prep + land) * .14 - air * .08, scaleY: 1 - (prep + land) * .14 + air * .14, shiftX: air * 14, turnX: air * .5, lArm: -2.2, rArm: -1.7, smear: air > .2 ? "wind" : null, mouth: "grin", eye: "happy", pType: "dust", pRate: .2 };
+    }, { species: "macaco" }),
     mk("pendurado", "Pendurado", "exclusivas", "🙃", 2.6, (u, t) => ({
-      bobY: -10 + S(t * 4) * 5, tilt: S(t * 4) * .22, lArm: -2.4, rArm: -2.4, mouth: "grin", eye: "happy"
+      bobY: -10 + S(t * 3.5) * 5, tilt: S(t * 3.5) * .2, turnX: S(t * 3.5) * .4, lArm: -2.4, rArm: -2.4, lBend: -.3, rBend: -.3, mouth: "grin", eye: "happy"
     }), { species: "macaco" })
   ];
 
   const EXC_PANDA = [
-    mk("rolar_panda", "Rolar Bolinha", "exclusivas", "🐼", 2.2, (u, t) => ({
-      spin: u * PI * 4, shiftX: S(u * PI * 2) * 18, bobY: 8, scaleX: 1.12, scaleY: .92, mouth: "grin", eye: "happy", pType: "dust", pRate: .14
+    mk("kung_fu_panda", "Golpe Kung Fu!", "exclusivas", "🥋", 2.6, (u, t) => {
+      const prep = u < .24 ? phase(u, 0, .24) : 0;
+      const strike = u >= .24 && u < .78 ? easeOutBack(phase(u, .24, .5)) : 0;
+      const settle = u >= .78 ? 1 - phase(u, .78, 1) : 1;
+      return {
+        bobY: prep * 14 - strike * 16 * settle, kneeBend: .45 + prep * .45,
+        scaleX: 1 + prep * .14 - strike * .06, scaleY: 1 - prep * .12 + strike * .08,
+        turnX: -prep * .65 + strike * .85 * settle, legKick: strike * .85 * settle,
+        lArm: -1.9, rArm: -.3 + strike * 1.35 * settle, lBend: -1.0, rBend: -.35,
+        lHand: "open", rHand: "open", mouth: strike > .2 ? "o" : "effort", brow: "determined",
+        prop: "staff", aura: "#FACC15", smear: strike > .25 ? "dragon" : null, pType: "spark", pRate: .14
+      };
+    }, { species: "panda" }),
+    mk("chute_bambu", "Chute do Dragão", "exclusivas", "🐉", 2.4, (u, t) => {
+      const prep = u < .22 ? phase(u, 0, .22) : 0;
+      const air = u >= .22 && u < .75 ? S(phase(u, .22, .75) * PI) : 0;
+      const land = u >= .75 ? S(phase(u, .75, 1) * PI) : 0;
+      return {
+        bobY: -air * 40 + (prep + land) * 14, kneeBend: (prep + land) * .75,
+        scaleX: 1 + (prep + land) * .16 - air * .08, scaleY: 1 - (prep + land) * .15 + air * .12,
+        tilt: -air * .26, turnX: air * .75, legKick: air * 1.1,
+        lArm: -2.1, rArm: -.5, lBend: -.8, rBend: .7, mouth: "o", brow: "determined",
+        aura: "#F59E0B", smear: air > .2 ? "dragon" : null, pType: "spark", pRate: .12
+      };
+    }, { species: "panda" }),
+    mk("mastigar_bambu", "Banquete de Baozi", "exclusivas", "🥟", 2.8, (u, t) => ({
+      bobY: -A(S(t * 5)) * 4, headBob: S(t * 11) * 3, turnX: .35,
+      lArm: -.8, rArm: -1.45 + S(t * 11) * .22, lBend: .8, rBend: -1.1,
+      mouth: "grin", eye: "happy", prop: "baozi", pType: "steam", pRate: .22
     }), { species: "panda" }),
-    mk("mastigar_bambu", "Mastigar Bambu", "exclusivas", "🎋", 2.8, (u, t) => ({
-      bobY: -A(S(t * 5)) * 3, headBob: S(t * 11) * 2.5, lArm: -1.1, rArm: -1.3 + S(t * 11) * .2, mouth: "chew", eye: "happy", prop: "bamboo", pType: "spark", pRate: .3
+    mk("panda_zen", "Palma de Chi Zen", "exclusivas", "☯️", 3.0, (u, t) => ({
+      hover: 14 + S(t * 2.5) * 6, kneeBend: .4, turnX: S(t * 1.8) * .35,
+      lArm: -1.1 + S(t * 3) * .3, rArm: -1.1 - S(t * 3) * .3, lBend: -.85, rBend: -.85,
+      lHand: "open", rHand: "open", mouth: "smile", eye: "closed", aura: "#FACC15", smear: "chi", pType: "spark", pRate: .24
     }), { species: "panda" }),
-    mk("kung_fu_panda", "Kung Fu Panda", "exclusivas", "🥋", 2.6, (u, t) => ({
-      bobY: -A(S(t * 9)) * 12, tilt: S(t * 9) * .22, legKick: Math.max(0, S(t * 9)) * .75, lArm: -2.0, rArm: -.5 + S(t * 9) * 1.2, mouth: "o", brow: "determined", aura: "#FACC15", pType: "spark", pRate: .16
+    mk("rolar_panda", "Giro do Bastão", "exclusivas", "🎋", 2.6, (u, t) => ({
+      bobY: -A(S(t * 7)) * 6, kneeBend: .45, turnX: S(t * 5) * .55,
+      lArm: -1.5, rArm: -1.6 + S(t * 12) * .4, lBend: -.9, rBend: -.6,
+      mouth: "grin", brow: "determined", prop: "staff", smear: "chi", pType: "spark", pRate: .18
     }), { species: "panda" }),
     mk("barriguinha", "Bater Barriguinha", "exclusivas", "🥁", 2.4, (u, t) => ({
-      bobY: -A(S(t * 10)) * 4, scaleX: 1.1, lArm: -.8 + S(t * 14) * .4, rArm: -.8 - S(t * 14) * .4, mouth: "grin", eye: "happy", pType: "note", pRate: .24
+      bobY: -A(S(t * 10)) * 5, scaleX: 1.12 + S(t * 14) * .04, kneeBend: .25,
+      lArm: -.7 + S(t * 14) * .45, rArm: -.7 - S(t * 14) * .45, lBend: .95, rBend: .95,
+      mouth: "grin", eye: "happy", pType: "note", pRate: .22
     }), { species: "panda" }),
-    mk("abracar_bambu", "Abraço no Bambu", "exclusivas", "💚", 2.6, (u, t) => ({
-      headTilt: S(t * 3.5) * .16, lArm: -1.1, rArm: -1.1, mouth: "smile", eye: "heart", cheekGlow: 1.2, prop: "bamboo", pType: "heart", pRate: .22
+    mk("abracar_bambu", "Guarda do Bambu", "exclusivas", "🐼", 2.6, (u, t) => ({
+      headTilt: S(t * 3) * .12, kneeBend: .55, turnX: S(t * 2.5) * .5,
+      lArm: -1.3, rArm: -1.6, lBend: -.8, rBend: -.9, mouth: "smile", brow: "determined", prop: "bamboo", pType: "spark", pRate: .26
     }), { species: "panda" }),
-    mk("panda_zen", "Mestre Zen", "exclusivas", "☯️", 3.0, (u, t) => ({
-      hover: 12 + S(t * 2.5) * 6, lArm: -.85, rArm: -.85, mouth: "smile", eye: "closed", aura: "#E2E8F0", pType: "spark", pRate: .3
+    mk("cambalhota_bola", "Pulo do Guerreiro", "exclusivas", "⚡", 2.2, (u, t) => {
+      const air = S(u * PI);
+      return { bobY: -air * 34, kneeBend: (1 - air) * .6, scaleX: 1.08 - air * .1, scaleY: .94 + air * .14, lArm: -2.2, rArm: -2.2, mouth: "grin", eye: "star", smear: "chi", pType: "dust", pRate: .18 };
+    }, { species: "panda" }),
+    mk("panda_soneca", "Soneca no Dojo", "exclusivas", "😴", 3.2, (u, t) => ({
+      bobY: 8 + S(t * 1.8) * 3, kneeBend: .45, headTilt: .24, turnX: .3, lArm: -.3, rArm: -.3, lBend: .8, rBend: .8, mouth: "smile", eye: "closed", pType: "zzz", pRate: .3
     }), { species: "panda" }),
-    mk("cambalhota_bola", "Bola Saltitante", "exclusivas", "⚪", 2.2, (u, t) => ({
-      bobY: -A(S(t * 10)) * 22, spin: u * PI * 2, scaleX: 1.08, scaleY: .94, mouth: "grin", eye: "happy", pType: "dust", pRate: .18
+    mk("panda_danca", "Dança do Dragão", "exclusivas", "💃", 2.8, (u, t) => ({
+      bobY: -A(S(t * 9)) * 8, kneeBend: .25, shiftX: S(t * 4.5) * 10, tilt: S(t * 4.5) * .16, turnX: S(t * 4.5) * .55,
+      lArm: -1.5 + S(t * 9) * .7, rArm: -1.5 - S(t * 9) * .7, lBend: -.8, rBend: -.8, mouth: "grin", eye: "happy", pType: "note", pRate: .22
     }), { species: "panda" }),
-    mk("panda_soneca", "Soneca Fofa", "exclusivas", "😴", 3.2, (u, t) => ({
-      bobY: 8 + S(t * 2) * 3, headTilt: .24, lArm: -.3, rArm: -.3, mouth: "smile", eye: "closed", pType: "zzz", pRate: .3
+    mk("panda_coracao", "Abraço de Panda", "exclusivas", "❤️", 2.6, (u, t) => ({
+      bobY: -A(S(t * 5)) * 7, turnX: S(t * 3) * .3, lArm: -1.4, rArm: -1.4, lBend: -.9, rBend: -.9, mouth: "grin", eye: "heart", pType: "heart", pRate: .16
     }), { species: "panda" }),
-    mk("panda_danca", "Dança Fofinha", "exclusivas", "💃", 2.8, (u, t) => ({
-      bobY: -A(S(t * 9)) * 8, shiftX: S(t * 4.5) * 9, tilt: S(t * 4.5) * .18, lArm: -1.5 + S(t * 9) * .7, rArm: -1.5 - S(t * 9) * .7, mouth: "grin", eye: "happy", pType: "note", pRate: .22
-    }), { species: "panda" }),
-    mk("chute_bambu", "Chute Dragão", "exclusivas", "🐉", 2.4, (u, t) => ({
-      bobY: -S(u * PI) * 26, legKick: .8, tilt: -.2, lArm: -2.1, rArm: -.6, mouth: "o", brow: "determined", aura: "#58CC02", pType: "spark", pRate: .14
-    }), { species: "panda" }),
-    mk("panda_coracao", "Panda Amoroso", "exclusivas", "❤️", 2.6, (u, t) => ({
-      bobY: -A(S(t * 6)) * 8, lArm: -1.8, rArm: -1.8, mouth: "grin", eye: "heart", cheekGlow: 1.3, pType: "heart", pRate: .16
-    }), { species: "panda" }),
-    mk("panda_fofo", "Olhar Fofíssimo", "exclusivas", "🥺", 2.6, (u, t) => ({
-      headTilt: S(t * 3) * .2, lArm: -1.0, rArm: -1.0, mouth: "smile", eye: "cute", cheekGlow: 1.4, pType: "spark", pRate: .28
-    }), { species: "panda" })
+    mk("panda_fofo", "Reverência Mestre", "exclusivas", "🙏", 2.6, (u, t) => {
+      const bow = S(u * PI);
+      return { bobY: bow * 8, headTilt: bow * .25, turnY: bow * .5, kneeBend: bow * .3, lArm: -.9, rArm: -.9, lBend: 1.1, rBend: 1.1, mouth: "smile", eye: "closed", aura: "#FACC15", pType: "spark", pRate: .28 };
+    }, { species: "panda" })
   ];
 
   const EXC_COALA = [
     mk("abracar_tronco", "Abraço no Galho", "exclusivas", "🐨", 2.8, (u, t) => ({
-      bobY: S(t * 3) * 3, headTilt: .16, lArm: -1.1, rArm: -1.1, mouth: "smile", eye: "happy", cheekGlow: 1.1, prop: "leaf", pType: "heart", pRate: .26
+      bobY: S(t * 2.8) * 4, headTilt: -.18 + S(t * 2.8) * .08, turnX: -.45, shiftX: -14,
+      lArm: -1.3, rArm: -1.0, lBend: -.9, rBend: .9, mouth: "smile", eye: "happy", prop: "tree", pType: "heart", pRate: .24
     }), { species: "coala" }),
     mk("mastigar_folha", "Mastigar Eucalipto", "exclusivas", "🌿", 2.8, (u, t) => ({
-      headBob: S(t * 10) * 2, rArm: -1.25 + S(t * 10) * .18, lArm: -.4, mouth: "chew", eye: "happy", prop: "leaf", pType: "spark", pRate: .32
+      headBob: S(t * 10) * 2.5, turnX: .25, rArm: -1.3 + S(t * 10) * .18, lArm: -.5, rBend: -1.1, lBend: .8,
+      mouth: "chew", eye: "happy", prop: "leaf", pType: "spark", pRate: .3
     }), { species: "coala" }),
-    mk("coala_zen", "Coala Zen", "exclusivas", "🧘", 3.0, (u, t) => ({
-      hover: 10 + S(t * 2.2) * 5, lArm: -.8, rArm: -.8, mouth: "smile", eye: "closed", aura: "#60A5FA", pType: "spark", pRate: .34
+    mk("coala_zen", "Meditação Zen", "exclusivas", "🧘", 3.0, (u, t) => ({
+      hover: 14 + S(t * 2.2) * 6, turnX: S(t * 1.5) * .25, lArm: -.8, rArm: -.8, lBend: .9, rBend: .9,
+      mouth: "smile", eye: "closed", aura: "#34D399", smear: "zen", pType: "spark", pRate: .32
     }), { species: "coala" }),
-    mk("coala_soneca", "Soneca na Árvore", "exclusivas", "💤", 3.2, (u, t) => ({
-      bobY: 6 + S(t * 1.8) * 3, headTilt: .26, lArm: -.2, rArm: -.2, mouth: "smile", eye: "closed", pType: "zzz", pRate: .3
+    mk("coala_soneca", "Bolha de Sono", "exclusivas", "🫧", 3.2, (u, t) => ({
+      bobY: 6 + S(t * 1.8) * 3, headTilt: .26, turnX: .3, lArm: -.25, rArm: -.25, lBend: .85, rBend: .85,
+      mouth: "smile", eye: "closed", prop: "bubble", pType: "zzz", pRate: .28
     }), { species: "coala" }),
-    mk("coala_escalada", "Subindo Árvore", "exclusivas", "🌳", 2.6, (u, t) => ({
-      bobY: -A(S(t * 8)) * 9, lArm: -1.8 + S(t * 8) * .7, rArm: -1.8 - S(t * 8) * .7, mouth: "smile", eye: "happy", pType: "spark", pRate: .3
+    mk("coala_escalada", "Abanar Orelhas", "exclusivas", "✨", 2.6, (u, t) => ({
+      hover: 10 + A(S(t * 7)) * 10, earFlap: true, turnX: S(t * 4) * .4, lArm: -1.6, rArm: -1.6, lBend: -.4, rBend: -.4,
+      mouth: "grin", eye: "happy", pType: "spark", pRate: .2
     }), { species: "coala" }),
-    mk("coala_brisa", "Curtindo a Brisa", "exclusivas", "🍃", 2.8, (u, t) => ({
-      tilt: S(t * 3) * .14, headTilt: S(t * 3) * .16, lArm: -1.6, rArm: -1.6, mouth: "smile", eye: "closed", pType: "spark", pRate: .26
+    mk("coala_brisa", "Brisa da Floresta", "exclusivas", "🍃", 2.8, (u, t) => ({
+      tilt: S(t * 2.8) * .14, headTilt: S(t * 2.8) * .18, turnX: S(t * 2.8) * .5, lArm: -1.5, rArm: -1.5, mouth: "smile", eye: "closed", smear: "zen", pType: "spark", pRate: .26
     }), { species: "coala" }),
     mk("coala_estrela", "Coala Estrela", "exclusivas", "⭐", 2.4, (u, t) => ({
-      bobY: -A(S(t * 7)) * 12, lArm: -2.2, rArm: -2.2, mouth: "grin", eye: "star", aura: "#38BDF8", pType: "spark", pRate: .18
+      bobY: -A(S(t * 6)) * 12, earFlap: true, lArm: -2.1, rArm: -2.1, lBend: -.5, rBend: -.5, mouth: "grin", eye: "star", aura: "#38BDF8", pType: "spark", pRate: .18
     }), { species: "coala" }),
-    mk("coala_piscada", "Piscada Charmosa", "exclusivas", "😉", 2.4, (u, t) => ({
-      headTilt: -.18, rArm: -2.0, lArm: -.4, mouth: "smirk", eye: "wink", cheekGlow: 1.1, pType: "heart", pRate: .28
+    mk("coala_piscada", "Piscada Doce", "exclusivas", "😉", 2.4, (u, t) => ({
+      headTilt: -.2, turnX: -.4, rArm: -1.9, rBend: -.8, lArm: -.4, mouth: "smile", eye: "wink", pType: "heart", pRate: .26
     }), { species: "coala" }),
-    mk("coala_coracao", "Abraço de Coala", "exclusivas", "💙", 2.6, (u, t) => ({
-      bobY: -A(S(t * 5)) * 7, lArm: -1.4, rArm: -1.4, mouth: "grin", eye: "heart", cheekGlow: 1.3, pType: "heart", pRate: .16
+    mk("coala_coracao", "Abraço Quentinho", "exclusivas", "💙", 2.6, (u, t) => ({
+      bobY: -A(S(t * 5)) * 7, turnX: S(t * 3) * .3, lArm: -1.35, rArm: -1.35, lBend: -.9, rBend: -.9, mouth: "grin", eye: "heart", pType: "heart", pRate: .16
     }), { species: "coala" }),
-    mk("coala_alongar", "Espreguiçar Coala", "exclusivas", "🌤️", 2.6, (u, t) => ({
-      scaleY: 1 + S(u * PI) * .12, lArm: -2.35, rArm: -2.35, mouth: "o", eye: "closed"
-    }), { species: "coala" }),
-    mk("coala_danca", "Dança Tranquila", "exclusivas", "🎶", 2.8, (u, t) => ({
-      shiftX: S(t * 4) * 10, tilt: S(t * 4) * .16, lArm: -1.4 + S(t * 8) * .6, rArm: -1.4 - S(t * 8) * .6, mouth: "grin", eye: "happy", pType: "note", pRate: .22
+    mk("coala_alongar", "Espreguiçar Fofo", "exclusivas", "🌤️", 2.6, (u, t) => {
+      const s = S(u * PI);
+      return { scaleY: 1 + s * .14, scaleX: 1 - s * .08, lArm: -2.35, rArm: -2.35, lBend: -.3, rBend: -.3, mouth: "o", eye: "closed" };
+    }, { species: "coala" }),
+    mk("coala_danca", "Dança das Folhas", "exclusivas", "🎶", 2.8, (u, t) => ({
+      shiftX: S(t * 4) * 10, tilt: S(t * 4) * .15, turnX: S(t * 4) * .5, lArm: -1.4 + S(t * 8) * .6, rArm: -1.4 - S(t * 8) * .6, lBend: -.7, rBend: -.7, mouth: "grin", eye: "happy", pType: "note", pRate: .22
     }), { species: "coala" }),
     mk("coala_fofo", "Fofura Máxima", "exclusivas", "🥰", 2.6, (u, t) => ({
-      headTilt: S(t * 3.5) * .2, lArm: -1.0, rArm: -1.0, mouth: "smile", eye: "cute", cheekGlow: 1.5, pType: "heart", pRate: .22
+      headTilt: S(t * 3.2) * .22, turnX: S(t * 3.2) * .45, lArm: -1.0, rArm: -1.0, lBend: 1.0, rBend: 1.0, mouth: "smile", eye: "happy", pType: "heart", pRate: .22
     }), { species: "coala" })
   ];
 
   const EXC_LEAO = [
-    mk("rugido_rei", "Rugido do Rei!", "exclusivas", "🦁", 2.4, (u, t) => {
-      const p = S(u * PI);
-      return { bobY: -p * 8, kneeBend: (1 - p) * .45, scaleX: 1 + p * .08, scaleY: 1 + p * .06, lArm: -1.9, rArm: -1.9, lBend: -.85, rBend: -.85, lHand: "fist", rHand: "fist", mouth: "o", brow: "determined", aura: "#F59E0B", pType: "spark", pRate: .14 };
+    mk("rugido_rei", "Rugido do Rei!", "exclusivas", "🦁", 2.6, (u, t) => {
+      const prep = u < .24 ? phase(u, 0, .24) : 0;
+      const roar = u >= .24 && u < .82 ? S(phase(u, .24, .82) * PI) : 0;
+      return {
+        bobY: prep * 14 - roar * 12, kneeBend: prep * .7 + roar * .25,
+        scaleX: 1 + prep * .14 + roar * .08, scaleY: 1 - prep * .14 + roar * .1,
+        turnY: -roar * .55, manePulse: roar * .16, maneShake: roar > .2,
+        lArm: -2.05, rArm: -2.05, lBend: -.42, rBend: -.42, lHand: "fist", rHand: "fist",
+        mouth: roar > .15 ? "roar" : "effort", brow: "determined",
+        aura: "#F59E0B", smear: roar > .18 ? "roar" : null, pType: "spark", pRate: .12
+      };
     }, { species: "leao" }),
     mk("sacudir_juba", "Sacudir a Juba", "exclusivas", "✨", 2.4, (u, t) => ({
-      headTilt: S(t * 16) * .28, kneeBend: .2, lArm: -.7, rArm: -.7, lBend: .6, rBend: .6, mouth: "grin", eye: "happy", pType: "spark", pRate: .18
+      headTilt: S(t * 16) * .26, turnX: S(t * 16) * .7, maneShake: true, kneeBend: .22,
+      lArm: -.7, rArm: -.7, lBend: .75, rBend: .75, mouth: "grin", eye: "happy", pType: "spark", pRate: .15
     }), { species: "leao" }),
-    mk("salto_savana", "Salto da Savana", "exclusivas", "⚡", 2.2, (u, t) => {
-      const prep = u < .25 ? (u / .25) : 0;
-      const air = u >= .25 && u < .78 ? S(((u - .25) / .53) * PI) : 0;
-      const land = u >= .78 ? S(((u - .78) / .22) * PI) : 0;
-      return { bobY: -air * 38 + (prep + land) * 10, kneeBend: (prep + land) * .7, scaleX: 1 + (prep + land) * .12 - air * .08, scaleY: 1 - (prep + land) * .12 + air * .12, lArm: -2.2, rArm: -2.2, lBend: -.4, rBend: -.4, mouth: "grin", eye: "star", pType: "dust", pRate: .18 };
+    mk("salto_savana", "Bote da Savana", "exclusivas", "⚡", 2.4, (u, t) => {
+      const prep = u < .28 ? phase(u, 0, .28) : 0;
+      const air = u >= .28 && u < .76 ? S(phase(u, .28, .76) * PI) : 0;
+      const land = u >= .76 ? S(phase(u, .76, 1) * PI) : 0;
+      return {
+        bobY: -air * 42 + (prep + land) * 14, kneeBend: (prep + land) * .75,
+        scaleX: 1 + (prep + land) * .16 - air * .08, scaleY: 1 - (prep + land) * .15 + air * .14,
+        turnX: air * .6, lArm: -2.1, rArm: -1.6, lBend: -.4, rBend: -.4,
+        mouth: air > .2 ? "roar" : "effort", brow: "determined",
+        smear: air > .25 ? "claw" : null, pType: "dust", pRate: .16
+      };
     }, { species: "leao" }),
-    mk("patada_leao", "Patada Poderosa", "exclusivas", "💥", 2.2, (u, t) => ({
-      kneeBend: .35, tilt: S(t * 10) * .18, lArm: -.8, rArm: -1.6 + S(t * 12) * 1.1, lBend: .7, rBend: -.9, lHand: "fist", rHand: "fist", mouth: "o", brow: "determined", pType: "spark", pRate: .18
+    mk("patada_leao", "Patada Real", "exclusivas", "💥", 2.2, (u, t) => {
+      const prep = u < .25 ? phase(u, 0, .25) : 0;
+      const slash = u >= .25 && u < .75 ? easeOutBack(phase(u, .25, .52)) : 0;
+      return {
+        kneeBend: .35 + prep * .3, tilt: -prep * .18 + slash * .22, turnX: -prep * .6 + slash * .85,
+        lArm: -.8, rArm: -1.9 + slash * 1.4, lBend: .8, rBend: -.5,
+        lHand: "fist", rHand: "open", mouth: "roar", brow: "determined",
+        smear: slash > .2 ? "claw" : null, pType: "spark", pRate: .16
+      };
+    }, { species: "leao" }),
+    mk("leao_coroa", "Rei da Pedra", "exclusivas", "👑", 2.8, (u, t) => ({
+      bobY: -4, kneeBend: .15, scaleX: 1.07, turnX: S(t * 2.2) * .45, turnY: -.25,
+      lArm: -.75, rArm: -1.8, lBend: .85, rBend: -1.0, lHand: "fist", rHand: "fist",
+      mouth: "grin", eye: "star", prop: "crown", aura: "#FACC15", pType: "spark", pRate: .18
     }), { species: "leao" }),
-    mk("leao_coroa", "Rei dos Treinos", "exclusivas", "👑", 2.6, (u, t) => ({
-      bobY: -4, kneeBend: .15, scaleX: 1.06, lArm: -1.7, rArm: -.8, lBend: -1.1, rBend: .8, lHand: "fist", rHand: "fist", mouth: "grin", eye: "star", aura: "#FACC15", pType: "spark", pRate: .18
+    mk("soneca_sol", "Bocejo ao Sol", "exclusivas", "☀️", 3.0, (u, t) => ({
+      bobY: 8 + S(t * 2) * 2, kneeBend: .5, headTilt: .2, turnY: -.2, lArm: -2.1, rArm: -2.1, lBend: -.4, rBend: -.4,
+      mouth: "roar", eye: "closed", aura: "#FDE047", pType: "zzz", pRate: .32
     }), { species: "leao" }),
-    mk("soneca_sol", "Soneca no Sol", "exclusivas", "☀️", 3.0, (u, t) => ({
-      bobY: 8 + S(t * 2) * 2, kneeBend: .5, headTilt: .2, lArm: -.3, rArm: -.3, lBend: .8, rBend: .8, mouth: "smile", eye: "closed", aura: "#FDE047", pType: "zzz", pRate: .34
+    mk("corrida_savana", "Corrida do Rei", "exclusivas", "🏃", 2.6, (u, t) => ({
+      bobY: -A(S(t * 15)) * 12, kneeBend: .3, tilt: .24, turnX: .5, legKick: S(t * 15) * .65,
+      lArm: -.6 + S(t * 15) * 1.2, rArm: -.6 - S(t * 15) * 1.2, lBend: -1.1, rBend: -1.1,
+      lHand: "fist", rHand: "fist", mouth: "grin", pType: "dust", pRate: .12
     }), { species: "leao" }),
-    mk("corrida_savana", "Corrida Savana", "exclusivas", "🏃", 2.6, (u, t) => ({
-      bobY: -A(S(t * 15)) * 12, kneeBend: .3, tilt: .24, legKick: S(t * 15) * .65, lArm: -.6 + S(t * 15) * 1.2, rArm: -.6 - S(t * 15) * 1.2, lBend: -1.1, rBend: -1.1, lHand: "fist", rHand: "fist", mouth: "grin", pType: "dust", pRate: .12
+    mk("leao_campeao", "Brado Campeão", "exclusivas", "🏆", 2.6, (u, t) => ({
+      bobY: -A(S(t * 5)) * 7, kneeBend: .2, turnX: S(t * 3) * .35, lArm: -2.2, rArm: -2.2, lBend: -.7, rBend: -.7,
+      lHand: "fist", rHand: "fist", mouth: "grin", eye: "star", prop: "crown", aura: "#FACC15", pType: "confetti", pRate: .18
     }), { species: "leao" }),
-    mk("leao_campeao", "Pose Campeão", "exclusivas", "🏆", 2.6, (u, t) => ({
-      bobY: -A(S(t * 5)) * 6, kneeBend: .2, lArm: -2.1, rArm: -2.1, lBend: -.8, rBend: -.8, lHand: "fist", rHand: "fist", mouth: "grin", eye: "star", prop: "trophy", aura: "#FACC15", pType: "confetti", pRate: .18
+    mk("leao_danca", "Dança Hakuna", "exclusivas", "🎶", 2.8, (u, t) => ({
+      bobY: -A(S(t * 9)) * 8, kneeBend: .25 + A(S(t * 9)) * .2, shiftX: S(t * 4.5) * 10, tilt: S(t * 4.5) * .16, turnX: S(t * 4.5) * .55,
+      lArm: -1.4 + S(t * 9) * .7, rArm: -1.4 - S(t * 9) * .7, lBend: -.85, rBend: -.85, mouth: "grin", eye: "happy", pType: "note", pRate: .22
     }), { species: "leao" }),
-    mk("leao_danca", "Groove da Savana", "exclusivas", "🎶", 2.8, (u, t) => ({
-      bobY: -A(S(t * 9)) * 8, kneeBend: .25 + A(S(t * 9)) * .2, shiftX: S(t * 4.5) * 9, tilt: S(t * 4.5) * .16, lArm: -1.4 + S(t * 9) * .7, rArm: -1.4 - S(t * 9) * .7, lBend: -.9, rBend: -.9, mouth: "grin", eye: "happy", pType: "note", pRate: .22
+    mk("leao_zen", "Olhar da Savana", "exclusivas", "🌅", 3.0, (u, t) => ({
+      bobY: S(t * 2.2) * 3, turnX: S(t * 1.8) * .65, lArm: -.7, rArm: -.7, lBend: .85, rBend: .85, mouth: "smile", eye: "cool", aura: "#F59E0B", pType: "spark", pRate: .32
     }), { species: "leao" }),
-    mk("leao_zen", "Leão Zen", "exclusivas", "🧘", 3.0, (u, t) => ({
-      bobY: S(t * 2.5) * 3, kneeBend: .4, lArm: -.7, rArm: -.7, lBend: .9, rBend: .9, mouth: "smile", eye: "closed", aura: "#F59E0B", pType: "spark", pRate: .34
-    }), { species: "leao" }),
-    mk("leao_fofo", "Olhar Carinhoso", "exclusivas", "🧡", 2.6, (u, t) => ({
-      headTilt: S(t * 3.5) * .2, kneeBend: .15, lArm: -1.1, rArm: -1.1, lBend: -.8, rBend: -.8, mouth: "smile", eye: "happy", cheekGlow: 1.3, pType: "heart", pRate: .2
+    mk("leao_fofo", "Carinho na Juba", "exclusivas", "🧡", 2.6, (u, t) => ({
+      headTilt: S(t * 3.5) * .2, turnX: S(t * 3.5) * .4, lArm: -1.1, rArm: -1.1, lBend: -.8, rBend: -.8, mouth: "smile", eye: "heart", pType: "heart", pRate: .2
     }), { species: "leao" }),
     mk("leao_turbo", "Fúria do Treino", "exclusivas", "🔥", 2.4, (u, t) => ({
-      bobY: -A(S(t * 14)) * 10, kneeBend: .35, lArm: -1.8, rArm: -1.8, lBend: -1.1, rBend: -1.1, lHand: "fist", rHand: "fist", mouth: "effort", brow: "determined", aura: "#FB923C", pType: "spark", pRate: .14
+      bobY: -A(S(t * 14)) * 10, kneeBend: .35, manePulse: .1, lArm: -1.8, rArm: -1.8, lBend: -1.1, rBend: -1.1,
+      lHand: "fist", rHand: "fist", mouth: "roar", brow: "determined", aura: "#FB923C", smear: "roar", pType: "spark", pRate: .14
     }), { species: "leao" })
   ];
 
