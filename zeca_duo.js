@@ -9,9 +9,15 @@
   /* Desliga 100% o motor 3D antigo */
   if (typeof FOGO !== "undefined") { FOGO.abre = () => Promise.resolve(null); FOGO.vivos?.clear?.(); }
 
-  /* ---- 1. PERSONALIZAÇÃO ULTRA & EVOLUÇÃO ---- */
+  /* ---- 1. PERSONALIZAÇÃO ULTRA, 4 ESPÉCIES & EVOLUÇÃO ---- */
   const KEY_CFG = "zeca_rive_v61";
-  const DEF_CFG = { corpo: "auto", pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum" };
+  const DEF_CFG = { especie: "macaco", nome: "Zeca", corpo: "auto", pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum" };
+  const SPECIES_META = {
+    macaco:    { label: "Macaco",    emoji: "🐒", defNome: "Zeca", desc: "Ágil, divertido e rei da selva!" },
+    panda:     { label: "Panda",     emoji: "🐼", defNome: "Pipo", desc: "Fofo, forte e mestre do bambu!" },
+    coala:     { label: "Coala",     emoji: "🐨", defNome: "Kiko", desc: "Zen, carinhoso e focado na meta!" },
+    lagartixa: { label: "Lagartixa", emoji: "🦎", defNome: "Léo",  desc: "Rápida, camaleônica e cheia de energia!" }
+  };
   const loadCfg = () => {
     try {
       const old = localStorage.getItem("zeca_rive_v60");
@@ -29,6 +35,16 @@
     lendario:  { fur: "#F59E0B", furDark: "#B45309", furLight: "#FDE047", rim: "#FEF9C3", skin: "#FFF7D6", skinShade: "#FDE68A", earIn: "#FDE68A", cheek: "#FB7185", tuft: "#38BDF8", tuftHi: "#BAE6FD" },
     neon:      { fur: "#7C3AED", furDark: "#5B21B6", furLight: "#A78BFA", rim: "#DDD6FE", skin: "#F3E8FF", skinShade: "#D8B4FE", earIn: "#E9D5FF", cheek: "#F472B6", tuft: "#22D3EE", tuftHi: "#A5F3FC" }
   };
+  const SPECIES_PAL = {
+    panda:     { fur: "#F8FAFC", furDark: "#CBD5E1", furLight: "#FFFFFF", rim: "#FFFFFF", skin: "#FFFFFF", skinShade: "#E2E8F0", earIn: "#334155", cheek: "#FF8FA3", tuft: "#1E293B", tuftHi: "#475569", limb: "#1E293B", limbDark: "#0F172A" },
+    coala:     { fur: "#94A3B8", furDark: "#64748B", furLight: "#CBD5E1", rim: "#E2E8F0", skin: "#F1F5F9", skinShade: "#CBD5E1", earIn: "#F8FAFC", cheek: "#FF9EB5", tuft: "#94A3B8", tuftHi: "#E2E8F0" },
+    lagartixa: { fur: "#22C55E", furDark: "#15803D", furLight: "#4ADE80", rim: "#BBF7D0", skin: "#DCFCE7", skinShade: "#86EFAC", earIn: "#86EFAC", cheek: "#FF8FA3", tuft: "#10B981", tuftHi: "#6EE7B7", spot: "#16A34A" }
+  };
+  function getPal(cfg) {
+    const sp = cfg.especie || "macaco";
+    if (sp !== "macaco" && (cfg.pele === "duo" || !cfg.pele)) return SPECIES_PAL[sp] || PALETAS.duo;
+    return PALETAS[cfg.pele] || SPECIES_PAL[sp] || PALETAS.duo;
+  }
 
   function shapeParams() {
     const cfg = loadCfg();
@@ -198,14 +214,15 @@
   /* ---- 4. STATE MACHINE DE 18+ ANIMAÇÕES VIVAS A 60FPS ---- */
   const AUTO_ACTS = ["wave", "look", "stretch", "flex", "giggle", "juggle", "dance", "chestBeat", "backflip"];
   function triggerAct(st, act, dur = 2.4) {
-    st.act = act; st.actT = 0; st.actDur = dur;
-    if (act === "backflip") { st.vy = 760; st.sq = -0.18; st.flipDir = Math.random() < .5 ? 1 : -1; }
-    else if (act === "chestBeat") { st.vy = 280; }
+    const def = self.ZecaAnims?.get?.(act);
+    st.act = act; st.actT = 0; st.actDur = def ? (def.dur || dur) : dur;
+    if (act === "backflip" || act === "mortal_duplo" || act === "pulo_gecko") { st.vy = 760; st.sq = -0.18; st.flipDir = Math.random() < .5 ? 1 : -1; }
+    else if (act === "chestBeat" || act === "bater_peito") { st.vy = 280; }
     else if (act === "dance") { st.actDur = 3.2; }
     else if (act === "juggle") { st.actDur = 3.2; }
   }
 
-  function renderZeca(canvas, modo, st, now) {
+  function renderZeca(canvas, modo, st, now, overrideCfg) {
     const dpr = Math.min(self.devicePixelRatio || 1, 2);
     const cw = canvas.clientWidth || 152, ch = canvas.clientHeight || 162;
     const W = Math.round(cw * dpr), H = Math.round(ch * dpr);
@@ -217,15 +234,26 @@
     st.lastNow = now;
     const t = now / 1000;
 
-    /* State Machine autônoma: dispara micro-animações ricas a cada 4-6s quando ocioso! */
+    const cfg = overrideCfg ? Object.assign({}, loadCfg(), overrideCfg) : loadCfg();
+    const especie = cfg.especie || "macaco";
+
+    /* State Machine autônoma: dispara animações das 112+ da espécie quando ocioso! */
     if (st.act) {
       st.actT += dt;
       if (st.actT >= st.actDur) { st.act = null; st.actT = 0; st.nextAuto = t + 3.5 + Math.random() * 3.0; }
     } else if (modo === "oi" && !calmo() && t > (st.nextAuto || 0)) {
-      const pick = AUTO_ACTS[Math.floor(Math.random() * AUTO_ACTS.length)];
-      triggerAct(st, pick, pick === "backflip" ? 1.1 : 2.3);
-      st.nextAuto = t + 5.0 + Math.random() * 3.5;
+      if (self.ZecaAnims && Math.random() < 0.72) {
+        const pickObj = self.ZecaAnims.randomFor(especie);
+        if (pickObj) triggerAct(st, pickObj.id, pickObj.dur || 2.4);
+      } else {
+        const pick = AUTO_ACTS[Math.floor(Math.random() * AUTO_ACTS.length)];
+        triggerAct(st, pick, pick === "backflip" ? 1.1 : 2.3);
+      }
+      st.nextAuto = t + 4.8 + Math.random() * 3.2;
     }
+
+    const animObj = st.act ? self.ZecaAnims?.get?.(st.act) : null;
+    const ap = animObj ? animObj.pose(Math.min(1, st.actT / Math.max(0.1, st.actDur)), t, st) : null;
 
     /* Física de pulo + aterrissagem com poeira */
     if (st.py > 0 || st.vy > 0) {
@@ -245,21 +273,23 @@
     st.sqV += (-st.sq * 185 - st.sqV * 14) * dt;
     st.sq += st.sqV * dt;
 
-    /* Olhar suave (ou olhando para os lados na animação "look") */
+    /* Olhar suave (ou olhando para os lados na animação "look" / ap.eye === "look") */
     let tx = st.lookTX || 0, ty = st.lookTY || 0;
-    if (st.act === "look") {
-      const u = st.actT / st.actDur;
+    if (st.act === "look" || ap?.eye === "look") {
+      const u = st.actT / Math.max(0.1, st.actDur);
       tx = u < 0.35 ? -0.95 : u < 0.72 ? 0.95 : 0;
       ty = -0.15;
     }
     st.lookX += (tx - st.lookX) * Math.min(1, dt * 11);
     st.lookY += (ty - st.lookY) * Math.min(1, dt * 11);
 
-    /* Emissão contínua de partículas contextuais */
+    /* Emissão contínua de partículas contextuais + ZecaAnims */
     st.fxAcc = (st.fxAcc || 0) + dt;
-    if (st.fxAcc > 0.28) {
+    const pRate = ap?.pRate || 0.28;
+    if (st.fxAcc > pRate) {
       st.fxAcc = 0;
-      if (st.act === "dance") spawnP(st, 160 + (Math.random() - .5) * 90, 95, "note", 1);
+      if (ap?.pType) spawnP(st, 160 + (Math.random() - .5) * 90, ap.pType === "dust" ? 302 : 98, ap.pType === "spark" ? "star" : ap.pType, ap.pType === "confetti" ? 2 : 1);
+      else if (st.act === "dance") spawnP(st, 160 + (Math.random() - .5) * 90, 95, "note", 1);
       else if (st.act === "chestBeat") { spawnP(st, 160, 215, "ring", 1); spawnP(st, 160, 215, "star", 2); }
       else if (st.petting > now) spawnP(st, 160 + (Math.random() - .5) * 70, 90, "heart", 1);
       else if (modo === "treino") spawnP(st, 160 + (Math.random() < .5 ? -56 : 56), 108, "sweat", 1);
@@ -269,10 +299,9 @@
       else if (modo === "corrida") spawnP(st, 118, 304, "dust", 1);
     }
 
-    const cfg = loadCfg();
-    const pal = PALETAS[cfg.pele] || PALETAS.duo;
+    const pal = getPal(cfg);
     const baseShape = shapeParams();
-    const muscle = (modo === "festa" || st.act === "flex") ? Math.max(baseShape.muscle, st.act === "flex" ? 0.75 : 1) : baseShape.muscle;
+    const muscle = (modo === "festa" || st.act === "flex" || st.act === "biceps") ? Math.max(baseShape.muscle, st.act === "flex" ? 0.75 : 1) : baseShape.muscle;
     const chubby = modo === "festa" ? 0 : baseShape.chubby;
     const excited = st.excited > now ? (st.excited - now) / 1200 : 0;
     const act = st.act;
@@ -284,8 +313,21 @@
     ctx.translate(ox, oy);
     ctx.scale(sc, sc);
 
-    /* Linhas de velocidade na Corrida! */
-    if (modo === "corrida") {
+    /* Aura de energia (para animações especiais, super-herói, zen, arco-íris, etc.) */
+    if (ap?.aura) {
+      ctx.save();
+      const auraCol = ap.aura === "rainbow" ? `hsl(${(t * 140) % 360}, 90%, 60%)` : ap.aura;
+      const ag = ctx.createRadialGradient(160, 195, 22, 160, 195, 138);
+      ag.addColorStop(0, auraCol);
+      ag.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = 0.28 + Math.sin(t * 6) * 0.08;
+      ctx.fillStyle = ag;
+      ctx.beginPath(); ctx.arc(160, 195, 138, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    /* Linhas de velocidade na Corrida / Sprint! */
+    if (modo === "corrida" || act === "sprint" || act === "corrida" || act === "gecko_turbo") {
       ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.lineWidth = 4; ctx.lineCap = "round";
       for (let i = 0; i < 4; i++) {
         const lx = ((t * 480 + i * 90) % 240);
@@ -296,25 +338,27 @@
     }
 
     /* Sombra dinâmica no chão */
-    const sEsc = Math.max(0.45, 1 - st.py / 185);
+    const hoverY = ap?.hover || 0;
+    const sEsc = Math.max(0.45, 1 - (st.py + hoverY * 2) / 185);
     ctx.fillStyle = `rgba(0,0,0,${(0.24 * sEsc).toFixed(2)})`;
     ctx.beginPath();
-    ctx.ellipse(160, 314, (64 + muscle * 16 + chubby * 18) * sEsc, 12 * sEsc, 0, 0, Math.PI * 2);
+    ctx.ellipse(160 + (ap?.shiftX || 0), 314, (64 + muscle * 16 + chubby * 18) * sEsc, 12 * sEsc, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    /* Transformação raiz (respiração + pulo + dança + stretch + mortal 360°!) */
+    /* Transformação raiz (respiração + pulo + dança + stretch + mortal 360° + ZecaAnims!) */
     const breath = Math.sin(t * 3.1);
     const stretchAmt = act === "stretch" ? Math.sin(Math.min(1, st.actT / st.actDur) * Math.PI) : 0;
-    const danceHip = act === "dance" ? Math.sin(t * 11) * 10 : 0;
-    const danceRot = act === "dance" ? Math.sin(t * 11) * 0.09 : (modo === "corrida" ? 0.16 : 0);
-    const flipAngle = (act === "backflip" && st.py > 4) ? Math.min(1, st.actT / 0.72) * Math.PI * 2 * (st.flipDir || 1) : 0;
-    const bodySX = 1 + breath * 0.018 + st.sq * 0.72 - stretchAmt * 0.06;
-    const bodySY = 1 - breath * 0.018 - st.sq * 0.72 + stretchAmt * 0.11;
-    const bounceY = modo === "treino" ? Math.abs(Math.sin(t * 4.8)) * 11
+    const danceHip = (act === "dance" ? Math.sin(t * 11) * 10 : 0) + (ap?.shiftX || 0);
+    const danceRot = (act === "dance" ? Math.sin(t * 11) * 0.09 : (modo === "corrida" ? 0.16 : 0)) + (ap?.tilt || 0);
+    const flipAngle = (ap?.spin || 0) || ((act === "backflip" && st.py > 4) ? Math.min(1, st.actT / 0.72) * Math.PI * 2 * (st.flipDir || 1) : 0);
+    const bodySX = (1 + breath * 0.018 + st.sq * 0.72 - stretchAmt * 0.06) * (ap?.scaleX || 1);
+    const bodySY = (1 - breath * 0.018 - st.sq * 0.72 + stretchAmt * 0.11) * (ap?.scaleY || 1);
+    const bounceY = (modo === "treino" ? Math.abs(Math.sin(t * 4.8)) * 11
       : modo === "corrida" ? Math.abs(Math.sin(t * 12)) * 15
-      : act === "dance" ? Math.abs(Math.sin(t * 11)) * 12 : 0;
+      : act === "dance" ? Math.abs(Math.sin(t * 11)) * 12 : 0) - (ap?.bobY || 0) + hoverY;
 
     ctx.save();
+    if (ap?.camoAlpha != null) ctx.globalAlpha = ap.camoAlpha;
     ctx.translate(160 + danceHip, 308 - st.py * 0.48 - bounceY);
     if (flipAngle) {
       ctx.translate(0, -105); ctx.rotate(flipAngle); ctx.translate(0, 105);
@@ -343,40 +387,66 @@
       ctx.closePath(); ctx.fill();
     }
 
-    /* ===== CAUDA BEZIER COM ONDA REAL 60FPS ===== */
-    const tailFreq = (excited > 0 || act === "dance" || st.petting > now) ? 11 : (modo === "treino" || modo === "corrida" ? 7.5 : 3.4);
-    const tailAmp = (excited > 0 || act === "dance") ? 24 : 15;
+    /* ===== CAUDA POR ESPÉCIE COM ONDA REAL 60FPS ===== */
+    const tailFreq = ap?.tailFreq || ((excited > 0 || act === "dance" || st.petting > now) ? 11 : (modo === "treino" || modo === "corrida" ? 7.5 : 3.4));
+    const tailAmp = ((excited > 0 || act === "dance") ? 24 : 15) * (ap?.tailAmp || 1);
     const w1 = Math.sin(t * tailFreq) * tailAmp, w2 = Math.sin(t * tailFreq - 1.1) * (tailAmp * 1.35), w3 = Math.sin(t * tailFreq - 2.1) * (tailAmp * 1.1);
     const tRootX = 128 - chubby * 14, tRootY = 252;
-    const tMidX = 68 + w1 * 0.5, tMidY = 258 + w1 * 0.45;
-    const tUpX = 54 + w2 * 0.65, tUpY = 190 + w2 * 0.5;
-    const tTipX = 82 + w3 * 0.75, tTipY = 174 + w3 * 0.55;
-    ctx.save(); ctx.lineCap = "round";
-    ctx.strokeStyle = pal.furDark; ctx.lineWidth = 17;
-    ctx.beginPath(); ctx.moveTo(tRootX, tRootY + 2); ctx.bezierCurveTo(tMidX, tMidY + 18, tUpX - 24, tUpY + 14, tTipX, tTipY + 2); ctx.stroke();
-    ctx.strokeStyle = pal.fur; ctx.lineWidth = 14;
-    ctx.beginPath(); ctx.moveTo(tRootX, tRootY); ctx.bezierCurveTo(tMidX, tMidY + 15, tUpX - 24, tUpY + 12, tTipX, tTipY); ctx.stroke();
-    ctx.strokeStyle = pal.rim; ctx.lineWidth = 4; ctx.globalAlpha = 0.4;
-    ctx.beginPath(); ctx.moveTo(tRootX - 10, tRootY - 3); ctx.bezierCurveTo(tMidX + 4, tMidY + 6, tUpX - 18, tUpY + 5, tTipX - 4, tTipY - 2); ctx.stroke();
-    ctx.restore();
+    if (especie === "panda") {
+      /* Rabinho pompom fofo de Panda */
+      ctx.fillStyle = "#1E293B";
+      ctx.beginPath(); ctx.arc(tRootX - 10, tRootY + 6 + w1 * 0.12, 14, 0, Math.PI * 2); ctx.fill();
+      pill(ctx, tRootX - 14, tRootY + 2 + w1 * 0.12, 7, 5, -0.3, "rgba(255,255,255,.25)");
+    } else if (especie === "coala") {
+      /* Rabinho fofinho discreto de Coala */
+      ctx.fillStyle = pal.furDark;
+      ctx.beginPath(); ctx.arc(tRootX - 6, tRootY + 8, 9, 0, Math.PI * 2); ctx.fill();
+    } else if (especie === "lagartixa") {
+      /* Cauda de Lagartixa espessa e ondulante com pintinhas! */
+      const gmX = 76 + w1 * 0.5, gmY = 266 + w1 * 0.35;
+      const guX = 50 + w2 * 0.65, guY = 212 + w2 * 0.45;
+      const gtX = 68 + w3 * 0.75, gtY = 186 + w3 * 0.5;
+      ctx.save(); ctx.lineCap = "round";
+      ctx.strokeStyle = pal.furDark; ctx.lineWidth = 24;
+      ctx.beginPath(); ctx.moveTo(tRootX + 4, tRootY + 6); ctx.bezierCurveTo(gmX, gmY + 14, guX - 12, guY + 12, gtX, gtY + 2); ctx.stroke();
+      ctx.strokeStyle = pal.fur; ctx.lineWidth = 20;
+      ctx.beginPath(); ctx.moveTo(tRootX + 4, tRootY + 4); ctx.bezierCurveTo(gmX, gmY + 12, guX - 12, guY + 10, gtX, gtY); ctx.stroke();
+      ctx.fillStyle = pal.spot || pal.furDark;
+      ctx.beginPath(); ctx.arc(gmX + 12, gmY + 4, 4.5, 0, Math.PI * 2); ctx.arc(guX + 2, guY + 14, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else {
+      /* Cauda longa Bezier do Macaco */
+      const tMidX = 68 + w1 * 0.5, tMidY = 258 + w1 * 0.45;
+      const tUpX = 54 + w2 * 0.65, tUpY = 190 + w2 * 0.5;
+      const tTipX = 82 + w3 * 0.75, tTipY = 174 + w3 * 0.55;
+      ctx.save(); ctx.lineCap = "round";
+      ctx.strokeStyle = pal.furDark; ctx.lineWidth = 17;
+      ctx.beginPath(); ctx.moveTo(tRootX, tRootY + 2); ctx.bezierCurveTo(tMidX, tMidY + 18, tUpX - 24, tUpY + 14, tTipX, tTipY + 2); ctx.stroke();
+      ctx.strokeStyle = pal.fur; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(tRootX, tRootY); ctx.bezierCurveTo(tMidX, tMidY + 15, tUpX - 24, tUpY + 12, tTipX, tTipY); ctx.stroke();
+      ctx.strokeStyle = pal.rim; ctx.lineWidth = 4; ctx.globalAlpha = 0.4;
+      ctx.beginPath(); ctx.moveTo(tRootX - 10, tRootY - 3); ctx.bezierCurveTo(tMidX + 4, tMidY + 6, tUpX - 18, tUpY + 5, tTipX - 4, tTipY - 2); ctx.stroke();
+      ctx.restore();
+    }
 
-    /* ===== PERNAS & PÉS (com corrida alternada real!) ===== */
+    /* ===== PERNAS & PÉS (com corrida alternada real + Panda patas pretas!) ===== */
+    const limbPal = pal.limb ? Object.assign({}, pal, { fur: pal.limb, furDark: pal.limbDark || pal.limb, skin: pal.limb, skinShade: pal.limbDark || pal.limb }) : pal;
     const legSpread = 22 + muscle * 10 + chubby * 8;
     const legW = 20 + muscle * 7 + chubby * 6;
-    const runL = modo === "corrida" ? Math.sin(t * 12) * 18 : (act === "dance" ? Math.sin(t * 11) * 7 : 0);
+    const runL = (modo === "corrida" ? Math.sin(t * 12) * 18 : (act === "dance" ? Math.sin(t * 11) * 7 : 0)) + (ap?.legKick ? ap.legKick * 22 : 0);
     const runR = -runL;
-    ctx.fillStyle = pal.furDark;
+    ctx.fillStyle = limbPal.furDark;
     ctx.beginPath();
     ctx.roundRect(160 - legSpread - legW * 0.5 + runL * 0.4, 256, legW, 46 - Math.max(0, runL) * 0.7, legW * 0.45);
     ctx.roundRect(160 + legSpread - legW * 0.5 + runR * 0.4, 256, legW, 46 - Math.max(0, runR) * 0.7, legW * 0.45);
     ctx.fill();
-    ctx.fillStyle = pal.fur;
+    ctx.fillStyle = limbPal.fur;
     ctx.beginPath();
     ctx.roundRect(160 - legSpread - legW * 0.5 + runL * 0.4, 254, legW - 2, 45 - Math.max(0, runL) * 0.7, legW * 0.45);
     ctx.roundRect(160 + legSpread - legW * 0.5 + runR * 0.4, 254, legW - 2, 45 - Math.max(0, runR) * 0.7, legW * 0.45);
     ctx.fill();
-    drawFoot(ctx, 160 - legSpread - 4 + runL * 0.5, 301 - Math.max(0, runL) * 0.7, -1, pal, runL * 0.015);
-    drawFoot(ctx, 160 + legSpread + 4 + runR * 0.5, 301 - Math.max(0, runR) * 0.7, 1, pal, -runR * 0.015);
+    drawFoot(ctx, 160 - legSpread - 4 + runL * 0.5, 301 - Math.max(0, runL) * 0.7, -1, limbPal, runL * 0.015);
+    drawFoot(ctx, 160 + legSpread + 4 + runR * 0.5, 301 - Math.max(0, runR) * 0.7, 1, limbPal, -runR * 0.015);
 
     /* ===== TRONCO PARAMÉTRICO ===== */
     const torsoW = 42 + muscle * 18 + chubby * 24;
@@ -538,16 +608,98 @@
       drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, pal, muscle, 1);
       drawHand(ctx, wL[0], wL[1], 0.3, 13, pal, "fist", -1);
       drawHand(ctx, wR[0], wR[1], -0.3, 13, pal, "fist", 1);
+    } else if (ap && (ap.lArm != null || ap.rArm != null || ap.prop)) {
+      /* Cinemática paramétrica das 112+ animações do ZecaAnims! */
+      const la = ap.lArm != null ? ap.lArm : -0.5;
+      const ra = ap.rArm != null ? ap.rArm : -0.5;
+      const len1 = 34, len2 = 32;
+      const eL = [shL[0] - Math.cos(la) * len1, shL[1] + Math.sin(la) * len1];
+      const wL = [eL[0] - Math.cos(la - 0.35) * len2, eL[1] + Math.sin(la - 0.35) * len2];
+      const eR = [shR[0] + Math.cos(ra) * len1, shR[1] + Math.sin(ra) * len1];
+      const wR = [eR[0] + Math.cos(ra - 0.35) * len2, eR[1] + Math.sin(ra - 0.35) * len2];
+      drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, limbPal, muscle, -1);
+      drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, limbPal, muscle, 1);
+      drawHand(ctx, wL[0], wL[1], la * 0.3, 13.5, limbPal, ap.lHand || "open", -1);
+      drawHand(ctx, wR[0], wR[1], -ra * 0.3, 13.5, limbPal, ap.rHand || "open", 1);
+      if (ap.prop) {
+        const P = ap.prop;
+        ctx.save();
+        if (P === "bamboo") {
+          ctx.translate(wR[0], wR[1]); ctx.rotate(-0.4);
+          ctx.fillStyle = "#16A34A"; ctx.beginPath(); ctx.roundRect(-5, -36, 10, 56, 4); ctx.fill();
+          ctx.fillStyle = "#4ADE80"; ctx.fillRect(-5, -16, 10, 3); ctx.fillRect(-5, 2, 10, 3);
+          ctx.fillStyle = "#22C55E"; ctx.beginPath(); ctx.ellipse(10, -24, 11, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+        } else if (P === "leaf") {
+          ctx.translate(wR[0], wR[1]); ctx.rotate(-0.3 + Math.sin(t * 6) * 0.15);
+          ctx.fillStyle = "#10B981"; ctx.beginPath(); ctx.ellipse(4, -14, 14, 8, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#A7F3D0"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(10, -20); ctx.stroke();
+        } else if (P === "trophy") {
+          ctx.translate(160, 48 + Math.sin(t * 6) * 4);
+          ctx.fillStyle = "#F59E0B"; ctx.beginPath(); ctx.roundRect(-18, -16, 36, 26, 8); ctx.fill();
+          ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.roundRect(-12, -12, 24, 18, 5); ctx.fill();
+          ctx.fillStyle = "#B45309"; ctx.fillRect(-6, 10, 12, 8); ctx.fillRect(-14, 18, 28, 6);
+        } else if (P === "banana") {
+          ctx.translate(wR[0], wR[1] - 6); ctx.rotate(0.4);
+          ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 9; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(0, 0, 14, 0.3, Math.PI - 0.2); ctx.stroke();
+        } else if (P === "apple") {
+          ctx.translate(wR[0], wR[1] - 4);
+          ctx.fillStyle = "#EF4444"; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#22C55E"; ctx.beginPath(); ctx.ellipse(4, -13, 6, 3, -0.5, 0, Math.PI * 2); ctx.fill();
+        } else if (P === "bottle") {
+          ctx.translate(wR[0], wR[1] - 6); ctx.rotate(-0.4);
+          ctx.fillStyle = "#38BDF8"; ctx.beginPath(); ctx.roundRect(-10, -18, 20, 34, 8); ctx.fill();
+          ctx.fillStyle = "#0284C7"; ctx.beginPath(); ctx.roundRect(-5, -24, 10, 8, 3); ctx.fill();
+        } else if (P === "coin") {
+          const sp = Math.max(0.18, Math.abs(Math.cos(t * 10)));
+          ctx.translate(wR[0], wR[1] - 28 - Math.abs(Math.sin(t * 5)) * 24); ctx.scale(sp, 1);
+          ctx.fillStyle = "#F59E0B"; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+        } else if (P === "dumbbells") {
+          for (const [wx, wy] of [wL, wR]) {
+            ctx.fillStyle = "#475569"; ctx.fillRect(wx - 16, wy - 3, 32, 6);
+            ctx.fillStyle = "#1E293B"; ctx.beginPath(); ctx.roundRect(wx - 20, wy - 10, 8, 20, 3); ctx.roundRect(wx + 12, wy - 10, 8, 20, 3); ctx.fill();
+          }
+        } else if (P === "gloves") {
+          ctx.fillStyle = "#EF4444";
+          ctx.beginPath(); ctx.arc(wL[0], wL[1], 16, 0, Math.PI * 2); ctx.arc(wR[0], wR[1], 16, 0, Math.PI * 2); ctx.fill();
+        } else if (P === "mic") {
+          ctx.translate(wR[0], wR[1] - 12); ctx.rotate(-0.3);
+          ctx.fillStyle = "#334155"; ctx.fillRect(-3, 0, 6, 18);
+          ctx.fillStyle = "#94A3B8"; ctx.beginPath(); ctx.arc(0, -4, 9, 0, Math.PI * 2); ctx.fill();
+        } else if (P === "bulb") {
+          ctx.translate(160, 30 + Math.sin(t * 6) * 4);
+          ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#94A3B8"; ctx.fillRect(-6, 12, 12, 7);
+        } else if (P === "book") {
+          ctx.translate(160, 232);
+          ctx.fillStyle = "#3B82F6"; ctx.beginPath(); ctx.roundRect(-26, -16, 52, 32, 6); ctx.fill();
+          ctx.fillStyle = "#F8FAFC"; ctx.fillRect(-20, -12, 18, 24); ctx.fillRect(2, -12, 18, 24);
+        } else if (P === "guitar") {
+          ctx.translate(160, 232); ctx.rotate(-0.25);
+          ctx.fillStyle = "#D97706"; ctx.beginPath(); ctx.ellipse(-8, 4, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#78350F"; ctx.fillRect(10, -2, 34, 7); ctx.beginPath(); ctx.arc(-8, 4, 6, 0, Math.PI * 2); ctx.fill();
+        } else if (P === "surf" || P === "skate") {
+          ctx.translate(160, 306);
+          ctx.fillStyle = P === "surf" ? "#06B6D4" : "#F59E0B";
+          ctx.beginPath(); ctx.ellipse(0, 0, 58, 10, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (P === "ball") {
+          ctx.translate(160 + Math.sin(t * 10) * 18, 290 - Math.abs(Math.sin(t * 10)) * 22);
+          ctx.fillStyle = "#F8FAFC"; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1E293B"; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
     } else {
       const waveFreq = (act === "wave" || excited > 0) ? 13 : 4.2;
       const waveAmp = (act === "wave" || excited > 0) ? 16 : 8;
       const wave = Math.sin(t * waveFreq);
       const eL = [shL[0] - 26, shL[1] + 22 + breath * 2], wL = [160 - torsoW * 0.72, 240];
       const eR = [shR[0] + 28, shR[1] + 10 - wave * 5], wR = [shR[0] + 48 + wave * waveAmp, shR[1] - 26 - Math.abs(wave) * 9];
-      drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, pal, muscle, -1);
-      drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, pal, muscle, 1);
-      drawHand(ctx, wL[0], wL[1], 0.9, 13, pal, "open", -1);
-      drawHand(ctx, wR[0], wR[1], 0.35 + wave * 0.32, 14.5, pal, "open", 1);
+      drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, limbPal, muscle, -1);
+      drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, limbPal, muscle, 1);
+      drawHand(ctx, wL[0], wL[1], 0.9, 13, limbPal, "open", -1);
+      drawHand(ctx, wR[0], wR[1], 0.35 + wave * 0.32, 14.5, limbPal, "open", 1);
       if (modo === "financas") {
         const coinY = wR[1] - 28 - Math.abs(Math.sin(t * 4.2)) * 34;
         const spin = Math.max(0.18, Math.abs(Math.cos(t * 10)));
@@ -588,37 +740,97 @@
       ctx.fillStyle = "#FACC15"; ctx.beginPath(); ctx.arc(160, 184, 8, 0, Math.PI * 2); ctx.fill();
     }
 
-    /* ===== CABEÇA HIERÁRQUICA + MICRO-EXPRESSÕES 60FPS ===== */
-    const headTilt = Math.sin(t * 2.2) * 0.055 + (act === "dance" ? Math.sin(t * 11) * 0.11 : 0) + (act === "giggle" ? Math.sin(t * 16) * 0.08 : 0) + (modo === "agua" ? -0.1 : 0) + st.lookX * 0.08;
-    const headBob = breath * 2.5 + (act === "giggle" ? Math.abs(Math.sin(t * 16)) * -4 : 0);
+    /* ===== CABEÇA HIERÁRQUICA + 4 ESPÉCIES + MICRO-EXPRESSÕES 60FPS ===== */
+    const headTilt = Math.sin(t * 2.2) * 0.055 + (act === "dance" ? Math.sin(t * 11) * 0.11 : 0) + (act === "giggle" ? Math.sin(t * 16) * 0.08 : 0) + (modo === "agua" ? -0.1 : 0) + st.lookX * 0.08 + (ap?.headTilt || 0);
+    const headBob = breath * 2.5 + (act === "giggle" ? Math.abs(Math.sin(t * 16)) * -4 : 0) + (ap?.headBob || 0);
     ctx.save();
     ctx.translate(160, 178 + headBob);
     ctx.rotate(headTilt);
     ctx.translate(-160, -178);
 
     const earWig = Math.sin(t * (st.petting > now ? 16 : 4.2) - 0.6) * (st.petting > now ? 0.18 : 0.08);
-    for (const side of [-1, 1]) {
-      ctx.save(); ctx.translate(160 + side * 66, 118); ctx.rotate(side * earWig);
-      ctx.fillStyle = pal.furDark; ctx.beginPath(); ctx.arc(0, 2, 23, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.arc(0, 0, 21.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = pal.earIn; ctx.beginPath(); ctx.arc(-side * 2, 1, 12.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = pal.skinShade; ctx.beginPath(); ctx.arc(-side * 4, 3, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+    if (especie === "panda") {
+      /* Orelhas redondas pretas icônicas do Panda */
+      for (const side of [-1, 1]) {
+        ctx.save(); ctx.translate(160 + side * 52, 66); ctx.rotate(side * earWig);
+        ctx.fillStyle = "#0F172A"; ctx.beginPath(); ctx.arc(0, 2, 23, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1E293B"; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+        pill(ctx, -side * 5, -7, 10, 5, -side * 0.4, "rgba(255,255,255,.2)");
+        ctx.restore();
+      }
+    } else if (especie === "coala") {
+      /* Orelhas grandes e fofas de Coala com tufos clarinhos */
+      for (const side of [-1, 1]) {
+        ctx.save(); ctx.translate(160 + side * 66, 98); ctx.rotate(side * earWig * 1.1);
+        ctx.fillStyle = pal.furDark; ctx.beginPath(); ctx.arc(0, 2, 33, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.arc(0, 0, 30.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.earIn; ctx.beginPath(); ctx.arc(-side * 3, 2, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    } else if (especie === "macaco") {
+      /* Orelhas clássicas do Macaco Zeca */
+      for (const side of [-1, 1]) {
+        ctx.save(); ctx.translate(160 + side * 66, 118); ctx.rotate(side * earWig);
+        ctx.fillStyle = pal.furDark; ctx.beginPath(); ctx.arc(0, 2, 23, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.arc(0, 0, 21.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.earIn; ctx.beginPath(); ctx.arc(-side * 2, 1, 12.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.skinShade; ctx.beginPath(); ctx.arc(-side * 4, 3, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
     }
 
     const headGrad = ctx.createRadialGradient(142, 90, 14, 160, 118, 78);
     headGrad.addColorStop(0, pal.furLight); headGrad.addColorStop(0.6, pal.fur); headGrad.addColorStop(1, pal.furDark);
     ctx.fillStyle = headGrad;
-    ctx.beginPath(); ctx.ellipse(160, 116, 67, 63, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    if (especie === "lagartixa") {
+      /* Cabeça fofa arredondada de Lagartixa / Gecko */
+      ctx.ellipse(160, 118, 72, 56, 0, 0, Math.PI * 2);
+    } else {
+      ctx.ellipse(160, 116, 67, 63, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
     /* Luz de recorte no alto da cabeça */
     pill(ctx, 124, 76, 20, 9, -0.55, "rgba(255,255,255,.32)");
 
-    ctx.fillStyle = pal.skin;
-    ctx.beginPath();
-    ctx.ellipse(137, 112, 31, 32, -0.1, 0, Math.PI * 2);
-    ctx.ellipse(183, 112, 31, 32, 0.1, 0, Math.PI * 2);
-    ctx.ellipse(160, 142, 52, 31, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (especie === "panda") {
+      /* Manchas escuras icônicas nos olhos do Panda */
+      for (const side of [-1, 1]) {
+        ctx.save(); ctx.translate(160 + side * 25, 116); ctx.rotate(side * -0.22);
+        ctx.fillStyle = "#1E293B"; ctx.beginPath(); ctx.ellipse(0, 0, 21, 25, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    } else if (especie === "coala") {
+      /* Nariz oval brilhante icônico do Coala + focinho suave */
+      ctx.fillStyle = pal.skin;
+      ctx.beginPath(); ctx.ellipse(160, 142, 40, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1E293B";
+      ctx.beginPath(); ctx.ellipse(160, 124, 14, 19, 0, 0, Math.PI * 2); ctx.fill();
+      pill(ctx, 155, 115, 6, 4, -0.4, "rgba(255,255,255,.45)");
+    } else if (especie === "lagartixa") {
+      /* Pintinhas tropicais de Lagartixa + queixo clarinho + língua rápida! */
+      ctx.fillStyle = pal.spot || pal.furDark;
+      ctx.beginPath();
+      ctx.arc(160, 72, 5.5, 0, Math.PI * 2);
+      ctx.arc(140, 78, 4.2, 0, Math.PI * 2);
+      ctx.arc(180, 78, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.skin;
+      ctx.beginPath(); ctx.ellipse(160, 146, 48, 22, 0, 0, Math.PI * 2); ctx.fill();
+      if (ap?.tongueOut > 0.08) {
+        const tl = 24 * ap.tongueOut;
+        ctx.strokeStyle = "#FB7185"; ctx.lineWidth = 7; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(160, 152); ctx.quadraticCurveTo(176, 154, 174 + tl, 142 - tl * 0.4); ctx.stroke();
+        ctx.fillStyle = "#F43F5E"; ctx.beginPath(); ctx.arc(174 + tl, 142 - tl * 0.4, 5, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = pal.skin;
+      ctx.beginPath();
+      ctx.ellipse(137, 112, 31, 32, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(183, 112, 31, 32, 0.1, 0, Math.PI * 2);
+      ctx.ellipse(160, 142, 52, 31, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = pal.skinShade;
     ctx.beginPath(); ctx.ellipse(160, 164, 42, 9, 0, 0, Math.PI); ctx.fill();
 
@@ -987,25 +1199,32 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     requestAnimationFrame(voo);
   }
 
-  let studioDlg = null, studioSt = null, studioModo = "oi";
+  let studioDlg = null, studioSt = null, studioModo = "oi", studioCat = "exclusivas";
   function abreStudio() {
     if (!studioDlg) {
       studioDlg = document.createElement("dialog"); studioDlg.id = "zecaStudioDlg";
-      studioDlg.innerHTML = `<div class="zs-wrap"><div class="zs-top"><h2>🐒 Estúdio Ultra do Zeca 60fps</h2><button type="button" class="rcp-x" id="zsFechar">✕</button></div><div class="zs-body"></div></div>`;
+      studioDlg.innerHTML = `<div class="zs-wrap"><div class="zs-top"><h2>✨ Estúdio Ultra 60fps · 4 Mascotes</h2><button type="button" class="rcp-x" id="zsFechar">✕</button></div><div class="zs-body"></div></div>`;
       document.body.appendChild(studioDlg);
       studioDlg.querySelector("#zsFechar").onclick = () => studioDlg.close();
       studioDlg.addEventListener("click", e => { if (e.target === studioDlg) studioDlg.close(); });
     }
     const renderStudio = () => {
       const cfg = loadCfg(), body = studioDlg.querySelector(".zs-body");
+      const sp = cfg.especie || "macaco";
+      const spList = self.ZecaAnims ? self.ZecaAnims.forSpecies(sp) : [];
+      const catList = spList.filter(a => a.cat === studioCat);
+      const cats = self.ZecaAnims ? self.ZecaAnims.CATS : [];
       body.innerHTML = `
         <div class="zs-stage"><canvas class="z60-rive"></canvas></div>
-        <b style="font-size:11px;opacity:.8">EMOTES & ANIMAÇÕES AO VIVO (TOQUE!)</b>
-        <div class="zs-grid">${[["backflip","🤸 Mortal 360°"],["dance","💃 Dançar"],["juggle","🤹 Malabarismo"],["chestBeat","🦍 Peito"],["stretch","🙆 Alongar"],["flex","💪 Flexionar"]].map(([k,l]) => `<button type="button" class="zs-btn" data-act="${k}">${l}</button>`).join("")}</div>
+        <b style="font-size:11px;opacity:.8">ESCOLHA SEU MASCOTE (4 ESPÉCIES 60FPS)</b>
+        <div class="zs-grid">${Object.entries(SPECIES_META).map(([k, m]) => `<button type="button" class="zs-btn ${sp===k?"on":""}" data-sp="${k}">${m.emoji} ${m.label}</button>`).join("")}</div>
+        <b style="font-size:11px;opacity:.8">GALERIA DE ANIMAÇÕES (${spList.length} ANIMAÇÕES 60FPS · TOQUE!)</b>
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px">${cats.map(c => `<button type="button" class="zs-btn ${studioCat===c.id?"on":""}" style="white-space:nowrap;flex:0 0 auto;padding:6px 10px" data-cat="${c.id}">${c.label}</button>`).join("")}</div>
+        <div class="zs-grid" style="max-height:142px;overflow-y:auto;padding-right:2px">${catList.map(a => `<button type="button" class="zs-btn" data-act="${a.id}">${a.icon} ${a.name}</button>`).join("")}</div>
         <b style="font-size:11px;opacity:.8">EVOLUÇÃO DO CORPO</b>
-        <div class="zs-grid">${[["auto","✨ Auto"],["magro","🐒 Magrinho"],["atletico","🏃 Atlético"],["musculoso","💪 Musculoso #1"],["gordinho","🍔 Gordinho"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.corpo===k?"on":""}" data-k="corpo" data-v="${k}">${l}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">PELAGEM</b>
-        <div class="zs-grid">${[["duo","Verde Duo"],["chocolate","Chocolate"],["caramelo","Caramelo"],["cesar","César"],["lendario","⚡ Lendário"],["neon","💜 Neon"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.pele===k?"on":""}" data-k="pele" data-v="${k}">${l}</button>`).join("")}</div>
+        <div class="zs-grid">${[["auto","✨ Auto"],["magro","🏃 Magrinho"],["atletico","⚡ Atlético"],["musculoso","💪 Musculoso #1"],["gordinho","🍔 Gordinho"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.corpo===k?"on":""}" data-k="corpo" data-v="${k}">${l}</button>`).join("")}</div>
+        <b style="font-size:11px;opacity:.8">COR / PELAGEM</b>
+        <div class="zs-grid">${[["duo","Original"],["chocolate","Chocolate"],["caramelo","Caramelo"],["cesar","César"],["lendario","⚡ Lendário"],["neon","💜 Neon"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.pele===k?"on":""}" data-k="pele" data-v="${k}">${l}</button>`).join("")}</div>
         <b style="font-size:11px;opacity:.8">CABEÇA & ÓCULOS</b>
         <div class="zs-grid">
           ${[["topete","Topete"],["faixa","Faixa"],["chef","Chef"],["coroa","👑 Coroa"],["bone","🧢 Boné"],["fone","🎧 Fone"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.cabeca===k?"on":""}" data-k="cabeca" data-v="${k}">${l}</button>`).join("")}
@@ -1013,24 +1232,37 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
         </div>
         <b style="font-size:11px;opacity:.8">ROUPA / ACESSÓRIO</b>
         <div class="zs-grid">${[["cachecol","Cachecol"],["medalha","🏅 Medalha #1"],["capa","🦸 Capa Herói"],["plumas","🎀 Boa Rosa"],["regata","🎽 Regata"],["nenhum","Natural"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.roupa===k?"on":""}" data-k="roupa" data-v="${k}">${l}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">CENAS TEMÁTICAS</b>
-        <div class="zs-grid">${[["oi","🏠 Normal"],["agua","💧 Água"],["treino","🏋️ Treino"],["corrida","🏃 Corrida"],["chef","👨‍🍳 Chef"],["financas","💰 Finanças"],["cipo","🌿 Cipó"]].map(([k,l]) => `<button type="button" class="zs-btn ${studioModo===k?"on":""}" data-cena="${k}">${l}</button>`).join("")}</div>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button type="button" class="zs-btn" id="zsRandAnim" style="flex:1">🎲 Animação Aleatória</button>
+          <button type="button" class="zs-btn" id="zsOnboard" style="flex:1">🚀 Refazer Onboarding</button>
+        </div>
       `;
       const cv = body.querySelector("canvas");
       studioSt = newState();
       ligaInteracaoCanvas(cv, studioSt);
       palcos.add({ cv, getModo: () => studioModo, st: studioSt });
       iniciaLoop();
+      body.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => {
+        const c = loadCfg();
+        c.especie = b.dataset.sp;
+        c.pele = "duo";
+        c.nome = SPECIES_META[c.especie]?.defNome || "Zeca";
+        saveCfg(c); studioModo = "oi"; vibra(16); som("ding"); renderStudio();
+      });
+      body.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { studioCat = b.dataset.cat; renderStudio(); });
       body.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
         studioModo = "oi";
-        triggerAct(studioSt, b.dataset.act, 2.8);
-        vibra(14); som(b.dataset.act === "dance" ? "ding" : b.dataset.act === "backflip" ? "whoosh" : "pop");
+        triggerAct(studioSt, b.dataset.act, 2.6);
+        vibra(14); som("pop");
       });
       body.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const c = loadCfg(); c[b.dataset.k] = b.dataset.v; saveCfg(c); studioModo = "oi"; renderStudio(); });
-      body.querySelectorAll("[data-cena]").forEach(b => b.onclick = () => {
-        if (b.dataset.cena === "cipo") { studioDlg.close(); passaCipo(); return; }
-        studioModo = b.dataset.cena; studioSt.act = null; renderStudio();
-      });
+      const btnRand = body.querySelector("#zsRandAnim");
+      if (btnRand) btnRand.onclick = () => {
+        const rnd = self.ZecaAnims?.randomFor(loadCfg().especie || "macaco");
+        if (rnd) { studioModo = "oi"; triggerAct(studioSt, rnd.id, rnd.dur || 2.5); vibra(14); som("ding"); }
+      };
+      const btnOb = body.querySelector("#zsOnboard");
+      if (btnOb) btnOb.onclick = () => { studioDlg.close(); self.ZECA_ONBOARD?.open?.(true); };
     };
     renderStudio();
     if (!studioDlg.open) studioDlg.showModal();
@@ -1043,7 +1275,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       document.querySelectorAll(".zduo-atalhos").forEach(n => n.remove());
       const bar = document.createElement("div");
       bar.className = "zduo-atalhos";
-      bar.innerHTML = `<button type="button" data-zd="studio">👕 Personalizar</button>`
+      bar.innerHTML = `<button type="button" data-zd="studio">🐾 Mascotes & 112+ Anims</button>`
         + `<button type="button" data-zd="recipy">📖 Recipy</button>`
         + `<button type="button" data-zd="cipo">🌿 Cipó</button>`
         + `<button type="button" data-zd="agua">💧 +Água</button>`;
@@ -1058,7 +1290,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       };
     }
     const aj = document.querySelector("#v-meta .z48-versao");
-    if (aj) aj.textContent = "🐒 Zeca v62 · ULTRA Rive 60fps + Nova Capa";
+    if (aj) aj.textContent = "🐾 Zeca v63 · 4 Mascotes + 112+ Animações + Onboarding";
   }
 
   const obs = new MutationObserver(() => { fixaNosPalcos(); const s = document.getElementById("streak"); if (s && !s.querySelector(".zduo-atalhos")) limpaESubstitui(); });
@@ -1068,7 +1300,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     const btn = e.target.closest("button"); if (!btn) return;
     if (btn.closest("#water")) { mostra("agua", "", "dir", 3800); return; }
     if (btn.id === "send") { mostra("comida", "", "esq", 3800); return; }
-    if (btn.id === "rcpRegDieta") { mostra("festa", "Receita registrada na dieta! Chef Zeca aprova 👨‍🍳🔥", "dir", 4400); return; }
+    if (btn.id === "rcpRegDieta") { mostra("festa", "Receita registrada na dieta! Chef aprova 👨‍🍳🔥", "dir", 4400); return; }
     if (btn.matches(".doDia .comeca")) { mostra("treino", "Bora destruir esse treino! 💪🔥", "dir", 4000); return; }
     if (btn.closest("#treinoTabs") && /corrida/i.test(btn.textContent || "")) { mostra("corrida", "", "dir", 3600); return; }
     if (btn.closest("#v-treino") && /feito|conclu|ok|✓/i.test(btn.textContent || "")) { mostra("treino", "Série concluída! Mais uma pra conta 💪", "esq", 3400); }
@@ -1095,5 +1327,5 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   if (document.readyState !== "loading") requestAnimationFrame(init);
   else document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(init));
 
-  self.ZECA_DUO = { mostra, passaCipo, abreStudio };
+  self.ZECA_DUO = { mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META };
 })();
