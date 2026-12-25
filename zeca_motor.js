@@ -20,13 +20,16 @@
     bri: 0, olhX: 0, olhY: 0, olhoE: 1, olhoD: 1, palE: 0, palD: 0, lidR: 0, pup: 1,
     sobE: 0, sobD: 0, sobRE: 0, sobRD: 0,
     bW: 16, bS: .6, bO: 0, bX: 0, dente: 1, infla: 0, boch: .35,
-    raboR: 0, raboC: 0, raboO: 1, orel: 0
+    raboR: 0, raboC: 0, raboO: 1, orel: 0, lag: 0,
+    /* mão que vai a um lugar do corpo, seja qual for o tamanho dele: b = boca, t = lado da cabeça, v = barriga, j = na frente do peito */
+    mEb: 0, mEt: 0, mEv: 0, mEj: 0, mDb: 0, mDt: 0, mDv: 0, mDj: 0, sep: 0   // sep: afasta as duas mãos para segurar algo no meio
   };
   const CANAIS = Object.keys(NEUTRO);
 
   /* Quem puxa o movimento: o olhar sai antes, o quadril começa, e peito, cabeça, braço e mão chegam depois. */
   const ATRASO = { olhX: -.07, olhY: -.07, sobE: -.02, sobD: -.02, peitoR: .03, peitoY: .03, ombE: .03, ombD: .045, cabX: .05, cabY: .05, cabR: .07, vira: .05, inclina: .05,
-    mEa: .055, mEr: .055, mEc: .055, mEg: .1, mEf: .07, mEd: .09, mDa: .04, mDr: .04, mDc: .04, mDg: .085, mDf: .055, mDd: .075, raboR: .08, raboC: .11 };
+    mEa: .055, mEr: .055, mEc: .055, mEg: .1, mEf: .07, mEd: .09, mDa: .04, mDr: .04, mDc: .04, mDg: .085, mDf: .055, mDd: .075, raboR: .08, raboC: .11,
+    mEb: .055, mEt: .055, mEv: .055, mEj: .055, mDb: .04, mDt: .04, mDv: .04, mDj: .04 };
 
   const CURVA = {
     linear: u => u,
@@ -54,7 +57,36 @@
       }
       for (let i = 1; i < l.length - 1; i++) if (l[i].e === "passa") l[i].m = (l[i + 1].v - l[i - 1].v) / (l[i + 1].t - l[i - 1].t);
     }
-    return { dur: def.dur, volta: !!def.volta, base, trilhas, eventos: def.eventos || [], quieto: def.quieto || 0, adereco: def.adereco || null, pisca: def.pisca !== false };
+    return { dur: def.dur, volta: !!def.volta, base, trilhas, eventos: def.eventos || [], quieto: def.quieto || 0, adereco: def.adereco || null, dados: def.dados || {}, pisca: def.pisca !== false };
+  }
+
+  /* Escreve a cena por poses inteiras. passo: [começa, demora, curva, pose, { soma, ant }].
+   * O que a pose não cita volta para a base; com soma, continua como estava. ant = quanto ele recua antes de ir.
+   * vivo: [canal, de, até, força, período, sobra] é o detalhe que continua mexendo enquanto a pose segura. */
+  const RECUA = ["quadX", "quadY", "quadR", "peitoR", "cabR", "vira", "mEa", "mDa", "raizX"];
+  function seq(def) {
+    const base = Object.assign({}, NEUTRO, def.base), chaves = [], hist = [{ t: 0, p: base }];
+    const poe = (t, c, v, e) => chaves.push({ t, e, p: { [c]: v } });
+    let antes = base;
+    const passos = def.passos.slice(), ult = passos[passos.length - 1];
+    if (Object.keys(ult[3]).length) passos.push([def.dur - .55, .45, "molinha", {}]);
+    for (const [t, d, e, pose, o = {}] of passos) {
+      const novo = Object.assign({}, o.soma ? antes : base, pose), ant = o.ant ?? 0;
+      for (const c of CANAIS) {
+        const a = antes[c], b = novo[c]; if (a === b) continue;
+        poe(t, c, a);
+        if (ant && RECUA.includes(c)) poe(t + d * .32, c, a - prende((b - a) * ant, -12, 12));
+        poe(t + d, c, b, e);
+      }
+      for (const s of ["E", "D"]) { const x = "pe" + s + "x", y = "pe" + s + "y"; if (antes[x] !== novo[x] && antes[y] < 1 && novo[y] < 1 && !(novo.raizY > 2)) { poe(t, y, 0); poe(t + d * .5, y, min(9, 3 + abs(novo[x] - antes[x]) * .5)); poe(t + d, y, 0, "cai"); } }
+      antes = novo; hist.push({ t, p: novo });
+    }
+    for (const [c, de, ate, f, per, sobra = 1] of def.vivo || []) {
+      let v = base[c]; for (const h of hist) if (h.t <= de + .001) v = h.p[c];
+      const n = Math.max(2, Math.round((ate - de) / per * 2));
+      poe(de, c, v); for (let i = 1; i < n; i++) poe(de + (ate - de) * i / n, c, v + (i % 2 ? 1 : -1) * f * mistura(1, sobra, i / n)); poe(ate, c, v);
+    }
+    return cena(Object.assign({}, def, { chaves }));
   }
 
   function valor(l, t) {
@@ -195,5 +227,5 @@
     return { x: ax + dx / d * m - dy / d * h, y: ay + dy / d * m + dx / d * h, k };
   }
 
-  self.ZecaMotor = { NEUTRO, CANAIS, CURVA, cena, amostra, ator, troca, avanca, junta, prende, mistura, N_RABO, CENAS: {}, APELIDO: {}, SORTEIO: {} };
+  self.ZecaMotor = { NEUTRO, CANAIS, CURVA, cena, seq, amostra, ator, troca, avanca, junta, prende, mistura, N_RABO, CENAS: {}, APELIDO: {}, SORTEIO: {} };
 })();
