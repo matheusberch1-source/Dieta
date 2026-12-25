@@ -2,7 +2,7 @@
 /* Tudo sai dos treinos registrados, então vale mesmo sem internet e volta igual em outro celular.
    Crescer: 150 treinos de musculação (perto de 1 ano com 3 por semana) ou 1 ano de app, o que vier antes; cada corrida vale metade e só contam 4 por semana, para não dar para apressar.
    Músculo: sobe devagar a cada treino e começa a cair depois de 10 dias parado. Gordura: começa depois de 9 dias parado e sai treinando. A altura nunca volta. */
-const EVO={fim:150,min:58,max:193,fases:[["Bebê",0],["Criança",.12],["Jovem",.38],["Adulto",.75]]};
+const EVO={fim:150,min:58,max:193,fases:[["Bebê",0],["Criança",.12],["Adolescente",.38],["Adulto",.75]]};
 let evoMemo=null;
 function evoDe(logs,runs,hoje=todayK(),d0){
   const dia={};for(const r of runs)if(r.d<=hoje&&num(r.m)>=500)dia[r.d]=.5;for(const l of logs)if(l.d<=hoje)dia[l.d]=1;const ks=Object.keys(dia).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort(),ini=[ks[0],d0].filter(Boolean).sort()[0]||hoje;
@@ -11,7 +11,7 @@ function evoDe(logs,runs,hoje=todayK(),d0){
   /* o tempo também faz crescer: quem nunca treina chega a 1,93 m em um ano, só que gordo e velho */n=Math.max(n,N/365*EVO.fim);const g=clamp(n/EVO.fim,0,1),fase=EVO.fases.findLastIndex(q=>g>=q[1]);return{n,g,m,f,par,fase,cm:Math.round(EVO.min+(EVO.max-EVO.min)*g**.85),ini};
 }
 function evo(){const t=tr(),k=[todayK(),t.logs.length,t.runs.length,t.logs.at(-1)?.d,t.runs.at(-1)?.d,xt().evoD0].join();if(evoMemo?.k!==k)evoMemo={k,v:evoDe(t.logs,t.runs,todayK(),xt().evoD0)};return evoMemo.v}
-const alturaTxt=cm=>cm<100?`${cm} cm`:`${(cm/100).toFixed(2).replace(".",",")} m`,evoEstado=e=>e.f>=.55&&e.g>.5?"gordo e velho":e.f>=.5?"gordinho":e.f>=.2?"ganhando barriga":e.m>=.7?"muito forte":e.m>=.4?"forte":e.m>=.15?"em forma":"começando";
+const alturaTxt=cm=>cm<100?`${cm} cm`:`${(cm/100).toFixed(2).replace(".",",")} m`,evoEstado=e=>e.f>=.5?"gordinho":e.f>=.2?"ganhando barriga":e.m>=.7?"muito forte":e.m>=.4?"forte":e.m>=.15?"em forma":"começando";
 /* as fases agora vêm do crescimento, não mais dos pontos */
 phaseEvo=()=>evo().fase;
 /* quando ele fica adulto, no ritmo das últimas 6 semanas */
@@ -27,8 +27,17 @@ function formaZeca(p,[g,m,f]){
 /* altura da voz: bebê fala fino, adulto fala grosso */
 self.evoVoz=()=>ready?1.36-.52*evo().g**.8:1;
 
+/* corpo do mascote: idade e força vêm dos treinos; barriga vem da pausa e do que foi comido nos últimos 14 dias (hoje fica fora, porque ainda não acabou) */
+let comeMemo=null;
+function evoComida(){
+  const h=todayK(),m=goals().k,k=[h,m,Object.keys(data).length].join();if(comeMemo?.k===k)return comeMemo.v;let n=0,s=0;
+  for(let i=1;i<=14;i++){const q=data[dayAt(-i)];if(!q?.items?.length)continue;const c=total(q,"k");if(c<300)continue;n++;s+=c}
+  const r=n>=4&&m>0?s/n/m:1,v=r>1.08?Math.min(.6,(r-1.08)*2):r<.85?-Math.min(.4,(.85-r)*1.6):0;comeMemo={k,v};return v}
+function evoState(){const e=evo(),c=evoComida();return[e.g,e.m,clamp(e.f+c,-.4,1)]}
+
 /* ---- cartão da evolução ---- */
-const figEvo=(q,alt)=>{const s=stage("macaco",false);s.classList.add("figE");s.style.setProperty("--t",alt+"px");const p=s.querySelector(".pet").puppet;p.fixo=q;p.quiet=1;p.nextIdle=1e12;p.pose0="mostra";return s};
+/* o mascote da pessoa, na idade e no corpo pedidos. vivo=1 fica animado; outro número é a altura em px e ele é desenhado uma vez, na pose da cena pedida */
+const figEvo=([g,m,f],vivo,cena,em)=>{const s=el("div","stage figE"),c=document.createElement("canvas");c.className="z60-rive";s.append(c);if(vivo>1)s.style.width=Math.round(vivo*.94)+"px";const forma={g,muscle:clamp(m*1.35+(g>.7?.2:0),0,1),chubby:clamp(f*1.4,-.6,1)},liga=()=>{const Z=self.ZECA_DUO;if(!Z)return void setTimeout(liga,300);const st=Z.newState();if(cena)Z.triggerAct(st,cena);Z.palcos.add({cv:c,getModo:()=>"oi",st,ov:()=>({forma}),uma:vivo!==1,em});Z.iniciaLoop()};requestAnimationFrame(liga);return s};
 function evoFrase(e=evo()){
   const pr=EVO.fases[e.fase+1],falta=pr?Math.ceil(pr[1]*EVO.fim-e.n):Math.ceil(EVO.fim-e.n),l=[];
   if(e.f>=.2)l.push(`${e.par} dias sem treinar, e a barriga apareceu. Voltando a treinar, ela some em poucas semanas.`);else if(e.par>=7)l.push(`Faz ${e.par} dias sem treino. Depois de 9, ele começa a engordar.`);else l.push(e.m>=.4?"Você está focado, e ele está ficando forte.":"Cada treino seu faz ele crescer um pouco.");
@@ -36,15 +45,15 @@ function evoFrase(e=evo()){
 }
 function evoCard(){
   const b=$("evoBox");if(!b||!ready)return;const e=evo(),k=JSON.stringify([e.n,e.m.toFixed(2),e.f.toFixed(2),e.par]);if(b.dataset.k===k)return;b.dataset.k=k;const q=evoQuando(e),[a,c]=evoFrase(e);
-  b.innerHTML=`<h2>📏 O Zeca cresce com você</h2><div class="evoT"><div class="regua">${[193,150,100,50].map(v=>`<i style="bottom:${v/200*100}%">${v>=100?(v/100).toFixed(2).replace(".",","):v}</i>`).join("")}<u style="bottom:${e.cm/200*100}%"></u></div><div class="figsE"></div><div class="evoN"><b>${alturaTxt(e.cm)}</b><span>${EVO.fases[e.fase][0]}</span><small>${evoEstado(e)}</small></div></div>${rowbar("Altura",e.g*100,`${Math.round(e.g*100)}%`,"--blue")}${rowbar("Força",e.m*100,`${Math.round(e.m*100)}%`,"--leaf")}${rowbar("Barriga",e.f*100,`${Math.round(e.f*100)}%`,"--orange")}<p>${esc(a)} ${esc(c)}</p>${q?`<p class="note">No seu ritmo, ele chega a 1,93 m em ${q}.</p>`:""}`;
-  const s=figEvo([e.g,e.m,e.f],1);b.querySelector(".figsE").append(s);wear();const p=s.querySelector(".pet").puppet;s.style.width=s.style.height="200px";p.real=true;const w=175*EVO.max/200/(900/1024*.92);s.style.cssText=`width:${w}px;height:${w}px;margin:0 ${-w*.16}px ${-w*.0975}px ${-w*.16}px`; /* a cabeça fica na altura certa da régua */
-  wear();
+  b.innerHTML=`<h2>📏 O ${esc(nomeEvo())} cresce com você</h2><div class="evoT"><div class="regua">${[193,150,100,50].map(v=>`<i style="bottom:${v/200*100}%">${v>=100?(v/100).toFixed(2).replace(".",","):v}</i>`).join("")}<u style="bottom:${e.cm/200*100}%"></u></div><div class="figsE"></div><div class="evoN"><b>${alturaTxt(e.cm)}</b><span>${EVO.fases[e.fase][0]}</span><small>${evoEstado(e)}</small></div></div>${rowbar("Altura",e.g*100,`${Math.round(e.g*100)}%`,"--blue")}${rowbar("Força",e.m*100,`${Math.round(e.m*100)}%`,"--leaf")}${rowbar("Barriga",e.f*100,`${Math.round(e.f*100)}%`,"--orange")}<p>${esc(a)} ${esc(c)}</p>${q?`<p class="note">No seu ritmo, ele chega a 1,93 m em ${q}.</p>`:""}`;
+  b.querySelector(".figsE").append(figEvo(evoState(),1));
 }
+const nomeEvo=()=>self.ZECA_DUO?.loadCfg().nome||"Zeca";
 function evoBox(){
-  const e=evo(),o=folha("evo_","Evolução do Zeca"),c=el("div","card"),t=el("div","card","<h2>O caminho até 1,93 m</h2>"),l=el("div","etapas");c.id="evoBox_";o.append(c,t);t.append(l);
-  c.innerHTML='<div class="atualE"></div>';c.firstChild.append(figEvo([e.g,e.m,e.f],210));const[a,d]=evoFrase(e),q=evoQuando(e);c.append(el("div","evoN",`<b>${alturaTxt(e.cm)}</b><span>${EVO.fases[e.fase][0]}, ${evoEstado(e)}</span>`),el("p",null,esc(a+" "+d)));if(q)c.append(el("p","note",`No seu ritmo, ele chega a 1,93 m em ${q}.`));
-  EVO.fases.concat([["Adulto forte",1]]).forEach(([n,g],i)=>{const cm=Math.round(EVO.min+(EVO.max-EVO.min)*g**.85),x=el("div","etapa"+(e.g>=g?" ok":""));x.append(figEvo([g,[0,.1,.35,.6,.85][i],0],44+i*7),el("b",null,n),el("small",null,alturaTxt(cm)),el("small",null,i?`${Math.round(g*EVO.fim)} treinos`:"início"));l.append(x)});
-  const p=el("div","card",'<h2>Se parar de treinar</h2>'),z=el("div","etapas tres");for(const[n,s,f]of[["Treinando","forte",[1,.85,0]],["3 semanas","barriga aparece",[1,.4,.35]],["2 meses","gordo e velho",[1,.05,.8]]]){const x=el("div","etapa ok");x.append(figEvo(f,100),el("b",null,n),el("small",null,s));z.append(x)}p.append(z,el("p","note","A altura nunca diminui. A barriga sai quando você volta. Corrida vale metade de um treino."));o.append(p);wear();
+  const e=evo(),o=folha("evo_","Evolução do "+nomeEvo()),c=el("div","card"),t=el("div","card","<h2>O caminho até 1,93 m</h2>"),l=el("div","etapas");c.id="evoBox_";o.append(c,t);t.append(l);
+  c.innerHTML='<div class="atualE"></div>';c.firstChild.append(figEvo(evoState(),1));const[a,d]=evoFrase(e),q=evoQuando(e);c.append(el("div","evoN",`<b>${alturaTxt(e.cm)}</b><span>${EVO.fases[e.fase][0]}, ${evoEstado(e)}</span>`),el("p",null,esc(a+" "+d)));if(q)c.append(el("p","note",`No seu ritmo, ele chega a 1,93 m em ${q}.`));
+  EVO.fases.concat([["Adulto forte",1]]).forEach(([n,g],i)=>{const cm=Math.round(EVO.min+(EVO.max-EVO.min)*g**.85),x=el("div","etapa"+(e.g>=g?" ok":""));x.append(figEvo([g,[0,.1,.35,.6,.85][i],0]),el("b",null,n),el("small",null,alturaTxt(cm)),el("small",null,i?`${Math.round(g*EVO.fim)} treinos`:"início"));l.append(x)});
+  const p=el("div","card",'<h2>Se parar de treinar</h2>'),z=el("div","etapas tres");for(const[n,s,f]of[["Treinando","forte",[1,.85,0]],["3 semanas","barriga aparece",[1,.4,.35]],["2 meses","gordinho",[1,.05,.8]]]){const x=el("div","etapa ok");x.append(figEvo(f),el("b",null,n),el("small",null,s));z.append(x)}p.append(z,el("p","note","A altura nunca diminui. A barriga sai quando você volta. Corrida vale metade de um treino."));o.append(p);wear();
 }
 /* depois do treino: quanto ele cresceu; parado demais: ele avisa */
 function evoAvisa(){
@@ -60,9 +69,9 @@ const showEvo=show;show=(...a)=>{const r=showEvo(...a);if(!$("v-hist").hidden)ev
 const readyEvo=self.afterReady;self.afterReady=()=>{if(!xt().evoD0)saveXt(x=>{x.evoD0=todayK();x.fase=evo().fase});readyEvo();if(!$("evoBox")){const c=el("div","card");c.id="evoBox";$("alvosBox").after(c)}evoCard();homeZeca();wear()};
 (()=>{const css=document.createElement("style");css.textContent=`
 #evoChip{display:block;white-space:nowrap;margin:8px 0 6px;padding:10px 12px;font-size:15px;font-weight:600;background:var(--soft);border:0;border-radius:99px}#evoChip b{font-weight:800}
-.stage.figE{position:relative;width:calc(var(--t)*1.12);height:calc(var(--t)*1.12);margin:0 auto;pointer-events:none}.figE .z-extra,.figE>.scene,.figE>.mama,.figE>.fire{display:none!important}
+.stage.figE{position:relative;width:100%;height:auto;aspect-ratio:320/340;margin:0 auto;pointer-events:none}.figE canvas.z60-rive{position:absolute;inset:0;width:100%;height:100%}.atualE .figE{width:222px}.figsE .figE{width:min(100%,166px)}
 .evoT{display:grid;grid-template-rows:175px;grid-template-columns:44px 1fr auto;gap:10px;height:175px;align-items:end;margin-bottom:12px}.regua{position:relative;height:100%;border-right:2px solid var(--line)}.regua i{position:absolute;right:6px;transform:translateY(50%);font-style:normal;font-size:13.5px;color:var(--muted)}.regua i::after{content:"";position:absolute;right:-6px;top:50%;width:6px;height:2px;background:var(--line)}.regua u{position:absolute;right:-2px;width:14px;height:4px;border-radius:2px;background:var(--brand);transform:translateY(50%)}.figsE{align-self:end;overflow:visible}
 .evoN b{display:block;font-size:27px;line-height:1.1;white-space:nowrap;font-weight:900}.evoN span{display:block;font-weight:800}.evoN small{color:var(--muted);font-size:14.5px}.evoT .evoN{align-self:center;max-width:104px}.figsE{min-width:0}
-#evo_{justify-content:flex-start;overflow:auto;gap:12px}#evo_>.card{width:100%;max-width:480px;text-align:left}#evoBox_{text-align:center!important}.atualE{height:236px;display:grid;align-items:end}.etapas{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-items:end}.etapas.tres{grid-template-columns:repeat(3,1fr)}.etapa{text-align:center;min-width:0}.etapa b{display:block;font-size:14.5px;line-height:1.2}.etapa small{display:block;color:var(--muted);font-size:14px;line-height:1.3}.etapa:not(.ok) .stage{filter:brightness(.25) opacity(.35)}
+#evo_{justify-content:flex-start;overflow:auto;gap:12px}#evo_>.card{width:100%;max-width:480px;text-align:left}#evoBox_{text-align:center!important}.atualE{height:236px;display:grid;align-items:end}.etapas{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-items:end}.etapas.tres{grid-template-columns:repeat(3,1fr)}.etapa{text-align:center;min-width:0}.etapa b{display:block;font-size:14.5px;line-height:1.2}.etapas:not(.tres) .etapa b{font-size:12px;letter-spacing:-.02em}.etapa small{display:block;color:var(--muted);font-size:14px;line-height:1.3}.etapa:not(.ok) .stage{filter:brightness(.25) opacity(.35)}
 `;document.head.append(css)})();
 if(ready)self.afterReady();

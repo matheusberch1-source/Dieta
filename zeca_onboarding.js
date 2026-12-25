@@ -15,9 +15,9 @@
       tagline: "Ágil, brincalhão e cheio de energia da selva!",
       moves: [
         { id: "bater_peito", label: "🦍 Peito" },
-        { id: "cipo_selva",  label: "🌿 Cipó" },
-        { id: "chuva_banana",label: "🍌 Bananas" },
-        { id: "salto_galho", label: "🌳 Salto" }
+        { id: "cipo", label: "🌿 Cipó" },
+        { id: "malabares", label: "🍌 Bananas" },
+        { id: "comemorar", label: "🎉 Salto" }
       ]
     },
     panda: {
@@ -27,10 +27,10 @@
       accent: "#FDE047",
       tagline: "Mestre das artes marciais, do bambu e do foco!",
       moves: [
-        { id: "kung_fu_panda",  label: "🥋 Kung Fu" },
-        { id: "chute_bambu",    label: "🐉 Dragão" },
-        { id: "rolar_panda",    label: "🎋 Bastão" },
-        { id: "mastigar_bambu", label: "🥟 Baozi" }
+        { id: "kungfu", label: "🥋 Kung fu" },
+        { id: "bastao", label: "🎋 Bastão" },
+        { id: "comer", label: "🥟 Comer" },
+        { id: "danca", label: "💃 Dança" }
       ]
     },
     leao: {
@@ -40,10 +40,10 @@
       accent: "#FCD34D",
       tagline: "Corajoso, majestoso e imbatível nos treinos!",
       moves: [
-        { id: "rugido_rei",   label: "🦁 Rugido" },
-        { id: "salto_savana", label: "⚡ Bote" },
-        { id: "patada_leao",  label: "💥 Patada" },
-        { id: "leao_coroa",   label: "👑 Rei" }
+        { id: "rugir", label: "🦁 Rugido" },
+        { id: "coroa", label: "👑 Coroa" },
+        { id: "juba", label: "✨ Juba" },
+        { id: "comemorar", label: "🎉 Salto" }
       ]
     },
     coala: {
@@ -53,10 +53,10 @@
       accent: "#7DD3FC",
       tagline: "Carinhoso, calmo e parceiro fiel da sua rotina!",
       moves: [
-        { id: "abracar_tronco", label: "🐨 Galho" },
-        { id: "mastigar_folha", label: "🌿 Folha" },
-        { id: "coala_soneca",   label: "🫧 Soneca" },
-        { id: "coala_escalada", label: "✨ Orelhas" }
+        { id: "galho", label: "🌳 Galho" },
+        { id: "orelhas", label: "💨 Orelhas" },
+        { id: "dormir", label: "😴 Soneca" },
+        { id: "abraco", label: "🤗 Abraço" }
       ]
     }
   };
@@ -93,7 +93,7 @@
     .zob-card{background:#15241e;border:2.5px solid #263d33;border-radius:18px;padding:5px 5px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#e8f4ec;cursor:pointer;font:800 12px Nunito,sans-serif;transition:transform .12s,border-color .15s}
     .zob-card:active{transform:scale(.95)}
     .zob-card.on{border-color:#58CC02;background:#1a3824;box-shadow:0 0 0 2px rgba(88,204,2,.28)}
-    .zob-card img{width:100%;aspect-ratio:1/1;border-radius:13px;object-fit:cover;display:block}
+    .zob-card canvas{width:100%;aspect-ratio:1/1;border-radius:13px;object-fit:cover;display:block}
     .zob-hero{display:flex;justify-content:center;align-items:center;height:165px;border-radius:22px;overflow:hidden;border:2px solid #58CC02}
     .zob-hero canvas{width:100%;height:100%;display:block}
     .zob-goals{display:grid;gap:8px}
@@ -164,7 +164,7 @@
     const tick = now => {
       if (!root || root.hidden || !liveItem) { rafId = 0; return; }
       if (liveItem.cv.isConnected && self.ZECA_DUO?.renderZeca) {
-        self.ZECA_DUO.renderZeca(liveItem.cv, "oi", liveItem.st, now, { especie: S.especie, pele: "duo", roupa: S.roupa, sceneBg: true });
+        self.ZECA_DUO.renderZeca(liveItem.cv, "oi", liveItem.st, now, { especie: S.especie, pele: "duo", roupa: S.roupa, sceneBg: true, forma: { g: .45, muscle: 0, chubby: 0 } });
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -208,7 +208,6 @@
     stopLoop();
     const pct = ((step + 1) / 3) * 100;
     const meta = self.ZECA_DUO?.SPECIES_META || {};
-    const posters = self.ZECA_POSTERS || {};
     const goals = calcGoals();
     const sc = SHOWCASE[S.especie] || SHOWCASE.macaco;
 
@@ -242,7 +241,7 @@
         </div>
         <div class="zob-cards">
           ${ORDER.map(k => `<button type="button" class="zob-card ${S.especie === k ? "on" : ""}" style="${S.especie === k ? `border-color:${SHOWCASE[k].border}` : ""}" data-sp="${k}">
-            ${posters[k] ? `<img src="${posters[k]}" alt="${meta[k]?.label || k}">` : `<span style="font-size:32px">${meta[k]?.emoji || "🐾"}</span>`}
+            <canvas data-cartao="${k}"></canvas>
             <span>${meta[k]?.label || k}</span>
           </button>`).join("")}
         </div>
@@ -342,7 +341,8 @@
       liveItem = { cv, st };
       startLoop();
       playIdx(0);
-      demoTimer = setInterval(() => playIdx((curMoveIdx + 1) % sc.moves.length), 3000);
+      demoTimer = setInterval(() => { if (!st.act) playIdx((curMoveIdx + 1) % sc.moves.length); }, 400);
+      root.querySelectorAll("[data-cartao]").forEach(c => requestAnimationFrame(() => self.ZECA_DUO?.renderZeca(c, "oi", self.ZECA_DUO.newState(), performance.now(), { especie: c.dataset.cartao, pele: "duo", roupa: "cachecol", cabeca: "topete", oculos: "nenhum", sceneBg: true, zoom: 1.45, forma: { g: .45, muscle: 0, chubby: 0 } })));
 
       const pickSp = sp => { S.especie = sp; S.nome = meta[sp]?.defNome || "Zeca"; renderStep(); };
       root.querySelector("#zobPrev").onclick = () => pickSp(ORDER[(ORDER.indexOf(S.especie) + ORDER.length - 1) % ORDER.length]);

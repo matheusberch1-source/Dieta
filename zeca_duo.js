@@ -269,7 +269,7 @@
 
     if (st.act) {
       const nome = M.APELIDO[sp]?.[st.act] || st.act, cn = ZZ[nome];
-      if (cn) st.actDur = quieto ? 1.6 : cn.dur;
+      if (cn) st.actDur = quieto ? 1.6 : cn.volta ? cn.dur * Math.max(1, Math.round(4 / cn.dur)) : cn.dur;
       st.actT += dt;
       if (st.actT >= st.actDur) { st.act = null; st.actT = 0; st.nextAuto = t + 12 + a.sorte() * 10; }
     } else if (modo === "oi" && !quieto && t > (st.nextAuto || 0)) {
@@ -304,7 +304,7 @@
       } });
 
     /* câmera: perto chega no rosto sem cortar o topo; ov.zoom vai de 1 (corpo todo) para cima */
-    const sc = Math.min(W / 320, H / 340) * (palco ? .92 : 1) * (ov.zoom || 1), foco = Math.max(0, (ov.zoom || 1) - 1), ox = W / 2 - 160 * sc, oy = H - 340 * sc * (1 + 0) + foco * 175 * sc / (ov.zoom || 1) + (palco ? -4 * dpr : (Math.min(W / 320, H / 340) * 340 - H) / 2);
+    const sc = Math.min(W / 320, H / 340) * (palco ? .92 * (ov.amplia || 1) : 1) * (ov.zoom || 1) * (st.abre ||= 1), foco = Math.max(0, (ov.zoom || 1) - 1), ox = W / 2 - 160 * sc, oy = H - 340 * sc + foco * 175 * sc / (ov.zoom || 1) + (palco ? -4 * dpr : (sc / (ov.zoom || 1) / st.abre * 340 - H) / 2 + 14 * sc / st.abre * (st.abre - 1));
     ctx.save();
     if (palco && self.ZecaRigs.drawSceneBg) { const b = Math.max(W / 320, H / 340) * (1 + foco * .3); ctx.save(); ctx.globalAlpha = ov.fundo ?? 1; ctx.translate((W - 320 * b) * .5, H - 340 * b); ctx.scale(b, b); self.ZecaRigs.drawSceneBg(ctx, sp, quieto ? 0 : t, ov.noite ?? document.documentElement.dataset.theme !== "light"); ctx.restore(); }
     ctx.translate(ox, oy); ctx.scale(sc, sc);
@@ -312,13 +312,16 @@
     ctx.fillStyle = `rgba(0,0,0,${(.26 * e).toFixed(3)})`;
     const sw = (56 + forma.chubby * 12 + forma.muscle * 8) * e, sh = 7.5 * e; ctx.beginPath(); ctx.roundRect(160 + p.raizX + p.quadX * .5 - sw, 309 - sh, sw * 2, sh * 2, sh); ctx.fill();
     const ad = ap?.prop || c.cn.adereco, O = self.ZecaObjetos[c.antiga === undefined ? c.cn.adereco : ap?.prop], ta = c.cn.volta ? a.t % c.cn.dur : a.t;
-    self.ZecaRigs.drawBicho(ctx, { sp, p, pal: getPal(cfg), cfg, forma, modo, t, cachecol: sp === "coala" && ["#FFC93C", "#E3A021"], det: Math.max(0, Math.min(1, (sc / dpr - .8) / .5)), prop: ad && ((g, E, D, q) => {
-      const surge = c.ato && !quieto ? Math.max(0, Math.min(1, a.tb / .14, (c.cn.dur - ta) / .16)) : 1; g.globalAlpha = surge;
+    let vaza = 0; const chao = H - oy > 0 ? oy + 309 * sc : H, folga = c.cn.folga || 0;
+    self.ZecaRigs.drawBicho(ctx, { mede: (x, y, m) => { m = (m && m + folga) * sc; vaza = Math.max(vaza, (Math.abs(x - W / 2) + m) / (W / 2), (chao - y + m) / chao); }, sp, p, pal: getPal(cfg), cfg, forma, modo, t, cachecol: sp === "coala" && ["#FFC93C", "#E3A021"], det: Math.max(0, Math.min(1, (sc / dpr - .8) / .5)), prop: ad && ((g, E, D, q) => {
+      const surge = c.ato && !quieto ? Math.max(0, Math.min(1, a.tb / .14, (st.actDur - st.actT) / .16)) : 1; g.globalAlpha = surge;
       if (O) O(g, E, D, q, t, ta, c.cn.dados); else if (!q.tras) { g.save(); g.translate(0, -308); desenhaAdereco(g, ad, [E.x, E.y + 308], [D.x, D.y + 308], t, -160); g.restore(); }
       g.globalAlpha = 1;
     }) });
     stepAndDrawParticles(ctx, st, dt);
     ctx.restore();
+    { const cheio = vaza / st.abre, sobe = dt > 0 ? Math.max(0, cheio - (st.cheio || cheio)) / dt : 0; st.cheio = cheio;   // quanto o braço ainda vai abrir
+      const alvo = foco > .02 ? 1 : Math.max(.6, Math.min(1, .97 / (cheio + Math.min(.4, sobe * .07)))); st.abre += (alvo - st.abre) * (1 - Math.exp(-dt / (alvo < st.abre ? .03 : .5))); }
   }
 
   function renderZeca(canvas, modo, st, now, overrideCfg) {
@@ -343,10 +346,14 @@
     loopOn = true;
     const tick = now => {
       if (document.hidden || !palcos.size) { loopOn = false; return; }
+      let retrato = 0;
       for (const p of palcos) {
         if (!p.cv.isConnected) { palcos.delete(p); continue; }
         const r = p.cv.getBoundingClientRect();
-        if (r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) renderZeca(p.cv, p.getModo(), p.st, now);
+        if (r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) {
+          if (p.uma && p.em) { if (retrato++) continue; for (let q = 0; q < p.em; q += .06) renderZeca(p.cv, "oi", p.st, now - (p.em - q) * 1000, p.ov?.()); }   // retrato: leva a cena até a pose pedida, um por quadro
+          renderZeca(p.cv, p.getModo(), p.st, now, p.ov?.()); if (p.uma) palcos.delete(p);
+        }
       }
       requestAnimationFrame(tick);
     };
@@ -393,24 +400,28 @@
   }
 
   function ligaInteracaoCanvas(cv, st) {
-    let downY = 0, downX = 0, down = false;
-    cv.addEventListener("pointerdown", e => { down = true; downX = e.clientX; downY = e.clientY; });
+    let downY = 0, downX = 0, down = false, afago = 0, ux = 0;
+    cv.addEventListener("pointerdown", e => { down = true; downX = ux = e.clientX; downY = e.clientY; afago = 0; });
     cv.addEventListener("pointermove", e => {
       if (!down) return;
-      if (Math.abs(e.clientX - downX) > 12) { st.petting = performance.now() + 700; }
+      if (Math.abs(e.clientX - downX) > 12) {
+        st.petting = performance.now() + 700; afago += Math.abs(e.clientX - ux);
+        if (afago > 120 && st.act !== "carinho") { triggerAct(st, "carinho"); vibra(18); }
+      }
+      ux = e.clientX;
     });
     cv.addEventListener("pointerup", e => {
       if (!down) return; down = false;
-      const now = performance.now();
+      const now = performance.now(); if (afago > 40) return;
       if (downY - e.clientY > 24) {
-        triggerAct(st, "backflip", 1.15); vibra([14, 24, 16]); som("whoosh"); spawnP(st, 160, 240, "star", 6); return;
+        triggerAct(st, "comemorar"); vibra([14, 24, 16]); som("whoosh"); return;
       }
       st.combo = (now - st.comboT < 1100) ? st.combo + 1 : 1;
       st.comboT = now; st.excited = now + 1300;
       if (st.combo === 1) { st.vy = 520; st.sq = -0.14; vibra(12); som("riso"); spawnP(st, 160, 120, "star", 4); }
-      else if (st.combo === 2) { triggerAct(st, "wave", 1.8); st.vy = 460; vibra(14); som("pop"); spawnP(st, 160, 110, "heart", 4); }
-      else if (st.combo === 3) { triggerAct(st, "backflip", 1.15); vibra([16, 28, 18]); som("whoosh"); spawnP(st, 160, 150, "star", 8); }
-      else { triggerAct(st, "dance", 3.4); vibra([16, 26, 16, 26, 20]); som("ding"); spawnP(st, 160, 100, "confetti", 14); st.combo = 0; }
+      else if (st.combo === 2) { triggerAct(st, "oi"); vibra(14); som("pop"); }
+      else if (st.combo === 3) { triggerAct(st, "toque"); vibra([16, 28, 18]); som("riso"); }
+      else if (st.combo > 5) { const u = self.ZecaMotor.UNICAS[loadCfg().especie] || self.ZecaMotor.UNICAS.macaco; triggerAct(st, u[Math.floor(Math.random() * u.length)][0]); vibra([16, 26, 16]); som("ding"); st.combo = 0; }
     });
     cv.addEventListener("pointercancel", () => { down = false; });
   }
@@ -469,6 +480,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
 .zs-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; border-bottom: 1px solid var(--line); }
 .zs-top h2 { margin: 0; font-size: 18px; font-weight: 900; }
 .zs-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.zs-body > * { flex-shrink: 0; }
 .zs-stage { height: 214px; border-radius: 22px; background: radial-gradient(circle at 50% 55%, rgba(88,204,2,.24), transparent 72%), var(--soft); display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); }
 .zs-stage canvas.z60-rive { width: 204px; height: 210px; }
 .zs-grid { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -505,7 +517,14 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   const TITULOS = { agua: "Hidratação", comida: "Dieta", chef: "Chef Zeca · Recipy", treino: "Treino", corrida: "Corrida", financas: "Finanças", festa: "Conquista #1", oi: "Zeca" };
 
   let peekEl = null, peekTimer = null, peekModo = "oi", peekSt = newState();
+  const nome = () => (loadCfg().nome || "Zeca").trim() || "Zeca", doNome = t => t.replaceAll("Chef Zeca", "Chef " + nome());
   function mostra(modo = "oi", texto = "", lado = null, ms = 4400) {
+    const P = self.ZECA_PALCO, cenaDe = modo === "festa" ? "comemorar" : DO_MODO[modo] || "oi";
+    if (P?.naVista() && !document.querySelector("dialog[open]") && P.faz(cenaDe)) {
+      som(modo === "agua" ? "agua" : modo === "festa" || modo === "chef" ? "ding" : "pop");
+      const l = FALAS[modo] || FALAS.oi, f = document.querySelector("#streak .say"); if (f) f.textContent = doNome(texto || l[Math.floor(Math.random() * l.length)]);
+      return;
+    }
     if (!peekEl) {
       peekEl = document.createElement("div"); peekEl.id = "zduo-peek";
       peekEl.innerHTML = `<div class="zduo-avatar"><canvas class="z60-rive"></canvas></div><div class="zduo-balao"><small></small><span></span></div>`;
@@ -517,9 +536,9 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     peekModo = modo;
     peekSt.act = null; peekSt.excited = performance.now() + 900;
     const lista = FALAS[modo] || FALAS.oi;
-    const msg = texto || lista[Math.floor(Math.random() * lista.length)];
+    const msg = doNome(texto || lista[Math.floor(Math.random() * lista.length)]);
     peekEl.className = lado || (Math.random() < .5 ? "dir" : "esq");
-    peekEl.querySelector(".zduo-balao small").textContent = TITULOS[modo] || "Zeca";
+    peekEl.querySelector(".zduo-balao small").textContent = modo === "oi" ? nome() : doNome(TITULOS[modo] || nome());
     peekEl.querySelector(".zduo-balao span").textContent = msg;
     som(modo === "agua" ? "agua" : modo === "festa" || modo === "chef" ? "ding" : "pop");
     iniciaLoop();
@@ -542,7 +561,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     triggerAct(cipoSt, "wave", 3.2);
     cipoEl.classList.add("on");
     iniciaLoop();
-    rig.onclick = () => { vibra(16); som("ding"); mostra("festa", "Haha! Me pegou no cipó! 🌿🐒", "dir", 4000); };
+    rig.onclick = () => { vibra(16); som("ding"); mostra("festa", "Haha! Me pegou no cipó! 🌿", "dir", 4000); };
     const t0 = performance.now(), dur = 3100, W = innerWidth;
     const voo = now => {
       const p = (now - t0) / dur;
@@ -554,7 +573,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     requestAnimationFrame(voo);
   }
 
-  let studioDlg = null, studioSt = null, studioModo = "oi", studioCat = "exclusivas";
+  let studioDlg = null, studioSt = null, studioModo = "oi", studioCat = "novas";
   function abreStudio() {
     if (!studioDlg) {
       studioDlg = document.createElement("dialog"); studioDlg.id = "zecaStudioDlg";
@@ -567,8 +586,8 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       const cfg = loadCfg(), body = studioDlg.querySelector(".zs-body");
       const sp = cfg.especie || "macaco";
       const spList = self.ZecaAnims ? self.ZecaAnims.forSpecies(sp) : [];
-      const catList = spList.filter(a => a.cat === studioCat);
-      const cats = self.ZecaAnims ? self.ZecaAnims.CATS : [];
+      const M = self.ZecaMotor, catList = studioCat === "novas" ? M.UNICAS[sp].concat(M.FAZ).map(([id, name, icon]) => ({ id, name, icon })) : spList.filter(a => a.cat === studioCat);
+      const cats = [{ id: "novas", label: "⭐ Principais" }].concat(self.ZecaAnims ? self.ZecaAnims.CATS : []);
       body.innerHTML = `
         <div class="zs-stage"><canvas class="z60-rive"></canvas></div>
         <b style="font-size:11px;opacity:.8">SEU COMPANHEIRO</b>
@@ -576,8 +595,10 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
         <b style="font-size:11px;opacity:.8">AÇÕES & REAÇÕES</b>
         <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px">${cats.map(c => `<button type="button" class="zs-btn ${studioCat===c.id?"on":""}" style="white-space:nowrap;flex:0 0 auto;padding:6px 10px" data-cat="${c.id}">${c.label}</button>`).join("")}</div>
         <div class="zs-grid" style="max-height:142px;overflow-y:auto;padding-right:2px">${catList.map(a => `<button type="button" class="zs-btn" data-act="${a.id}">${a.icon} ${a.name}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">EVOLUÇÃO DO CORPO</b>
-        <div class="zs-grid">${[["auto","✨ Auto"],["magro","🏃 Magrinho"],["atletico","⚡ Atlético"],["musculoso","💪 Musculoso #1"],["gordinho","🍔 Gordinho"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.corpo===k?"on":""}" data-k="corpo" data-v="${k}">${l}</button>`).join("")}</div>
+        <b style="font-size:11px;opacity:.8">IDADE</b>
+        <div class="zs-grid">${[["auto","✨ Automática"],["bebe","👶 Bebê"],["crianca","🧒 Criança"],["adolescente","🧑 Adolescente"],["adulto","🧔 Adulto"]].map(([k,l]) => `<button type="button" class="zs-btn ${(cfg.idade||"auto")===k?"on":""}" data-k="idade" data-v="${k}">${l}</button>`).join("")}</div>
+        <b style="font-size:11px;opacity:.8">CORPO</b>
+        <div class="zs-grid">${[["auto","✨ Pelos meus hábitos"],["magro","🏃 Magrinho"],["atletico","⚡ Atlético"],["musculoso","💪 Musculoso #1"],["gordinho","🍔 Gordinho"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.corpo===k?"on":""}" data-k="corpo" data-v="${k}">${l}</button>`).join("")}</div>
         <b style="font-size:11px;opacity:.8">COR / PELAGEM</b>
         <div class="zs-grid">${[["duo","Original"],["verde","Verde"],["chocolate","Chocolate"],["caramelo","Caramelo"],["cesar","César"],["lendario","⚡ Lendário"],["neon","💜 Neon"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.pele===k?"on":""}" data-k="pele" data-v="${k}">${l}</button>`).join("")}</div>
         <b style="font-size:11px;opacity:.8">CABEÇA & ÓCULOS</b>
@@ -601,8 +622,8 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
         const c = loadCfg();
         c.especie = b.dataset.sp;
         c.pele = "duo";
-        c.nome = SPECIES_META[c.especie]?.defNome || "Zeca";
-        saveCfg(c); studioModo = "oi"; vibra(16); som("ding"); renderStudio();
+        if (!c.nome || Object.values(SPECIES_META).some(m => m.defNome === c.nome)) c.nome = SPECIES_META[c.especie]?.defNome || "Zeca";
+        saveCfg(c); studioModo = "oi"; vibra(16); som("ding"); renderStudio(); self.ZECA_PALCO?.pinta();
       });
       body.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { studioCat = b.dataset.cat; renderStudio(); });
       body.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
@@ -613,8 +634,8 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       body.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const c = loadCfg(); c[b.dataset.k] = b.dataset.v; saveCfg(c); studioModo = "oi"; renderStudio(); });
       const btnRand = body.querySelector("#zsRandAnim");
       if (btnRand) btnRand.onclick = () => {
-        const rnd = self.ZecaAnims?.randomFor(loadCfg().especie || "macaco");
-        if (rnd) { studioModo = "oi"; triggerAct(studioSt, rnd.id, rnd.dur || 2.5); vibra(14); som("ding"); }
+        const l = M.UNICAS[sp].concat(M.FAZ), rnd = l[Math.floor(Math.random() * l.length)];
+        if (rnd) { studioModo = "oi"; triggerAct(studioSt, rnd[0]); vibra(14); som("ding"); }
       };
       const btnOb = body.querySelector("#zsOnboard");
       if (btnOb) btnOb.onclick = () => { studioDlg.close(); self.ZECA_ONBOARD?.open?.(true); };
@@ -625,30 +646,12 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
 
   function limpaESubstitui() {
     fixaNosPalcos();
-    const streak = document.getElementById("streak");
-    if (streak?.querySelector(".spot") && !streak.querySelector(".zduo-atalhos")) {
-      document.querySelectorAll(".zduo-atalhos").forEach(n => n.remove());
-      const bar = document.createElement("div");
-      bar.className = "zduo-atalhos";
-      bar.innerHTML = `<button type="button" data-zd="studio">🐾 Mascote</button>`
-        + `<button type="button" data-zd="recipy">📖 Recipy</button>`
-        + `<button type="button" data-zd="cipo">🌿 Cipó</button>`
-        + `<button type="button" data-zd="agua">💧 +Água</button>`;
-      streak.appendChild(bar);
-      bar.onclick = e => {
-        const b = e.target.closest("[data-zd]"); if (!b) return;
-        vibra(10);
-        if (b.dataset.zd === "studio") abreStudio();
-        else if (b.dataset.zd === "recipy") self.RECIPY?.abre?.();
-        else if (b.dataset.zd === "cipo") passaCipo();
-        else if (b.dataset.zd === "agua") document.querySelector("#water .b, #water button")?.click();
-      };
-    }
+    self.ZECA_PALCO?.monta();
     const aj = document.querySelector("#v-meta .z48-versao");
     if (aj) aj.textContent = "🐾 Zeca v66";
   }
 
-  const obs = new MutationObserver(() => { fixaNosPalcos(); const s = document.getElementById("streak"); if (s?.querySelector(".spot") && !s.querySelector(".zduo-atalhos")) limpaESubstitui(); });
+  const obs = new MutationObserver(() => { fixaNosPalcos(); if (document.querySelector("#streak .spot") && !document.getElementById("zpaPainel")) limpaESubstitui(); });
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 
   document.addEventListener("click", e => {

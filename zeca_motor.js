@@ -57,7 +57,7 @@
       }
       for (let i = 1; i < l.length - 1; i++) if (l[i].e === "passa") l[i].m = (l[i + 1].v - l[i - 1].v) / (l[i + 1].t - l[i - 1].t);
     }
-    return { dur: def.dur, volta: !!def.volta, base, trilhas, eventos: def.eventos || [], quieto: def.quieto || 0, adereco: def.adereco || null, dados: def.dados || {}, pisca: def.pisca !== false };
+    return { dur: def.dur, volta: !!def.volta, base, trilhas, eventos: def.eventos || [], quieto: def.quieto || 0, folga: def.folga || 0, adereco: def.adereco || null, dados: def.dados || {}, pisca: def.pisca !== false };
   }
 
   /* Escreve a cena por poses inteiras. passo: [começa, demora, curva, pose, { soma, ant }].
@@ -74,6 +74,7 @@
       const novo = Object.assign({}, o.soma ? antes : base, pose), ant = o.ant ?? 0;
       for (const c of CANAIS) {
         const a = antes[c], b = novo[c]; if (a === b) continue;
+        if (/^pe.x$/.test(c) && !(novo.raizY > 2)) { poe(t + d * .16, c, a); poe(t + d * .84, c, b); continue; }   // o pé só anda enquanto está no ar
         poe(t, c, a);
         if (ant && RECUA.includes(c)) poe(t + d * .32, c, a - prende((b - a) * ant, -12, 12));
         poe(t + d, c, b, e);

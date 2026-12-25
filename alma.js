@@ -167,17 +167,15 @@ const topicsAlma=topics;topics=s=>{const t=topicsAlma(s),n=tr().logs.length,a=MA
   const v=xt().niver;if(v){const h=new Date(todayK()+"T12:00:00"),d=new Date(h.getFullYear()+"-"+v+"T12:00:00");if(d<h)d.setFullYear(d.getFullYear()+1);const q=Math.round((d-h)/864e5);if(q>0&&q<=7)t.push({id:"niver",peso:48,say:[q===1?"Amanhã é seu aniversário! Já separei a cartola.":`Faltam ${q} dias para o seu aniversário!`]})}return t};
 
 /* ---- álbum do crescimento: um retrato de cada fase, com a data ---- */
-const FOTOS=[["Nasceu",0,"criancinha","brilho","sorrisinho"],["Primeiro treino",1/150,"abraca","grande","ri"],["Virou criança",.12,"sentado","feliz","dentes"],["Um metro",.253,"apoiado","normal","ri"],["Virou jovem",.38,"pensativo","confiante","torto"],["Um metro e meio",.637,"folgado","pisca","sorrisinho"],["Virou adulto",.75,"estrategista","serio","sorrisinho"],["1,93 m",1,"mostra","estrela","dentes"]];
+const FOTOS=[["Nasceu",0,"dormir",4.5],["Primeiro treino",1/150,"treinar",1.6],["Virou criança",.12,"comemorar",1.35],["Um metro",.253,"oi",1.2],["Virou adolescente",.38,"pensar",1.4],["Um metro e meio",.637,"carinho",1.6],["Virou adulto",.75,"beber",1.8],["1,93 m",1,"comemorar",3.2]];
 function albumDe(){
   const t=tr(),h=todayK(),e=evo(),N=Math.max(0,Math.round(diaN(h)-diaN(e.ini)));
-  return FOTOS.map(([n,g,pose,o,m])=>{const f={n,g,pose,o,m,cm:Math.round(EVO.min+(EVO.max-EVO.min)*g**.85)};if(g&&e.g<g-1e-9)return{...f,falta:Math.max(1,Math.ceil(g*EVO.fim-e.n))};let a=0,b=N;if(g)while(a<b){const c=(a+b)>>1;evoDe(t.logs,t.runs,maisDia(e.ini,c),xt().evoD0).g>=g-1e-9?b=c:a=c+1}const d=maisDia(e.ini,g?a:0),q=evoDe(t.logs,t.runs,d,xt().evoD0);return{...f,d,m_:q.m,f_:q.f}});
+  return FOTOS.map(([n,g,cena,em])=>{const f={n,g,cena,em,cm:Math.round(EVO.min+(EVO.max-EVO.min)*g**.85)};if(g&&e.g<g-1e-9)return{...f,falta:Math.max(1,Math.ceil(g*EVO.fim-e.n))};let a=0,b=N;if(g)while(a<b){const c=(a+b)>>1;evoDe(t.logs,t.runs,maisDia(e.ini,c),xt().evoD0).g>=g-1e-9?b=c:a=c+1}const d=maisDia(e.ini,g?a:0),q=evoDe(t.logs,t.runs,d,xt().evoD0);return{...f,d,m_:q.m,f_:q.f}});
 }
 const dataTxt=k=>new Date(k+"T12:00:00").toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,"").replace(/ de /g," ");
 function albumBox(){
-  const o=folha("album_","Álbum do Zeca"),c=el("div","albG"),L=albumDe();o.append(c);
-  for(const f of L){const x=el("div","foto"+(f.falta?" falta":"")),j=el("div","janela"),s=figEvo([f.g,f.m_||0,f.f_||0],132),p=s.querySelector(".pet").puppet;p.pose0=f.pose;p.cara={e:f.falta?"normal":f.o,m:f.falta?"sorriso":f.m};j.append(s);x.append(j,el("b",null,esc(f.n)),el("small",null,f.falta?`faltam ${f.falta} ${f.falta===1?"treino":"treinos"}`:`${dataTxt(f.d)} · ${alturaTxt(f.cm)}`));c.append(x);f.p=p}
-  wear();/* no retrato ele aparece como era, sem a roupa de hoje */
-  for(const{p}of L){p.on=false;for(const k of["hat","face","neck","shirt","jface","jneck"])p.q[k]?.replaceChildren();p.camisa=null;for(let i=0;i<3;i++){p.ct=0;p.tn=0;p.draw(performance.now())}}
+  const o=folha("album_","Álbum do "+nomeEvo()),c=el("div","albG"),L=albumDe();o.append(c);
+  for(const f of L){const x=el("div","foto"+(f.falta?" falta":"")),j=el("div","janela"),s=figEvo([f.g,f.m_||0,f.f_||0],152,f.falta?null:f.cena,f.em);j.append(s);x.append(j,el("b",null,esc(f.n)),el("small",null,f.falta?`faltam ${f.falta} ${f.falta===1?"treino":"treinos"}`:`${dataTxt(f.d)} · ${alturaTxt(f.cm)}`));c.append(x)}
   const D=datasNossas();if(D.length){const k=el("div","card albD","<h2>📅 Datas nossas</h2>");for(const[d,t,falta]of D)k.append(el("div","item"+(falta?" falta":""),`<div class="t">${esc(t)}<small>${falta||dataTxt(d)}</small></div>`));o.append(k)}
 }
 function datasNossas(){

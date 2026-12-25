@@ -272,6 +272,8 @@
     }
     const braco = h => { membro(ctx, h.L, grB * h.fina, 16 + mu * 4, limbS, .6, .9); membro(ctx, h.L, (grB - 2.6) * h.fina, 13.4 + mu * 4, limb, -.7, -.7); };
     const punho = h => mao(ctx, h.x, h.y, h.ang, h.f, h.d, h.l * h.palma, maoC, maoS, (1.2 + mu * .1) * (1 + p["rap" + (h.l < 0 ? "E" : "D")]));
+    /* até onde ele chega na tela, para a câmera abrir quando os braços abrem */
+    if (R.mede) { const Q0 = ctx.getTransform(), t0 = naCabeca(0, -86), l0 = naCabeca(-88, 0), l1 = naCabeca(88, 0); for (const [x, y, m] of [[maos.E.x, maos.E.y, 40], [maos.D.x, maos.D.y, 40], [t0[0], t0[1], 6], [l0[0], l0[1], 0], [l1[0], l1[1], 0]]) R.mede(Q0.a * x + Q0.c * y + Q0.e, Q0.b * x + Q0.d * y + Q0.f, m); }
     const segura = tras => R.prop && R.prop(ctx, maos.E, maos.D, { tras, cabeca: K, centro: hc, peito: T, quadril: Q, boca: naCabeca(p.vira * 15, B0.boca), topo: naCabeca(0, -60), p });
     segura(true);
     for (const h of [maos.E, maos.D]) { if (h.z < 1.5) braco(h); if (h.z < .5) punho(h); }

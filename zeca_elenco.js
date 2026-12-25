@@ -83,7 +83,7 @@
       vivo: [["quadR", 2, 2.7, .025, .17], ["mEa", 1.95, 2.7, .1, .2]], eventos: [fx(.8, "ring", 246, 186), fx(1.15, "ring", 74, 186), fx(1.74, "ring", 236, 240), pouso(2.86)] });
     // gira o bastão feito mestre, finca a pose... e bambeia
     const BAS = { ...G, mEa: 1.1, mEr: .74, mDa: 1.1, mDr: .74, ...L("mf", 1), ...L("mz", 1), ...L("mg", .3), quadX: 0, peitoR: 0, quadR: 0, cabR: 0, vira: 0 };
-    Z.bastao = seq({ dur: 6, base: CASA, adereco: "bastao", dados: { gira: [.75, 2.55] }, quieto: 3, passos: [[0, .3, "molinha", { ...BAS, ...C.foco }], [.55, .2, "sai", { ...BAS, ...C.foco, quadY: 7, mDa: 1.9, mDr: 1, mEj: 1, mEf: 0, olhX: .4, olhY: -.3, vira: .3 }], [1.6, .3, 0, { ...BAS, ...C.foco, quadY: 7, quadX: 6, mDa: 2.2, mDr: 1.2, mEa: 1.4, mEr: .9, mEf: 0, olhY: -.6, vira: .2, inclina: -.2 }],
+    Z.bastao = seq({ dur: 6, base: CASA, folga: 38, adereco: "bastao", dados: { gira: [.75, 2.55] }, quieto: 3, passos: [[0, .3, "molinha", { ...BAS, ...C.foco }], [.55, .2, "sai", { ...BAS, ...C.foco, quadY: 7, mDa: 1.9, mDr: 1, mEj: 1, mEf: 0, olhX: .4, olhY: -.3, vira: .3 }], [1.6, .3, 0, { ...BAS, ...C.foco, quadY: 7, quadX: 6, mDa: 2.2, mDr: 1.2, mEa: 1.4, mEr: .9, mEf: 0, olhY: -.6, vira: .2, inclina: -.2 }],
       [2.5, .16, "seco", { ...GUARDA, ...L("mf", 1), mEa: .95, mEr: .8, mDa: 1.95, mDr: 1.12, vira: .5, bO: .4, bW: 15 }], [4, .3, 0, { ...GUARDA, ...L("mf", 1), ...C.susto, mEa: 1.4, mEr: .9, mDa: 1.5, mDr: 1.1, quadX: 5, peitoR: -.12, cabR: .15 }], [4.4, .4, "molinha", { ...BAS, ...C.riso, bO: .5 }], [5.3, .35, 0, { ...BAS }]],
       vivo: [["quadX", 2.7, 3.9, .8, .2]], eventos: [fx(2.6, "ring", 160, 200), fx(2.6, "star", 250, 90, 3)] });
     // dança da barriga
@@ -93,6 +93,7 @@
     Z.mexer = M.fazMexer({ ...CASA, ...G }, 1.35, { ...C.calmo, bS: 1 }, 1.4);
     Z.correr = M.fazCorrer({ ...CASA, ...G }, .7, { ...C.feliz, bO: .6, bW: 15, bS: .3, ...L("sobR", -.3) }, { pende: .05, braco: .76, alto: 6, pe: 11, ginga: .11 });
     M.CENAS.panda = Z; M.CASA.panda = CASA; M.REPOUSOS.panda = ["repouso", "repouso2", "repouso3"]; M.SORTEIO.panda = ["oi", "kungfu", "bastao", "danca", "comer", "pensar"];
+    Z.danca.folga = 16;
     M.UNICAS.panda = [["kungfu", "Kung fu", "🥋"], ["bastao", "Bastão de bambu", "🎋"], ["danca", "Dança da barriga", "💃"]];
     M.APELIDO.panda = { ...COMUNS, kung_fu_panda: "kungfu", chute_bambu: "kungfu", cambalhota_bola: "comemorar", rolar_panda: "bastao", abracar_bambu: "bastao", mastigar_bambu: "comer", panda_zen: "dormir", panda_soneca: "dormir", panda_danca: "danca", dance: "danca", barriguinha: "danca", panda_coracao: "carinho", panda_fofo: "oi", chestBeat: "kungfu", juggle: "bastao" };
   }
@@ -144,6 +145,7 @@
     Z.mexer = M.fazMexer({ ...CASA, ...SOL }, 1.2, { ...C.esperto }, .8);
     Z.correr = M.fazCorrer({ ...CASA, ...SOL }, .6, { ...C.foco, bS: .8, bW: 16 }, { pende: .09, braco: .76, alto: 11, pe: 18, ginga: .05 });
     M.CENAS.leao = Z; M.CASA.leao = CASA; M.REPOUSOS.leao = ["repouso", "repouso2", "repouso3"]; M.SORTEIO.leao = ["oi", "rugir", "juba", "coroa", "comer", "pensar"];
+    Z.pensar.folga = 30;
     M.UNICAS.leao = [["rugir", "Rugir", "🦁"], ["coroa", "Coroa do rei", "👑"], ["juba", "Jogar a juba", "✨"]];
     M.APELIDO.leao = { ...COMUNS, rugido_rei: "rugir", leao_turbo: "rugir", patada_leao: "rugir", sacudir_juba: "juba", leao_fofo: "juba", leao_coroa: "coroa", leao_zen: "coroa", leao_campeao: "comemorar", salto_savana: "comemorar", leao_danca: "comemorar", soneca_sol: "dormir", chestBeat: "rugir", juggle: "coroa" };
   }

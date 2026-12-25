@@ -176,7 +176,7 @@ function takePending(){
 }
 
 /* fases do Zeca */
-const PHASES=[["Bebê"],["Criança"],["Jovem"],["Adulto"]];
+const PHASES=[["Bebê"],["Criança"],["Adolescente"],["Adulto"]];
 let phaseEvo=()=>0; /* evolui.js: vem dos treinos */
 const phase=()=>phaseEvo();
 function dressPhase(){
@@ -186,7 +186,7 @@ function dressPhase(){
 function evolve(f){
   $("party")?.remove();const p=el("div");p.id="party";const boom=el("div","fire");boom.style.cssText="position:absolute;inset:0;pointer-events:none;opacity:.7";
   const ok=button("Continuar",()=>closeLayer(p),"primary");
-  p.append(boom,stage(myPet(streakInfo().best),true),el("div","big",PHASES[f][0]),el("p",null,`O Zeca cresceu com os seus treinos! Agora ele tem ${alturaTxt(evo().cm)}.`),ok);p.querySelector(".big").style.fontSize="44px";
+  const fig=figEvo(evoState(),1,"comemorar");fig.style.width="min(70vw,280px)";p.append(boom,fig,el("div","big",PHASES[f][0]),el("p",null,`${esc(nomeEvo())} cresceu com os seus treinos! Agora ele tem ${alturaTxt(evo().cm)}.`),ok);p.querySelector(".big").style.fontSize="44px";
   anim(boom,"festa");document.body.append(p);wear();sound("festa");
 }
 

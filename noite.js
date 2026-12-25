@@ -90,7 +90,7 @@ function tempoCard(){
   const e=(k)=>evoDe(tr().logs.filter(l=>l.d<=k),tr().runs.filter(r=>r.d<=k),k,xt().evoD0),x=e(s.q.a.k),y=evo();
   c.innerHTML=`<h2>🪞 Você há um tempo</h2><div class="grid3 tempoT"></div><div class="tempoZ"><div></div><span>→</span><div></div></div><p>${esc(tempoFrase(s.q,s.t))}</p><div class="tempoL">${s.q.l.map(r=>`<div><span>${r.nome}${r.x?`<small>${esc(r.x)}</small>`:""}</span><s>${r.a}</s><b class="${r.igual?"":r.bom?"sobe":r.bom===false?"cai":""}">${r.b}</b></div>`).join("")}</div>`;
   for(const v of todos){const b=button(v.t,()=>{tempoN=v.n;tempoCard()},v.n===s.n?"primary":"");b.disabled=!ok.includes(v);b.setAttribute("aria-pressed",v.n===s.n);c.querySelector(".tempoT").append(b)}
-  const z=c.querySelectorAll(".tempoZ>div");[[x,"antes"],[y,"hoje"]].forEach(([v,t],i)=>z[i].append(figEvo([v.g,v.m,v.f],Math.round(56+54*v.cm/193)),el("small",null,`${t} · ${alturaTxt(v.cm)}`)));wear();
+  const z=c.querySelectorAll(".tempoZ>div");[[x,"antes"],[y,"hoje"]].forEach(([v,t],i)=>z[i].append(figEvo([v.g,v.m,v.f],Math.round(80+40*v.cm/193)),el("small",null,`${t} · ${alturaTxt(v.cm)}`)));wear();
 }
 const showNoite=show;show=(...a)=>{const r=showNoite(...a);if(ready&&!$("v-hist").hidden)tempoCard();return r};
 const readyNoite=self.afterReady;self.afterReady=()=>{readyNoite();if(!$("v-hist").hidden)tempoCard()};
