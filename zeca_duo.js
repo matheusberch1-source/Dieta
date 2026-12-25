@@ -13,16 +13,18 @@
   const KEY_CFG = "zeca_rive_v61";
   const DEF_CFG = { especie: "macaco", nome: "Zeca", corpo: "auto", pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum" };
   const SPECIES_META = {
-    macaco:    { label: "Macaco",    emoji: "🐒", defNome: "Zeca", desc: "Ágil, divertido e rei da selva!" },
-    panda:     { label: "Panda",     emoji: "🐼", defNome: "Pipo", desc: "Fofo, forte e mestre do bambu!" },
-    coala:     { label: "Coala",     emoji: "🐨", defNome: "Kiko", desc: "Zen, carinhoso e focado na meta!" },
-    lagartixa: { label: "Lagartixa", emoji: "🦎", defNome: "Léo",  desc: "Rápida, camaleônica e cheia de energia!" }
+    macaco: { label: "Macaco", emoji: "🐒", defNome: "Zeca", desc: "Ágil, divertido e cheio de energia!" },
+    panda:  { label: "Panda",  emoji: "🐼", defNome: "Pipo", desc: "Fofo, forte e mestre do bambu!" },
+    coala:  { label: "Coala",  emoji: "🐨", defNome: "Kiko", desc: "Calmo, carinhoso e focado na meta!" },
+    leao:   { label: "Leão",   emoji: "🦁", defNome: "Léo",  desc: "Corajoso, vibrante e rei dos treinos!" }
   };
   const loadCfg = () => {
     try {
       const old = localStorage.getItem("zeca_rive_v60");
       const raw = localStorage.getItem(KEY_CFG) || old || "{}";
-      return Object.assign({}, DEF_CFG, JSON.parse(raw));
+      const c = Object.assign({}, DEF_CFG, JSON.parse(raw));
+      if (c.especie === "lagartixa") c.especie = "leao";
+      return c;
     } catch { return { ...DEF_CFG }; }
   };
   const saveCfg = c => { try { localStorage.setItem(KEY_CFG, JSON.stringify(c)); } catch {} };
@@ -36,9 +38,9 @@
     neon:      { fur: "#7C3AED", furDark: "#5B21B6", furLight: "#A78BFA", rim: "#DDD6FE", skin: "#F3E8FF", skinShade: "#D8B4FE", earIn: "#E9D5FF", cheek: "#F472B6", tuft: "#22D3EE", tuftHi: "#A5F3FC" }
   };
   const SPECIES_PAL = {
-    panda:     { fur: "#F8FAFC", furDark: "#CBD5E1", furLight: "#FFFFFF", rim: "#FFFFFF", skin: "#FFFFFF", skinShade: "#E2E8F0", earIn: "#334155", cheek: "#FF8FA3", tuft: "#1E293B", tuftHi: "#475569", limb: "#1E293B", limbDark: "#0F172A" },
-    coala:     { fur: "#94A3B8", furDark: "#64748B", furLight: "#CBD5E1", rim: "#E2E8F0", skin: "#F1F5F9", skinShade: "#CBD5E1", earIn: "#F8FAFC", cheek: "#FF9EB5", tuft: "#94A3B8", tuftHi: "#E2E8F0" },
-    lagartixa: { fur: "#22C55E", furDark: "#15803D", furLight: "#4ADE80", rim: "#BBF7D0", skin: "#DCFCE7", skinShade: "#86EFAC", earIn: "#86EFAC", cheek: "#FF8FA3", tuft: "#10B981", tuftHi: "#6EE7B7", spot: "#16A34A" }
+    panda: { fur: "#FFFFFF", furDark: "#CBD5E1", furLight: "#FFFFFF", rim: "#FFFFFF", skin: "#FFFFFF", skinShade: "#E2E8F0", earIn: "#1E293B", cheek: "#FF8FA3", tuft: "#111827", tuftHi: "#334155", limb: "#111827", limbDark: "#030712" },
+    coala: { fur: "#94A3B8", furDark: "#64748B", furLight: "#CBD5E1", rim: "#E2E8F0", skin: "#F1F5F9", skinShade: "#CBD5E1", earIn: "#F8FAFC", cheek: "#FF9EB5", tuft: "#94A3B8", tuftHi: "#E2E8F0" },
+    leao:  { fur: "#F59E0B", furDark: "#D97706", furLight: "#FCD34D", rim: "#FEF3C7", skin: "#FEF3C7", skinShade: "#FDE68A", earIn: "#FDE68A", cheek: "#FB7185", tuft: "#B45309", tuftHi: "#EA580C", mane: "#C2410C", maneLight: "#EA580C" }
   };
   function getPal(cfg) {
     const sp = cfg.especie || "macaco";
@@ -401,18 +403,21 @@
       /* Rabinho fofinho discreto de Coala */
       ctx.fillStyle = pal.furDark;
       ctx.beginPath(); ctx.arc(tRootX - 6, tRootY + 8, 9, 0, Math.PI * 2); ctx.fill();
-    } else if (especie === "lagartixa") {
-      /* Cauda de Lagartixa espessa e ondulante com pintinhas! */
-      const gmX = 76 + w1 * 0.5, gmY = 266 + w1 * 0.35;
-      const guX = 50 + w2 * 0.65, guY = 212 + w2 * 0.45;
-      const gtX = 68 + w3 * 0.75, gtY = 186 + w3 * 0.5;
+    } else if (especie === "leao") {
+      /* Cauda longa dourada de Leão com tufo fofo marrom-âmbar na ponta! */
+      const gmX = 76 + w1 * 0.5, gmY = 264 + w1 * 0.35;
+      const guX = 52 + w2 * 0.65, guY = 204 + w2 * 0.45;
+      const gtX = 72 + w3 * 0.75, gtY = 178 + w3 * 0.5;
       ctx.save(); ctx.lineCap = "round";
-      ctx.strokeStyle = pal.furDark; ctx.lineWidth = 24;
-      ctx.beginPath(); ctx.moveTo(tRootX + 4, tRootY + 6); ctx.bezierCurveTo(gmX, gmY + 14, guX - 12, guY + 12, gtX, gtY + 2); ctx.stroke();
-      ctx.strokeStyle = pal.fur; ctx.lineWidth = 20;
-      ctx.beginPath(); ctx.moveTo(tRootX + 4, tRootY + 4); ctx.bezierCurveTo(gmX, gmY + 12, guX - 12, guY + 10, gtX, gtY); ctx.stroke();
-      ctx.fillStyle = pal.spot || pal.furDark;
-      ctx.beginPath(); ctx.arc(gmX + 12, gmY + 4, 4.5, 0, Math.PI * 2); ctx.arc(guX + 2, guY + 14, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.furDark; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(tRootX + 4, tRootY + 4); ctx.bezierCurveTo(gmX, gmY + 14, guX - 16, guY + 12, gtX, gtY + 2); ctx.stroke();
+      ctx.strokeStyle = pal.fur; ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.moveTo(tRootX + 4, tRootY + 2); ctx.bezierCurveTo(gmX, gmY + 12, guX - 16, guY + 10, gtX, gtY); ctx.stroke();
+      /* Tufo fofo na ponta da cauda do Leão */
+      ctx.fillStyle = pal.mane || "#C2410C";
+      ctx.beginPath(); ctx.ellipse(gtX + 4, gtY - 4, 15, 11, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.maneLight || "#EA580C";
+      ctx.beginPath(); ctx.ellipse(gtX + 2, gtY - 6, 9, 6, -0.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else {
       /* Cauda longa Bezier do Macaco */
@@ -429,27 +434,29 @@
       ctx.restore();
     }
 
-    /* ===== PERNAS & PÉS (com corrida alternada real + Panda patas pretas!) ===== */
+    /* ===== PERNAS & PÉS COM PESO E FLEXÃO DE JOELHO ===== */
     const limbPal = pal.limb ? Object.assign({}, pal, { fur: pal.limb, furDark: pal.limbDark || pal.limb, skin: pal.limb, skinShade: pal.limbDark || pal.limb }) : pal;
-    const legSpread = 22 + muscle * 10 + chubby * 8;
+    const knee = ap?.kneeBend || 0;
+    const legSpread = 22 + muscle * 10 + chubby * 8 + knee * 8;
     const legW = 20 + muscle * 7 + chubby * 6;
+    const legH = Math.max(28, 46 - knee * 12);
     const runL = (modo === "corrida" ? Math.sin(t * 12) * 18 : (act === "dance" ? Math.sin(t * 11) * 7 : 0)) + (ap?.legKick ? ap.legKick * 22 : 0);
     const runR = -runL;
     ctx.fillStyle = limbPal.furDark;
     ctx.beginPath();
-    ctx.roundRect(160 - legSpread - legW * 0.5 + runL * 0.4, 256, legW, 46 - Math.max(0, runL) * 0.7, legW * 0.45);
-    ctx.roundRect(160 + legSpread - legW * 0.5 + runR * 0.4, 256, legW, 46 - Math.max(0, runR) * 0.7, legW * 0.45);
+    ctx.roundRect(160 - legSpread - legW * 0.5 + runL * 0.4, 256 + knee * 6, legW, legH - Math.max(0, runL) * 0.7, legW * 0.45);
+    ctx.roundRect(160 + legSpread - legW * 0.5 + runR * 0.4, 256 + knee * 6, legW, legH - Math.max(0, runR) * 0.7, legW * 0.45);
     ctx.fill();
     ctx.fillStyle = limbPal.fur;
     ctx.beginPath();
-    ctx.roundRect(160 - legSpread - legW * 0.5 + runL * 0.4, 254, legW - 2, 45 - Math.max(0, runL) * 0.7, legW * 0.45);
-    ctx.roundRect(160 + legSpread - legW * 0.5 + runR * 0.4, 254, legW - 2, 45 - Math.max(0, runR) * 0.7, legW * 0.45);
+    ctx.roundRect(160 - legSpread - legW * 0.5 + runL * 0.4, 254 + knee * 6, legW - 2, legH - 1 - Math.max(0, runL) * 0.7, legW * 0.45);
+    ctx.roundRect(160 + legSpread - legW * 0.5 + runR * 0.4, 254 + knee * 6, legW - 2, legH - 1 - Math.max(0, runR) * 0.7, legW * 0.45);
     ctx.fill();
     drawFoot(ctx, 160 - legSpread - 4 + runL * 0.5, 301 - Math.max(0, runL) * 0.7, -1, limbPal, runL * 0.015);
     drawFoot(ctx, 160 + legSpread + 4 + runR * 0.5, 301 - Math.max(0, runR) * 0.7, 1, limbPal, -runR * 0.015);
 
     /* ===== TRONCO PARAMÉTRICO ===== */
-    const torsoW = 42 + muscle * 18 + chubby * 24;
+    const torsoW = 42 + muscle * 18 + chubby * 24 + (especie === "panda" ? 6 : 0);
     const torsoTopW = 36 + muscle * 24 + chubby * 10;
     const torsoH = 92 + chubby * 8;
     const torsoY = 180;
@@ -462,6 +469,14 @@
     ctx.bezierCurveTo(160 + torsoW * 1.05, torsoY + torsoH, 160 + torsoW * 1.15, torsoY + torsoH * 0.45, 160 + torsoTopW, torsoY + 18);
     ctx.quadraticCurveTo(160, torsoY - 4, 160 - torsoTopW, torsoY + 18);
     ctx.fill();
+
+    /* Faixa preta icônica nos ombros/peito do Panda! */
+    if (especie === "panda") {
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.ellipse(160, torsoY + 26, torsoTopW + 8, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     /* Barriga / Peitoral */
     const bellyW = 28 + muscle * 16 + chubby * 19, bellyH = 40 + chubby * 10;
@@ -609,18 +624,20 @@
       drawHand(ctx, wL[0], wL[1], 0.3, 13, pal, "fist", -1);
       drawHand(ctx, wR[0], wR[1], -0.3, 13, pal, "fist", 1);
     } else if (ap && (ap.lArm != null || ap.rArm != null || ap.prop)) {
-      /* Cinemática paramétrica das 112+ animações do ZecaAnims! */
+      /* Braços articulados de 2 ossos com flexão real de cotovelo! */
       const la = ap.lArm != null ? ap.lArm : -0.5;
       const ra = ap.rArm != null ? ap.rArm : -0.5;
-      const len1 = 34, len2 = 32;
+      const lb = ap.lBend != null ? ap.lBend : (la < -1.1 ? -0.65 : 0.45);
+      const rb = ap.rBend != null ? ap.rBend : (ra < -1.1 ? -0.65 : 0.45);
+      const len1 = 33, len2 = 31;
       const eL = [shL[0] - Math.cos(la) * len1, shL[1] + Math.sin(la) * len1];
-      const wL = [eL[0] - Math.cos(la - 0.35) * len2, eL[1] + Math.sin(la - 0.35) * len2];
+      const wL = [eL[0] - Math.cos(la + lb) * len2, eL[1] + Math.sin(la + lb) * len2];
       const eR = [shR[0] + Math.cos(ra) * len1, shR[1] + Math.sin(ra) * len1];
-      const wR = [eR[0] + Math.cos(ra - 0.35) * len2, eR[1] + Math.sin(ra - 0.35) * len2];
+      const wR = [eR[0] + Math.cos(ra + rb) * len2, eR[1] + Math.sin(ra + rb) * len2];
       drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, limbPal, muscle, -1);
       drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, limbPal, muscle, 1);
-      drawHand(ctx, wL[0], wL[1], la * 0.3, 13.5, limbPal, ap.lHand || "open", -1);
-      drawHand(ctx, wR[0], wR[1], -ra * 0.3, 13.5, limbPal, ap.rHand || "open", 1);
+      drawHand(ctx, wL[0], wL[1], (la + lb) * 0.3, 13.5, limbPal, ap.lHand || "open", -1);
+      drawHand(ctx, wR[0], wR[1], -(ra + rb) * 0.3, 13.5, limbPal, ap.rHand || "open", 1);
       if (ap.prop) {
         const P = ap.prop;
         ctx.save();
@@ -749,26 +766,46 @@
     ctx.translate(-160, -178);
 
     const earWig = Math.sin(t * (st.petting > now ? 16 : 4.2) - 0.6) * (st.petting > now ? 0.18 : 0.08);
-    if (especie === "panda") {
-      /* Orelhas redondas pretas icônicas do Panda */
+    if (especie === "leao") {
+      /* Juba exuberante do Leão com 14 mechas fofas e balanço natural! */
+      const maneSway = Math.sin(t * 3.5) * 0.04 + (act === "sacudir_juba" || act === "rugido_rei" ? Math.sin(t * 18) * 0.1 : 0);
+      ctx.save(); ctx.translate(160, 116); ctx.rotate(maneSway);
+      ctx.fillStyle = pal.mane || "#C2410C";
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * 68, Math.sin(a) * 64, 24, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = pal.maneLight || "#EA580C";
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + 0.15;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * 60, Math.sin(a) * 56, 18, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
       for (const side of [-1, 1]) {
-        ctx.save(); ctx.translate(160 + side * 52, 66); ctx.rotate(side * earWig);
-        ctx.fillStyle = "#0F172A"; ctx.beginPath(); ctx.arc(0, 2, 23, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#1E293B"; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
-        pill(ctx, -side * 5, -7, 10, 5, -side * 0.4, "rgba(255,255,255,.2)");
+        ctx.save(); ctx.translate(160 + side * 50, 68); ctx.rotate(side * earWig);
+        ctx.fillStyle = pal.furDark; ctx.beginPath(); ctx.arc(0, 2, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.earIn; ctx.beginPath(); ctx.arc(0, 1, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    } else if (especie === "panda") {
+      for (const side of [-1, 1]) {
+        ctx.save(); ctx.translate(160 + side * 52, 64); ctx.rotate(side * earWig);
+        ctx.fillStyle = "#030712"; ctx.beginPath(); ctx.arc(0, 2, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+        pill(ctx, -side * 5, -7, 10, 5, -side * 0.4, "rgba(255,255,255,.22)");
         ctx.restore();
       }
     } else if (especie === "coala") {
-      /* Orelhas grandes e fofas de Coala com tufos clarinhos */
       for (const side of [-1, 1]) {
-        ctx.save(); ctx.translate(160 + side * 66, 98); ctx.rotate(side * earWig * 1.1);
-        ctx.fillStyle = pal.furDark; ctx.beginPath(); ctx.arc(0, 2, 33, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.arc(0, 0, 30.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = pal.earIn; ctx.beginPath(); ctx.arc(-side * 3, 2, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.translate(160 + side * 66, 96); ctx.rotate(side * earWig * 1.1);
+        ctx.fillStyle = pal.furDark; ctx.beginPath(); ctx.arc(0, 2, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.arc(0, 0, 31.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(-side * 3, 2, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.arc(-side * 12, -2, 8, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
-    } else if (especie === "macaco") {
-      /* Orelhas clássicas do Macaco Zeca */
+    } else {
       for (const side of [-1, 1]) {
         ctx.save(); ctx.translate(160 + side * 66, 118); ctx.rotate(side * earWig);
         ctx.fillStyle = pal.furDark; ctx.beginPath(); ctx.arc(0, 2, 23, 0, Math.PI * 2); ctx.fill();
@@ -783,46 +820,31 @@
     headGrad.addColorStop(0, pal.furLight); headGrad.addColorStop(0.6, pal.fur); headGrad.addColorStop(1, pal.furDark);
     ctx.fillStyle = headGrad;
     ctx.beginPath();
-    if (especie === "lagartixa") {
-      /* Cabeça fofa arredondada de Lagartixa / Gecko */
-      ctx.ellipse(160, 118, 72, 56, 0, 0, Math.PI * 2);
-    } else {
-      ctx.ellipse(160, 116, 67, 63, 0, 0, Math.PI * 2);
-    }
+    if (especie === "panda") ctx.ellipse(160, 118, 72, 62, 0, 0, Math.PI * 2);
+    else ctx.ellipse(160, 116, 67, 63, 0, 0, Math.PI * 2);
     ctx.fill();
-    /* Luz de recorte no alto da cabeça */
     pill(ctx, 124, 76, 20, 9, -0.55, "rgba(255,255,255,.32)");
 
     if (especie === "panda") {
-      /* Manchas escuras icônicas nos olhos do Panda */
       for (const side of [-1, 1]) {
-        ctx.save(); ctx.translate(160 + side * 25, 116); ctx.rotate(side * -0.22);
-        ctx.fillStyle = "#1E293B"; ctx.beginPath(); ctx.ellipse(0, 0, 21, 25, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.translate(160 + side * 27, 118); ctx.rotate(side * -0.32);
+        ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.ellipse(0, 0, 23, 27, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
     } else if (especie === "coala") {
-      /* Nariz oval brilhante icônico do Coala + focinho suave */
       ctx.fillStyle = pal.skin;
-      ctx.beginPath(); ctx.ellipse(160, 142, 40, 24, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#1E293B";
-      ctx.beginPath(); ctx.ellipse(160, 124, 14, 19, 0, 0, Math.PI * 2); ctx.fill();
-      pill(ctx, 155, 115, 6, 4, -0.4, "rgba(255,255,255,.45)");
-    } else if (especie === "lagartixa") {
-      /* Pintinhas tropicais de Lagartixa + queixo clarinho + língua rápida! */
-      ctx.fillStyle = pal.spot || pal.furDark;
-      ctx.beginPath();
-      ctx.arc(160, 72, 5.5, 0, Math.PI * 2);
-      ctx.arc(140, 78, 4.2, 0, Math.PI * 2);
-      ctx.arc(180, 78, 4.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(160, 142, 42, 24, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (especie === "leao") {
       ctx.fillStyle = pal.skin;
-      ctx.beginPath(); ctx.ellipse(160, 146, 48, 22, 0, 0, Math.PI * 2); ctx.fill();
-      if (ap?.tongueOut > 0.08) {
-        const tl = 24 * ap.tongueOut;
-        ctx.strokeStyle = "#FB7185"; ctx.lineWidth = 7; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(160, 152); ctx.quadraticCurveTo(176, 154, 174 + tl, 142 - tl * 0.4); ctx.stroke();
-        ctx.fillStyle = "#F43F5E"; ctx.beginPath(); ctx.arc(174 + tl, 142 - tl * 0.4, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(160, 144, 44, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#92400E"; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.globalAlpha = 0.55;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(160 + side * 24, 140); ctx.lineTo(160 + side * 48, 136);
+        ctx.moveTo(160 + side * 24, 146); ctx.lineTo(160 + side * 48, 148);
+        ctx.stroke();
       }
+      ctx.globalAlpha = 1;
     } else {
       ctx.fillStyle = pal.skin;
       ctx.beginPath();
@@ -842,13 +864,13 @@
     const bCycle = (t + (st.seed || 0)) % 3.5;
     const blink = bCycle > 3.34 ? Math.sin(((bCycle - 3.34) / 0.16) * Math.PI) : 0;
     const isCool = (muscle > 0.65 || modo === "festa") && act !== "giggle" && act !== "stretch";
-    const isHappyArc = excited > 0.25 || act === "giggle" || act === "stretch" || st.petting > now;
-    const isStarEyes = act === "dance" || act === "juggle";
+    const isHappyArc = excited > 0.25 || act === "giggle" || act === "stretch" || st.petting > now || ap?.eye === "happy";
+    const isStarEyes = act === "dance" || act === "juggle" || ap?.eye === "star";
 
     for (const side of [-1, 1]) {
       const ex = 160 + side * 25, ey = 116;
       if (isHappyArc) {
-        ctx.strokeStyle = "#3E2110"; ctx.lineWidth = 5.5; ctx.lineCap = "round";
+        ctx.strokeStyle = especie === "panda" ? "#FFFFFF" : "#3E2110"; ctx.lineWidth = 5.5; ctx.lineCap = "round";
         ctx.beginPath(); ctx.arc(ex, ey + 4, 13, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
       } else {
         ctx.save();
@@ -863,7 +885,7 @@
         const coolLid = isCool ? (side === -1 ? 0.36 : 0.24) : (modo === "treino" || act === "chestBeat" ? 0.18 : 0);
         const lidDrop = Math.max(coolLid, blink);
         if (lidDrop > 0.01) {
-          ctx.fillStyle = pal.skin;
+          ctx.fillStyle = especie === "panda" ? "#111827" : pal.skin;
           const ly = ey - 20 + lidDrop * 40;
           ctx.fillRect(ex - 20, ey - 24, 40, lidDrop * 42);
           ctx.strokeStyle = "#3E2110"; ctx.lineWidth = 3.2;
@@ -871,16 +893,33 @@
         }
         ctx.restore();
       }
-      ctx.strokeStyle = pal.furDark; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+      ctx.strokeStyle = especie === "panda" ? "#111827" : pal.furDark; ctx.lineWidth = 4.5; ctx.lineCap = "round";
       ctx.beginPath();
-      if (modo === "treino" || act === "chestBeat") { ctx.moveTo(ex - side * 12, ey - 20); ctx.lineTo(ex + side * 12, ey - 26); }
+      if (modo === "treino" || act === "chestBeat" || ap?.brow === "determined") { ctx.moveTo(ex - side * 12, ey - 20); ctx.lineTo(ex + side * 12, ey - 26); }
       else if (isCool && side === -1) { ctx.moveTo(ex - 12, ey - 23); ctx.quadraticCurveTo(ex, ey - 28, ex + 12, ey - 22); }
       else { ctx.moveTo(ex - 11, ey - 23 - excited * 4); ctx.quadraticCurveTo(ex, ey - 29 - excited * 5, ex + 11, ey - 23 - excited * 4); }
       ctx.stroke();
     }
 
-    ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.ellipse(160, 134, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-    pill(ctx, 158, 132.5, 5, 2.2, -0.2, "rgba(255,255,255,.35)");
+    if (especie === "coala") {
+      ctx.fillStyle = "#1E293B";
+      ctx.beginPath(); ctx.ellipse(160, 128, 13.5, 18.5, 0, 0, Math.PI * 2); ctx.fill();
+      pill(ctx, 155, 119, 6, 4, -0.4, "rgba(255,255,255,.45)");
+    } else if (especie === "panda") {
+      ctx.fillStyle = "#111827";
+      ctx.beginPath(); ctx.ellipse(160, 134, 11, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+      pill(ctx, 157, 131.5, 5, 2.5, -0.2, "rgba(255,255,255,.35)");
+    } else if (especie === "leao") {
+      ctx.fillStyle = "#78350F";
+      ctx.beginPath();
+      ctx.moveTo(149, 130); ctx.quadraticCurveTo(160, 127, 171, 130);
+      ctx.quadraticCurveTo(165, 141, 160, 142); ctx.quadraticCurveTo(155, 141, 149, 130);
+      ctx.fill();
+      pill(ctx, 157, 131, 5, 2.2, -0.2, "rgba(255,255,255,.35)");
+    } else {
+      ctx.fillStyle = pal.fur; ctx.beginPath(); ctx.ellipse(160, 134, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+      pill(ctx, 158, 132.5, 5, 2.2, -0.2, "rgba(255,255,255,.35)");
+    }
 
     if (modo === "treino") {
       ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.roundRect(142, 144, 36, 15, 7); ctx.fill();
@@ -1203,7 +1242,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   function abreStudio() {
     if (!studioDlg) {
       studioDlg = document.createElement("dialog"); studioDlg.id = "zecaStudioDlg";
-      studioDlg.innerHTML = `<div class="zs-wrap"><div class="zs-top"><h2>✨ Estúdio Ultra 60fps · 4 Mascotes</h2><button type="button" class="rcp-x" id="zsFechar">✕</button></div><div class="zs-body"></div></div>`;
+      studioDlg.innerHTML = `<div class="zs-wrap"><div class="zs-top"><h2>🐾 Estúdio do Mascote</h2><button type="button" class="rcp-x" id="zsFechar">✕</button></div><div class="zs-body"></div></div>`;
       document.body.appendChild(studioDlg);
       studioDlg.querySelector("#zsFechar").onclick = () => studioDlg.close();
       studioDlg.addEventListener("click", e => { if (e.target === studioDlg) studioDlg.close(); });
@@ -1216,9 +1255,9 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       const cats = self.ZecaAnims ? self.ZecaAnims.CATS : [];
       body.innerHTML = `
         <div class="zs-stage"><canvas class="z60-rive"></canvas></div>
-        <b style="font-size:11px;opacity:.8">ESCOLHA SEU MASCOTE (4 ESPÉCIES 60FPS)</b>
+        <b style="font-size:11px;opacity:.8">SEU COMPANHEIRO</b>
         <div class="zs-grid">${Object.entries(SPECIES_META).map(([k, m]) => `<button type="button" class="zs-btn ${sp===k?"on":""}" data-sp="${k}">${m.emoji} ${m.label}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">GALERIA DE ANIMAÇÕES (${spList.length} ANIMAÇÕES 60FPS · TOQUE!)</b>
+        <b style="font-size:11px;opacity:.8">AÇÕES & REAÇÕES</b>
         <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px">${cats.map(c => `<button type="button" class="zs-btn ${studioCat===c.id?"on":""}" style="white-space:nowrap;flex:0 0 auto;padding:6px 10px" data-cat="${c.id}">${c.label}</button>`).join("")}</div>
         <div class="zs-grid" style="max-height:142px;overflow-y:auto;padding-right:2px">${catList.map(a => `<button type="button" class="zs-btn" data-act="${a.id}">${a.icon} ${a.name}</button>`).join("")}</div>
         <b style="font-size:11px;opacity:.8">EVOLUÇÃO DO CORPO</b>
@@ -1233,8 +1272,8 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
         <b style="font-size:11px;opacity:.8">ROUPA / ACESSÓRIO</b>
         <div class="zs-grid">${[["cachecol","Cachecol"],["medalha","🏅 Medalha #1"],["capa","🦸 Capa Herói"],["plumas","🎀 Boa Rosa"],["regata","🎽 Regata"],["nenhum","Natural"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.roupa===k?"on":""}" data-k="roupa" data-v="${k}">${l}</button>`).join("")}</div>
         <div style="margin-top:8px;display:flex;gap:8px">
-          <button type="button" class="zs-btn" id="zsRandAnim" style="flex:1">🎲 Animação Aleatória</button>
-          <button type="button" class="zs-btn" id="zsOnboard" style="flex:1">🚀 Refazer Onboarding</button>
+          <button type="button" class="zs-btn" id="zsRandAnim" style="flex:1">🎲 Surpresa</button>
+          <button type="button" class="zs-btn" id="zsOnboard" style="flex:1">🚀 Configurar do Início</button>
         </div>
       `;
       const cv = body.querySelector("canvas");
@@ -1275,7 +1314,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       document.querySelectorAll(".zduo-atalhos").forEach(n => n.remove());
       const bar = document.createElement("div");
       bar.className = "zduo-atalhos";
-      bar.innerHTML = `<button type="button" data-zd="studio">🐾 Mascotes & 112+ Anims</button>`
+      bar.innerHTML = `<button type="button" data-zd="studio">🐾 Mascote</button>`
         + `<button type="button" data-zd="recipy">📖 Recipy</button>`
         + `<button type="button" data-zd="cipo">🌿 Cipó</button>`
         + `<button type="button" data-zd="agua">💧 +Água</button>`;
@@ -1290,7 +1329,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       };
     }
     const aj = document.querySelector("#v-meta .z48-versao");
-    if (aj) aj.textContent = "🐾 Zeca v63 · 4 Mascotes + 112+ Animações + Onboarding";
+    if (aj) aj.textContent = "🐾 Zeca v64";
   }
 
   const obs = new MutationObserver(() => { fixaNosPalcos(); const s = document.getElementById("streak"); if (s && !s.querySelector(".zduo-atalhos")) limpaESubstitui(); });
