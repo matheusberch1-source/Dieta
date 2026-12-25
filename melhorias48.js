@@ -1,347 +1,245 @@
-/* ---------- Melhorias 48x: Zeca 3D interativo + Interface Premium (vidro, micro-interações, haptics, privacidade, acessibilidade) ---------- */
+/* ---------- Zeca v51 César Edition: Interface 60fps ultraleve + Planeta dos Macacos + Física + Efeitos Cinematográficos ---------- */
 (() => {
   const calmo = () => (typeof calm === "function" && calm()) || matchMedia("(prefers-reduced-motion:reduce)").matches;
   const vibra = (ms = 12) => { if (!calmo() && navigator.vibrate) try { navigator.vibrate(ms); } catch {} };
 
-  /* ---- 1. Estilos globais das melhorias de interface (#21-#49) ---- */
   const css = `
-/* #49 Transição suave entre temas Claro/Escuro */
-body, .card, .fold, nav, #top, input, select, dialog {
-  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease;
-}
-
-/* #46 Fluidez nativa, scroll suave e esconder scrollbars em listas horizontais */
+/* Fluidez nativa e zero scrollbars feias */
 html { scroll-behavior: smooth; overscroll-behavior-y: contain; }
-#quick, #treinoTabs, .chips, .pills { scrollbar-width: none; -ms-overflow-style: none; }
-#quick::-webkit-scrollbar, #treinoTabs::-webkit-scrollbar, .chips::-webkit-scrollbar, .pills::-webkit-scrollbar { display: none; }
+#quick, #treinoTabs, .chips, .pills, .z48-palco-bar { scrollbar-width: none; -ms-overflow-style: none; }
+#quick::-webkit-scrollbar, #treinoTabs::-webkit-scrollbar, .chips::-webkit-scrollbar, .pills::-webkit-scrollbar, .z48-palco-bar::-webkit-scrollbar { display: none; }
 
-/* #39 Números tabulares em métricas, relógios e valores financeiros */
-.dia4 b, .finH>b, #water .top b, #streak .n, .num, time, .timer, .kcal, .meta-pulso {
-  font-variant-numeric: tabular-nums;
-}
+/* Números tabulares para nunca pular largura */
+.dia4 b, .finH>b, #water .top b, #streak .n, .num, time, .timer, .kcal { font-variant-numeric: tabular-nums; }
 
-/* #40 Fundo com efeito aurora ultra-suave (pausado em modo calmo) */
-@keyframes z48Aurora {
-  0%, 100% { filter: hue-rotate(0deg) saturate(1); }
-  50% { filter: hue-rotate(8deg) saturate(1.08); }
+/* Paleta cinematográfica Planeta dos Macacos no modo escuro + contraste aprimorado */
+:root:not([data-theme=light]):not([data-tema=oceano]):not([data-tema=poente]):not([data-tema=preto]) {
+  --muted: #c2ced9;
+  --line: rgba(255,255,255,.10);
 }
-body:not(.calm) #fundo { animation: z48Aurora 18s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { #fundo { animation: none !important; } }
-
-/* #21 Cabeçalho inteligente com vidro fosco ao rolar + saudação */
-#top {
-  position: sticky; top: 0; z-index: 6;
-  transition: background-color .28s ease, backdrop-filter .28s ease, box-shadow .28s ease;
-}
-#top.z48-rolou {
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border-radius: 0 0 22px 22px;
-}
-:root[data-theme=light] #top.z48-rolou { background: rgba(234,246,245,.76); box-shadow: 0 6px 20px rgba(27,59,75,.10); }
-:root:not([data-theme=light]) #top.z48-rolou { background: rgba(11,13,17,.74); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
-.z48-saudacao {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12px; font-weight: 700; opacity: .78; letter-spacing: .2px;
-  margin-bottom: 2px;
+:root:not([data-theme=light]):not([data-tema=oceano]):not([data-tema=poente]):not([data-tema=preto]) #fundo {
+  background: linear-gradient(#090d0b,#090d0b00 80px),
+    radial-gradient(110% 420px at 80% -40px,rgba(45,175,115,.22),transparent),
+    radial-gradient(90% 380px at 15% 10%,rgba(255,176,58,.14),transparent),
+    #070a09;
 }
 
-/* #48 Indicador de metas do dia (Pulso do Dia) */
-.z48-pulso {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
-  background: var(--soft); border: 1px solid var(--line);
-  margin-left: 8px; vertical-align: middle;
-}
-.z48-pulso-dots { display: inline-flex; gap: 3px; }
-.z48-pulso-dots i {
-  width: 7px; height: 7px; border-radius: 50%; display: block;
-  background: var(--line); transition: transform .35s var(--mola), background-color .3s;
-}
-.z48-pulso-dots i.on { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.55); transform: scale(1.15); }
+/* Cabeçalho sticky ultraleve (sem blur pesado que engasga no scroll do Android) */
+#top { position: sticky; top: 0; z-index: 6; }
+#top.z48-rolou { border-radius: 0 0 22px 22px; }
+:root[data-theme=light] #top.z48-rolou { background: rgba(234,246,245,.94); box-shadow: 0 6px 18px rgba(27,59,75,.10); }
+:root:not([data-theme=light]) #top.z48-rolou { background: rgba(9,13,11,.94); box-shadow: 0 6px 20px rgba(0,0,0,.42); }
 
-/* #22 Barra inferior flutuante premium nos dois temas (vidro via ::before para manter nav compatível) */
+/* Barra inferior flutuante leve nos dois temas */
 :root:not([data-theme=light]):not([data-tema=oceano]):not([data-tema=poente]):not([data-tema=preto]) nav {
   left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
   padding: 8px 6px; border-radius: 32px; max-width: 480px; margin: auto;
-  background: rgba(16, 21, 28, .92);
-  border: 1px solid rgba(255,255,255,.09);
-  box-shadow: 0 10px 28px rgba(0,0,0,.5);
+  background: rgba(14, 19, 17, .96);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: 0 10px 26px rgba(0,0,0,.52);
 }
-nav button b { transition: transform .4s var(--mola), background-color .3s, box-shadow .3s; }
+nav button b { transition: transform .25s ease; }
 nav button[aria-selected=true] b { transform: translateY(-2px) scale(1.04); }
 
-/* #23 Vidro fosco real nos cartões + borda luminosa superior */
-:root[data-theme=light] main .card:not(#streak):not(.fold .card):not(.g3 .card):not(.card .card),
-:root[data-theme=light] main .fold:not(.card .fold):not(.g3 .fold):not(.fold .fold) {
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
-:root:not([data-theme=light]) main .card:not(#streak):not(.fold .card):not(.g3 .card):not(.card .card),
-:root:not([data-theme=light]) main .fold:not(.card .fold):not(.g3 .fold):not(.fold .fold) {
-  border: 1px solid rgba(255,255,255,.07);
-}
-
-/* #4 Zeca Aura dinâmica + #5 Iluminação por horário + #10 Balão de fala vidro moderno */
-.canto { position: relative; }
+/* Enquadramento do palco do Zeca (inclusive na aba Treino) */
+.canto { position: relative; padding-bottom: 6px; }
+#v-treino .canto { margin-bottom: 10px; }
 .z48-aura {
-  position: absolute; left: 50%; top: 52%; width: 170px; height: 170px;
+  position: absolute; left: 50%; top: 50%; width: 190px; height: 190px;
   transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 0;
-  opacity: .38; filter: blur(26px); transition: background .6s ease, opacity .6s ease;
-  background: radial-gradient(circle, rgba(255,159,51,.55), transparent 70%);
+  opacity: .34;
+  background: radial-gradient(circle, rgba(64,195,130,.42), rgba(255,168,52,.14) 48%, transparent 72%);
 }
-.z48-aura.ouro { background: radial-gradient(circle, rgba(255,215,64,.68), transparent 70%); opacity: .48; }
-.z48-aura.lendario { background: radial-gradient(circle, rgba(58,211,255,.72), transparent 70%); opacity: .55; }
-.z48-aura.treino { background: radial-gradient(circle, rgba(255,94,26,.72), transparent 70%); opacity: .58; }
-.z48-aura.noite { background: radial-gradient(circle, rgba(139,92,246,.42), transparent 70%); opacity: .34; }
+.z48-aura.treino { background: radial-gradient(circle, rgba(255,120,40,.46), rgba(255,200,60,.16) 50%, transparent 72%); opacity: .42; }
+.z48-aura.noite { background: radial-gradient(circle, rgba(80,140,220,.32), transparent 72%); opacity: .30; }
 .canto canvas { position: relative; z-index: 1; touch-action: pan-y; cursor: grab; }
 .canto canvas:active { cursor: grabbing; }
 
-/* #10 Balão de fala redesenhado */
+/* Balão de fala limpo e ultraleve (sem blur pesado) */
 .canto .diz, #streak .say {
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,.22);
-  box-shadow: 0 6px 18px rgba(0,0,0,.08);
-  transition: transform .35s var(--mola), opacity .25s ease;
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 6px 16px rgba(0,0,0,.18);
 }
 
-/* #11 Badge de evolução e humor do Zeca + #16 Atalhos rápidos no palco */
+/* Barra de atalhos do Zeca em 1 linha limpa (scroll horizontal suave) */
 .z48-palco-bar {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
-  gap: 6px; margin-top: 6px; position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 2px 4px;
+  overflow-x: auto; white-space: nowrap; position: relative; z-index: 2;
 }
 .z48-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 11px; border-radius: 99px; font-size: 11px; font-weight: 800;
-  background: var(--soft); border: 1px solid var(--line);
-}
-.z48-badge-bar {
-  width: 42px; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden;
-}
-.z48-badge-bar i {
-  display: block; height: 100%; border-radius: 99px;
-  background: linear-gradient(90deg, #ffd94f, #ff9f33);
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 6px 11px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  background: var(--soft); border: 1px solid var(--line); cursor: pointer; color: var(--fg);
 }
 .z48-chip-acao {
-  padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
-  background: var(--soft); border: 1px solid var(--line); color: var(--fg);
-  cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  flex-shrink: 0; padding: 6px 11px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  background: var(--soft); border: 1px solid var(--line); color: var(--fg); cursor: pointer;
 }
 
-/* #1, #8, #9, #14, #18, #19 Partículas e confete do Zeca */
-.z48-part {
-  position: fixed; pointer-events: none; z-index: 9999;
-  font-size: 20px; line-height: 1; will-change: transform, opacity;
-  animation: z48Sobe 950ms cubic-bezier(.2,.8,.2,1) forwards;
+/* Faíscas cinematográficas e onda de choque (ultraleve, GPU transform only) */
+.z48-spark {
+  position: fixed; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; z-index: 9999;
+  background: var(--cor, #ffd94f); box-shadow: 0 0 8px var(--cor, #ffd94f);
+  will-change: transform, opacity;
+  animation: z48Spark 680ms cubic-bezier(.2,.8,.2,1) forwards;
 }
-@keyframes z48Sobe {
-  0% { transform: translate(-50%,-50%) scale(.5) rotate(0deg); opacity: 0; }
-  20% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)*0.3), -65%) scale(1.15) rotate(var(--rot, 10deg)); }
-  100% { transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - var(--dy, 85px))) scale(.75) rotate(var(--rot2, 24deg)); opacity: 0; }
+@keyframes z48Spark {
+  0% { transform: translate(-50%,-50%) scale(1.2); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -70px))) scale(.1); opacity: 0; }
 }
-.z48-flash {
-  position: fixed; inset: 0; pointer-events: none; z-index: 9998;
-  background: radial-gradient(circle at 50% 35%, rgba(255,217,79,.45), transparent 65%);
-  animation: z48Flash 700ms ease-out forwards;
+.z48-onda {
+  position: fixed; width: 24px; height: 24px; border-radius: 50%; pointer-events: none; z-index: 9998;
+  border: 2.5px solid var(--cor, #ffd94f); transform: translate(-50%,-50%) scale(.5);
+  animation: z48Onda 520ms ease-out forwards;
 }
-@keyframes z48Flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes z48Onda { to { transform: translate(-50%,-50%) scale(5.4); opacity: 0; } }
 
-/* #26 Efeito líquido animado na barra de água */
-@keyframes z48AguaBrilho {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
-}
-#water .bar i {
-  background-size: 200% 100% !important;
-  animation: z48AguaBrilho 3.5s linear infinite;
-}
-
-/* #27 Anéis de progresso vivos + destaque dourado ao fechar 100% */
-.dia4 circle[stroke-dasharray], .anel circle[stroke-dasharray] {
-  filter: drop-shadow(0 0 4px rgba(255,197,61,.25));
-}
-.z48-anel-ok {
-  filter: drop-shadow(0 0 8px rgba(255,215,64,.75)) !important;
-}
-
-/* #28 Fogo da ofensiva animado + trilha dos 7 dias */
-@keyframes z48FogoPulso {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.12) rotate(-3deg); }
-}
-#streak .n { display: inline-block; }
-.z48-fogo-vivo { display: inline-block; animation: z48FogoPulso 2.2s ease-in-out infinite; }
-.z48-semana {
-  display: flex; gap: 5px; justify-content: center; margin-top: 6px;
-}
-.z48-semana i {
-  width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: block;
-}
-.z48-semana i.on { background: linear-gradient(135deg, #ffd94f, #ff7a1a); box-shadow: 0 0 6px rgba(255,159,51,.6); }
-
-/* #29 Campo de registro de alimentos com foco iluminado + #45 Inputs/Selects refinados */
+/* Inputs refinados */
 input:focus, select:focus, textarea:focus {
   outline: none !important;
-  box-shadow: 0 0 0 3px rgba(255,159,51,.32) !important;
+  box-shadow: 0 0 0 2.5px rgba(255,159,51,.36) !important;
   border-color: #ff9f33 !important;
 }
-#quick button { min-height: 38px; padding: 8px 14px; font-weight: 700; }
 
-/* #32 Shimmer no botão Começar Treino */
-.doDia .comeca { position: relative; overflow: hidden; }
-.doDia .comeca::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.38) 50%, transparent 70%);
-  transform: translateX(-120%);
-  animation: z48Shimmer 3.6s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes z48Shimmer { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(130%); } }
+/* Modais 60fps (fundo escuro elegante sem blur pesado) */
+dialog::backdrop { background: rgba(5, 8, 10, .72); }
+dialog[open] { animation: z48Sheet .26s ease-out both; }
+@keyframes z48Sheet { from { opacity: 0; transform: translateY(22px) scale(.97); } to { opacity: 1; transform: none; } }
 
-/* #33 Cartões de exercício concluídos + #34 Cronômetro de descanso */
-.ex.done, .ex[data-done="1"] {
-  border-color: rgba(34,197,94,.45) !important;
-  box-shadow: 0 0 0 1px rgba(34,197,94,.22) !important;
-}
-@keyframes z48TimerPulso {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); color: #ff7a1a; }
-}
-.z48-timer-fim { animation: z48TimerPulso .65s ease-in-out infinite; }
+/* Toast pílula limpa */
+#toast { border-radius: 99px !important; border: 1px solid rgba(255,255,255,.14); font-weight: 800; }
 
-/* #35 Finanças: modo privacidade (olhinho) */
-body.z48-privado .finH>b,
-body.z48-privado #v-fin .val,
-body.z48-privado #v-fin [data-val] {
-  filter: blur(8px); user-select: none; transition: filter .25s ease;
+/* Finanças: modo privacidade persistido */
+body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin [data-val] {
+  filter: blur(8px); user-select: none;
 }
 .z48-olho {
   border: 1px solid var(--line); background: var(--soft); color: var(--fg);
   border-radius: 99px; padding: 4px 10px; font-size: 12px; font-weight: 800;
   cursor: pointer; margin-left: 8px; vertical-align: middle;
 }
-
-/* #37 Modais estilo Bottom Sheet nativo + blur no fundo */
-dialog::backdrop {
-  background: rgba(7, 10, 15, .52);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+.z48-versao {
+  text-align: center; font-size: 12px; font-weight: 800; opacity: .72;
+  padding: 12px 0 4px; letter-spacing: .3px;
 }
-dialog[open] {
-  animation: z48Sheet .38s var(--mola) both;
-}
-@keyframes z48Sheet {
-  from { opacity: 0; transform: translateY(34px) scale(.96); }
-  to { opacity: 1; transform: none; }
-}
-
-/* #38 Toast estilo pílula moderna */
-#toast {
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border-radius: 99px !important;
-  border: 1px solid rgba(255,255,255,.16);
-  box-shadow: 0 10px 28px rgba(0,0,0,.28);
-  font-weight: 800;
-}
-
-/* #41 Cartões expansíveis com seta animada */
-details.fold > summary { cursor: pointer; }
-details.fold[open] > *:not(summary) {
-  animation: z48Abre .28s ease-out both;
-}
-@keyframes z48Abre { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-
-/* #42 Botão flutuante #mao refinado */
-#mao { box-shadow: 0 10px 26px rgba(255,159,51,.42) !important; }
-
-/* #47 Efeito ripple/brilho sutil ao tocar */
-.z48-ripple {
-  position: fixed; width: 16px; height: 16px; border-radius: 50%;
-  pointer-events: none; z-index: 9997;
-  background: radial-gradient(circle, rgba(255,217,79,.55), transparent 70%);
-  transform: translate(-50%,-50%) scale(.4);
-  animation: z48Rip 420ms ease-out forwards;
-}
-@keyframes z48Rip { to { transform: translate(-50%,-50%) scale(4.2); opacity: 0; } }
-
-/* #44 Respeito total ao Modo Calmo */
-body.calm .z48-fogo-vivo, body.calm .doDia .comeca::after, body.calm #water .bar i,
-body.calm .z48-timer-fim, body.calm #fundo { animation: none !important; }
 `;
   document.head.append(Object.assign(document.createElement("style"), { id: "z48-style", textContent: css }));
 
-  /* ---- 2. Utilitário de partículas e confete (#1, #8, #9, #14, #15, #18, #19) ---- */
-  function soltaParticulas(x, y, emojis, qtd = 6) {
+  /* Faíscas cinematográficas e onda de impacto */
+  function faiscas(x, y, cor = "#ffd94f", qtd = 7) {
     if (calmo()) return;
     for (let i = 0; i < qtd; i++) {
       const s = document.createElement("span");
-      s.className = "z48-part";
-      s.textContent = emojis[i % emojis.length];
-      s.style.left = (x + (Math.random() - .5) * 44) + "px";
-      s.style.top = (y + (Math.random() - .5) * 20) + "px";
-      s.style.setProperty("--dx", ((Math.random() - .5) * 90).toFixed(0) + "px");
-      s.style.setProperty("--dy", (60 + Math.random() * 65).toFixed(0) + "px");
-      s.style.setProperty("--rot", ((Math.random() - .5) * 30).toFixed(0) + "deg");
-      s.style.setProperty("--rot2", ((Math.random() - .5) * 60).toFixed(0) + "deg");
-      s.style.animationDelay = (i * 40) + "ms";
+      s.className = "z48-spark";
+      s.style.left = x + "px"; s.style.top = y + "px";
+      s.style.setProperty("--cor", cor);
+      const ang = (Math.PI * 2 * i) / qtd + Math.random() * .5;
+      const dist = 36 + Math.random() * 58;
+      s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px");
+      s.style.setProperty("--dy", (Math.sin(ang) * dist - 22).toFixed(0) + "px");
       document.body.appendChild(s);
-      setTimeout(() => s.remove(), 1150);
+      setTimeout(() => s.remove(), 700);
     }
   }
-
-  function confeteMeta() {
+  function onda(x, y, cor = "#ffd94f") {
     if (calmo()) return;
-    vibra([18, 40, 28]);
-    soltaParticulas(innerWidth * .5, innerHeight * .32, ["🎉", "✨", "🌟", "🔥", "💛"], 14);
-    const z = typeof zecaVivo === "function" ? zecaVivo() : null;
-    if (z?.fig && typeof CP !== "undefined") {
-      try { z.fig.poe(CP.festa, RT.feliz, false); } catch {}
-    }
+    const o = document.createElement("span");
+    o.className = "z48-onda";
+    o.style.left = x + "px"; o.style.top = y + "px";
+    o.style.setProperty("--cor", cor);
+    document.body.appendChild(o);
+    setTimeout(() => o.remove(), 550);
   }
 
-  /* ---- 3. Interações 3D do Zeca: toque/carinho (#1), olhar (#2), giro 360° (#3), noite (#18) ---- */
-  let ultimoCarinho = 0;
+  const FRASES_LIDER = [
+    "Juntos somos mais fortes.",
+    "Disciplina constrói o líder.",
+    "Foco na meta. Um passo por vez.",
+    "Cada treino forja sua força.",
+    "Constância vence intensidade."
+  ];
+  function dizLider(txt) {
+    const d = document.querySelector(".canto .diz");
+    if (d) d.textContent = txt || FRASES_LIDER[Math.floor(Math.random() * FRASES_LIDER.length)];
+  }
+
+  /* Interações 3D do Zeca: gravidade, pulo duplo, giro 360, toque longo -> bater no peito */
+  let ultimoToque = 0;
   function ligaZecaInterativo() {
     document.querySelectorAll(".canto").forEach(canto => {
       if (canto.dataset.z48) return;
       canto.dataset.z48 = "1";
-
-      /* #4 Aura atrás do Zeca */
       const aura = document.createElement("div");
       aura.className = "z48-aura";
       canto.prepend(aura);
-
       const canvas = canto.querySelector("canvas");
       if (!canvas) return;
 
-      let drag = false, startX = 0, startRot = 0, moved = false;
+      let drag = false, startX = 0, startY = 0, startT = 0, startRot = 0, moved = false, combo = 0, comboT = 0, holdT = null;
       canvas.addEventListener("pointerdown", e => {
         const z = typeof zecaVivo === "function" ? zecaVivo() : null;
         if (!z?.fig) return;
-        drag = true; moved = false; startX = e.clientX; startRot = z.fig.rotY || 0;
-        z.fig.arrastando = true;
+        drag = true; moved = false; startX = e.clientX; startY = e.clientY; startT = performance.now();
+        startRot = z.fig.rotY || 0; z.fig.arrastando = true;
+        clearTimeout(holdT);
+        holdT = setTimeout(() => {
+          if (!moved && drag && z.fig) {
+            moved = true; vibra([22, 40, 26]);
+            z.fig.epicoZoom(1.13, 1200);
+            if (typeof CP !== "undefined") try { z.fig.poe(CP.peito, RT.carrega, false); } catch {}
+            onda(startX, startY, "#5ef08a"); faiscas(startX, startY, "#ffd94f", 10);
+            dizLider("Juntos somos mais fortes.");
+          }
+        }, 420);
       });
       canvas.addEventListener("pointermove", e => {
         if (!drag) return;
-        const dx = e.clientX - startX;
-        if (Math.abs(dx) > 6) moved = true;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) { moved = true; clearTimeout(holdT); }
         const z = typeof zecaVivo === "function" ? zecaVivo() : null;
         if (z?.fig && moved) {
-          z.fig.rotY = startRot + dx * 0.018;
-          z.fig.rotVel = 0;
+          z.fig.rotY = startRot + dx * 0.018; z.fig.rotVel = 0;
+          z.fig.tiltAlvo = Math.max(-.2, Math.min(.2, dx * 0.002));
         }
       });
       const solta = e => {
+        clearTimeout(holdT);
         if (!drag) return;
         drag = false;
         const z = typeof zecaVivo === "function" ? zecaVivo() : null;
-        if (z?.fig) z.fig.arrastando = false;
-        if (!moved && Date.now() - ultimoCarinho > 450) {
-          ultimoCarinho = Date.now();
-          vibra(14);
-          const hora = new Date().getHours();
-          const emojis = hora >= 23 || hora < 5 ? ["😴", "💤", "✨"] : ["💛", "✨", "❤️", "🔥"];
-          soltaParticulas(e.clientX, e.clientY, emojis, 6);
-          if (z?.fig && typeof CP !== "undefined") {
-            const poses = [CP.coracao, CP.oi, CP.palmas, CP.festa];
-            try { z.fig.poe(poses[Math.floor(Math.random() * poses.length)], RT.feliz, false); } catch {}
+        const dt = Math.max(16, performance.now() - startT);
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (z?.fig) {
+          z.fig.arrastando = false; z.fig.tiltAlvo = 0;
+          if (moved && dy < -28) {
+            z.fig.lanca((dx / dt) * 320, Math.min(900, Math.abs(dy / dt) * 900 + 380));
+            z.fig.rotVel = (dx / dt) * 14;
+            vibra(14); faiscas(e.clientX, e.clientY, "#5ef08a", 6);
+            return;
+          } else if (moved) {
+            z.fig.rotVel = Math.max(-18, Math.min(18, (dx / dt) * 16));
+            return;
+          }
+        }
+        if (!moved && Date.now() - ultimoToque > 180) {
+          const agora = Date.now();
+          combo = (agora - comboT < 900) ? combo + 1 : 1;
+          comboT = agora; ultimoToque = agora;
+          if (z?.fig) {
+            const tipo = z.fig.pula(combo >= 3 ? 820 : 620, combo >= 3 ? 16 : 0);
+            if (tipo === "duplo") {
+              vibra([14, 24, 18]); onda(e.clientX, e.clientY, "#ffd94f"); faiscas(e.clientX, e.clientY, "#ffd94f", 10);
+            } else {
+              vibra(12); faiscas(e.clientX, e.clientY, combo >= 3 ? "#ffd94f" : "#5ef08a", 6);
+            }
+            if (combo >= 3) {
+              z.fig.epicoZoom(1.12, 1000);
+              if (typeof CP !== "undefined") try { z.fig.poe(CP.peito, RT.feliz, false); } catch {}
+              dizLider();
+            } else if (typeof CP !== "undefined") {
+              const poses = [CP.peito, CP.musculo, CP.oi, CP.palmas];
+              try { z.fig.poe(poses[Math.floor(Math.random() * poses.length)], RT.feliz, false); } catch {}
+            }
           }
         }
       };
@@ -350,89 +248,83 @@ body.calm .z48-timer-fim, body.calm #fundo { animation: none !important; }
     });
   }
 
-  /* #2 Olhar do Zeca acompanhando o dedo na tela */
+  /* Aterrissagem heroica sincronizada com gravidade */
+  self.addEventListener("zeca:pousou", e => {
+    if (calmo()) return;
+    const { imp = 0, alto = false } = e.detail || {};
+    if (imp > 240) vibra(alto ? 18 : 8);
+    const z = typeof zecaVivo === "function" ? zecaVivo() : null;
+    if (z?.tela && imp > 300) {
+      const r = z.tela.getBoundingClientRect();
+      if (r.width) {
+        if (alto) onda(r.left + r.width * .5, r.bottom - 14, "#5ef08a");
+        faiscas(r.left + r.width * .5, r.bottom - 14, "#ffd94f", alto ? 8 : 4);
+      }
+    }
+  });
+
+  /* Acelerômetro / gravidade do celular */
+  let ultShake = 0;
+  if (typeof DeviceOrientationEvent !== "undefined") {
+    addEventListener("deviceorientation", e => {
+      if (calmo() || e.gamma == null) return;
+      const z = typeof zecaVivo === "function" ? zecaVivo() : null;
+      if (z?.fig && !z.fig.arrastando) z.fig.tiltAlvo = Math.max(-.16, Math.min(.16, (e.gamma || 0) * 0.0045));
+    }, { passive: true });
+  }
+  if (typeof DeviceMotionEvent !== "undefined") {
+    addEventListener("devicemotion", e => {
+      if (calmo()) return;
+      const a = e.accelerationIncludingGravity;
+      if (!a) return;
+      if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 22 && Date.now() - ultShake > 1400) {
+        ultShake = Date.now();
+        const z = typeof zecaVivo === "function" ? zecaVivo() : null;
+        if (z?.fig) { z.fig.pula(780, 14); vibra([14, 28, 14]); }
+      }
+    }, { passive: true });
+  }
+
+  /* Olhar seguindo o toque */
   let olhaTimer = null;
   document.addEventListener("pointerdown", e => {
     const z = typeof zecaVivo === "function" ? zecaVivo() : null;
     if (!z?.fig || !z.tela) return;
     const r = z.tela.getBoundingClientRect();
     if (!r.width) return;
-    const nx = ((e.clientX - (r.left + r.width / 2)) / (innerWidth * .5));
-    const ny = -((e.clientY - (r.top + r.height * .4)) / (innerHeight * .5));
-    z.fig.olha(nx, ny);
+    z.fig.olha((e.clientX - (r.left + r.width / 2)) / (innerWidth * .5), -((e.clientY - (r.top + r.height * .4)) / (innerHeight * .5)));
     clearTimeout(olhaTimer);
-    olhaTimer = setTimeout(() => { try { z.fig.olha(0, 0); } catch {} }, 1800);
+    olhaTimer = setTimeout(() => { try { z.fig.olha(0, 0); } catch {} }, 1600);
   }, { passive: true });
 
-  /* #14 Animação especial de evolução */
+  /* Evolução */
   self.addEventListener("zeca:evoluiu", () => {
     if (calmo()) return;
-    vibra([20, 40, 35]);
-    const fl = document.createElement("div");
-    fl.className = "z48-flash";
-    document.body.appendChild(fl);
-    setTimeout(() => fl.remove(), 750);
-    soltaParticulas(innerWidth / 2, innerHeight * .3, ["⭐", "🔥", "🎉", "💪", "✨"], 16);
+    vibra([20, 40, 30]);
+    onda(innerWidth / 2, innerHeight * .32, "#ffd94f");
+    faiscas(innerWidth / 2, innerHeight * .32, "#5ef08a", 14);
     const z = typeof zecaVivo === "function" ? zecaVivo() : null;
-    if (z?.fig) { z.fig.rotY = Math.PI * 2; z.fig.rotVel = 0; }
+    if (z?.fig) { z.fig.pula(820, 16); z.fig.epicoZoom(1.15, 1300); }
   });
-
-  /* #7 Micro-animações espontâneas quando parado + #18 Modo Noite (Zzz após 23h) */
-  setInterval(() => {
-    if (document.hidden || calmo()) return;
-    const z = typeof zecaVivo === "function" ? zecaVivo() : null;
-    if (!z?.fig || z.fora_ || z.fig.comendo || z.fig.arrastando) return;
-    const h = new Date().getHours();
-    if (h >= 23 || h < 5) {
-      if (z.tela) {
-        const r = z.tela.getBoundingClientRect();
-        if (r.top >= 0 && r.bottom <= innerHeight) soltaParticulas(r.left + r.width * .62, r.top + r.height * .22, ["💤"], 1);
-      }
-      return;
-    }
-    if (Math.random() < .35 && typeof CP !== "undefined") {
-      const idle = [CP.alonga, CP.cocaC, CP.oi, CP.pensa];
-      try { z.fig.poe(idle[Math.floor(Math.random() * idle.length)], RT.normal, false); } catch {}
-    }
-  }, 11000);
-
-  /* ---- 4. Cabeçalho com blur ao rolar (#21), Saudação (#21), Pulso do Dia (#48), Privacidade Finanças (#35) ---- */
-  function atualizaCabecalho() {
-    const top = document.getElementById("top");
-    if (!top) return;
-    const h = new Date().getHours();
-    const saud = h < 12 ? "☀️ Bom dia" : h < 18 ? "🌤️ Boa tarde" : "🌙 Boa noite";
-    let elS = top.querySelector(".z48-saudacao");
-    if (!elS) {
-      elS = document.createElement("div");
-      elS.className = "z48-saudacao";
-      const h1 = top.querySelector("h1");
-      if (h1 && h1.parentNode) h1.parentNode.insertBefore(elS, h1);
-    }
-    elS.textContent = saud;
-  }
 
   addEventListener("scroll", () => {
     const top = document.getElementById("top");
     if (top) top.classList.toggle("z48-rolou", scrollY > 12);
   }, { passive: true });
 
-  /* #4 Aura por ofensiva / aba / horário */
   function atualizaAura() {
     const aura = document.querySelector(".z48-aura");
     if (!aura) return;
     const aba = typeof tabNow === "function" ? tabNow() : "hoje";
     const h = new Date().getHours();
-    const dias = (typeof streakInfo === "function" && typeof ready !== "undefined" && ready) ? (streakInfo().now ?? streakInfo().n ?? 0) : 0;
     aura.className = "z48-aura";
     if (aba === "treino") aura.classList.add("treino");
     else if (h >= 23 || h < 5) aura.classList.add("noite");
-    else if (dias >= 30) aura.classList.add("lendario");
-    else if (dias >= 7) aura.classList.add("ouro");
   }
 
-  /* #11 Badge de evolução + #16 Atalhos rápidos no palco do Zeca */
-  const NOME_FASE = { bebe: "Bebê", crianca: "Criança", jovem: "Jovem", forte: "Forte", gordo: "Fofinho" };
+  /* Barra de 1 linha do Zeca: Patente/Skin, Pose, Pular, Banana, Recipy, +Água */
+  const PATENTE = { bebe: "Filhote", crianca: "Explorador", jovem: "Guerreiro", forte: "Líder Alfa", gordo: "Guardião" };
+  let poseIdx = 0;
   function atualizaPalcoBar() {
     const canto = document.querySelector("#v-hoje .canto");
     if (!canto) return;
@@ -440,108 +332,114 @@ body.calm .z48-timer-fim, body.calm #fundo { animation: none !important; }
     if (!bar) {
       bar = document.createElement("div");
       bar.className = "z48-palco-bar";
-      bar.innerHTML = `<span class="z48-badge"><span class="z48-fase">Zeca</span><span class="z48-badge-bar"><i></i></span></span>`
-        + `<button type="button" class="z48-chip-acao" data-z48-act="agua">💧 +Água</button>`
-        + `<button type="button" class="z48-chip-acao" data-z48-act="comida">🍽️ +Comida</button>`;
+      bar.innerHTML = `<button type="button" class="z48-badge" data-z48-act="skin"><span class="z48-fase">🦍 César</span></button>`
+        + `<button type="button" class="z48-chip-acao" data-z48-act="pose">🦍 Pose</button>`
+        + `<button type="button" class="z48-chip-acao" data-z48-act="pular">🦘 Pular</button>`
+        + `<button type="button" class="z48-chip-acao" data-z48-act="banana">🍌 Banana</button>`
+        + `<button type="button" class="z48-chip-acao" data-z48-act="recipy">📖 Recipy</button>`
+        + `<button type="button" class="z48-chip-acao" data-z48-act="agua">💧 +Água</button>`;
       canto.appendChild(bar);
       bar.addEventListener("click", e => {
         const btn = e.target.closest("[data-z48-act]");
         if (!btn) return;
         vibra(10);
-        if (btn.dataset.z48Act === "agua") {
+        const act = btn.dataset.z48Act;
+        const z = typeof zecaVivo === "function" ? zecaVivo() : null;
+        if (act === "skin" && typeof FOGO !== "undefined") {
+          const nome = FOGO.trocaSkin();
+          atualizaPalcoBar();
+          faiscas(e.clientX, e.clientY, "#5ef08a", 8);
+          if (typeof toast === "function") toast("Skin do Zeca: " + nome);
+        } else if (act === "pose" && z?.fig && typeof CP !== "undefined") {
+          const lista = [CP.peito, CP.musculo, CP.festa, CP.danca];
+          const p = lista[poseIdx++ % lista.length];
+          try { z.fig.poe(p, RT.carrega, false); } catch {}
+          if (p === CP.peito) { z.fig.epicoZoom(1.12, 1000); onda(e.clientX, e.clientY, "#5ef08a"); }
+          else faiscas(e.clientX, e.clientY, "#ffd94f", 6);
+        } else if (act === "pular" && z?.fig) {
+          z.fig.pula(760, (Math.random() - .5) * 14);
+          faiscas(e.clientX, e.clientY, "#5ef08a", 5);
+        } else if (act === "banana" && z?.fig) {
+          try { z.fig.come("🍌", false, 3400); } catch {}
+          faiscas(e.clientX, e.clientY, "#ffd94f", 6);
+        } else if (act === "recipy") {
+          self.RECIPY?.abre?.();
+        } else if (act === "agua") {
           const bAgua = document.querySelector("#water .b, #water button");
           if (bAgua) bAgua.click();
-          soltaParticulas(e.clientX, e.clientY, ["💧", "🫧"], 5);
-        } else if (btn.dataset.z48Act === "comida") {
-          const inp = document.querySelector("#reg input");
-          if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); inp.focus(); }
+          faiscas(e.clientX, e.clientY, "#3ad3ff", 6);
         }
       });
     }
     const z = typeof zecaVivo === "function" ? zecaVivo() : null;
     const fase = z?.fig?.fase || "jovem";
-    const prog = Math.round(((z?.fig?.g || .4) * 100));
+    const skNome = (typeof SKINS !== "undefined" && SKINS[FOGO.skin]?.nome) || "César";
     const fEl = bar.querySelector(".z48-fase");
-    const iEl = bar.querySelector(".z48-badge-bar i");
-    if (fEl) fEl.textContent = "🐒 " + (NOME_FASE[fase] || fase);
-    if (iEl) iEl.style.width = Math.max(12, Math.min(100, prog)) + "%";
+    if (fEl) fEl.textContent = `🦍 ${PATENTE[fase] || "Guerreiro"} · ${skNome}`;
   }
 
-  /* #35 Botão de privacidade (olhinho) em Finanças */
+  /* Finanças: olhinho com memória no localStorage */
   function ligaPrivacidadeFinancas() {
+    if (localStorage.getItem("zeca_privado") === "1") document.body.classList.add("z48-privado");
     const finH = document.querySelector("#v-fin .finH");
     if (!finH || finH.querySelector(".z48-olho")) return;
     const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "z48-olho";
-    btn.textContent = "👁️";
-    btn.title = "Ocultar/mostrar valores";
-    btn.addEventListener("click", () => {
+    btn.type = "button"; btn.className = "z48-olho";
+    btn.textContent = document.body.classList.contains("z48-privado") ? "🙈" : "👁️";
+    btn.onclick = () => {
       vibra(10);
       const on = document.body.classList.toggle("z48-privado");
+      try { localStorage.setItem("zeca_privado", on ? "1" : "0"); } catch {}
       btn.textContent = on ? "🙈" : "👁️";
-    });
+    };
     finH.appendChild(btn);
   }
 
-  /* #47 Ripple sutil em botões principais + #9/#15 Reações ao registrar água/comida */
+  /* Atalho Recipy no registro de comida + Selo v51 em Ajustes */
+  function ligaExtras() {
+    const reg = document.getElementById("reg");
+    if (reg && !reg.querySelector(".z48-recipy-btn")) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "z48-chip-acao z48-recipy-btn";
+      b.style.marginTop = "8px"; b.textContent = "📖 Abrir Recipy (Receitas Fit)";
+      b.onclick = () => { vibra(10); self.RECIPY?.abre?.(); };
+      reg.appendChild(b);
+    }
+    const aj = document.getElementById("v-meta");
+    if (aj && !aj.querySelector(".z48-versao")) {
+      const v = document.createElement("div");
+      v.className = "z48-versao";
+      v.textContent = "🦍 Zeca v51 · César Edition + Recipy";
+      aj.appendChild(v);
+    }
+  }
+
+  /* Feedback tátil leve em botões principais e séries de treino */
   document.addEventListener("click", e => {
     const btn = e.target.closest("button");
     if (!btn || calmo()) return;
-    if (btn.matches(".primary, #send, .comeca, #water .b, .z48-chip-acao")) {
+    if (btn.closest("nav")) { vibra(8); return; }
+    if (btn.matches(".primary, #send, .comeca, #water .b")) {
       vibra(10);
-      const r = document.createElement("span");
-      r.className = "z48-ripple";
-      r.style.left = e.clientX + "px";
-      r.style.top = e.clientY + "px";
-      document.body.appendChild(r);
-      setTimeout(() => r.remove(), 450);
+      faiscas(e.clientX, e.clientY, btn.closest("#water") ? "#3ad3ff" : "#ffd94f", 5);
     }
-    if (btn.closest("#water")) {
-      soltaParticulas(e.clientX, e.clientY, ["💧", "🫧", "✨"], 5);
-    }
-    if (btn.id === "send") {
-      const txt = (document.querySelector("#reg input")?.value || "").toLowerCase();
-      if (/frango|ovo|whey|carne|peixe|atum|prote/.test(txt)) {
-        soltaParticulas(e.clientX, e.clientY, ["💪", "✨"], 5);
-      } else if (/salada|fruta|banana|maçã|maca|legume|verde/.test(txt)) {
-        soltaParticulas(e.clientX, e.clientY, ["🥗", "🌿", "✨"], 5);
-      } else if (/doce|chocolate|bolo|pizza|lanche|sorvete/.test(txt)) {
-        soltaParticulas(e.clientX, e.clientY, ["😋", "✨"], 4);
-      }
+    if (btn.closest("#v-treino") && btn.matches("button") && /feito|conclu|ok|✓/i.test(btn.textContent || "")) {
+      const z = typeof zecaVivo === "function" ? zecaVivo() : null;
+      if (z?.fig) z.fig.pula(640, 8);
+      faiscas(e.clientX, e.clientY, "#5ef08a", 7);
     }
   }, { passive: true });
 
-  /* #19 Reação ao abrir Finanças + atualização ao trocar de aba */
   if (typeof show === "function") {
     const showOrig = show;
     show = function (...a) {
       const r = showOrig(...a);
-      requestAnimationFrame(() => {
-        atualizaAura();
-        ligaZecaInterativo();
-        atualizaPalcoBar();
-        ligaPrivacidadeFinancas();
-        if (a[0] === "fin" && !calmo()) {
-          const z = typeof zecaVivo === "function" ? zecaVivo() : null;
-          if (z?.tela) {
-            const rc = z.tela.getBoundingClientRect();
-            if (rc.width) soltaParticulas(rc.left + rc.width / 2, rc.top + 40, ["🪙", "✨"], 3);
-          }
-        }
-      });
+      atualizaAura(); ligaZecaInterativo(); atualizaPalcoBar(); ligaPrivacidadeFinancas(); ligaExtras();
       return r;
     };
   }
 
-  /* Inicialização segura após afterReady */
-  const init = () => {
-    atualizaCabecalho();
-    ligaZecaInterativo();
-    atualizaAura();
-    atualizaPalcoBar();
-    ligaPrivacidadeFinancas();
-  };
+  const init = () => { ligaZecaInterativo(); atualizaAura(); atualizaPalcoBar(); ligaPrivacidadeFinancas(); ligaExtras(); };
   if (typeof self.afterReady === "function") {
     const prev = self.afterReady;
     self.afterReady = function () { prev(); requestAnimationFrame(init); };
@@ -549,5 +447,5 @@ body.calm .z48-timer-fim, body.calm #fundo { animation: none !important; }
   if (document.readyState !== "loading") requestAnimationFrame(init);
   else document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(init));
 
-  self.Z48 = { confeteMeta, soltaParticulas, atualizaAura, atualizaPalcoBar };
+  self.Z48 = { faiscas, onda, soltaParticulas: (x, y) => faiscas(x, y, "#ffd94f", 8), atualizaAura, atualizaPalcoBar };
 })();

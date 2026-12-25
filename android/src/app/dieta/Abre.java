@@ -5,20 +5,21 @@ import android.util.DisplayMetrics;
 import android.view.*;
 
 /**
- * A abertura: tela amarela com o Zeca parado no meio, igual à que o Android mostra antes (a passagem de uma para a outra não aparece).
- * É uma foto só, desenhada uma vez: nada se mexe enquanto o app carrega, então nada engasga. Quando a página está pronta, ela some de leve.
+ * A abertura: tela verde-esmeralda com o Zeca brilhando no meio, casando perfeitamente com a splash do Android 12+.
+ * Desenho leve e direto em Canvas nativo para transição instantânea sem engasgos.
  */
 class Abre extends View {
-    static final int BANANA = 0xFFFFD23F;
+    static final int BANANA = 0xFF0D2818;
     private static final int LADO = 288; // dp, o tamanho que o Android usa na tela dele
     private final float d;
     private final Bitmap zeca;
-    private final Paint img = new Paint(Paint.FILTER_BITMAP_FLAG), txt = new Paint(1);
+    private final Paint img = new Paint(Paint.FILTER_BITMAP_FLAG), txt = new Paint(1), title = new Paint(1), sub = new Paint(1), glow = new Paint(1);
     private final RectF box = new RectF();
     private final int[] onde = new int[2];
     private final DisplayMetrics tela = new DisplayMetrics();
     private boolean sai, convite;
     private Runnable fim;
+    private float lastCx = -1, lastCy = -1;
 
     Abre(Context c) {
         super(c);
@@ -27,9 +28,17 @@ class Abre extends View {
         setClickable(true);
         setContentDescription("Zeca");
         zeca = BitmapFactory.decodeResource(getResources(), R.drawable.abre_zeca);
+        title.setTextAlign(Paint.Align.CENTER);
+        title.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
+        title.setColor(0xFFFFFFFF);
+        title.setLetterSpacing(0.14f);
+        sub.setTextAlign(Paint.Align.CENTER);
+        sub.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        sub.setColor(0xCC9CF56A);
+        sub.setLetterSpacing(0.12f);
         txt.setTextAlign(Paint.Align.CENTER);
-        txt.setTypeface(Typeface.create("sans-serif-medium", 0));
-        txt.setColor(0xFF2D2200);
+        txt.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        txt.setColor(0xFFFFFFFF);
     }
 
     /** cor das barras do sistema */
@@ -50,7 +59,7 @@ class Abre extends View {
         setClickable(false);
         if (!isAttachedToWindow() || getWidth() == 0 || getWindowVisibility() != VISIBLE) { acaba(); return; }
         postDelayed(new Runnable() { public void run() { acaba(); }}, 700); // aconteça o que acontecer, a porta abre
-        animate().alpha(0).setDuration(180).withLayer().withEndAction(new Runnable() { public void run() { acaba(); }});
+        animate().alpha(0).setDuration(220).withLayer().withEndAction(new Runnable() { public void run() { acaba(); }});
     }
     private void acaba() { if (fim == null) return; Runnable f = fim; fim = null; setVisibility(GONE); f.run(); }
 
@@ -59,10 +68,21 @@ class Abre extends View {
         getLocationOnScreen(onde);
         getDisplay().getRealMetrics(tela);
         float cx = tela.widthPixels / 2f - onde[0], cy = tela.heightPixels / 2f - onde[1], m = LADO * d / 2;
+        if (cx != lastCx || cy != lastCy) {
+            lastCx = cx; lastCy = cy;
+            glow.setShader(new RadialGradient(cx, cy, m * 1.45f,
+                new int[]{0x4458CC02, 0x1858CC02, 0x000D2818},
+                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+        }
+        c.drawCircle(cx, cy, m * 1.45f, glow);
         box.set(cx - m, cy - m, cx + m, cy + m);
         c.drawBitmap(zeca, null, box, img);
+        title.setTextSize(34 * d);
+        c.drawText("ZECA", cx, cy + m * .76f + 36 * d, title);
+        sub.setTextSize(12 * d);
+        c.drawText("DIETA · TREINO · EVOLUÇÃO", cx, cy + m * .76f + 60 * d, sub);
         if (!convite) return;
-        txt.setTextSize(Math.min(20 * d * getResources().getConfiguration().fontScale, getWidth() * .09f));
-        c.drawText("Toque para entrar", cx, cy + m * .78f + 40 * d, txt);
+        txt.setTextSize(Math.min(18 * d * getResources().getConfiguration().fontScale, getWidth() * .08f));
+        c.drawText("Toque para entrar", cx, cy + m * .76f + 104 * d, txt);
     }
 }

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="banana">#FFD23F</color>
-  <color name="abre">#FFD23F</color>
+  <color name="banana">#47A106</color>
+  <color name="abre">#0D2818</color>
   <color name="selva">#0b1511</color>
-  <color name="noite">#24407A</color>
-  <color name="laranja">#FF9A3C</color>
+  <color name="noite">#285826</color>
+  <color name="laranja">#6B9C09</color>
 </resources>
