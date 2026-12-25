@@ -190,7 +190,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=48;
+const TACO=591, VERSAO=49;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -633,5 +633,6 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="arejado.js"></script>
 <script src="liso.js"></script>
 <script src="visual.js"></script>
+<script src="melhorias48.js"></script>
 </body>
 </html>
