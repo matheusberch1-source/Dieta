@@ -648,7 +648,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     fixaNosPalcos();
     self.ZECA_PALCO?.monta();
     const aj = document.querySelector("#v-meta .z48-versao");
-    if (aj) aj.textContent = "🐾 Zeca v66";
+    if (aj) aj.textContent = "🐾 Versão " + VERSAO;
   }
 
   const obs = new MutationObserver(() => { fixaNosPalcos(); if (document.querySelector("#streak .spot") && !document.getElementById("zpaPainel")) limpaESubstitui(); });
