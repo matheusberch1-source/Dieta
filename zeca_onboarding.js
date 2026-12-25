@@ -1,32 +1,94 @@
-/* ---------- Zeca v64 · Onboarding Play Store (Começa direto nos 4 Mascotes!) ----------
- * 1. Escolha seu Companheiro (Macaco, Panda, Coala ou Leão) ao vivo + Nome
- * 2. Objetivo e Perfil (peso, altura, idade, sexo, atividade)
- * 3. Metas Diárias Calculadas + Visual Inicial -> Entra no app! */
+/* ---------- Zeca v65 · Onboarding Play Store com Apresentação Temática por Personagem ----------
+ * 1. Palco cinemático exclusivo para cada animal (Macaco, Panda Kung Fu, Leão Rei da Savana, Coala)
+ *    com fundo temático, apresentação animada ao vivo, golpes/ações exclusivas e nome personalizado
+ * 2. Objetivo e Perfil
+ * 3. Metas Diárias Calculadas + Visual Inicial */
 (() => {
-  const KEY_DONE = "zeca_onboard_v64";
+  const KEY_DONE = "zeca_onboard_v65";
+
+  const SHOWCASE = {
+    macaco: {
+      badge: "🌿 SELVA & ACROBACIA",
+      bg: "radial-gradient(circle at 50% 35%, rgba(88,204,2,.45), rgba(16,64,28,.95) 68%, #091d10 100%)",
+      border: "#58CC02",
+      accent: "#89E219",
+      tagline: "Ágil, divertido e cheio de energia da selva!",
+      moves: [
+        { id: "bater_peito", label: "🦍 Bater Peito" },
+        { id: "cipo_selva",  label: "🌿 Cipó" },
+        { id: "chuva_banana",label: "🍌 Bananas" },
+        { id: "salto_galho", label: "🌳 Salto" }
+      ]
+    },
+    panda: {
+      badge: "🥋 MESTRE DO KUNG FU",
+      bg: "radial-gradient(circle at 50% 35%, rgba(250,204,21,.34), rgba(22,52,44,.95) 68%, #0a1816 100%)",
+      border: "#FACC15",
+      accent: "#FDE047",
+      tagline: "Inspirado no Kung Fu: forte, zen e mestre do bambu!",
+      moves: [
+        { id: "kung_fu_panda",  label: "🥋 Kung Fu" },
+        { id: "chute_bambu",    label: "🐉 Chute Dragão" },
+        { id: "mastigar_bambu", label: "🎋 Bambu" },
+        { id: "panda_zen",      label: "☯️ Mestre Zen" }
+      ]
+    },
+    leao: {
+      badge: "👑 O REI DA SAVANA",
+      bg: "radial-gradient(circle at 50% 32%, rgba(251,146,60,.52), rgba(124,45,18,.94) 68%, #230d06 100%)",
+      border: "#F59E0B",
+      accent: "#FCD34D",
+      tagline: "Majestoso como o Rei Leão: coragem e força nos treinos!",
+      moves: [
+        { id: "rugido_rei",   label: "🦁 Rugido" },
+        { id: "sacudir_juba", label: "✨ Juba" },
+        { id: "salto_savana", label: "⚡ Salto" },
+        { id: "leao_coroa",   label: "👑 Rei" }
+      ]
+    },
+    coala: {
+      badge: "🍃 GUARDIÃO DO EUCALIPTO",
+      bg: "radial-gradient(circle at 50% 35%, rgba(56,189,248,.34), rgba(22,58,68,.95) 68%, #0a1c22 100%)",
+      border: "#38BDF8",
+      accent: "#7DD3FC",
+      tagline: "Fofo, tranquilo e parceiro fiel da sua rotina saudável!",
+      moves: [
+        { id: "abracar_tronco", label: "🐨 Abraço" },
+        { id: "mastigar_folha", label: "🌿 Eucalipto" },
+        { id: "coala_zen",      label: "🧘 Zen" },
+        { id: "coala_coracao",  label: "💙 Carinho" }
+      ]
+    }
+  };
+  const ORDER = ["macaco", "panda", "leao", "coala"];
 
   const css = document.createElement("style");
   css.textContent = `
-    #zecaOnboard{position:fixed;inset:0;z-index:9999;background:radial-gradient(600px 420px at 50% 12%,rgba(88,204,2,.22),transparent 70%),#0b1511;color:#e8f4ec;display:flex;flex-direction:column;font-family:Nunito,system-ui,sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    #zecaOnboard{position:fixed;inset:0;z-index:9999;background:#0b1511;color:#e8f4ec;display:flex;flex-direction:column;font-family:Nunito,system-ui,sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch}
     #zecaOnboard[hidden]{display:none}
-    .zob-in{width:100%;max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100%;gap:14px}
+    .zob-in{width:100%;max-width:460px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100%;gap:12px}
     .zob-bar{display:flex;align-items:center;gap:10px}
-    .zob-track{flex:1;height:10px;background:#1f322a;border-radius:99px;overflow:hidden}
+    .zob-track{flex:1;height:9px;background:#1f322a;border-radius:99px;overflow:hidden}
     .zob-fill{height:100%;background:linear-gradient(90deg,#58CC02,#89E219);border-radius:99px;transition:width .3s ease}
     .zob-skip{background:none;border:none;color:#94b8a5;font-size:13px;font-weight:700;padding:6px 8px;cursor:pointer}
-    .zob-title{font-size:24px;font-weight:900;margin:2px 0 0;line-height:1.2;text-align:center}
-    .zob-sub{font-size:14px;color:#b2cec0;text-align:center;margin:0}
-    .zob-hero{display:flex;justify-content:center;align-items:center;height:160px;margin:4px 0}
-    .zob-hero canvas{width:155px;height:160px}
-    .zob-pets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .zob-pet{background:#15241e;border:2px solid #283f35;border-radius:20px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
-    .zob-pet:active{transform:scale(.97)}
-    .zob-pet.on{border-color:#58CC02;background:#193424;box-shadow:0 0 0 3px rgba(88,204,2,.2)}
-    .zob-pet canvas{width:116px;height:122px;pointer-events:none}
-    .zob-pet b{font-size:15px}
-    .zob-pet small{font-size:11px;color:#9cc2af;text-align:center;line-height:1.25}
+    .zob-title{font-size:23px;font-weight:900;margin:0;line-height:1.18;text-align:center}
+    .zob-sub{font-size:13.5px;color:#b2cec0;text-align:center;margin:0}
+    .zob-stage{position:relative;border-radius:26px;border:2px solid #58CC02;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+    .zob-badge{font-size:11px;font-weight:900;letter-spacing:.08em;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.18)}
+    .zob-stage-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px}
+    .zob-nav{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:#fff;font-size:20px;font-weight:900;cursor:pointer;flex:0 0 auto}
+    .zob-stage canvas{width:205px;height:215px;display:block}
+    .zob-moves{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
+    .zob-move{background:rgba(0,0,0,.36);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:6px 11px;font:800 12px Nunito,sans-serif;cursor:pointer}
+    .zob-move:active{transform:scale(.95)}
+    .zob-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .zob-tab{background:#15241e;border:2px solid #283f35;border-radius:16px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#e8f4ec;cursor:pointer;font:800 12px Nunito,sans-serif}
+    .zob-tab span{font-size:22px}
+    .zob-tab.on{border-color:#58CC02;background:#193424;box-shadow:0 0 0 2px rgba(88,204,2,.25)}
+    .zob-hero{display:flex;justify-content:center;align-items:center;height:156px;margin:4px 0}
+    .zob-hero canvas{width:150px;height:156px}
     .zob-goals{display:grid;gap:8px}
-    .zob-goal{background:#15241e;border:2px solid #283f35;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left}
+    .zob-goal{background:#15241e;border:2px solid #283f35;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;color:#e8f4ec}
     .zob-goal.on{border-color:#58CC02;background:#193424}
     .zob-goal span{font-size:24px}
     .zob-goal b{display:block;font-size:15px}
@@ -43,21 +105,21 @@
     .zob-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .zob-chip{background:#15241e;border:2px solid #283f35;border-radius:14px;padding:10px;color:#e8f4ec;font-weight:700;cursor:pointer}
     .zob-chip.on{border-color:#58CC02;background:#193424}
-    .zob-foot{margin-top:auto;display:flex;gap:10px;padding-top:8px}
-    .zob-btn{flex:1;padding:15px;border-radius:16px;border:none;font:900 16px Nunito,sans-serif;cursor:pointer}
+    .zob-foot{margin-top:auto;display:flex;gap:10px;padding-top:6px}
+    .zob-btn{flex:1;padding:14px;border-radius:16px;border:none;font:900 16px Nunito,sans-serif;cursor:pointer}
     .zob-btn.pri{background:linear-gradient(180deg,#68E00B,#58CC02);color:#0b2400;box-shadow:0 4px 0 #3F9E00}
     .zob-btn.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #3F9E00}
-    .zob-btn.sec{flex:0 0 auto;padding:15px 18px;background:#1c2e26;color:#d6ebe0}
+    .zob-btn.sec{flex:0 0 auto;padding:14px 18px;background:#1c2e26;color:#d6ebe0}
   `;
   document.head.appendChild(css);
 
-  let root = null, step = 0, rafId = 0, liveCanvases = [];
+  let root = null, step = 0, rafId = 0, liveItem = null, demoTimer = 0;
 
   const getInitialState = () => {
     const cfg = self.ZECA_DUO?.loadCfg?.() || { especie: "macaco", nome: "Zeca", roupa: "cachecol" };
     let perfil = {};
     try { perfil = JSON.parse(localStorage.getItem("dieta2:perfil") || "{}"); } catch {}
-    const sp = cfg.especie === "lagartixa" ? "leao" : (cfg.especie || "macaco");
+    const sp = ORDER.includes(cfg.especie) ? cfg.especie : "macaco";
     return {
       especie: sp,
       nome: cfg.nome || "Zeca",
@@ -84,17 +146,16 @@
 
   function stopLoop() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    liveCanvases = [];
+    if (demoTimer) { clearInterval(demoTimer); demoTimer = 0; }
+    liveItem = null;
   }
 
   function startLoop() {
-    stopLoop();
+    if (rafId) cancelAnimationFrame(rafId);
     const tick = now => {
-      if (!root || root.hidden) { rafId = 0; return; }
-      for (const item of liveCanvases) {
-        if (item.cv.isConnected && self.ZECA_DUO?.renderZeca) {
-          self.ZECA_DUO.renderZeca(item.cv, "oi", item.st, now, { especie: item.sp, pele: "duo", roupa: item.roupa || S.roupa });
-        }
+      if (!root || root.hidden || !liveItem) { rafId = 0; return; }
+      if (liveItem.cv.isConnected && self.ZECA_DUO?.renderZeca) {
+        self.ZECA_DUO.renderZeca(liveItem.cv, "oi", liveItem.st, now, { especie: S.especie, pele: "duo", roupa: S.roupa });
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -139,25 +200,31 @@
     const pct = ((step + 1) / 3) * 100;
     const meta = self.ZECA_DUO?.SPECIES_META || {};
     const goals = calcGoals();
+    const sc = SHOWCASE[S.especie] || SHOWCASE.macaco;
 
     let body = "";
     if (step === 0) {
       body = `
         <h1 class="zob-title">Escolha seu companheiro</h1>
-        <p class="zob-sub">Ele vai acompanhar sua dieta, treinos e evoluir com você!</p>
-        <div class="zob-pets">
-          ${["macaco", "panda", "coala", "leao"].map(k => {
-            const m = meta[k] || { label: k, emoji: "🐾", desc: "" };
-            return `<button type="button" class="zob-pet ${S.especie === k ? "on" : ""}" data-sp="${k}">
-              <canvas data-sp-cv="${k}"></canvas>
-              <b>${m.emoji} ${m.label}</b>
-              <small>${m.desc}</small>
-            </button>`;
-          }).join("")}
+        <div class="zob-stage" style="background:${sc.bg};border-color:${sc.border}">
+          <span class="zob-badge" style="color:${sc.accent}">${sc.badge}</span>
+          <div class="zob-stage-row">
+            <button type="button" class="zob-nav" id="zobPrev">‹</button>
+            <canvas id="zobHeroCv"></canvas>
+            <button type="button" class="zob-nav" id="zobNextSp">›</button>
+          </div>
+          <b style="font-size:20px">${meta[S.especie]?.emoji || "🐾"} ${meta[S.especie]?.label || S.especie}</b>
+          <p class="zob-sub" style="color:#e6f6ec">${sc.tagline}</p>
+          <div class="zob-moves">
+            ${sc.moves.map(m => `<button type="button" class="zob-move" data-mv="${m.id}">${m.label}</button>`).join("")}
+          </div>
+        </div>
+        <div class="zob-tabs">
+          ${ORDER.map(k => `<button type="button" class="zob-tab ${S.especie === k ? "on" : ""}" data-sp="${k}"><span>${meta[k]?.emoji || "🐾"}</span>${meta[k]?.label || k}</button>`).join("")}
         </div>
         <div class="zob-field full">
-          <label>Nome do seu mascote</label>
-          <input id="zobNome" maxlength="18" value="${S.nome.replace(/"/g, "&quot;")}" placeholder="Ex: Zeca, Pipo, Kiko, Léo">
+          <label>Nome do seu companheiro</label>
+          <input id="zobNome" maxlength="18" value="${S.nome.replace(/"/g, "&quot;")}" placeholder="Ex: Zeca, Pipo, Léo, Kiko">
         </div>
       `;
     } else if (step === 1) {
@@ -234,19 +301,23 @@
     };
 
     if (step === 0) {
-      liveCanvases = [];
-      root.querySelectorAll("[data-sp-cv]").forEach(cv => {
-        const sp = cv.dataset.spCv;
-        const st = self.ZECA_DUO?.newState?.() || {};
-        const exc = { macaco: "bater_peito", panda: "mastigar_bambu", coala: "abracar_tronco", leao: "rugido_rei" };
-        self.ZECA_DUO?.triggerAct?.(st, exc[sp] || "feliz", 3.2);
-        liveCanvases.push({ cv, st, sp });
-      });
+      const cv = root.querySelector("#zobHeroCv");
+      const st = self.ZECA_DUO?.newState?.() || {};
+      let mvIdx = 0;
+      self.ZECA_DUO?.triggerAct?.(st, sc.moves[0].id, 2.8);
+      liveItem = { cv, st };
       startLoop();
-      root.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => {
-        S.especie = b.dataset.sp;
-        S.nome = meta[S.especie]?.defNome || "Zeca";
-        renderStep();
+      demoTimer = setInterval(() => {
+        mvIdx = (mvIdx + 1) % sc.moves.length;
+        self.ZECA_DUO?.triggerAct?.(st, sc.moves[mvIdx].id, 2.8);
+      }, 3400);
+
+      const pickSp = sp => { S.especie = sp; S.nome = meta[sp]?.defNome || "Zeca"; renderStep(); };
+      root.querySelector("#zobPrev").onclick = () => pickSp(ORDER[(ORDER.indexOf(S.especie) + ORDER.length - 1) % ORDER.length]);
+      root.querySelector("#zobNextSp").onclick = () => pickSp(ORDER[(ORDER.indexOf(S.especie) + 1) % ORDER.length]);
+      root.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => pickSp(b.dataset.sp));
+      root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+        self.ZECA_DUO?.triggerAct?.(st, b.dataset.mv, 2.8);
       });
     } else if (step === 1) {
       root.querySelectorAll("[data-obj]").forEach(b => b.onclick = () => {
@@ -256,8 +327,8 @@
     } else if (step === 2) {
       const cv = root.querySelector("#zobFinalCv");
       const st = self.ZECA_DUO?.newState?.() || {};
-      self.ZECA_DUO?.triggerAct?.(st, "festa", 3.2);
-      liveCanvases = [{ cv, st, sp: S.especie }];
+      self.ZECA_DUO?.triggerAct?.(st, sc.moves[0].id, 3.0);
+      liveItem = { cv, st };
       startLoop();
       root.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => {
         S.roupa = b.dataset.rp;

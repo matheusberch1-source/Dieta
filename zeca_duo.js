@@ -239,19 +239,22 @@
     const cfg = overrideCfg ? Object.assign({}, loadCfg(), overrideCfg) : loadCfg();
     const especie = cfg.especie || "macaco";
 
-    /* State Machine autônoma: dispara animações das 112+ da espécie quando ocioso! */
+    /* State Machine autônoma: cada animal prioriza suas próprias animações exclusivas! */
     if (st.act) {
       st.actT += dt;
-      if (st.actT >= st.actDur) { st.act = null; st.actT = 0; st.nextAuto = t + 3.5 + Math.random() * 3.0; }
+      if (st.actT >= st.actDur) { st.act = null; st.actT = 0; st.nextAuto = t + 3.0 + Math.random() * 2.5; }
     } else if (modo === "oi" && !calmo() && t > (st.nextAuto || 0)) {
-      if (self.ZecaAnims && Math.random() < 0.72) {
-        const pickObj = self.ZecaAnims.randomFor(especie);
-        if (pickObj) triggerAct(st, pickObj.id, pickObj.dur || 2.4);
+      if (self.ZecaAnims) {
+        const excList = self.ZecaAnims.ALL.filter(a => a.species === especie);
+        const pickObj = (excList.length && Math.random() < 0.85)
+          ? excList[Math.floor(Math.random() * excList.length)]
+          : self.ZecaAnims.randomFor(especie);
+        if (pickObj) triggerAct(st, pickObj.id, pickObj.dur || 2.5);
       } else {
         const pick = AUTO_ACTS[Math.floor(Math.random() * AUTO_ACTS.length)];
         triggerAct(st, pick, pick === "backflip" ? 1.1 : 2.3);
       }
-      st.nextAuto = t + 4.8 + Math.random() * 3.2;
+      st.nextAuto = t + 4.2 + Math.random() * 2.8;
     }
 
     const animObj = st.act ? self.ZecaAnims?.get?.(st.act) : null;
@@ -708,19 +711,55 @@
         ctx.restore();
       }
     } else {
-      const waveFreq = (act === "wave" || excited > 0) ? 13 : 4.2;
-      const waveAmp = (act === "wave" || excited > 0) ? 16 : 8;
-      const wave = Math.sin(t * waveFreq);
-      const eL = [shL[0] - 26, shL[1] + 22 + breath * 2], wL = [160 - torsoW * 0.72, 240];
-      const eR = [shR[0] + 28, shR[1] + 10 - wave * 5], wR = [shR[0] + 48 + wave * waveAmp, shR[1] - 26 - Math.abs(wave) * 9];
-      drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, limbPal, muscle, -1);
-      drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, limbPal, muscle, 1);
-      drawHand(ctx, wL[0], wL[1], 0.9, 13, limbPal, "open", -1);
-      drawHand(ctx, wR[0], wR[1], 0.35 + wave * 0.32, 14.5, limbPal, "open", 1);
+      /* Postura Idle ÚNICA por espécie! */
+      if (especie === "panda") {
+        /* 🐼 Kung Fu Panda: guarda de artes marciais fluida com fluxo de Chi! */
+        const flow = Math.sin(t * 2.8);
+        const eL = [shL[0] - 24, shL[1] + 18 + flow * 5], wL = [shL[0] + 8, shL[1] + 14 - flow * 6];
+        const eR = [shR[0] + 28, shR[1] + 12 - flow * 6], wR = [shR[0] + 44 + flow * 8, shR[1] - 10 + Math.cos(t * 2.8) * 8];
+        drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, limbPal, muscle, -1);
+        drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, limbPal, muscle, 1);
+        drawHand(ctx, wL[0], wL[1], 0.3, 13.5, limbPal, "open", -1);
+        drawHand(ctx, wR[0], wR[1], -0.4, 14, limbPal, "open", 1);
+      } else if (especie === "leao") {
+        /* 🦁 Rei Leão: postura majestosa, pata na cintura e porte real! */
+        const sway = Math.sin(t * 2.4);
+        const eL = [shL[0] - 32, shL[1] + 16], wL = [160 - torsoW * 0.78, 236];
+        const eR = [shR[0] + 32, shR[1] + 16 + sway * 3], wR = [160 + torsoW * 0.78, 234 + sway * 3];
+        drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, limbPal, Math.max(muscle, 0.35), -1);
+        drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, limbPal, Math.max(muscle, 0.35), 1);
+        drawHand(ctx, wL[0], wL[1], 0.7, 14, limbPal, "fist", -1);
+        drawHand(ctx, wR[0], wR[1], -0.7, 14, limbPal, "fist", 1);
+      } else if (especie === "coala") {
+        /* 🐨 Coala: aconchegado segurando raminho de eucalipto! */
+        const sway = Math.sin(t * 2.1);
+        const eL = [shL[0] - 20, shL[1] + 22], wL = [142, 230 + sway * 3];
+        const eR = [shR[0] + 22, shR[1] + 20], wR = [178, 224 - sway * 3];
+        drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, limbPal, muscle, -1);
+        drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, limbPal, muscle, 1);
+        /* Raminho de eucalipto na pata do Coala */
+        ctx.save(); ctx.translate(wR[0], wR[1] - 4); ctx.rotate(-0.35 + sway * 0.12);
+        ctx.fillStyle = "#10B981"; ctx.beginPath(); ctx.ellipse(4, -12, 12, 7, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#34D399"; ctx.beginPath(); ctx.ellipse(-5, -18, 9, 5, 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawHand(ctx, wL[0], wL[1], 0.5, 13, limbPal, "open", -1);
+        drawHand(ctx, wR[0], wR[1], -0.5, 13, limbPal, "open", 1);
+      } else {
+        /* 🐒 Macaco: animado, brincalhão e acenando com energia da selva! */
+        const waveFreq = (act === "wave" || excited > 0) ? 13 : 4.2;
+        const waveAmp = (act === "wave" || excited > 0) ? 16 : 8;
+        const wave = Math.sin(t * waveFreq);
+        const eL = [shL[0] - 26, shL[1] + 22 + breath * 2], wL = [160 - torsoW * 0.72, 240];
+        const eR = [shR[0] + 28, shR[1] + 10 - wave * 5], wR = [shR[0] + 48 + wave * waveAmp, shR[1] - 26 - Math.abs(wave) * 9];
+        drawArm(ctx, shL[0], shL[1], eL[0], eL[1], wL[0], wL[1], armThick, limbPal, muscle, -1);
+        drawArm(ctx, shR[0], shR[1], eR[0], eR[1], wR[0], wR[1], armThick, limbPal, muscle, 1);
+        drawHand(ctx, wL[0], wL[1], 0.9, 13, limbPal, "open", -1);
+        drawHand(ctx, wR[0], wR[1], 0.35 + wave * 0.32, 14.5, limbPal, "open", 1);
+      }
       if (modo === "financas") {
-        const coinY = wR[1] - 28 - Math.abs(Math.sin(t * 4.2)) * 34;
+        const coinY = 178 - Math.abs(Math.sin(t * 4.2)) * 34;
         const spin = Math.max(0.18, Math.abs(Math.cos(t * 10)));
-        ctx.save(); ctx.translate(wR[0], coinY); ctx.scale(spin, 1);
+        ctx.save(); ctx.translate(226, coinY); ctx.scale(spin, 1);
         ctx.fillStyle = "#F59E0B"; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#B45309"; ctx.font = "900 15px sans-serif"; ctx.textAlign = "center"; ctx.fillText("$", 0, 5.5);
