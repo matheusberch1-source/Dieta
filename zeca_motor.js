@@ -17,7 +17,7 @@
     mEa: .28, mEr: .9, mEc: 1, mEg: 0, mEf: .3, mEd: .25, mEz: 0,
     mDa: .28, mDr: .9, mDc: 1, mDg: 0, mDf: .3, mDd: .25, mDz: 0,
     peEx: 0, peEy: 0, peEr: 0, peDx: 0, peDy: 0, peDr: 0,
-    olhX: 0, olhY: 0, olhoE: 1, olhoD: 1, palE: 0, palD: 0, lidR: 0, pup: 1,
+    bri: 0, olhX: 0, olhY: 0, olhoE: 1, olhoD: 1, palE: 0, palD: 0, lidR: 0, pup: 1,
     sobE: 0, sobD: 0, sobRE: 0, sobRD: 0,
     bW: 16, bS: .6, bO: 0, bX: 0, dente: 1, infla: 0, boch: .35,
     raboR: 0, raboC: 0, raboO: 1, orel: 0

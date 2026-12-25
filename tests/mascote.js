@@ -33,7 +33,7 @@ let ruim = 0; const ok = (nome, c, d = '') => { console.log((c ? 'ok    ' : 'FAL
   ok('troca de cena no meio não dá salto', salto[0] < .12, 'maior passo ' + salto[0].toFixed(3) + ', ' + salto[1]);
 
   const borda = await p.evaluate(cenas => { const r = [];
-    for (const cena of cenas) roda(cena, 30, cena[0] === 'r' ? 7 : 3.6, (st, t, c) => { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let toca = false;
+    for (const cena of cenas) roda(cena, 30, cena[0] === 'r' ? 7 : 4.3, (st, t, c) => { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let toca = false;
       st.parts.length = 0;
       for (let x = 0; x < w; x++) if (d[x * 4 + 3] > 200 || d[((h - 1) * w + x) * 4 + 3] > 200) toca = true;
       for (let y = 0; y < h; y++) if (d[y * w * 4 + 3] > 200 || d[(y * w + w - 1) * 4 + 3] > 200) toca = true;
@@ -42,7 +42,7 @@ let ruim = 0; const ok = (nome, c, d = '') => { console.log((c ? 'ok    ' : 'FAL
   ok('nada cortado na borda', !borda.length, borda.slice(0, 5).join(', '));
 
   const pe = await p.evaluate(cenas => { let pior = 0, onde = '';
-    for (const cena of cenas) { const ini = {}; roda(cena, 60, cena[0] === 'r' ? 7 : 3.6, (st, t) => { const q = st.ator.a.pose;
+    for (const cena of cenas) { const ini = {}; roda(cena, 60, cena[0] === 'r' ? 7 : 4.3, (st, t) => { const q = st.ator.a.pose;
       for (const s of ['peE', 'peD']) { if (q.raizY > .5 || q[s + 'y'] > .5) { ini[s] = null; continue; } const x = q[s + 'x'] + q.raizX; ini[s] ??= x; const d = Math.abs(x - ini[s]); if (d > pior) { pior = d; onde = cena + ' ' + s + ' ' + t.toFixed(2); } } }); }
     return [pior, onde]; }, cenas);
   ok('pé apoiado não escorrega', pe[0] < 1, 'soma ' + pe[0].toFixed(2) + ' em ' + pe[1]);
