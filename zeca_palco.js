@@ -24,7 +24,8 @@
     if (quieto()) { a = na; p = np; poe(); return; }
     if (!roda) { antes = performance.now(); roda = requestAnimationFrame(anda); }
   }
-  const visao = () => ({ sceneBg: true, amplia: 1.08 + a * .08, zoom: 1 + p * .75 });
+  const alturaJa = () => Math.round(BAIXO + (alto() - BAIXO) * a);
+  const visao = () => ({ sceneBg: true, altoMax: a > 0 ? alto() : BAIXO, altoFundo: alto(), altura: alturaJa(), amplia: 1.08 + a * .08, zoom: 1 + p * .75 });
 
   /* arrastar: no alto da tela, para baixo abre e para cima fecha; passar do fim chega no rosto */
   let g = null;
@@ -59,19 +60,20 @@
   let aba = "estado";
   const D = () => self.ZECA_DUO, ator = () => [...D().palcos].find(q => spot?.contains(q.cv));
   function faz(cena) { const q = ator(); if (!q) return false; if (q.st.act === cena && q.st.actT < 1) return true; D().triggerAct(q.st, cena); D().iniciaLoop(); return true; }
-  function botoes(l) { return l.map(([id, n, i]) => `<button type="button" data-zp="${id}"><span>${i}</span>${n}</button>`).join(""); }
+  function botoes(l) { return l.map(([id, n, i, s]) => `<button type="button" data-zp="${id}"${s && !s.livre ? ` class="fora" data-porque="${s.texto}"` : ""}><span>${s && !s.livre ? "🔒" : i}</span>${n}</button>`).join(""); }
   function pinta() {
     const cx = nx("zpaPainel"); if (!cx) return; const cfg = D().loadCfg(), sp = D().SPECIES_META[cfg.especie] ? cfg.especie : "macaco", M = self.ZecaMotor;
     for (const b of cx.parentElement.querySelectorAll("[data-aba]")) { const s = b.dataset.aba === aba; b.classList.toggle("on", s); b.setAttribute("aria-selected", String(s)); }
     const estado = nx("zpaEstado"), resto = nx("zpaResto"); estado.hidden = aba !== "estado"; resto.hidden = aba === "estado";
-    if (aba === "brincar") resto.innerHTML = botoes(M.UNICAS[sp].concat(M.FAZ).map(([id, n, i]) => ["faz:" + id, n, i]));
-    else if (aba === "visual") resto.innerHTML = Object.entries(D().SPECIES_META).map(([k, m]) => `<button type="button" data-zp="sp:${k}" class="${k === sp ? "on" : ""}" aria-pressed="${k === sp}"><span>${m.emoji}</span>${m.label}</button>`).join("") + botoes([["estudio", "Roupas e cores", "👕"]]);
+    if (aba === "brincar") resto.innerHTML = botoes(M.UNICAS[sp].concat(M.FAZ).map(([id, n, i]) => ["faz:" + id, n, i, self.ZecaVida?.situacao("faz", id, sp)]));
+    else if (aba === "visual") resto.innerHTML = botoes([["estudio", "Roupas e cores", "👕"], ["conquistas", "Conquistas", "🏆"]]) + Object.entries(D().SPECIES_META).map(([k, m]) => `<button type="button" data-zp="sp:${k}" class="${k === sp ? "on" : ""}" aria-pressed="${k === sp}"><span>${m.emoji}</span>${m.label}</button>`).join("");
     else if (aba === "comida") resto.innerHTML = botoes([["receitas", "Receitas", "📖"], ["agua", "Beber água", "💧"], ["registrar", "Registrar comida", "🍽️"]]);
     else resto.innerHTML = "";
   }
   function toque(id) {
     const [k, v] = id.split(":");
-    if (k === "faz") faz(v);
+    if (k === "conquistas") self.ZecaVida?.abre();
+    else if (k === "faz") { const s = self.ZecaVida?.situacao("faz", v, D().loadCfg().especie); if (s && !s.livre) { toast("🔒 " + s.texto); self.ZecaSom?.toca("tranca", { vol: .6 }); } else faz(v); }
     else if (k === "sp") { const c = D().loadCfg(); if (c.especie !== v) { const M = D().SPECIES_META, padrao = !c.nome || Object.values(M).some(m => m.defNome === c.nome); c.especie = v; c.pele = "duo"; if (padrao) c.nome = M[v].defNome; D().saveCfg(c); pinta(); setTimeout(() => faz("oi"), 60); } }
     else if (k === "estudio") D().abreStudio();
     else if (k === "receitas") self.RECIPY?.abre?.();
@@ -88,7 +90,7 @@
       const b = document.createElement("div"); b.className = "zpa";
       b.innerHTML = `<div class="zpa-abas" role="tablist">${ABAS.map(([id, i, n]) => `<button type="button" role="tab" data-aba="${id}"><span>${i}</span>${n}</button>`).join("")}</div><div id="zpaPainel"><div id="zpaEstado"></div><div id="zpaResto"></div></div>`;
       s.append(b);
-      b.onclick = e => { const t = e.target.closest("[data-aba],[data-zp]"); if (!t) return; try { vib(10); } catch {} if (t.dataset.aba) { aba = t.dataset.aba; pinta(); } else toque(t.dataset.zp); };
+      b.onclick = e => { const t = e.target.closest("[data-aba],[data-zp]"); if (!t) return; try { vib(10); } catch {} if (t.dataset.aba) { aba = t.dataset.aba; self.ZecaSom?.toca("bolha", { vol: .4 }); pinta(); } else toque(t.dataset.zp); };
       pinta();
     }
     for (const id of ["corpoz", "evoChip"]) { const n = nx(id), c = nx("zpaEstado"); if (n && c && n.parentElement !== c) c.append(n); }
@@ -97,7 +99,7 @@
 #v-hoje>#streak{order:-1!important;display:flex!important;flex-direction:column;align-items:stretch!important;gap:10px;padding:0!important;margin:0!important;position:relative}
 #v-hoje>#streak>.top{display:contents}
 #streak .spot{order:0;width:100%;height:var(--alt,${BAIXO}px)!important;min-height:0!important;border-radius:28px;overflow:hidden!important;isolation:isolate;position:relative}
-#streak .spot canvas.z60-rive{width:100%!important;height:100%!important;position:absolute;inset:0}
+#streak .spot canvas.z60-rive{width:100%!important;height:var(--max,100%)!important;position:absolute;inset:auto 0 0}
 #streak .top>div:last-child{position:absolute;top:8px;left:8px;z-index:2;margin:0!important;padding:0 12px;border-radius:22px;background:color-mix(in srgb,var(--card) 88%,transparent);max-width:calc(100% - 16px)}
 #streak .top>div:last-child .n{padding:0!important;min-height:44px;font-size:20px}#streak.sem_ .top>div:last-child{padding-bottom:10px}
 #streak .say{order:1;margin:0!important}#streak .say::before{display:none!important}#streak .say::after{content:"";position:absolute;left:50%;top:-7px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--card)}#v-hoje>#streak .say{position:relative;align-self:center;max-width:100%}
@@ -107,7 +109,7 @@
 .zpa-abas button.on{background:var(--card);box-shadow:0 1px 4px #0003}
 #zpaPainel{padding:10px 2px 2px}#zpaEstado{display:grid;gap:10px}#zpaEstado[hidden],#zpaResto[hidden]{display:none}#streak #zpaEstado #corpoz{grid-area:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;margin:0 6px!important;gap:16px;width:auto}#streak #zpaEstado #evoChip{display:block!important;margin:0;justify-self:center;font-size:14px;min-height:40px;padding:8px 16px}
 #zpaResto{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#zpaResto::-webkit-scrollbar{display:none}
-#zpaResto button{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid transparent;background:var(--soft);color:var(--fg);font-size:14px;font-weight:800;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;box-shadow:none}#zpaResto button.on{border-color:#58cc02}
+#zpaResto button{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid transparent;background:var(--soft);color:var(--fg);font-size:14px;font-weight:800;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;box-shadow:none}#zpaResto button.on{border-color:#58cc02}#zpaResto button.fora{opacity:.62}
 .zpa-alca{position:absolute!important;left:50%;bottom:0;margin-left:-44px!important;width:88px!important;height:34px;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;z-index:2;display:grid;place-items:end center;touch-action:none}.zpa-alca i{width:44px;height:5px;border-radius:9px;background:#fff;opacity:.85;margin-bottom:8px;box-shadow:0 1px 3px #0005}
 `; document.head.append(css);
 

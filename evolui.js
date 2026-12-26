@@ -37,7 +37,7 @@ function evoState(){const e=evo(),c=evoComida();return[e.g,e.m,clamp(e.f+c,-.4,1
 
 /* ---- cartão da evolução ---- */
 /* o mascote da pessoa, na idade e no corpo pedidos. vivo=1 fica animado; outro número é a altura em px e ele é desenhado uma vez, na pose da cena pedida */
-const figEvo=([g,m,f],vivo,cena,em)=>{const s=el("div","stage figE"),c=document.createElement("canvas");c.className="z60-rive";s.append(c);if(vivo>1)s.style.width=Math.round(vivo*.94)+"px";const forma={g,muscle:clamp(m*1.35+(g>.7?.2:0),0,1),chubby:clamp(f*1.4,-.6,1)},liga=()=>{const Z=self.ZECA_DUO;if(!Z)return void setTimeout(liga,300);const st=Z.newState();if(cena)Z.triggerAct(st,cena);Z.palcos.add({cv:c,getModo:()=>"oi",st,ov:()=>({forma}),uma:vivo!==1,em});Z.iniciaLoop()};requestAnimationFrame(liga);return s};
+const figEvo=([g,m,f],vivo,cena,em)=>{const s=el("div","stage figE"),c=document.createElement("canvas");c.className="z60-rive";s.append(c);if(vivo>1)s.style.width=Math.round(vivo*.94)+"px";const forma=self.ZecaVida.forma([g,m,f],vivo===1?{}:{v:.1}),liga=()=>{const Z=self.ZECA_DUO;if(!Z)return void setTimeout(liga,300);const st=Z.newState();if(cena)Z.triggerAct(st,cena);Z.palcos.add({cv:c,getModo:()=>"oi",st,ov:()=>({forma}),uma:vivo!==1,em});Z.iniciaLoop()};requestAnimationFrame(liga);return s};
 function evoFrase(e=evo()){
   const pr=EVO.fases[e.fase+1],falta=pr?Math.ceil(pr[1]*EVO.fim-e.n):Math.ceil(EVO.fim-e.n),l=[];
   if(e.f>=.2)l.push(`${e.par} dias sem treinar, e a barriga apareceu. Voltando a treinar, ela some em poucas semanas.`);else if(e.par>=7)l.push(`Faz ${e.par} dias sem treino. Depois de 9, ele começa a engordar.`);else l.push(e.m>=.4?"Você está focado, e ele está ficando forte.":"Cada treino seu faz ele crescer um pouco.");

@@ -56,22 +56,23 @@
         const inp = q(".zob-nome input"); inp.oninput = () => { S.nome = inp.value.trim() || meta(S.especie).defNome; diz(`Gostei! Pode me chamar de ${S.nome}.`); }; inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); };
         for (const b of raiz.querySelectorAll("[data-sp]")) {
           b.onclick = () => { const padrao = ORDEM.some(k => meta(k).defNome === S.nome); S.especie = b.dataset.sp; if (padrao) S.nome = inp.value = meta(S.especie).defNome; for (const x of raiz.querySelectorAll("[data-sp]")) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); } faz(self.ZecaMotor.UNICAS[S.especie][0][0]); diz(`${S.nome} na área! Bora?`); vibra(); };
-          requestAnimationFrame(() => D().renderZeca(b.firstChild, "oi", D().newState(), performance.now(), { ...veste(b.dataset.sp), zoom: 1.45 }));
+          requestAnimationFrame(() => D().renderZeca(b.firstChild, "oi", D().newState(), performance.now(), { ...veste(b.dataset.sp), zoom: 1.45, fundoDentro: true }));
         }
       } },
     { cena: "pensar", fala: () => "O que você quer conquistar?", botao: "Continuar", falta: () => S.obj == null, html: () => opcoes(OBJ, "obj"), liga: () => escolhe("obj") },
     { cena: "treinar", fala: () => "Quantas vezes você treina?", botao: "Continuar", falta: () => S.ativ == null, html: () => opcoes(TREINO, "ativ"), liga: () => escolhe("ativ") },
-    { palco: "p", cena: "pensar", fala: () => "Me conta um pouco de você. Fica guardado no seu celular.", botao: "Montar meu plano", falta: () => !S.sexo, html: () => `<div class="zob-sexo"><button type="button" data-s="m">Homem</button><button type="button" data-s="f">Mulher</button></div>` + num("idade", "Idade", "anos", 14, 90, 1) + num("altura", "Altura", "cm", 130, 215, 1) + num("peso", "Peso", "kg", 35, 200, .5),
+    { palco: "p", cena: "oi", fala: () => "Me conta de você. Eu vou ter a sua idade!", botao: "Montar meu plano", falta: () => !S.sexo, html: () => `<div class="zob-sexo"><button type="button" data-s="m">Homem</button><button type="button" data-s="f">Mulher</button></div>` + num("idade", "Idade", "anos", 14, 90, 1) + num("altura", "Altura", "cm", 130, 215, 1) + num("peso", "Peso", "kg", 35, 200, .5),
       liga() {
         const marca = () => { for (const b of raiz.querySelectorAll("[data-s]")) { b.classList.toggle("on", b.dataset.s === S.sexo); b.setAttribute("aria-pressed", String(b.dataset.s === S.sexo)); } }; marca();
         for (const b of raiz.querySelectorAll("[data-s]")) b.onclick = () => { S.sexo = b.dataset.s; marca(); vibra(); pode(); };
-        for (const c of raiz.querySelectorAll("[data-n]")) { const k = c.dataset.n, i = c.querySelector("input"), m = () => { c.querySelector("b").textContent = String(S[k]).replace(".", ","); i.value = S[k]; }; S[k] = Math.max(+i.min, Math.min(+i.max, S[k])); m(); i.oninput = () => { S[k] = +i.value; m(); }; for (const b of c.querySelectorAll("button")) b.onclick = () => { S[k] = Math.max(+i.min, Math.min(+i.max, S[k] + +b.dataset.d)); m(); vibra(); }; }
+        const idadeDele = k => { if (k === "idade") diz(`Então eu também tenho ${S.idade} anos!`); };
+        for (const c of raiz.querySelectorAll("[data-n]")) { const k = c.dataset.n, i = c.querySelector("input"), m = () => { c.querySelector("b").textContent = String(S[k]).replace(".", ","); i.value = S[k]; }; S[k] = Math.max(+i.min, Math.min(+i.max, S[k])); m(); i.oninput = () => { S[k] = +i.value; m(); idadeDele(k); }; for (const b of c.querySelectorAll("button")) b.onclick = () => { S[k] = Math.max(+i.min, Math.min(+i.max, S[k] + +b.dataset.d)); m(); vibra(); idadeDele(k); }; }
       } },
     { palco: "g", cena: "pensar", fala: () => "Só um segundo…", html: () => `<h1>Montando seu plano</h1><div class="zob-pontos"><i></i><i></i><i></i></div>`, liga() { espera = setTimeout(() => vai(passo + 1), quieto() ? 300 : 2300); } },
     { cena: "comemorar", fala: () => "Seu plano está pronto! 🎉", botao: "Começar meu dia 1", html() { const g = plano(S), pode = !!self.Android?.reminders; return `<h1>Seu dia ideal</h1><div class="zob-plano"><div><span>🔥</span><b>${g.k}</b><small>calorias</small></div><div><span>🍗</span><b>${g.p} g</b><small>proteína</small></div><div><span>💧</span><b>${(g.w / 1000).toFixed(1).replace(".", ",")} L</b><small>água</small></div></div>${g.nota ? `<p class="zob-nota">${g.nota}</p>` : ""}<p>Comece leve: registre sua próxima refeição e um copo de água. Dá para mudar tudo em Ajustes.</p>${pode ? '<button type="button" class="zob-op" id="zobAviso"><span>🔔</span><div><b>Me lembre todo dia</b><small>Água e refeições, das 8h às 22h</small></div></button>' : ""}`; },
       liga() { const b = q("#zobAviso"); if (b) b.onclick = () => { S.aviso = !S.aviso; b.classList.toggle("on", S.aviso); b.setAttribute("aria-pressed", String(S.aviso)); vibra(); }; } }
   ];
-  const veste = sp => ({ especie: sp, pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum", sceneBg: true, noite: false, amplia: 1.04, forma: { g: .6, muscle: .35, chubby: 0 } });
+  const veste = sp => ({ especie: sp, pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum", sceneBg: true, noite: false, amplia: 1.04, forma: self.ZecaVida.forma([.5, .3, 0], { idade: S?.idade || 22, v: .25 }) });
 
   function vai(n) {
     clearTimeout(espera); passo = n; const t = TELAS[n], c = q(".zob-corpo");
@@ -82,14 +83,14 @@
   function fecha() { cancelAnimationFrame(laco); laco = 0; clearTimeout(espera); try { localStorage.setItem(FEITO, "1"); } catch {} raiz.hidden = true; }
   function termina() {
     const g = plano(S), c = D().loadCfg(); Object.assign(c, { especie: S.especie, nome: S.nome, pele: "duo" }); D().saveCfg(c);
-    save("perfil", { peso: String(S.peso), altura: String(S.altura), idade: String(S.idade), sexo: S.sexo, ativ: S.ativ, obj: String(g.obj) }); save("metas", { k: g.k, p: g.p, w: g.w }); fillForms(); render();
+    save("perfil", { peso: String(S.peso), altura: String(S.altura), idade: String(S.idade), sexo: S.sexo, ativ: S.ativ, obj: String(g.obj) }); save("metas", { k: g.k, p: g.p, w: g.w }); self.ZecaVida.guardaIdade(); D().corpoNovo(); fillForms(); render();
     if (S.aviso) try { Android.reminders(true); } catch {}
     fecha(); show("hoje"); scrollTo(0, 0); self.ZECA_PALCO?.pinta(); setTimeout(() => D().mostra("festa", "Dia 1! Me conta o que você comeu hoje."), 500);
   }
   function abre(forca = false) {
     if (!forca && localStorage.getItem(FEITO) === "1") return;
     if (!D() || typeof ready === "undefined" || !ready) return void setTimeout(() => abre(forca), 120);
-    S = inicio(); st = D().newState(); st.nextAuto = 1e9;
+    S = inicio(); st = D().newState(); st.nextAuto = 1e9; st.fala = true;
     if (!raiz) {
       raiz = document.createElement("div"); raiz.id = "zecaOnboard"; raiz.setAttribute("role", "dialog"); raiz.setAttribute("aria-label", "Vamos começar");
       raiz.innerHTML = `<div class="zob-in"><div class="zob-bar"><button type="button" id="zobBack" aria-label="Voltar">‹</button><div class="zob-track"><div class="zob-fill"></div></div></div><div class="zob-palco"><canvas></canvas></div><div class="zob-fala" aria-live="polite"></div><div class="zob-corpo"></div><div class="zob-pe"><button type="button" class="zob-pri" id="zobNext"></button><button type="button" class="zob-sec" id="zobSkip">Já tenho um backup</button></div></div>`;
@@ -98,7 +99,7 @@
       q("#zobSkip").onclick = () => { fecha(); show("meta"); try { mostra_.meta = true; enxugaTudo(); } catch {} const b = document.getElementById("backup"); for (let n = b; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true; b?.scrollIntoView({ block: "center" }); };
     }
     raiz.hidden = false; vai(0);
-    const cv = q(".zob-palco canvas"), anda = now => { if (raiz.hidden) return; D().renderZeca(cv, "oi", st, now, { ...veste(S.especie), forma: { g: .5, muscle: .1, chubby: 0 } }); laco = requestAnimationFrame(anda); }; cancelAnimationFrame(laco); laco = requestAnimationFrame(anda);
+    const cv = q(".zob-palco canvas"), anda = now => { if (raiz.hidden) return; D().renderZeca(cv, "oi", st, now, { ...veste(S.especie), forma: self.ZecaVida.forma([.3, .1, 0], { idade: S.idade, v: .15 }) }); laco = requestAnimationFrame(anda); }; cancelAnimationFrame(laco); laco = requestAnimationFrame(anda);
   }
   /* o botão voltar do celular volta uma pergunta */
   const antes = self.onBack; self.onBack = () => { if (raiz && !raiz.hidden) { if (passo > 0 && passo < 5) { vai(passo - 1); return true; } return passo >= 5; } return antes ? antes() : false; };

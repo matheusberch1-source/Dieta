@@ -3,7 +3,8 @@
  * olhar em volta, corrida com speed-lines, supino/barra com suor, chef com vapor, água com bolhas,
  * moeda 3D, capa de herói esvoaçante, carinho/cócegas, combo de toques) + partículas nativas em Canvas 60fps! */
 (() => {
-  const calmo = () => (typeof calm === "function" && calm()) || matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const menos = matchMedia("(prefers-reduced-motion:reduce)");
+  const calmo = () => (typeof calm === "function" && calm()) || menos.matches;
   const vibra = (ms = 12) => { if (!calmo() && navigator.vibrate) try { navigator.vibrate(ms); } catch {} };
 
   /* Desliga 100% o motor 3D antigo */
@@ -18,13 +19,12 @@
     coala:  { label: "Coala",  emoji: "🐨", defNome: "Kiko", desc: "Na dele, sem pressa e sem falhar." },
     leao:   { label: "Leão",   emoji: "🦁", defNome: "Léo",  desc: "Confiante, vaidoso e rei do salão." }
   };
+  let cfgCru = null, cfgLido = null;             // só relê quando muda: isto é pedido a cada quadro
   const loadCfg = () => {
     try {
-      const old = localStorage.getItem("zeca_rive_v60");
-      const raw = localStorage.getItem(KEY_CFG) || old || "{}";
-      const c = Object.assign({}, DEF_CFG, JSON.parse(raw));
-      if (c.especie === "lagartixa") c.especie = "leao";
-      return c;
+      const raw = localStorage.getItem(KEY_CFG) || localStorage.getItem("zeca_rive_v60") || "{}";
+      if (raw !== cfgCru || !cfgLido) { cfgLido = Object.assign({}, DEF_CFG, JSON.parse(raw)); cfgCru = raw; if (cfgLido.especie === "lagartixa") cfgLido.especie = "leao"; }
+      return { ...cfgLido };
     } catch { return { ...DEF_CFG }; }
   };
   const saveCfg = c => { try { localStorage.setItem(KEY_CFG, JSON.stringify(c)); } catch {} try { if (ready && c.nome && xt().nome !== c.nome) saveXt(x => { x.nome = c.nome; }); } catch {} };
@@ -57,15 +57,14 @@
     return PALETAS[cfg.pele] || PALETAS.duo;
   }
 
-  /* corpo: idade, músculo e gordura saem dos registros (evoState, em evolui.js); no Estúdio dá para fixar */
-  const JEITOS = { magro: [0, -.55], atletico: [.55, 0], musculoso: [1, 0], gordinho: [0, 1] }, IDADES = { bebe: 0, crianca: .22, adolescente: .55, adulto: 1 };
+  /* corpo: idade da pessoa, treino, comida e água (zeca_vida.js). Nada disso se escolhe à mão: é conquistado */
   let formaMemo = null, formaT = -1e9;
   function shapeParams(cfg = loadCfg()) {
     if (cfg.forma) return cfg.forma;
-    const n = performance.now(); if (!formaMemo || n - formaT > 4000) { formaT = n; try { const [g, m, f] = evoState(); formaMemo = { g, muscle: Math.max(0, Math.min(1, m * 1.35 + (g > .7 ? .2 : 0))), chubby: Math.max(-.6, Math.min(1, f * 1.4)) }; } catch { formaMemo = { muscle: 0, chubby: 0, g: .45 }; } }
-    const j = JEITOS[cfg.corpo], g = IDADES[cfg.idade] ?? formaMemo.g;
-    return j ? { muscle: j[0], chubby: j[1], g } : { ...formaMemo, g };
+    const n = performance.now(); if (!formaMemo || n - formaT > 4000) { formaT = n; try { formaMemo = self.ZecaVida.forma(evoState()); } catch { formaMemo = { muscle: 0, chubby: 0, g: .45 }; } }
+    return formaMemo;
   }
+  const corpoNovo = () => { formaT = -1e9; };
 
   /* ---- 2. PARTÍCULAS NATIVAS NO CANVAS (60fps zero DOM overhead) ---- */
   function spawnP(st, x, y, type, count = 1) {
@@ -161,7 +160,7 @@
   const AUTO_ACTS = ["wave", "look", "stretch", "flex", "giggle", "juggle", "dance", "chestBeat", "backflip"];
   function triggerAct(st, act, dur = 2.4) {
     const def = self.ZecaAnims?.get?.(act);
-    st.act = act; st.actT = 0; st.actDur = def ? (def.dur || dur) : dur;
+    st.act = act; st.actT = 0; st.sozinho = false; st.actDur = def ? (def.dur || dur) : dur;
     if (act === "backflip" || act === "mortal_duplo" || act === "pulo_gecko") { st.vy = 760; st.sq = -0.18; st.flipDir = Math.random() < .5 ? 1 : -1; }
     else if (act === "chestBeat" || act === "bater_peito") { st.vy = 280; }
     else if (act === "dance") { st.actDur = 3.2; }
@@ -273,11 +272,11 @@
       st.actT += dt;
       if (st.actT >= st.actDur) { st.act = null; st.actT = 0; st.nextAuto = t + 12 + a.sorte() * 10; }
     } else if (modo === "oi" && !quieto && t > (st.nextAuto || 0)) {
-      if (st.nextAuto && st.jaAuto) triggerAct(st, sorteia(sp, a));
+      if (st.nextAuto && st.jaAuto) { triggerAct(st, sorteia(sp, a)); st.sozinho = true; }
       st.jaAuto = true; st.nextAuto = t + 14 + a.sorte() * 12;
     }
     const c = escolheCena(st, modo, sp);
-    if (c.id !== at.id || (c.ato && st.actT < at.actT)) { M.troca(a, c.cn); at.id = c.id; at.fx = 0; }
+    if (c.id !== at.id || (c.ato && st.actT < at.actT)) { if (st.fala && c.ato && at.id) self.ZecaSom?.corta(); M.troca(a, c.cn); at.id = c.id; at.fx = 0; }
     at.actT = c.ato ? st.actT : 0;
 
     /* pulinho do toque */
@@ -297,7 +296,8 @@
     const ap = c.antiga ? c.antiga(Math.min(1, st.actT / Math.max(.1, st.actDur)), quieto ? 0 : t, st) : null;
     const p = M.avanca(a, dt, { t, olharX: st.lookX, olharY: st.lookY, pulo: quieto ? 0 : st.py * .34, amassa: quieto ? 0 : st.sq, carinho: st.carinho > .02 ? st.carinho : 0, calmo: quieto, pose: ap && M.daAntiga(ap, sp),
       aoEvento: ev => {
-        if (ev.tipo === "sopro") { a.m.topete.v -= 9; a.m.topeteS.v -= 5; }
+        if (ev.tipo === "som") self.ZecaSom?.evento(ev, st, c.id, c.ato);
+        else if (ev.tipo === "sopro") { a.m.topete.v -= 9; a.m.topeteS.v -= 5; }
         else if (ev.tipo === "pouso") { spawnP(st, 104, 306, "dust", 2); spawnP(st, 220, 306, "dust", 2); }
         else if (ev.tipo === "brilho") spawnP(st, 256, 84, "star", 4);
         else if (ev.tipo === "fx") spawnP(st, ev.x ?? 160, ev.y ?? 110, ev.p, ev.n || 1);
@@ -306,14 +306,14 @@
     /* câmera: perto chega no rosto sem cortar o topo; ov.zoom vai de 1 (corpo todo) para cima */
     const sc = Math.min(W / 320, H / 340) * (palco ? .92 * (ov.amplia || 1) : 1) * (ov.zoom || 1) * (st.abre ||= 1), foco = Math.max(0, (ov.zoom || 1) - 1), ox = W / 2 - 160 * sc, oy = H - 340 * sc + foco * 235 * sc / (ov.zoom || 1) + (palco ? -4 * dpr : (sc / (ov.zoom || 1) / st.abre * 340 - H) / 2 + 14 * sc / st.abre * (st.abre - 1));
     ctx.save();
-    if (palco && self.ZecaRigs.drawSceneBg) { const b = Math.max(W / 320, H / 340) * (1 + foco * .3); ctx.save(); ctx.globalAlpha = ov.fundo ?? 1; ctx.translate((W - 320 * b) * .5, H - 340 * b); ctx.scale(b, b); self.ZecaRigs.drawSceneBg(ctx, sp, quieto ? 0 : t, ov.noite ?? document.documentElement.dataset.theme !== "light"); ctx.restore(); }
+    if (palco && !ov.fundoFora && self.ZecaRigs.drawSceneBg) { const b = Math.max(W / 320, H / 340) * (1 + foco * .3); ctx.save(); ctx.globalAlpha = ov.fundo ?? 1; ctx.translate((W - 320 * b) * .5, H - 340 * b); ctx.scale(b, b); self.ZecaRigs.drawSceneBg(ctx, sp, quieto ? 0 : t, ov.noite ?? document.documentElement.dataset.theme !== "light"); ctx.restore(); }
     ctx.translate(ox, oy); ctx.scale(sc, sc);
     const forma = shapeParams(cfg), alt = Math.max(0, p.raizY), e = Math.max(.5, 1 - alt / 130);
     ctx.fillStyle = `rgba(0,0,0,${(.26 * e).toFixed(3)})`;
     if (!ov.semSombra) { const sw = (56 + forma.chubby * 12 + forma.muscle * 8) * e, sh = 7.5 * e; ctx.beginPath(); ctx.roundRect(160 + p.raizX + p.quadX * .5 - sw, 309 - sh, sw * 2, sh * 2, sh); ctx.fill(); }
     const ad = ap?.prop || c.cn.adereco, O = self.ZecaObjetos[c.antiga === undefined ? c.cn.adereco : ap?.prop], ta = c.cn.volta ? a.t % c.cn.dur : a.t;
     let vaza = 0; const chao = H - oy > 0 ? oy + 309 * sc : H, folga = c.cn.folga || 0;
-    self.ZecaRigs.drawBicho(ctx, { mede: (x, y, m) => { m = (m === 6 ? 6 + (c.cn.topo || 0) : m && m + folga) * sc; vaza = Math.max(vaza, (Math.abs(x - W / 2) + m) / (W / 2), (chao - y + m) / chao); }, sp, p, pal: getPal(cfg), cfg, forma, modo, t, cachecol: sp === "coala" && ["#FFC93C", "#E3A021"], det: Math.max(0, Math.min(1, (sc / dpr - .8) / .5)), prop: ad && ((g, E, D, q) => {
+    self.ZecaRigs.drawBicho(ctx, { mede: (x, y, m) => { y -= ov.y0 || 0; m = (m === 6 ? 6 + (c.cn.topo || 0) : m && m + folga) * sc; vaza = Math.max(vaza, (Math.abs(x - W / 2) + m) / (W / 2), (chao - y + m) / chao); }, sp, p, pal: getPal(cfg), cfg, forma, modo, t, cachecol: sp === "coala" && ["#FFC93C", "#E3A021"], det: Math.max(0, Math.min(1, (sc / dpr - .8) / .5)), prop: ad && ((g, E, D, q) => {
       const surge = c.ato && !quieto ? Math.max(0, Math.min(1, a.tb / .14, (st.actDur - st.actT) / .16)) : 1; g.globalAlpha = surge;
       if (O) O(g, E, D, q, t, ta, c.cn.dados); else if (!q.tras) { g.save(); g.translate(0, -308); desenhaAdereco(g, ad, [E.x, E.y + 308], [D.x, D.y + 308], t, -160); g.restore(); }
       g.globalAlpha = 1;
@@ -324,22 +324,33 @@
       const alvo = foco > .02 ? 1 : Math.max(.6, Math.min(1, .97 / (cheio + Math.min(.4, sobe * .07)))); st.abre += (alvo - st.abre) * (1 - Math.exp(-dt / (alvo < st.abre ? .03 : .5))); }
   }
 
+  /* o cenário não se mexe: fica numa tela própria, pintada uma vez, e a câmera só a aumenta por fora */
+  const tam = new WeakMap(), regua = typeof ResizeObserver === "function" ? new ResizeObserver(l => { for (const e of l) { const c = e.contentRect; tam.set(e.target, [c.width, c.height]); } }) : null;
+  function medida(cv) { let m = tam.get(cv); if (!m) { m = [cv.clientWidth, cv.clientHeight]; if (regua && cv.isConnected && m[0]) { tam.set(cv, m); regua.observe(cv); } } return m; }
+  function fundo(canvas, sp, cw, ch, max, dpr, foco, noite) {
+    let f = canvas._fundo; if (!f || f.parentNode !== canvas.parentNode) { f = canvas._fundo = document.createElement("canvas"); f.className = "zfundo"; f.setAttribute("aria-hidden", "true"); canvas.parentNode.insertBefore(f, canvas); }
+    const b = Math.max(cw / 320, max / 340), k = [sp, cw, max, dpr, noite].join();
+    if (f._k !== k) {
+      f._k = k; const L = Math.ceil(cw * 1.3); f.width = Math.round(L * dpr); f.height = Math.round(max * dpr); f.style.width = L + "px"; f.style.height = max + "px"; f.style.left = (cw - L) / 2 + "px";
+      const x = f.getContext("2d"); x.translate(f.width / 2 - 160 * b * dpr, f.height - 340 * b * dpr); x.scale(b * dpr, b * dpr); self.ZecaRigs.drawSceneBg(x, sp, 0, noite);
+    }
+    const z = (Math.max(cw / 320, ch / 340) / b * (1 + foco * .3)).toFixed(4); if (f._z !== z) { f._z = z; f.style.transform = `scale(${z})`; }
+  }
   function renderZeca(canvas, modo, st, now, overrideCfg) {
-    const dpr = Math.min(self.devicePixelRatio || 1, 2);
-    const cw = canvas.clientWidth || 152, ch = canvas.clientHeight || 162;
-    const W = Math.round(cw * dpr), H = Math.round(ch * dpr);
-    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, W, H);
-
-    const cfg = overrideCfg ? Object.assign({}, loadCfg(), overrideCfg) : loadCfg();
-    const especie = cfg.especie || "macaco";
-    pinta(ctx, W, H, dpr, modo, st, now, cfg, SPECIES_META[especie] ? especie : "macaco", overrideCfg || {});
-
+    const ov = overrideCfg || {}, dpr = Math.min(self.devicePixelRatio || 1, 2), [mw, mh] = medida(canvas), cw = mw || 152, max = ov.altoMax || mh || 162, ch = Math.min(max, ov.altura || max);
+    /* com o palco se abrindo a tela já tem o tamanho máximo, e abrir só muda a parte usada; fechado, ela é pequena */
+    const W = Math.round(cw * dpr), HM = Math.round(max * dpr), H = Math.round(ch * dpr), y0 = HM - H;
+    if (canvas.width !== W || canvas.height !== HM) { canvas.width = W; canvas.height = HM; if (ov.altoMax) canvas.style.setProperty("--max", max + "px"); }
+    const ctx = canvas.getContext("2d"); ctx.clearRect(0, 0, W, HM);
+    const cfg = Object.assign(self.ZecaVida ? { ...self.ZecaVida.veste(loadCfg()) } : loadCfg(), overrideCfg), sp = SPECIES_META[cfg.especie] ? cfg.especie : "macaco";
+    const fora = ov.sceneBg && !ov.fundoDentro && canvas.parentNode && canvas.isConnected; if (fora) fundo(canvas, sp, cw, ch, ov.altoFundo || max, dpr, Math.max(0, (ov.zoom || 1) - 1), ov.noite ?? document.documentElement.dataset.theme !== "light");
+    if (y0) { ctx.save(); ctx.translate(0, y0); }
+    pinta(ctx, W, H, dpr, modo, st, now, cfg, sp, fora || y0 ? { ...ov, fundoFora: fora, y0 } : ov);
+    if (y0) ctx.restore();
   }
 
   /* ---- 5. LOOP ÚNICO 60FPS + INTERAÇÕES (COMBO, CARINHO, ARREMESSO) ---- */
-  const palcos = new Set();
+  const palcos = new Set(), donos = new WeakMap(), olheiro = typeof IntersectionObserver === "function" ? new IntersectionObserver(l => { for (const e of l) { const p = donos.get(e.target); if (p) p.vis = e.isIntersecting; } }) : null;
   let loopOn = false;
   function iniciaLoop() {
     if (loopOn) return;
@@ -348,12 +359,13 @@
       if (document.hidden || !palcos.size) { loopOn = false; return; }
       let retrato = 0;
       for (const p of palcos) {
-        if (!p.cv.isConnected) { palcos.delete(p); continue; }
-        const r = p.cv.getBoundingClientRect();
-        if (r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) {
+        if (!p.cv.isConnected) { palcos.delete(p); olheiro?.unobserve(p.cv); regua?.unobserve(p.cv); continue; }
+        if (p.vis === undefined) { const r = p.cv.getBoundingClientRect(); p.vis = r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; if (olheiro) { donos.set(p.cv, p); olheiro.observe(p.cv); } }
+        if (p.vis) {
           if (p.uma && p.em) { if (retrato++) continue; for (let q = 0; q < p.em; q += .06) renderZeca(p.cv, "oi", p.st, now - (p.em - q) * 1000, p.ov?.()); }   // retrato: leva a cena até a pose pedida, um por quadro
-          renderZeca(p.cv, p.getModo(), p.st, now, p.ov?.()); if (p.uma) palcos.delete(p);
+          renderZeca(p.cv, p.getModo(), p.st, now, p.ov?.()); if (p.uma) { palcos.delete(p); olheiro?.unobserve(p.cv); }
         }
+        if (!olheiro) p.vis = undefined;
       }
       requestAnimationFrame(tick);
     };
@@ -372,27 +384,11 @@
     lookReset = setTimeout(() => { for (const p of palcos) { p.st.lookTX = 0; p.st.lookTY = 0; } }, 1800);
   }, { passive: true });
 
-  /* Micro-sons estilo Duolingo */
-  let actx = null;
+  /* sons de toque: a voz é a do mascote escolhido (zeca_som.js) */
   function som(tipo) {
-    if (calmo()) return;
-    try {
-      actx = actx || new (self.AudioContext || self.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      const t = actx.currentTime;
-      const tone = (f1, f2, dur, vol = .07, wave = "sine", delay = 0) => {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = wave; o.frequency.setValueAtTime(f1, t + delay);
-        if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + delay + dur);
-        g.gain.setValueAtTime(vol, t + delay); g.gain.exponentialRampToValueAtTime(.001, t + delay + dur);
-        o.connect(g); g.connect(actx.destination); o.start(t + delay); o.stop(t + delay + dur + .02);
-      };
-      if (tipo === "pop") tone(420, 760, .09, .06);
-      else if (tipo === "agua") { tone(320, 540, .08, .06, "sine", 0); tone(460, 780, .1, .06, "sine", .09); }
-      else if (tipo === "ding") { tone(523, 523, .12, .07, "triangle", 0); tone(659, 659, .12, .07, "triangle", .09); tone(784, 1046, .22, .08, "triangle", .18); }
-      else if (tipo === "whoosh") { tone(240, 520, .18, .05, "sine", 0); tone(520, 220, .22, .04, "sine", .16); }
-      else if (tipo === "riso") { tone(540, 720, .07, .06, "sine", 0); tone(620, 840, .08, .06, "sine", .08); }
-    } catch {}
+    const Z = self.ZecaSom; if (!Z) return; const sp = loadCfg().especie, q = { pop: ["bolha", .5], agua: ["enche", .8], ding: ["brilho", 1], whoosh: ["vup2", .9], festa: ["sobe", .6] }[tipo];
+    if (q) return Z.toca(q[0], { vol: q[1] });
+    const F = Z.FALA[sp], l = F ? F.riso : ["zeca_uh", "zeca_uh2"]; Z.toca(l[Math.floor(Math.random() * l.length)], { vol: .9, tom: 1.08 });
   }
 
   function newState() {
@@ -400,6 +396,7 @@
   }
 
   function ligaInteracaoCanvas(cv, st) {
+    st.fala = true;
     let downY = 0, downX = 0, down = false, afago = 0, ux = 0;
     cv.addEventListener("pointerdown", e => { down = true; downX = ux = e.clientX; downY = e.clientY; afago = 0; });
     cv.addEventListener("pointermove", e => {
@@ -414,14 +411,14 @@
       if (!down) return; down = false;
       const now = performance.now(); if (afago > 40) return;
       if (downY - e.clientY > 24) {
-        triggerAct(st, "comemorar"); vibra([14, 24, 16]); som("whoosh"); return;
+        triggerAct(st, "comemorar"); vibra([14, 24, 16]); return;
       }
       st.combo = (now - st.comboT < 1100) ? st.combo + 1 : 1;
       st.comboT = now; st.excited = now + 1300;
       if (st.combo === 1) { st.vy = 520; st.sq = -0.14; vibra(12); som("riso"); spawnP(st, 160, 120, "star", 4); }
-      else if (st.combo === 2) { triggerAct(st, "oi"); vibra(14); som("pop"); }
-      else if (st.combo === 3) { triggerAct(st, "toque"); vibra([16, 28, 18]); som("riso"); }
-      else if (st.combo > 5) { const u = self.ZecaMotor.UNICAS[loadCfg().especie] || self.ZecaMotor.UNICAS.macaco; triggerAct(st, u[Math.floor(Math.random() * u.length)][0]); vibra([16, 26, 16]); som("ding"); st.combo = 0; }
+      else if (st.combo === 2) { triggerAct(st, "oi"); vibra(14); }
+      else if (st.combo === 3) { triggerAct(st, "toque"); vibra([16, 28, 18]); }
+      else if (st.combo > 5) { const u = self.ZecaMotor.UNICAS[loadCfg().especie] || self.ZecaMotor.UNICAS.macaco; triggerAct(st, u[Math.floor(Math.random() * u.length)][0]); vibra([16, 26, 16]); st.combo = 0; }
     });
     cv.addEventListener("pointercancel", () => { down = false; });
   }
@@ -475,17 +472,24 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
 #zduo-cipo.on { display: block; }
 #zduo-cipo-rig { position: absolute; top: 0; left: 0; width: 164px; height: 230px; transform-origin: 82px 0; pointer-events: auto; cursor: pointer; will-change: transform; }
 
-#zecaStudioDlg { width: min(490px, 95vw); max-height: 88vh; padding: 0; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 28px; overflow: hidden; }
-.zs-wrap { display: flex; flex-direction: column; max-height: 88vh; }
-.zs-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; border-bottom: 1px solid var(--line); }
-.zs-top h2 { margin: 0; font-size: 18px; font-weight: 900; }
-.zs-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-.zs-body > * { flex-shrink: 0; }
-.zs-stage { height: 214px; border-radius: 22px; background: radial-gradient(circle at 50% 55%, rgba(88,204,2,.24), transparent 72%), var(--soft); display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); }
-.zs-stage canvas.z60-rive { width: 204px; height: 210px; }
-.zs-grid { display: flex; gap: 6px; flex-wrap: wrap; }
-.zs-btn { padding: 7px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--soft); color: var(--fg); font-size: 12px; font-weight: 800; cursor: pointer; }
-.zs-btn.on { background: #58cc02; color: #062100; border-color: transparent; }
+.zfundo { position: absolute !important; top: auto !important; bottom: 0 !important; display: block !important; pointer-events: none; transform-origin: 50% 100%; will-change: transform; }
+#zecaStudioDlg { width: min(490px, 100vw); height: min(92vh, 780px); max-width: 100vw; max-height: 92vh; margin: auto auto 0; padding: 0; border: 0; background: var(--bg); color: var(--fg); border-radius: 28px 28px 0 0; overflow: hidden; }
+.zs-wrap { display: flex; flex-direction: column; height: 100%; }
+.zs-stage { position: relative; flex: none; height: 44%; min-height: 190px; overflow: hidden; isolation: isolate; }
+.zs-stage canvas.z60-rive { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zs-stage .rcp-x { position: absolute; top: 10px; right: 10px; z-index: 3; width: 46px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--card) 90%, transparent); color: var(--fg); font-size: 20px; box-shadow: none; }
+.zs-aviso { position: absolute; left: 50%; bottom: 10px; z-index: 3; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 9px 16px; border-radius: 18px; background: var(--card); color: var(--fg); font-size: 15px; font-weight: 800; text-align: center; box-shadow: 0 3px 12px #0004; }
+.zs-aviso[hidden] { display: none; }
+.zs-abas { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 8px; scrollbar-width: none; } .zs-abas::-webkit-scrollbar { display: none; }
+.zs-abas button { flex: 0 0 auto; min-height: 44px; padding: 8px 15px; border: 2px solid transparent; border-radius: 99px; background: var(--soft); color: var(--fg); font-size: 15px; font-weight: 800; box-shadow: none; } .zs-abas button.on { border-color: #58cc02; background: color-mix(in srgb, #58cc02 18%, var(--soft)); }
+.zs-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px calc(16px + env(safe-area-inset-bottom)); }
+.zs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.zs-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; min-height: 88px; padding: 10px 5px 8px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); color: var(--fg); font-size: 14.5px; line-height: 1.2; font-weight: 800; cursor: pointer; box-shadow: none; white-space: normal; text-align: center; }
+.zs-btn > span { font-size: 28px; line-height: 1.15; } .zs-btn small { font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--muted); }
+.zs-btn.on { border-color: #58cc02; background: color-mix(in srgb, #58cc02 16%, var(--card)); }
+.zs-btn.fora > span, .zs-btn.fora > i { filter: grayscale(1); opacity: .5; } .zs-btn.fora::after { content: "🔒"; position: absolute; top: 5px; right: 7px; font-size: 13px; }
+.zs-btn > i { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); }
+.zs-mais { grid-column: 1 / -1; margin: 8px 2px 0; font-size: 15px; font-weight: 900; }
 `;
   document.head.append(Object.assign(document.createElement("style"), { id: "zduo-style", textContent: css }));
 
@@ -521,7 +525,6 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   function mostra(modo = "oi", texto = "", lado = null, ms = 4400) {
     const P = self.ZECA_PALCO, cenaDe = modo === "festa" ? "comemorar" : DO_MODO[modo] || "oi";
     if (P?.naVista() && !document.querySelector("dialog[open]") && P.faz(cenaDe)) {
-      som(modo === "agua" ? "agua" : modo === "festa" || modo === "chef" ? "ding" : "pop");
       const l = FALAS[modo] || FALAS.oi, f = document.querySelector("#streak .say"); if (f) f.textContent = doNome(texto || l[Math.floor(Math.random() * l.length)]);
       return;
     }
@@ -540,7 +543,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     peekEl.className = lado || (Math.random() < .5 ? "dir" : "esq");
     peekEl.querySelector(".zduo-balao small").textContent = modo === "oi" ? nome() : doNome(TITULOS[modo] || nome());
     peekEl.querySelector(".zduo-balao span").textContent = msg;
-    som(modo === "agua" ? "agua" : modo === "festa" || modo === "chef" ? "ding" : "pop");
+    som(modo === "festa" ? "festa" : "whoosh");
     iniciaLoop();
     requestAnimationFrame(() => peekEl.classList.add("on"));
     clearTimeout(peekTimer);
@@ -558,7 +561,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       palcos.add({ cv: cipoEl.querySelector("canvas"), getModo: () => "oi", st: cipoSt });
     }
     const rig = cipoEl.querySelector("#zduo-cipo-rig");
-    triggerAct(cipoSt, "wave", 3.2);
+    triggerAct(cipoSt, "oi");
     cipoEl.classList.add("on");
     iniciaLoop();
     rig.onclick = () => { vibra(16); som("ding"); mostra("festa", "Haha! Me pegou no cipó! 🌿", "dir", 4000); };
@@ -573,75 +576,51 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     requestAnimationFrame(voo);
   }
 
-  let studioDlg = null, studioSt = null, studioModo = "oi", studioCat = "novas";
-  function abreStudio() {
+  /* ---- Estúdio: o mascote fica fixo em cima e só a lista de baixo rola. O que ainda não foi conquistado dá para experimentar. ---- */
+  let studioDlg = null, studioSt = null, studioModo = "oi", studioAba = "roupa", prova = null, provaT = 0, perto = 1, pertoAlvo = 1, studioP = null;
+  const ABAS_ESTUDIO = [["roupa", "Roupas"], ["cabeca", "Cabeça"], ["oculos", "Óculos"], ["pele", "Cores"], ["faz", "Brincar"], ["parceiro", "Parceiro"]], PERTO = { roupa: 1.12, cabeca: 1.55, oculos: 1.75, pele: 1.05 };
+  function abreStudio(aba) {
+    const V = () => self.ZecaVida, livre = (l, id, sp) => V()?.situacao(l, id, sp) || { livre: true };
     if (!studioDlg) {
-      studioDlg = document.createElement("dialog"); studioDlg.id = "zecaStudioDlg";
-      studioDlg.innerHTML = `<div class="zs-wrap"><div class="zs-top"><h2>🐾 Estúdio do Mascote</h2><button type="button" class="rcp-x" id="zsFechar">✕</button></div><div class="zs-body"></div></div>`;
+      studioDlg = document.createElement("dialog"); studioDlg.id = "zecaStudioDlg"; studioDlg.setAttribute("aria-label", "Visual do mascote");
+      studioDlg.innerHTML = `<div class="zs-wrap"><div class="zs-stage"><canvas class="z60-rive"></canvas><button type="button" class="rcp-x" id="zsFechar" aria-label="Fechar">✕</button><div class="zs-aviso" role="status" hidden></div></div><div class="zs-abas" role="tablist"></div><div class="zs-body"></div></div>`;
       document.body.appendChild(studioDlg);
       studioDlg.querySelector("#zsFechar").onclick = () => studioDlg.close();
       studioDlg.addEventListener("click", e => { if (e.target === studioDlg) studioDlg.close(); });
+      studioDlg.addEventListener("close", () => { prova = null; self.ZecaSom?.corta(); });
+      studioSt = newState(); const cv = studioDlg.querySelector("canvas"); ligaInteracaoCanvas(cv, studioSt);
+      studioP = { cv, getModo: () => studioModo, st: studioSt, ov: () => { perto += (pertoAlvo - perto) * .14; if (Math.abs(pertoAlvo - perto) < .002) perto = pertoAlvo; return { sceneBg: true, amplia: 1.04, zoom: perto, ...prova }; } };
     }
-    const renderStudio = () => {
-      const cfg = loadCfg(), body = studioDlg.querySelector(".zs-body");
-      const sp = cfg.especie || "macaco";
-      const spList = self.ZecaAnims ? self.ZecaAnims.forSpecies(sp) : [];
-      const M = self.ZecaMotor, catList = studioCat === "novas" ? M.UNICAS[sp].concat(M.FAZ).map(([id, name, icon]) => ({ id, name, icon })) : spList.filter(a => a.cat === studioCat);
-      const cats = [{ id: "novas", label: "⭐ Principais" }].concat(self.ZecaAnims ? self.ZecaAnims.CATS : []);
-      body.innerHTML = `
-        <div class="zs-stage"><canvas class="z60-rive"></canvas></div>
-        <b style="font-size:11px;opacity:.8">SEU COMPANHEIRO</b>
-        <div class="zs-grid">${Object.entries(SPECIES_META).map(([k, m]) => `<button type="button" class="zs-btn ${sp===k?"on":""}" data-sp="${k}">${m.emoji} ${m.label}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">AÇÕES & REAÇÕES</b>
-        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px">${cats.map(c => `<button type="button" class="zs-btn ${studioCat===c.id?"on":""}" style="white-space:nowrap;flex:0 0 auto;padding:6px 10px" data-cat="${c.id}">${c.label}</button>`).join("")}</div>
-        <div class="zs-grid" style="max-height:142px;overflow-y:auto;padding-right:2px">${catList.map(a => `<button type="button" class="zs-btn" data-act="${a.id}">${a.icon} ${a.name}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">NÍVEL</b>
-        <div class="zs-grid">${[["auto","✨ Automática"],["bebe","Novato"],["crianca","Focado"],["adolescente","Atleta"],["adulto","Monstro"]].map(([k,l]) => `<button type="button" class="zs-btn ${(cfg.idade||"auto")===k?"on":""}" data-k="idade" data-v="${k}">${l}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">CORPO</b>
-        <div class="zs-grid">${[["auto","✨ Pelos meus hábitos"],["magro","🏃 Magro"],["atletico","⚡ Atlético"],["musculoso","💪 Musculoso #1"],["gordinho","🍔 Fora de forma"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.corpo===k?"on":""}" data-k="corpo" data-v="${k}">${l}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">COR / PELAGEM</b>
-        <div class="zs-grid">${[["duo","Original"],["verde","Verde"],["chocolate","Chocolate"],["caramelo","Caramelo"],["cesar","César"],["lendario","⚡ Lendário"],["neon","💜 Neon"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.pele===k?"on":""}" data-k="pele" data-v="${k}">${l}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">CABEÇA & ÓCULOS</b>
-        <div class="zs-grid">
-          ${[["topete","Topete"],["faixa","Faixa"],["chef","Chef"],["coroa","👑 Coroa"],["bone","🧢 Boné"],["fone","🎧 Fone"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.cabeca===k?"on":""}" data-k="cabeca" data-v="${k}">${l}</button>`).join("")}
-          ${[["nenhum","Sem óculos"],["rosa","🕶️ Rosa"],["escuro","🕶️ Boss"],["juliete","🕶️ Juliete"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.oculos===k?"on":""}" data-k="oculos" data-v="${k}">${l}</button>`).join("")}
-        </div>
-        <b style="font-size:11px;opacity:.8">ROUPA / ACESSÓRIO</b>
-        <div class="zs-grid">${[["cachecol","👕 Roupa de treino"],["medalha","🏅 Medalha #1"],["capa","🦸 Capa Herói"],["plumas","🎀 Boa Rosa"],["regata","🎽 Regata"],["nenhum","Sem camisa"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.roupa===k?"on":""}" data-k="roupa" data-v="${k}">${l}</button>`).join("")}</div>
-        <div style="margin-top:8px;display:flex;gap:8px">
-          <button type="button" class="zs-btn" id="zsRandAnim" style="flex:1">🎲 Surpresa</button>
-          <button type="button" class="zs-btn" id="zsOnboard" style="flex:1">🚀 Configurar do Início</button>
-        </div>
-      `;
-      const cv = body.querySelector("canvas");
-      studioSt = newState();
-      ligaInteracaoCanvas(cv, studioSt);
-      palcos.add({ cv, getModo: () => studioModo, st: studioSt });
-      iniciaLoop();
-      body.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => {
-        const c = loadCfg();
-        c.especie = b.dataset.sp;
-        c.pele = "duo";
-        if (!c.nome || Object.values(SPECIES_META).some(m => m.defNome === c.nome)) c.nome = SPECIES_META[c.especie]?.defNome || "Zeca";
-        saveCfg(c); studioModo = "oi"; vibra(16); som("ding"); renderStudio(); self.ZECA_PALCO?.pinta();
-      });
-      body.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { studioCat = b.dataset.cat; renderStudio(); });
-      body.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
-        studioModo = "oi";
-        triggerAct(studioSt, b.dataset.act, 2.6);
-        vibra(14); som("pop");
-      });
-      body.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const c = loadCfg(); c[b.dataset.k] = b.dataset.v; saveCfg(c); studioModo = "oi"; renderStudio(); });
-      const btnRand = body.querySelector("#zsRandAnim");
-      if (btnRand) btnRand.onclick = () => {
-        const l = M.UNICAS[sp].concat(M.FAZ), rnd = l[Math.floor(Math.random() * l.length)];
-        if (rnd) { studioModo = "oi"; triggerAct(studioSt, rnd[0]); vibra(14); som("ding"); }
+    const avisa = t => { const a = studioDlg.querySelector(".zs-aviso"); a.hidden = !t; a.textContent = t || ""; };
+    const lista = () => {
+      const cfg = loadCfg(), sp = cfg.especie || "macaco", M = self.ZecaMotor, A = self.ZecaAnims, itens = l => V().ITENS.filter(i => i[0] === l);
+      for (const b of studioDlg.querySelectorAll("[data-aba-z]")) { const on = b.dataset.abaZ === studioAba; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }
+      const bloco = (attr, on, s, icone, n) => `<button type="button" class="zs-btn${on ? " on" : ""}${s.livre ? "" : " fora"}" ${attr} aria-pressed="${on}">${icone}${n}${s.livre ? "" : `<small>${s.texto}</small>`}</button>`;
+      let h = "";
+      if (studioAba === "parceiro") h = Object.entries(SPECIES_META).map(([k, m]) => bloco(`data-sp="${k}"`, sp === k, { livre: true }, `<span>${m.emoji}</span>`, m.label)).join("") + `<button type="button" class="zs-btn" id="zsOnboard"><span>🚀</span>Refazer o começo</button>`;
+      else if (studioAba === "faz") {
+        h = M.UNICAS[sp].concat(M.FAZ).map(([id, n, i]) => bloco(`data-act="${id}"`, false, livre("faz", id, sp), `<span>${i}</span>`, n)).join("");
+        for (const c of A?.CATS || []) { const l = A.forSpecies(sp).filter(a => a.cat === c.id), s = livre("cat", c.id); if (l.length) h += `<div class="zs-mais">${c.label}</div>` + (s.livre ? l.map(a => bloco(`data-act="${a.id}"`, false, s, `<span>${a.icon}</span>`, a.name)).join("") : bloco(`data-tranca="${s.texto}"`, false, s, "<span>🎭</span>", l.length + " gestos")); }
+      } else h = itens(studioAba).map(i => { const p = PALETAS[i[1]], s = livre(i[0], i[1]), ic = studioAba === "pele" ? `<i style="background:linear-gradient(135deg,${(i[1] === "duo" ? SPECIES_PAL[sp]?.fur : 0) || p.fur} 55%,${(i[1] === "duo" ? SPECIES_PAL[sp]?.furDark : 0) || p.tuft} 55%)"></i>` : `<span>${i[3]}</span>`; return bloco(`data-k="${i[0]}" data-v="${i[1]}"`, cfg[i[0]] === i[1] && s.livre, s, ic, i[2]); }).join("");
+      const body = studioDlg.querySelector(".zs-body"); body.innerHTML = `<div class="zs-grid">${h}</div>`;
+      body.onclick = e => {
+        const b = e.target.closest("button"); if (!b) return; const d = b.dataset, c = loadCfg(); clearTimeout(provaT); prova = null; avisa(""); studioModo = "oi";
+        if (d.sp) { if (c.especie !== d.sp) { if (!c.nome || Object.values(SPECIES_META).some(m => m.defNome === c.nome)) c.nome = SPECIES_META[d.sp].defNome; c.especie = d.sp; c.pele = "duo"; saveCfg(c); self.ZECA_PALCO?.pinta(); } vibra(16); lista(); triggerAct(studioSt, "oi"); }
+        else if (d.act) { const s = livre("faz", d.act, c.especie); if (!s.livre) { vibra(8); self.ZecaSom?.toca("tranca", { vol: .6 }); avisa("🔒 " + s.texto); return; } triggerAct(studioSt, d.act, 2.6); vibra(14); }
+        else if (d.tranca) { self.ZecaSom?.toca("tranca", { vol: .6 }); avisa("🔒 " + d.tranca); }
+        else if (d.k) {
+          const s = livre(d.k, d.v); vibra(14);
+          if (s.livre) { c[d.k] = d.v; saveCfg(c); lista(); self.ZecaSom?.toca(d.k === "cabeca" && d.v === "coroa" ? "sino" : d.v === "medalha" || d.k === "oculos" ? "ferro2" : "pano2", { vol: .9 }); setTimeout(() => self.ZecaSom?.toca("brilho", { vol: .7 }), 160); studioSt.sq = -.1; }
+          else { prova = { [d.k]: d.v }; self.ZecaSom?.toca("pano", { vol: .8 }); avisa("Experimentando · " + s.texto); provaT = setTimeout(() => { prova = null; avisa(""); }, 5000); }
+        } else if (b.id === "zsOnboard") { studioDlg.close(); self.ZECA_ONBOARD?.open?.(true); }
       };
-      const btnOb = body.querySelector("#zsOnboard");
-      if (btnOb) btnOb.onclick = () => { studioDlg.close(); self.ZECA_ONBOARD?.open?.(true); };
     };
-    renderStudio();
+    const troca = a => { studioAba = a; pertoAlvo = PERTO[a] || 1; prova = null; clearTimeout(provaT); avisa(""); lista(); studioDlg.querySelector(".zs-body").scrollTop = 0; };
+    const abas = studioDlg.querySelector(".zs-abas"); abas.innerHTML = ABAS_ESTUDIO.map(([k, n]) => `<button type="button" role="tab" data-aba-z="${k}">${n}</button>`).join("");
+    abas.onclick = e => { const b = e.target.closest("[data-aba-z]"); if (b) { vibra(10); som("pop"); troca(b.dataset.abaZ); b.scrollIntoView({ block: "nearest", inline: "center", behavior: calmo() ? "auto" : "smooth" }); } };
+    troca(typeof aba === "string" ? aba : "roupa");
     if (!studioDlg.open) studioDlg.showModal();
+    palcos.add(studioP); studioP.vis = undefined; iniciaLoop();
   }
 
   function limpaESubstitui() {
@@ -651,7 +630,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     if (aj) aj.textContent = "🐾 Versão " + VERSAO;
   }
 
-  const obs = new MutationObserver(() => { fixaNosPalcos(); if (document.querySelector("#streak .spot") && !document.getElementById("zpaPainel")) limpaESubstitui(); });
+  let olhar_ = 0; const obs = new MutationObserver(() => { olhar_ ||= requestAnimationFrame(() => { olhar_ = 0; confere(); }); }), confere = () => { fixaNosPalcos(); if (document.querySelector("#streak .spot") && !document.getElementById("zpaPainel")) limpaESubstitui(); };
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 
   document.addEventListener("click", e => {
@@ -687,7 +666,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
 
   /* ---- foto dele, com fundo transparente: widgets, avisos, figurinhas e imagem de compartilhar ---- */
   function foto(cena, em, size, ov = {}) {
-    const c = document.createElement("canvas"), x = c.getContext("2d"), cfg = { ...loadCfg(), ...ov }, sp = SPECIES_META[cfg.especie] ? cfg.especie : "macaco", st = newState();
+    const c = document.createElement("canvas"), x = c.getContext("2d"), cfg = { ...(self.ZecaVida?.veste(loadCfg()) || loadCfg()), ...ov }, sp = SPECIES_META[cfg.especie] ? cfg.especie : "macaco", st = newState();
     c.width = c.height = size; Object.assign(st, { seed: 1, lastNow: 1e4, nextAuto: 1e9 });
     if (/^repouso/.test(cena)) st.rep = cena; else triggerAct(st, cena, 99, true);
     for (let i = 0, n = Math.max(1, Math.round(em * 60)); i <= n; i++) { x.clearRect(0, 0, size, size); pinta(x, size, size, 1, "oi", st, 1e4 + em * 1000 * i / n, cfg, sp, { semSombra: true, foto: true, ...ov }); }
@@ -704,5 +683,5 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     const resp = .5 + ((breath ?? 0) + 1) * .3;
     return cara?.e === "fecha" ? foto("dormir", 5 + resp, size, o) : cara?.e === "triste" ? foto("triste", 2.3 + resp, size, o) : cara?.m === "ri" ? foto("comemorar", 3 + resp * .3, size, o) : traje === "treino" ? foto("treinar", 1.4 + resp * .4, size, o) : foto("repouso", resp, size, o);
   };
-  self.ZECA_DUO = { foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META };
+  self.ZECA_DUO = { corpoNovo, som, foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META };
 })();
