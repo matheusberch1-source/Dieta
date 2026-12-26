@@ -14,11 +14,16 @@
   const KEY_CFG = "zeca_rive_v61";
   const DEF_CFG = { especie: "macaco", nome: "Zeca", corpo: "auto", pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum" };
   const SPECIES_META = {
-    macaco: { label: "Macaco", emoji: "🐒", defNome: "Zeca", desc: "Ágil, esperto e sempre no corre." },
-    panda:  { label: "Panda",  emoji: "🐼", defNome: "Pipo", desc: "Calmo, pesado e difícil de derrubar." },
-    coala:  { label: "Coala",  emoji: "🐨", defNome: "Kiko", desc: "Na dele, sem pressa e sem falhar." },
-    leao:   { label: "Leão",   emoji: "🦁", defNome: "Léo",  desc: "Confiante, vaidoso e rei do salão." }
+    macaco: { ele: ["Macaco", "Zeca", "Ágil, esperto e sempre no corre."], ela: ["Macaca", "Zara", "Ágil, esperta e sempre no corre."], emoji: "🐒" },
+    panda:  { ele: ["Panda", "Pipo", "Calmo, pesado e difícil de derrubar."], ela: ["Panda", "Mei", "Calma, firme e difícil de derrubar."], emoji: "🐼" },
+    coala:  { ele: ["Coala", "Kiko", "Na dele, sem pressa e sem falhar."], ela: ["Coala", "Kika", "Na dela, sem pressa e sem falhar."], emoji: "🐨" },
+    leao:   { ele: ["Leão", "Léo", "Confiante, vaidoso e rei do salão."], ela: ["Leoa", "Léa", "Confiante, vaidosa e rainha do salão."], emoji: "🦁" }
   };
+  const ehEla = cfg => { try { return self.ZecaVida.ela(cfg); } catch { return cfg?.genero === "f"; } };
+  for (const m of Object.values(SPECIES_META)) ["label", "defNome", "desc"].forEach((k, i) => Object.defineProperty(m, k, { get: () => m[ehEla(loadCfg()) ? "ela" : "ele"][i] }));
+  const nomePadrao = n => !n || Object.values(SPECIES_META).some(m => m.ele[1] === n || m.ela[1] === n);
+  /* mudou de versão: o nome de fábrica acompanha; nome escolhido pela pessoa fica */
+  function acertaNome() { const c = loadCfg(), m = SPECIES_META[c.especie] || SPECIES_META.macaco; if (nomePadrao(c.nome) && c.nome !== m.defNome) { c.nome = m.defNome; saveCfg(c); } }
   let cfgCru = null, cfgLido = null;             // só relê quando muda: isto é pedido a cada quadro
   const loadCfg = () => {
     try {
@@ -60,11 +65,11 @@
   /* corpo: idade da pessoa, treino, comida e água (zeca_vida.js). Nada disso se escolhe à mão: é conquistado */
   let formaMemo = null, formaT = -1e9;
   function shapeParams(cfg = loadCfg()) {
-    if (cfg.forma) return cfg.forma;
-    const n = performance.now(); if (!formaMemo || n - formaT > 4000) { formaT = n; try { formaMemo = self.ZecaVida.forma(evoState()); } catch { formaMemo = { muscle: 0, chubby: 0, g: .45 }; } }
+    if (cfg.forma) return cfg.forma.fem === undefined ? { ...cfg.forma, fem: ehEla(cfg) } : cfg.forma;
+    const n = performance.now(); if (!formaMemo || n - formaT > 4000) { formaT = n; try { formaMemo = self.ZecaVida.forma(evoState()); } catch { formaMemo = { muscle: 0, chubby: 0, g: .45, fem: ehEla(cfg) }; } }
     return formaMemo;
   }
-  const corpoNovo = () => { formaT = -1e9; };
+  const corpoNovo = () => { formaT = -1e9; try { if (ready) acertaNome(); } catch {} };
 
   /* ---- 2. PARTÍCULAS NATIVAS NO CANVAS (60fps zero DOM overhead) ---- */
   function spawnP(st, x, y, type, count = 1) {
@@ -442,6 +447,8 @@
 
   /* ---- 6. CSS & MONTAGEM ---- */
   const css = `
+body:has(dialog[open]) #zduo-peek, body:has(>.jogao) #zduo-peek { display: none !important; }
+.stage.vivo2 { position: relative; } .stage.vivo2 > :is(.pet, .fire, .zzz) { opacity: 0 !important; } .stage.vivo2 > canvas.z60-rive { position: absolute; inset: 0; width: 100%; height: 100%; }
 #solto, .casa, .papear, .z48-palco-bar, .z48-aura { display: none !important; }
 .canto .spot canvas:not(.z60-rive), #streak canvas:not(.z60-rive) { display: none !important; }
 .canto .spot, #streak .spot { position: relative !important; display: flex !important; align-items: flex-end !important; justify-content: center !important; min-height: 150px !important; overflow: visible !important; }
@@ -538,13 +545,14 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   const TITULOS = { agua: "Hidratação", comida: "Dieta", chef: "Chef Zeca · Recipy", treino: "Treino", corrida: "Corrida", financas: "Finanças", festa: "Conquista #1", oi: "Zeca" };
 
   let peekEl = null, peekTimer = null, peekModo = "oi", peekSt = newState();
-  const nome = () => (loadCfg().nome || "Zeca").trim() || "Zeca", doNome = t => t.replaceAll("Chef Zeca", "Chef " + nome());
+  const nome = () => (loadCfg().nome || "Zeca").trim() || "Zeca", doNome = t => { t = t.replaceAll("Chef Zeca", "Chef " + nome()); try { return self.ZecaVida.gen(t); } catch { return t; } };
   function mostra(modo = "oi", texto = "", lado = null, ms = 4400) {
     const P = self.ZECA_PALCO, cenaDe = modo === "festa" ? "comemorar" : DO_MODO[modo] || "oi";
     if (P?.naVista() && !document.querySelector("dialog[open]") && P.faz(cenaDe)) {
       const l = FALAS[modo] || FALAS.oi, f = document.querySelector("#streak .say"); if (f) f.textContent = doNome(texto || l[Math.floor(Math.random() * l.length)]);
       return;
     }
+    if (document.querySelector("dialog[open],body>.jogao,#zeca-onboard")) return;   // nunca por cima de uma tela aberta
     if (!peekEl) {
       peekEl = document.createElement("div"); peekEl.id = "zduo-peek";
       peekEl.innerHTML = `<div class="zduo-avatar"><canvas class="z60-rive"></canvas></div><div class="zduo-balao"><small></small><span></span></div>`;
@@ -614,7 +622,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       for (const b of studioDlg.querySelectorAll("[data-aba-z]")) { const on = b.dataset.abaZ === studioAba; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }
       const bloco = (attr, on, s, icone, n) => `<button type="button" class="zs-btn${on ? " on" : ""}${s.livre ? "" : " fora"}" ${attr} aria-pressed="${on}">${icone}${n}${s.livre ? "" : `<small>${s.texto}</small>`}</button>`;
       let h = "";
-      if (studioAba === "parceiro") h = Object.entries(SPECIES_META).map(([k, m]) => bloco(`data-sp="${k}"`, sp === k, { livre: true }, `<span>${m.emoji}</span>`, m.label)).join("") + `<button type="button" class="zs-btn" id="zsOnboard"><span>🚀</span>Refazer o começo</button>`;
+      if (studioAba === "parceiro") h = Object.entries(SPECIES_META).map(([k, m]) => bloco(`data-sp="${k}"`, sp === k, { livre: true }, `<span>${m.emoji}</span>`, m.label)).join("") + `<div class="zs-mais">Versão</div>` + [["", "Igual a mim", "🪞"], ["m", "Masculina", "♂️"], ["f", "Feminina", "♀️"]].map(([v, n, i]) => bloco(`data-gen="${v}"`, (cfg.genero || "") === v, { livre: true }, `<span>${i}</span>`, n)).join("") + `<button type="button" class="zs-btn" id="zsOnboard"><span>🚀</span>Refazer o começo</button>`;
       else if (studioAba === "faz") {
         h = M.UNICAS[sp].concat(M.FAZ).map(([id, n, i]) => bloco(`data-act="${id}"`, false, livre("faz", id, sp), `<span>${i}</span>`, n)).join("");
         for (const c of A?.CATS || []) { const l = A.forSpecies(sp).filter(a => a.cat === c.id), s = livre("cat", c.id); if (l.length) h += `<div class="zs-mais">${c.label}</div>` + (s.livre ? l.map(a => bloco(`data-act="${a.id}"`, false, s, `<span>${a.icon}</span>`, a.name)).join("") : bloco(`data-tranca="${s.texto}"`, false, s, "<span>🎭</span>", l.length + " gestos")); }
@@ -622,7 +630,8 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       const body = studioDlg.querySelector(".zs-body"); body.innerHTML = `<div class="zs-grid">${h}</div>`;
       body.onclick = e => {
         const b = e.target.closest("button"); if (!b) return; const d = b.dataset, c = loadCfg(); clearTimeout(provaT); prova = null; avisa(""); studioModo = "oi";
-        if (d.sp) { if (c.especie !== d.sp) { if (!c.nome || Object.values(SPECIES_META).some(m => m.defNome === c.nome)) c.nome = SPECIES_META[d.sp].defNome; c.especie = d.sp; c.pele = "duo"; saveCfg(c); self.ZECA_PALCO?.pinta(); } vibra(16); lista(); triggerAct(studioSt, "oi"); }
+        if (d.sp) { if (c.especie !== d.sp) { if (nomePadrao(c.nome)) c.nome = SPECIES_META[d.sp].defNome; c.especie = d.sp; c.pele = "duo"; saveCfg(c); self.ZECA_PALCO?.pinta(); } vibra(16); lista(); triggerAct(studioSt, "oi"); }
+        else if (d.gen !== undefined) { c.genero = d.gen; saveCfg(c); corpoNovo(); acertaNome(); self.ZECA_PALCO?.pinta(); vibra(16); lista(); triggerAct(studioSt, "oi"); }
         else if (d.act) { const s = livre("faz", d.act, c.especie); if (!s.livre) { vibra(8); self.ZecaSom?.toca("tranca", { vol: .6 }); avisa("🔒 " + s.texto); return; } triggerAct(studioSt, d.act, 2.6); vibra(14); }
         else if (d.tranca) { self.ZecaSom?.toca("tranca", { vol: .6 }); avisa("🔒 " + d.tranca); }
         else if (d.k) {
@@ -704,5 +713,13 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   function poeEm(el, modo, ov = {}) {
     const cv = document.createElement("canvas"), st = newState(); cv.className = "z60-rive"; el.append(cv); ligaInteracaoCanvas(cv, st); palcos.add({ cv, getModo: () => modo, st, ov: () => ov }); iniciaLoop(); return st;
   }
-  self.ZECA_DUO = { poeEm, corpoNovo, som, foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META };
+  /* telas antigas pediam o boneco 3D, que saiu: o mascote de agora entra no lugar e faz o gesto pedido */
+  const GESTO = [[/festa|comemor|trofeu|confete|danc|medalha|tchans|pula|joinha|palma|coroa|rei/, "comemorar"], [/^com|morder|fome|mastig/, "comer"], [/beb|agua/, "beber"], [/^ex_|rosca|supino|forca|treino|halter|flexao/, "treinar"], [/corr|caminh|anda|passeio/, "correr"], [/dorm|cochil|sono|boce/, "dormir"], [/trist|chor|ops|saudade/, "triste"], [/pens|duvid|escut|olha/, "pensar"]], gesto = z => { const i = String(z?.id || z || ""); return (GESTO.find(q => q[0].test(i)) || [0, "oi"])[1]; }, vivos_ = new WeakMap();
+  if (typeof stage === "function" && typeof Puppet === "function") {
+    const palco0 = stage; stage = function (...a) {
+      const s = palco0(...a); let n = 0; const poe = () => { if (!s.isConnected) { if (n++ < 6) setTimeout(poe, 60); return; } if (s.id === "zeca" || s.closest("#streak,#solto,.canto") || s.querySelector("canvas.z60-rive")) return; s.classList.add("vivo2"); const st = poeEm(s, "oi"); vivos_.set(s, st); if (s._gesto) triggerAct(st, s._gesto); }; setTimeout(poe, 0); return s;
+    };
+    const faz0 = Puppet.prototype.play; Puppet.prototype.play = function (z, o) { const s = this.root?.closest?.(".stage"), c = gesto(z); if (s) { const st = vivos_.get(s); if (!st) s._gesto = c; else if (st.act !== c || st.actT >= 1) triggerAct(st, c); } return faz0.call(this, z, o); };
+  }
+  self.ZECA_DUO = { poeEm, corpoNovo, som, foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META, nomePadrao, ehEla };
 })();

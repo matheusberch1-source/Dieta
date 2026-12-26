@@ -15,7 +15,7 @@ let ruim = 0; const ok = (c, t, x) => { console.log((c ? 'ok    ' : 'FALHA ') + 
   await arrasta(200, 620, 200, 300); const r = await est(); ok(r.y > 100 && !r.a, 'fechado, a tela rola como sempre', r);
   await arrasta(200, 300, 200, 420); ok(!(await est()).a, 'no meio da tela, puxar só rola'); await e(() => scrollTo(0, 0)); await p.waitForTimeout(150);
   await p.click('.zpa-alca'); await p.waitForTimeout(600); const t = await est(); await p.click('.zpa-alca'); await p.waitForTimeout(600); ok(t.a && !(await est()).a, 'a alça abre e fecha no toque', t);
-  for (const [aba, q] of [['brincar', 15], ['visual', 6], ['comida', 3]]) { await p.click(`[data-aba=${aba}]`); const n = await p.locator('#zpaResto button').count(); ok(n === q, `aba ${aba} mostra ${q} opções`, n); }
+  for (const [aba, q] of [['brincar', 15], ['visual', 8], ['comida', 6]]) { await p.click(`[data-aba=${aba}]`); const n = await p.locator('#zpaResto button').count(); ok(n === q, `aba ${aba} mostra ${q} opções`, n); }
   await p.click('[data-aba=visual]'); await p.click('[data-zp="sp:leao"]'); ok(await e(() => ZECA_DUO.loadCfg().especie === 'leao' && ZECA_DUO.loadCfg().nome === 'Léo'), 'troca de mascote pela aba');
   await p.click('[data-aba=brincar]'); await p.click('[data-zp="faz:rugir"]'); await p.waitForTimeout(200); ok(await e(() => [...ZECA_DUO.palcos].some(q => q.st.act === 'rugir')), 'o botão faz ele agir');
   await p.click('[data-aba=estado]'); ok(await p.isVisible('#corpoz') && await p.isVisible('#evoChip'), 'fome, sede e idade na aba Estado');

@@ -168,7 +168,7 @@ function party(s,celebrate){
   const st=stage(myPet(s.best),true);
   p.append(boom,st,el("div","big",String(s.n)),el("h2",null,s.n===1?"dia seguido":"dias seguidos"),el("p",null,s.n===1?"Começou a ofensiva!":"Mandou bem! Mais um dia."),el("p","note",`🧊 Protetores: ${s.shield} de 2 · Recorde: ${s.best} · Próxima meta: ${next} dias`));
   p.querySelector("h2").style.cssText="color:#e8f4ec;font-size:20px";
-  if(celebrate)anim(boom,"festa");
+  boom.remove();
   for(let i=0;i<40;i++){const c=el("u");c.style.cssText=`left:${Math.random()*100}%;background:${["#ffd23f","#ffa033","#7dd666","#33d1f7","#ff8b65"][i%5]};animation-delay:${Math.random()*2}s`;p.append(c)}
   const ok=el("button","primary","Continuar");ok.onclick=()=>closeLayer(p);p.append(ok);
   document.body.append(p);
@@ -196,7 +196,7 @@ function renderMacaco(){
         const f=st.querySelector(".fire");f.hidden=!fire;if(fire)anim(f,"fogo");
         st.querySelector(".zzz")?.remove();if(asleep)st.append(el("span","zzz","Zz"));
       }
-      if(!eating)box.querySelector(".say").textContent=s.n?speak(s):"Oi! Me conta o que comeu e a gente acende o fogo.";
+      if(!eating)box.querySelector(".say").textContent=self.ZecaVida?.gen(s.n?speak(s):"Oi! Me conta o que comeu e a gente acende o fogo.")??"";
     }
     box.querySelector(".n").textContent="🔥 "+s.n;
     box.querySelector(".status").textContent=s.done?"Ofensiva garantida hoje!":s.n?"Falta registrar hoje":"Ofensiva apagada";

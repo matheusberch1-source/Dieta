@@ -142,7 +142,7 @@ function confere(forca){
 let falaT;
 self.zDiz=(t,{voz,doCanto}={})=>{
   const p=zecaVivo(),c=tabNow()>0&&viewNow().querySelector(".canto .diz");if(c&&Solto.casa){c.textContent=t;c.style.animation="none";void c.offsetWidth;c.style.animation="";/* recado de passagem: depois volta a frase da aba */clearTimeout(c.volta);if(!doCanto)c.volta=setTimeout(()=>{if(c.isConnected&&c.textContent===t)c.textContent=proxima(jeitoId())},5000+t.length*50)}
-  const b=$("streak")?.querySelector(".say");if(b&&(tabNow()===0||!Solto.casa)){b.textContent=t;$("streak").classList.remove("papeia");b.style.animation="none";void b.offsetWidth;b.style.animation=""}
+  const b=$("streak")?.querySelector(".say");if(b&&(tabNow()===0||!Solto.casa)){b.textContent=self.ZecaVida?.gen(t)??t;$("streak").classList.remove("papeia");b.style.animation="none";void b.offsetWidth;b.style.animation=""}
   if(!Solto.casa&&!Solto.some&&$("zfala")&&self.cabeFala(t)){poe();clearTimeout(falaT);falaT=setTimeout(()=>{$("zfala").hidden=true},1800+$("zfala").textContent.length*55)}
   /* com a conversa aberta, só a resposta tem voz: um comentário solto não fala por cima */if(voz!==false&&p&&self.userTouched&&!($("dlg").open&&$("talkI")?.offsetParent))VOZ.fala(t,p);
 };

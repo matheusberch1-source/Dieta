@@ -41,29 +41,30 @@ const figEvo=([g,m,f],vivo,cena,em)=>{const s=el("div","stage figE"),c=document.
 function evoFrase(e=evo()){
   const pr=EVO.fases[e.fase+1],falta=pr?Math.ceil(pr[1]*EVO.fim-e.n):Math.ceil(EVO.fim-e.n),l=[];
   if(e.f>=.2)l.push(`${e.par} dias sem treinar, e a barriga apareceu. Voltando a treinar, ela some em poucas semanas.`);else if(e.par>=7)l.push(`Faz ${e.par} dias sem treino. Depois de 9, ele começa a engordar.`);else l.push(e.m>=.4?"Você está focado, e ele está ficando forte.":"Cada treino seu faz ele crescer um pouco.");
-  if(e.g<1)l.push(pr?`Faltam ${falta} ${falta===1?"treino":"treinos"} para virar ${pr[0].toLowerCase()}.`:`Faltam ${falta} ${falta===1?"treino":"treinos"} para 1,93 m.`);else l.push("Chegou ao tamanho máximo. Agora é manter a força.");return l;
+  if(e.g<1)l.push(pr?`Faltam ${falta} ${falta===1?"treino":"treinos"} para virar ${pr[0].toLowerCase()}.`:`Faltam ${falta} ${falta===1?"treino":"treinos"} para 1,93 m.`);else l.push("Chegou ao tamanho máximo. Agora é manter a força.");return l.map(t=>self.ZecaVida.gen(t));
 }
 function evoCard(){
   const b=$("evoBox");if(!b||!ready)return;const e=evo(),k=JSON.stringify([e.n,e.m.toFixed(2),e.f.toFixed(2),e.par]);if(b.dataset.k===k)return;b.dataset.k=k;const q=evoQuando(e),[a,c]=evoFrase(e);
-  b.innerHTML=`<h2>📏 O ${esc(nomeEvo())} cresce com você</h2><div class="evoT"><div class="regua">${[195,185,175,165,155].map(v=>`<i style="bottom:${(v-150)*2}%">${(v/100).toFixed(2).replace(".",",")}</i>`).join("")}<u style="bottom:${(e.cm-150)*2}%"></u></div><div class="figsE"></div><div class="evoN"><b>${alturaTxt(e.cm)}</b><span>${EVO.fases[e.fase][0]}</span><small>${evoEstado(e)}</small></div></div>${rowbar("Altura",e.g*100,`${Math.round(e.g*100)}%`,"--blue")}${rowbar("Força",e.m*100,`${Math.round(e.m*100)}%`,"--leaf")}${rowbar("Barriga",e.f*100,`${Math.round(e.f*100)}%`,"--orange")}<p>${esc(a)} ${esc(c)}</p>${q?`<p class="note">No seu ritmo, ele chega a 1,93 m em ${q}.</p>`:""}`;
+  b.innerHTML=`<h2>📏 ${esc(nomeEvo())} cresce com você</h2><div class="evoT"><div class="regua">${[195,185,175,165,155].map(v=>`<i style="bottom:${(v-150)*2}%">${(v/100).toFixed(2).replace(".",",")}</i>`).join("")}<u style="bottom:${(e.cm-150)*2}%"></u></div><div class="figsE"></div><div class="evoN"><b>${alturaTxt(e.cm)}</b><span>${faseN(EVO.fases[e.fase][0])}</span><small>${evoEstado(e)}</small></div></div>${rowbar("Altura",e.g*100,`${Math.round(e.g*100)}%`,"--blue")}${rowbar("Força",e.m*100,`${Math.round(e.m*100)}%`,"--leaf")}${rowbar("Barriga",e.f*100,`${Math.round(e.f*100)}%`,"--orange")}<p>${esc(a)} ${esc(c)}</p>${q?`<p class="note">No seu ritmo, chega a 1,93 m em ${q}.</p>`:""}`;
   b.querySelector(".figsE").append(figEvo(evoState(),1));
 }
+const faseN=n=>self.ZecaVida.gen(n);
 const nomeEvo=()=>self.ZECA_DUO?.loadCfg().nome||"Zeca";
 function evoBox(){
-  const e=evo(),o=folha("evo_","Evolução do "+nomeEvo()),c=el("div","card"),t=el("div","card","<h2>O caminho até 1,93 m</h2>"),l=el("div","etapas");c.id="evoBox_";o.append(c,t);t.append(l);
-  c.innerHTML='<div class="atualE"></div>';c.firstChild.append(figEvo(evoState(),1));const[a,d]=evoFrase(e),q=evoQuando(e);c.append(el("div","evoN",`<b>${alturaTxt(e.cm)}</b><span>${EVO.fases[e.fase][0]}, ${evoEstado(e)}</span>`),el("p",null,esc(a+" "+d)));if(q)c.append(el("p","note",`No seu ritmo, ele chega a 1,93 m em ${q}.`));
-  EVO.fases.concat([["Lenda",1]]).forEach(([n,g],i)=>{const cm=Math.round(EVO.min+(EVO.max-EVO.min)*g**.85),x=el("div","etapa"+(e.g>=g?" ok":""));x.append(figEvo([g,[0,.1,.35,.6,.85][i],0]),el("b",null,n),el("small",null,alturaTxt(cm)),el("small",null,i?`${Math.round(g*EVO.fim)} treinos`:"início"));l.append(x)});
+  const e=evo(),o=folha("evo_","Evolução de "+nomeEvo()),c=el("div","card"),t=el("div","card","<h2>O caminho até 1,93 m</h2>"),l=el("div","etapas");c.id="evoBox_";o.append(c,t);t.append(l);
+  c.innerHTML='<div class="atualE"></div>';c.firstChild.append(figEvo(evoState(),1));const[a,d]=evoFrase(e),q=evoQuando(e);c.append(el("div","evoN",`<b>${alturaTxt(e.cm)}</b><span>${faseN(EVO.fases[e.fase][0])}, ${evoEstado(e)}</span>`),el("p",null,esc(a+" "+d)));if(q)c.append(el("p","note",`No seu ritmo, chega a 1,93 m em ${q}.`));
+  EVO.fases.concat([["Lenda",1]]).forEach(([n,g],i)=>{const cm=Math.round(EVO.min+(EVO.max-EVO.min)*g**.85),x=el("div","etapa"+(e.g>=g?" ok":""));x.append(figEvo([g,[0,.1,.35,.6,.85][i],0]),el("b",null,faseN(n)),el("small",null,alturaTxt(cm)),el("small",null,i?`${Math.round(g*EVO.fim)} treinos`:"início"));l.append(x)});
   const p=el("div","card",'<h2>Se parar de treinar</h2>'),z=el("div","etapas tres");for(const[n,s,f]of[["Treinando","forte",[1,.85,0]],["3 semanas","barriga aparece",[1,.4,.35]],["2 meses","fora de forma",[1,.05,.8]]]){const x=el("div","etapa ok");x.append(figEvo(f),el("b",null,n),el("small",null,s));z.append(x)}p.append(z,el("p","note","A altura nunca diminui. A barriga sai quando você volta. Corrida vale metade de um treino."));o.append(p);wear();
 }
 /* depois do treino: quanto ele cresceu; parado demais: ele avisa */
 function evoAvisa(){
   if(!ready||!xt().evoD0)return;const e=evo(),cm=+(pref("evoCm")||0),f=e.f>=.5?2:e.f>=.2?1:0,af=+(pref("evoF")||0);if(!cm){pref("evoCm",e.cm);pref("evoF",f);return}
-  if(e.cm>cm){pref("evoCm",e.cm);const d=e.cm-cm;setTimeout(()=>{const p=zecaVivo();if(p&&!calm()&&!session())self.zDiz(e.cm>=EVO.max?"Cheguei a 1,93 m! Obrigado, parceiro!":`Cresci ${d} cm! Agora tenho ${alturaTxt(e.cm)}.`)},4200)}
+  if(e.cm>cm){pref("evoCm",e.cm);const d=e.cm-cm;setTimeout(()=>{const p=zecaVivo();if(p&&!calm()&&!session())self.zDiz(e.cm>=EVO.max?self.ZecaVida.gen("Cheguei a 1,93 m! Obrigado, parceiro!"):`Cresci ${d} cm! Agora tenho ${alturaTxt(e.cm)}.`)},4200)}
   if(f!==af){pref("evoF",f);setTimeout(()=>self.zDiz(f>af?f===2?"Olha a minha barriga… Bora voltar pra academia?":"Tô ganhando barriga. Sinto falta do treino!":f?"A barriga tá diminuindo!":"Olha só, a barriga sumiu! 💪"),5200)}
 }
 const topicsEvo=topics;topics=s=>{const t=topicsEvo(s),e=evo(),[a,c]=evoFrase(e);t.push({id:"evo",peso:e.f>=.2?50:e.par>=7?46:22,say:[e.f>=.2?"Faz tempo que a gente não treina… minha barriga já notou.":e.par>=7?`${e.par} dias sem treino. Eu cresço quando você treina!`:`Tenho ${alturaTxt(e.cm)}. ${c}`]});return t};
 /* na tela Hoje: a altura fica no cartão dele */
-const homeEvo=homeZeca;homeZeca=()=>{homeEvo();const b=$("streak")?.querySelector(".lv");if(!b)return;let c=$("evoChip");if(!c){c=button("",()=>evoBox());c.id="evoChip";b.before(c)}const e=evo(),k=EVO.fases[e.fase][0]+e.cm;if(c.dataset.k!==k){c.dataset.k=k;c.innerHTML=`📏 <b>${EVO.fases[e.fase][0]}</b> · ${alturaTxt(e.cm)}`}};
+const homeEvo=homeZeca;homeZeca=()=>{homeEvo();const b=$("streak")?.querySelector(".lv");if(!b)return;let c=$("evoChip");if(!c){c=button("",()=>evoBox());c.id="evoChip";b.before(c)}const e=evo(),k=faseN(EVO.fases[e.fase][0])+e.cm;if(c.dataset.k!==k){c.dataset.k=k;c.innerHTML=`📏 <b>${faseN(EVO.fases[e.fase][0])}</b> · ${alturaTxt(e.cm)}`}};
 const renderEvo=self.renderIdeias;self.renderIdeias=()=>{renderEvo();if(!ready)return;evoAvisa();if(!$("v-hist").hidden)evoCard()};
 const showEvo=show;show=(...a)=>{const r=showEvo(...a);if(!$("v-hist").hidden)evoCard();return r};
 const readyEvo=self.afterReady;self.afterReady=()=>{if(!xt().evoD0)saveXt(x=>{x.evoD0=todayK();x.fase=evo().fase});readyEvo();if(!$("evoBox")){const c=el("div","card");c.id="evoBox";$("alvosBox").after(c)}evoCard();homeZeca();wear()};

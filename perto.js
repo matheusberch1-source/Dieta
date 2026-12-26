@@ -2,7 +2,7 @@
 const apk37=()=>!!self.Android?.said;
 
 /* ---- Hoje num olhar: em cima só o que importa agora; o resto abre em um toque ---- */
-const AGORA=["treinoHoje","salBox","restoBox","feastBox","resumoBox","compBox"],SEMPRE=["tourBox","calmBox","streak","cartaBox_","temBox","reg","file","queueBox","meters","water","cre","maisOlhar"];
+const AGORA=["treinoHoje","salBox","restoBox","feastBox","resumoBox","compBox"],SEMPRE=["tourBox","calmBox","streak","cartaBox_","temBox","reg","file","queueBox","meters","water","cre","ferrBox","maisOlhar"];
 let olharAberto=false,jantaTudo=false;
 const temAlgo=n=>n&&!n.hidden&&n.childNodes.length>0;
 function olhar(){

@@ -48,18 +48,24 @@ self.ZecaVida = (() => {
     return "Chegue perto da meta de comida e de água, e eu fico mais forte.";
   }
 
+  /* ele ou ela: segue o sexo da pessoa, a não ser que ela escolha outra versão no Visual */
+  const ela = cfg => { const g = (cfg || self.ZECA_DUO?.loadCfg?.() || {}).genero; return g === "f" || (g !== "m" && (() => { try { return data.perfil?.sexo === "f"; } catch { return false; } })()); };
+  /* textos do mascote e sobre ele no feminino, só onde se sabe que a frase é dele */
+  const TROCA = [[/\bdele\b/g, "dela"], [/\bDele\b/g, "Dela"], [/\bele\b/g, "ela"], [/\bEle\b/g, "Ela"], [/\bnele\b/g, "nela"], [/\b([Cc]ansad|[Oo]brigad|[Ss]ozinh|[Oo]rgulhos|[Aa]nimad|[Dd]escansad|[Hh]idratad|[Ff]ocad|[Ss]atisfeit|[Ff]amint|[Vv]aidos|[Pp]reguiços|[Aa]cordad|[Pp]reparad|[Nn]ovat|[Dd]esnutrid|[Rr]ecuperad)o\b/g, "$1a"], [/\b([Pp]arceir)o\b/g, "$1a"], [/\b((?:[Ee]stou|[Tt]ô|[Ff]ico|[Ff]iquei|[Ff]icar|[Ss]ou|[Ff]icando|[Aa]cordei) (?:mais |bem |muito |tão |meio |todo )?)(seco|parado|cheio|pronto|magro|gordo|lento|certo|esperto|mesmo|quieto|bravo)\b/g, (m, a, b) => a.replace("todo ", "toda ") + b.slice(0, -1) + "a"]];
+  const gen = (t, sim = ela()) => sim && t ? TROCA.reduce((s, [a, b]) => s.replace(a, b), t) : t;
+
   /* corpo do desenho: a idade manda no tamanho e no rosto; treino dá músculo; condição dá viço ou deixa seco */
   function forma([g, m, f], jeito = {}) {
     const id = jeito.idade ?? idade(), v = jeito.v ?? estado().v, se = Math.max(0, -v), vi = Math.max(0, v), gI = prende((id - 13) / 9, 0, 1);
     const mu = prende((m * 1.35 + (g > .7 ? .2 : 0)) * (1 - se * .75) + vi * .12, 0, 1) * (id < 18 ? .8 : 1) * (1 - prende((id - 55) / 80, 0, .3)), ch = prende(f * 1.4, -.6, 1);
-    return { g: prende(gI * .72 + g * .28, 0, 1), muscle: mu, chubby: ch + (-.6 - ch) * Math.min(1, se * 1.15), idade: id, seco: se, vico: vi };
+    return { g: prende(gI * .72 + g * .28, 0, 1), muscle: mu, chubby: ch + (-.6 - ch) * Math.min(1, se * 1.15), idade: id, seco: se, vico: vi, fem: jeito.fem ?? ela() };
   }
-  const tom = () => { const i = idade(), e = estado(); return (i < 20 ? 1 + (20 - i) * .025 : 1 - prende((i - 45) / 400, 0, .09)) * (1 - Math.max(0, -e.v) * .06); };
+  const tom = () => { const i = idade(), e = estado(); return (i < 20 ? 1 + (20 - i) * .025 : 1 - prende((i - 45) / 400, 0, .09)) * (1 - Math.max(0, -e.v) * .06) * (ela() ? 1.16 : 1); };
 
   /* ---- conquistas: [lugar, id, nome, ícone, o que conta, quanto] ---- */
   const CONTA = { bons: ["dia bem cuidado", "dias bem cuidados"], dias: ["dia com comida anotada", "dias com comida anotada"], agua: ["meta de água", "metas de água"], prot: ["dia com a proteína em dia", "dias com a proteína em dia"], treinos: ["treino", "treinos"], melhor: ["dia bom seguido", "dias bons seguidos"] };
   const ITENS = [
-    ["roupa", "cachecol", "Roupa de treino", "👕"], ["roupa", "nenhum", "Sem camisa", "💪"], ["roupa", "regata", "Regata", "🎽", "bons", 3], ["roupa", "medalha", "Medalha", "🏅", "treinos", 10], ["roupa", "capa", "Capa", "🦸", "melhor", 14], ["roupa", "plumas", "Boá", "🪶", "bons", 45],
+    ["roupa", "cachecol", "Roupa de treino", "👕"], ["roupa", "nenhum", "Básica", "💪"], ["roupa", "regata", "Regata", "🎽", "bons", 3], ["roupa", "medalha", "Medalha", "🏅", "treinos", 10], ["roupa", "capa", "Capa", "🦸", "melhor", 14], ["roupa", "plumas", "Boá", "🪶", "bons", 45],
     ["cabeca", "topete", "Natural", "🙂"], ["cabeca", "bone", "Boné", "🧢", "dias", 3], ["cabeca", "faixa", "Faixa", "🥋", "treinos", 3], ["cabeca", "fone", "Fone", "🎧", "agua", 5], ["cabeca", "chef", "Chapéu de chef", "👨‍🍳", "dias", 15], ["cabeca", "coroa", "Coroa", "👑", "melhor", 30],
     ["oculos", "nenhum", "Sem óculos", "👀"], ["oculos", "escuro", "Escuro", "🕶️", "bons", 7], ["oculos", "rosa", "Dourado", "😎", "prot", 15], ["oculos", "juliete", "Espelhado", "🥽", "bons", 30],
     ["pele", "duo", "Original", "🎨"], ["pele", "chocolate", "Chocolate", "🍫", "dias", 2], ["pele", "caramelo", "Caramelo", "🍯", "bons", 10], ["pele", "verde", "Verde", "🌿", "agua", 15], ["pele", "cesar", "Grafite", "🗿", "treinos", 20], ["pele", "neon", "Neon", "💜", "bons", 40], ["pele", "lendario", "Lendário", "⚡", "bons", 100],
@@ -125,5 +131,5 @@ self.ZecaVida = (() => {
   self.pintaVida = () => { cartao(); self.ZECA_DUO?.corpoNovo?.(); self.ZECA_PALCO?.pinta(); };
   const base = self.renderIdeias; if (base) self.renderIdeias = () => { base(); atualiza(); };
   const pronto = self.afterReady; if (pronto) self.afterReady = () => { pronto(); memo = null; guardaIdade(); setTimeout(atualiza, 400); };
-  return { idade, estado, condicao, dica, forma, tom, nota, situacao, veste, proximos, ITENS, abre, guardaIdade, atualiza, esquece() { memo = null; }, anda };
+  return { ela, gen, idade, estado, condicao, dica, forma, tom, nota, situacao, veste, proximos, ITENS, abre, guardaIdade, atualiza, esquece() { memo = null; }, anda };
 })();

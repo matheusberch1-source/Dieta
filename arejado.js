@@ -12,8 +12,8 @@ temCard=function(){
 function soma_agua(v){const t=todayK(),x=day(t);x.water=Math.max(0,x.water+v);save(t,x)}
 function aguaMais(){const d=dialog("Água",'<div class="grid2 aguaM"></div>'),g=$("dlg").querySelector(".aguaM");for(const v of[500,350,750,1000,-250,-500])g.append(button(v>0?`+${v} ml`:`Tirar ${-v} ml`,()=>{$("dlg").close();soma_agua(v)},v>0?"b":""));d.closeBtn()}
 function aguaUma(){
-  const w=$("water"),box=w?.querySelector(".water");if(!box||box.dataset.uma)return;box.dataset.uma=1;const b=button("+250 ml",()=>{if(b.dataset.abriu){delete b.dataset.abriu;return}soma_agua(250);if(pref("aguaDica")!=="1"){pref("aguaDica","1");toast("Segure o botão para outras quantidades.")}},"b");
-  b.setAttribute("aria-label","Somar 250 ml de água. Segure para outras quantidades");let t=0;const larga=()=>clearTimeout(t),abre=()=>{larga();if(b.dataset.abriu)return;b.dataset.abriu=1;vib(20);aguaMais();setTimeout(()=>{delete b.dataset.abriu},700)};
+  const w=$("water"),box=w?.querySelector(".water");if(!box||box.dataset.uma)return;box.dataset.uma=1;const b=button(`+${pt(self.FERR?.copo()||250)} ml`,()=>{if(b.dataset.abriu){delete b.dataset.abriu;return}soma_agua(self.FERR?.copo()||250);if(pref("aguaDica")!=="1"){pref("aguaDica","1");toast("Segure o botão para outras quantidades.")}},"b");
+  b.setAttribute("aria-label",`Somar ${self.FERR?.copo()||250} ml de água. Segure para outras quantidades`);let t=0;const larga=()=>clearTimeout(t),abre=()=>{larga();if(b.dataset.abriu)return;b.dataset.abriu=1;vib(20);aguaMais();setTimeout(()=>{delete b.dataset.abriu},700)};
   b.onpointerdown=()=>{larga();t=setTimeout(abre,480)};b.onpointerup=b.onpointerleave=b.onpointercancel=larga;b.oncontextmenu=e=>{e.preventDefault();abre()};box.replaceChildren(b);
 }
 /* dias seguidos: só o fogo e o número; a semana aparece ao tocar */

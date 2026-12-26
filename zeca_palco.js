@@ -67,15 +67,16 @@
     for (const b of cx.parentElement.querySelectorAll("[data-aba]")) { const s = b.dataset.aba === aba; b.classList.toggle("on", s); b.setAttribute("aria-selected", String(s)); }
     const estado = nx("zpaEstado"), resto = nx("zpaResto"); estado.hidden = aba !== "estado"; resto.hidden = aba === "estado";
     if (aba === "brincar") resto.innerHTML = botoes(M.UNICAS[sp].concat(M.FAZ).map(([id, n, i]) => ["faz:" + id, n, i, self.ZecaVida?.situacao("faz", id, sp)]));
-    else if (aba === "visual") resto.innerHTML = botoes([["estudio", "Roupas e cores", "👕"], ["conquistas", "Conquistas", "🏆"]]) + Object.entries(D().SPECIES_META).map(([k, m]) => `<button type="button" data-zp="sp:${k}" class="${k === sp ? "on" : ""}" aria-pressed="${k === sp}"><span>${m.emoji}</span>${m.label}</button>`).join("");
-    else if (aba === "comida") resto.innerHTML = botoes([["receitas", "Receitas", "📖"], ["agua", "Beber água", "💧"], ["registrar", "Registrar comida", "🍽️"]]);
+    else if (aba === "visual") resto.innerHTML = botoes([["estudio", "Roupas e cores", "👕"], ["conquistas", "Conquistas", "🏆"], ["fr:titulo", "Título", "🏷️"], ["fr:futuro", "Ver o futuro", "🔮"]]) + Object.entries(D().SPECIES_META).map(([k, m]) => `<button type="button" data-zp="sp:${k}" class="${k === sp ? "on" : ""}" aria-pressed="${k === sp}"><span>${m.emoji}</span>${m.label}</button>`).join("");
+    else if (aba === "comida") resto.innerHTML = botoes([["receitas", "Receitas", "📖"], ["agua", "Beber água", "💧"], ["registrar", "Registrar comida", "🍽️"], ["fr:troca", "Trocar alimento", "🔄"], ["fr:dia", "Dia pronto", "📋"], ["fr:vontade", "Bateu vontade", "🍫"]]);
     else resto.innerHTML = "";
   }
   function toque(id) {
     const [k, v] = id.split(":");
     if (k === "conquistas") self.ZecaVida?.abre();
     else if (k === "faz") { const s = self.ZecaVida?.situacao("faz", v, D().loadCfg().especie); if (s && !s.livre) { toast("🔒 " + s.texto); self.ZecaSom?.toca("tranca", { vol: .6 }); } else faz(v); }
-    else if (k === "sp") { const c = D().loadCfg(); if (c.especie !== v) { const M = D().SPECIES_META, padrao = !c.nome || Object.values(M).some(m => m.defNome === c.nome); c.especie = v; c.pele = "duo"; if (padrao) c.nome = M[v].defNome; D().saveCfg(c); pinta(); setTimeout(() => faz("oi"), 60); } }
+    else if (k === "sp") { const c = D().loadCfg(); if (c.especie !== v) { const M = D().SPECIES_META, padrao = D().nomePadrao(c.nome); c.especie = v; c.pele = "duo"; if (padrao) c.nome = M[v].defNome; D().saveCfg(c); pinta(); setTimeout(() => faz("oi"), 60); } }
+    else if (k === "fr") self.FERR?.abre(v);
     else if (k === "estudio") D().abreStudio();
     else if (k === "receitas") self.RECIPY?.abre?.();
     else if (k === "agua") document.querySelector("#water .b, #water button")?.click();

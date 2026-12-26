@@ -449,3 +449,5 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
 
   self.Z48 = { faiscas, onda, soltaParticulas: (x, y) => faiscas(x, y, "#ffd94f", 8), atualizaAura, atualizaPalcoBar };
 })();
+/* alvo de toque confortável nos botões que eram miúdos */
+(() => { const css = document.createElement("style"); css.textContent = `.rcp-cats button,.rcp-tabs button{min-height:42px}.z48-chip-acao{min-height:44px!important}.rcp-fav{min-width:44px;min-height:44px}#rcpFechar{width:44px!important;height:44px!important}.notap{min-height:40px!important}.dicaB{min-width:42px!important;min-height:42px!important}button.link{min-height:44px}nav button{letter-spacing:-.2px}@media(max-width:380px){nav button{font-size:12.5px;letter-spacing:-.4px}}`; document.head.append(css); })();
