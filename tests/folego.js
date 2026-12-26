@@ -6,7 +6,7 @@ let fails = 0; const ok = (c, n) => { console.log((c ? 'ok    ' : 'FALHA ') + n)
   p.on('pageerror', e => errors.push(e.stack)); await p.route(/^https:/, r => r.abort());
   await p.clock.install({time: new Date('2026-08-12T09:00:00')}); // quarta-feira
   await p.addInitScript(() => { self.SAY = []; self.RUN = {on: false}; self.Android = {runState: () => JSON.stringify(self.RUN), say: t => SAY.push(t), runVoiceOn: () => true, slots() {}, slotsDone() {}, rest() {}, booted() {}, shared: () => '', secretGet: () => '', secretSet: () => true, remindersOn: () => true, reminders() {}, steps() {}, notifyAsk() {}, runStart() {}, runPlan() {}, runStop() { self.RUN.on = false; }, workout() {}, runSaved: () => self.SAVED || '', runResume() { self.RESUMED = 1; }, runForget() { self.SAVED = ''; }, body: () => self.BODY || 'null'}; });
-  await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.fastForward(900);
+  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.fastForward(900);
   const $e = (f, a) => p.evaluate(f, a), run = n => p.clock.runFor(n), foto = async n => { if (process.env.SHOT) await p.screenshot({path: `${process.env.SHOT}/${n}.png`}); };
   await $e(() => { pref('festa', todayK()); pref('data', 'x'); pref('tour', '1'); pref('vista', 99); pref('bomdia', todayK()); $('party')?.remove(); if ($('dlg').open) $('dlg').close(); });
   const S3 = (kg, r) => [0, 1, 2].map(() => ({kg, reps: r}));

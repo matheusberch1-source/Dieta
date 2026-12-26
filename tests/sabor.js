@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),path=require('path'),ex=require('../.clau
 const ok=(c,t,x)=>{console.log((c?'ok   ':'FALHA ')+t+(c||x===undefined?'':' '+JSON.stringify(x)));if(!c)ruim++};
 (async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:process.env.FOTO?2:1,timezoneId:'America/Sao_Paulo'}),p=await c.newPage(),err=[];p.setDefaultTimeout(6000);p.on('pageerror',e=>err.push(e.stack.slice(0,400)));await p.route(/^https?:/,r=>r.abort());
 /* 23/12/2026 é quarta */
-await p.clock.install({time:new Date('2026-12-23T19:00:00-03:00')});await p.goto('file://'+path.resolve(__dirname,'../app.html'));await p.clock.runFor(900);await p.evaluate(ex);const e=(f,a)=>p.evaluate(f,a),foto=async n=>{if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+'/'+n+'.png'})};let r;
+await p.clock.install({time:new Date('2026-12-23T19:00:00-03:00')});await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://'+path.resolve(__dirname,'../app.html'));await p.clock.runFor(900);await p.evaluate(ex);const e=(f,a)=>p.evaluate(f,a),foto=async n=>{if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+'/'+n+'.png'})};let r;
 await e(()=>{table=[];eating=false;serve=()=>{};$('party')?.remove()});
 /* não gosto disso */
 r=await e(()=>['não gosto de brócolis','Zeca, odeio fígado e jiló','não me sugira mais atum','voltei a gostar de brócolis','não gosto disso','comi brócolis','não comi o ovo','não quero treinar hoje'].map(t=>{const g=leGosto(t);return g&&(g.nao?'-':'+')+g.l.join('/')}));ok(r.slice(0,4).join()==='-brocolis,-figado/jilo,-atum,+brocolis'&&r.slice(4).every(x=>!x),'entende o que a pessoa não gosta',r);

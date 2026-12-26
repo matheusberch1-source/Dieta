@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), path = require('path'), ex = require
 let falhas = 0; const ok = (c, t, x = '') => { console.log((c ? 'ok   ' : 'FALHA') + ' ' + t, typeof x === 'string' ? x : JSON.stringify(x)); if (!c) falhas++ };
 (async () => {
   const b = await chromium.launch(), erros = [], p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true }); p.on('pageerror', e => erros.push(e.stack.slice(0, 300)));
-  await p.route(/^https?:/, r => r.abort()); await p.goto('file://' + path.resolve(__dirname, '../app.html')); await p.waitForTimeout(500); await p.evaluate(ex); await p.waitForTimeout(900);
+  await p.route(/^https?:/, r => r.abort()); await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.resolve(__dirname, '../app.html')); await p.waitForTimeout(500); await p.evaluate(ex); await p.waitForTimeout(900);
   const e = (f, a) => p.evaluate(f, a), espera = n => p.waitForTimeout(n); await e(() => { serve = () => {} });
   let r = await e(() => { const o = {}, c = (s, k) => getComputedStyle(document.querySelector(s))[k]; for (const q of ['1', '0']) { pref('claro', q); theme(); show('hoje'); o[q] = [c('body', 'backgroundColor'), /gradient/.test(c('#fundo', 'backgroundImage')), c('#fundo', 'position'), c('#ceu', 'display'), /gradient/.test(c('#water', 'backgroundImage')), c('nav', 'backdropFilter')] } return o });
   ok(r[1].slice(1).join() === 'true,fixed,none,true,none' && r[0].slice(1).join() === r[1].slice(1).join() && r[1][0] !== r[0][0], 'dia colorido e noite escura, com o fundo em folha parada', r);

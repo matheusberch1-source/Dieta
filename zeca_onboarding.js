@@ -90,6 +90,8 @@
   function abre(forca = false) {
     if (!forca && localStorage.getItem(FEITO) === "1") return;
     if (!D() || typeof ready === "undefined" || !ready) return void setTimeout(() => abre(forca), 120);
+    /* quem já tem registros (voltou de um backup, por exemplo) não precisa se apresentar de novo */
+    if (!forca && data.perfil?.idade && Object.keys(data).some(k => /^\d{4}-\d\d-\d\d$/.test(k) && data[k].items?.length)) { try { localStorage.setItem(FEITO, "1"); } catch {} return; }
     S = inicio(); st = D().newState(); st.nextAuto = 1e9; st.fala = true;
     if (!raiz) {
       raiz = document.createElement("div"); raiz.id = "zecaOnboard"; raiz.setAttribute("role", "dialog"); raiz.setAttribute("aria-label", "Vamos começar");

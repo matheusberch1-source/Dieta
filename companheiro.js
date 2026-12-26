@@ -10,7 +10,9 @@ function sips(){
 /* enche com cada refeição e esvazia com o tempo acordado, das 5h30 até a hora de dormir */
 const HOLD={fome:5.5,sede:3.5},DAY_H=15;
 function levelAt(kind,events,now,goal,had){
-  const d=new Date(now);d.setHours(5,30,0,0);const wake=+d,end=wake+(bedMin()-330)*6e4,stop=Math.max(wake,Math.min(now,end)),drain=1/(HOLD[kind]*36e5);let v=.75,t=wake;
+  const d=new Date(now);d.setHours(5,30,0,0);const wake=+d,end=wake+(bedMin()-330)*6e4,stop=Math.max(wake,Math.min(now,end)),drain=1/(HOLD[kind]*36e5);
+  let v=.75-.6*Math.max(0,-(self.ZecaVida?.estado().v||0)),t=wake; // dias sem se cuidar: já acorda com fome e sede
+ 
   for(const[at,q]of events.map(([a,q])=>[clamp(a||wake,wake,stop),q]).sort((a,b)=>a[0]-b[0])){v=Math.max(0,v-(at-t)*drain);v=Math.min(1,v+q/goal*DAY_H/HOLD[kind]*(kind==="fome"?1.2:1));t=at}
   v=Math.max(0,v-(stop-t)*drain);return had>=goal*.95?Math.max(.6,v):v; // meta do dia batida: ele não pede mais
 }

@@ -6,7 +6,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   const b = await chromium.launch(), p = await b.newPage({viewport: {width: 390, height: 844}, hasTouch: true}), errors = [];
   p.on('pageerror', e => errors.push(e.stack)); await p.route(/^https:/, r => r.abort());
   await p.clock.install({time: new Date('2026-08-12T12:30:00')});
-  await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.runFor(800);
+  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.runFor(800);
   const $e = (f, a) => p.evaluate(f, a), run = n => p.clock.runFor(n);
   await $e(() => { data.metas = {k: 2000, p: 150, w: 2500}; data.extra = {fase: 3, spent: 48, own: ['m_sofa', 'w_menta', 'quimono'], bonus: 60, medals: Object.fromEntries(MEDALS.map(m => [m[0], 'x']))}; data[dayAt(-1)] = {water: 100, items: [{id: 'o', n: 'Arroz', k: 300, p: 5, meal: 'almoco'}]}; pref('festa', todayK()); pref('data', 'x'); pref('tour', '1'); pref('vista', 99); });
   ok(await $e(() => { const b0 = progress().bananas, n = refundHouse(); return n === 31 && progress().bananas === b0 + 31 && xt().own.join() === 'quimono' && refundHouse() === 0; }), 'bananas dos móveis voltam uma vez só');

@@ -5,7 +5,7 @@
 
   const css = `
 /* Fluidez nativa e zero scrollbars feias */
-html { scroll-behavior: smooth; overscroll-behavior-y: contain; }
+html { overscroll-behavior-y: contain; }
 #quick, #treinoTabs, .chips, .pills, .z48-palco-bar { scrollbar-width: none; -ms-overflow-style: none; }
 #quick::-webkit-scrollbar, #treinoTabs::-webkit-scrollbar, .chips::-webkit-scrollbar, .pills::-webkit-scrollbar, .z48-palco-bar::-webkit-scrollbar { display: none; }
 
@@ -68,11 +68,11 @@ nav button[aria-selected=true] b { transform: translateY(-2px) scale(1.04); }
 }
 .z48-badge {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-  padding: 6px 11px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  padding: 6px 11px; border-radius: 99px; font-size: 14px; font-weight: 800;
   background: var(--soft); border: 1px solid var(--line); cursor: pointer; color: var(--fg);
 }
 .z48-chip-acao {
-  flex-shrink: 0; padding: 6px 11px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  flex-shrink: 0; padding: 6px 11px; border-radius: 99px; font-size: 14px; font-weight: 800;
   background: var(--soft); border: 1px solid var(--line); color: var(--fg); cursor: pointer;
 }
 
@@ -115,11 +115,11 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
 }
 .z48-olho {
   border: 1px solid var(--line); background: var(--soft); color: var(--fg);
-  border-radius: 99px; padding: 4px 10px; font-size: 12px; font-weight: 800;
+  border-radius: 99px; padding: 4px 10px; font-size: 14px; font-weight: 800;
   cursor: pointer; margin-left: 8px; vertical-align: middle;
 }
 .z48-versao {
-  text-align: center; font-size: 12px; font-weight: 800; opacity: .72;
+  text-align: center; font-size: 14px; font-weight: 800; opacity: .72;
   padding: 12px 0 4px; letter-spacing: .3px;
 }
 `;
@@ -382,7 +382,7 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
   function ligaPrivacidadeFinancas() {
     if (localStorage.getItem("zeca_privado") === "1") document.body.classList.add("z48-privado");
     const finH = document.querySelector("#v-fin .finH");
-    if (!finH || finH.querySelector(".z48-olho")) return;
+    if (!finH || finH.querySelector(".olho, .z48-olho")) { if (finH) { document.body.classList.remove("z48-privado"); localStorage.removeItem("zeca_privado"); } return; }   // o cartão já tem o próprio olho
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "z48-olho";
     btn.textContent = document.body.classList.contains("z48-privado") ? "🙈" : "👁️";

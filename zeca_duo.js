@@ -352,16 +352,33 @@
   /* ---- 5. LOOP ÚNICO 60FPS + INTERAÇÕES (COMBO, CARINHO, ARREMESSO) ---- */
   const palcos = new Set(), donos = new WeakMap(), olheiro = typeof IntersectionObserver === "function" ? new IntersectionObserver(l => { for (const e of l) { const p = donos.get(e.target); if (p) p.vis = e.isIntersecting; } }) : null;
   let loopOn = false;
+  /* algo em tela cheia por cima dele (Visual, tela inicial, folha aberta)? Então não gasta desenho com quem ninguém vê */
+  const raizDe = n => { while (n.parentElement && n.parentElement !== document.body) n = n.parentElement; return n; };
+  function coberto(cv) {
+    const r = cv.getBoundingClientRect(), y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom), h = document.elementFromPoint(r.left + r.width / 2, y0 + (y1 - y0) * .45);
+    if (!h || h === document.documentElement || h === document.body) return false; const a = raizDe(h); if (a === raizDe(cv)) return false;
+    const q = a.getBoundingClientRect(); return q.width * q.height > innerWidth * innerHeight * .6;
+  }
+  /* ritmo do desenho: tela de 120 desenha o mascote a cada dois quadros (a rolagem segue a 120). Se o celular não dá conta, um ritmo firme em vez de engasgos */
+  const ritmo = { de: 1, n: 0, soma: 0, min: 99, ate: 0, ult: 0, vez: 0 };
+  function mede(now) {
+    const R = ritmo, dt = now - R.ult; R.ult = now; if (dt > 250 || dt <= 0) return;
+    R.n++; R.soma += dt; R.min = Math.min(R.min, dt); if (R.n < 90) return;
+    const m = R.soma / R.n; if (R.de === 2 && now > R.ate) R.de = 1; else if (R.de === 1 && (m < 10 || m > 27)) { R.de = 2; R.ate = now + (m < 10 ? 6e4 : 2e4); }
+    R.n = R.soma = 0; R.min = 99;
+  }
   function iniciaLoop() {
     if (loopOn) return;
     loopOn = true;
     const tick = now => {
       if (document.hidden || !palcos.size) { loopOn = false; return; }
+      mede(now); if (ritmo.de === 2 && ritmo.vez++ & 1) { requestAnimationFrame(tick); return; }
       let retrato = 0;
       for (const p of palcos) {
         if (!p.cv.isConnected) { palcos.delete(p); olheiro?.unobserve(p.cv); regua?.unobserve(p.cv); continue; }
         if (p.vis === undefined) { const r = p.cv.getBoundingClientRect(); p.vis = r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; if (olheiro) { donos.set(p.cv, p); olheiro.observe(p.cv); } }
-        if (p.vis) {
+        if (p.vis && !p.uma && !(now < p.olha)) { p.olha = now + 350; p.cob = coberto(p.cv); }
+        if (p.vis && !p.cob) {
           if (p.uma && p.em) { if (retrato++) continue; for (let q = 0; q < p.em; q += .06) renderZeca(p.cv, "oi", p.st, now - (p.em - q) * 1000, p.ov?.()); }   // retrato: leva a cena até a pose pedida, um por quadro
           renderZeca(p.cv, p.getModo(), p.st, now, p.ov?.()); if (p.uma) { palcos.delete(p); olheiro?.unobserve(p.cv); }
         }
@@ -425,7 +442,7 @@
 
   /* ---- 6. CSS & MONTAGEM ---- */
   const css = `
-#solto, .casa, #maisOlhar, .papear, .z48-palco-bar, .z48-aura { display: none !important; }
+#solto, .casa, .papear, .z48-palco-bar, .z48-aura { display: none !important; }
 .canto .spot canvas:not(.z60-rive), #streak canvas:not(.z60-rive) { display: none !important; }
 .canto .spot, #streak .spot { position: relative !important; display: flex !important; align-items: flex-end !important; justify-content: center !important; min-height: 150px !important; overflow: visible !important; }
 canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
@@ -435,7 +452,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   flex-shrink: 0; padding: 8px 12px; border-radius: 99px;
   border: 1px solid var(--line); border-bottom: 3px solid var(--line);
   background: var(--soft); color: var(--fg);
-  font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
 }
 #streak .zduo-atalhos { grid-column: 1 / -1; order: 9; }
 .zduo-atalhos button:active { transform: translateY(2px); }
@@ -463,7 +480,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   margin-bottom: 26px; position: relative;
 }
 :root[data-theme=light] .zduo-balao { background: #ffffff; color: #16241c; }
-.zduo-balao small { display: block; font-size: 10px; font-weight: 900; color: #58cc02; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
+.zduo-balao small { display: block; font-size: 13px; font-weight: 900; color: #58cc02; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
 .zduo-balao::after { content: ""; position: absolute; bottom: 18px; width: 12px; height: 12px; background: inherit; transform: rotate(45deg); }
 #zduo-peek.dir .zduo-balao::after { right: -8px; border-top: 2px solid #58cc02; border-right: 2px solid #58cc02; }
 #zduo-peek.esq .zduo-balao::after { left: -8px; border-bottom: 2px solid #58cc02; border-left: 2px solid #58cc02; }
@@ -683,5 +700,9 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     const resp = .5 + ((breath ?? 0) + 1) * .3;
     return cara?.e === "fecha" ? foto("dormir", 5 + resp, size, o) : cara?.e === "triste" ? foto("triste", 2.3 + resp, size, o) : cara?.m === "ri" ? foto("comemorar", 3 + resp * .3, size, o) : traje === "treino" ? foto("treinar", 1.4 + resp * .4, size, o) : foto("repouso", resp, size, o);
   };
-  self.ZECA_DUO = { corpoNovo, som, foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META };
+  /* põe o mascote vivo em qualquer lugar da tela */
+  function poeEm(el, modo, ov = {}) {
+    const cv = document.createElement("canvas"), st = newState(); cv.className = "z60-rive"; el.append(cv); ligaInteracaoCanvas(cv, st); palcos.add({ cv, getModo: () => modo, st, ov: () => ov }); iniciaLoop(); return st;
+  }
+  self.ZECA_DUO = { poeEm, corpoNovo, som, foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META };
 })();

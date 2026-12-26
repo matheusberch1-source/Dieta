@@ -4,7 +4,7 @@ const {chromium} = require('playwright'), path = require('path'); let fails = 0;
   const b = await chromium.launch(), errors = [];
   const abre = async () => {
     const p = await b.newPage({viewport: {width: 390, height: 844}, hasTouch: true}); p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
-    await p.route(/^https:/, r => r.abort()); await p.clock.install({time: new Date('2026-10-14T15:00:00')}); await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.runFor(1200);
+    await p.route(/^https:/, r => r.abort()); await p.clock.install({time: new Date('2026-10-14T15:00:00')}); await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.runFor(1200);
     await p.evaluate(() => { serve = () => {}; data.metas = {k: 2000, p: 150, w: 2500}; data.extra = {fase: 3, medals: Object.fromEntries(MEDALS.map(m => [m[0], dayAt(-1)]))}; for (const [k, v] of [['festa', todayK()], ['tour', '1'], ['vista', '99']]) pref(k, v); $('party')?.remove(); if ($('dlg').open) $('dlg').close();
       for (let i = 0; i < 20; i++) data[dayAt(-i)] = {items: [{id: 'a' + i, n: 'Arroz', g: 200, k: 1500, p: 120, meal: 'almoco', t: Date.now()}], water: 1500, steps: 7000}; saveTr({...tr(), logs: [9, 7, 5, 2].map(n => ({d: dayAt(-n), h: 1, name: PLANS[0][1], min: 55, ex: [{id: 'Barbell_Squat', sets: [{kg: 60, reps: 8, ok: true}]}]}))}); self.renderIdeias(); });
     return p;

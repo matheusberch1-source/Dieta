@@ -17,6 +17,15 @@ def enxuga(v):
     return v
 # do desenho antigo: o macaco inteiro e as roupas não aparecem mais em lugar nenhum, então não pesam no app
 FORA = ('macaco',)
+# desligados de propósito (motor 3D, bonecos em peças e cartazes antigos): continuam no repositório, mas não pesam no app
+DESLIGADO = ('vendor/boneco3d.min.js', 'zeca_sprites.js', 'zeca_posters.js')
+def som(js, texto):
+    """gravações viram dado: só são lidas quando o primeiro som toca"""
+    if js == 'zeca_sons.js':
+        texto, n = re.subn(r'"?mp3"?: ?"([A-Za-z0-9+/=]+)"', lambda m: (dado('fita', m[1]), 'get mp3(){const n=document.getElementById("d-fita");return n?JSON.parse(n.textContent):""},set mp3(v){document.getElementById("d-fita")?.remove()}')[1], texto); assert n == 1
+    if js == 'vozes.js':
+        texto, n = re.subn(r'(?:const |, ?)GRAV ?= ?"(data:[^"]+)";', lambda m: (dado('grav', m[1]), ';Object.defineProperty(self,"GRAV",{get:()=>JSON.parse(document.getElementById("d-grav").textContent)});')[1], texto); assert n == 1
+    return texto
 ENFEITES = ('natal', 'festa', 'bolo', 'mascara', 'coelho', 'milho', 'abobora')  # estes ficam ao lado dele nas datas
 def leve(js, texto):
     if js not in ('roupas.js', 'comodos.js', 'mundo_arte.js', 'casa.js'): return texto
@@ -34,12 +43,10 @@ def arte(texto):
 for js in ('icones.js', 'corpo.js', 'vendor/simplify.js', 'treino.js', 'vendor/lottie_light.min.js', 'animacoes.js', 'casa.js', 'roupas.js', 'zeca_arte.js', 'zeca.js', 'poses.js', 'volume.js', 'exercicio.js', 'macaco.js', 'solido.js', 'ideias.js', 'cyber.js', 'mais.js', 'sons.js', 'vozes.js', 'voz.js', 'comodos.js', 'criador.js', 'gestos.js', 'companheiro.js', 'foto.js', 'vivo.js', 'solto.js', 'mundo_arte.js', 'saude.js', 'fora.js', 'vendor/ufuzzy.min.js', 'comida.js', 'cardapio.js', 'progresso.js', 'offline.js', 'passos.js', 'vida.js', 'mesa.js', 'vendor/sortable.min.js', 'suor.js', 'livro.js', 'jeito.js', 'marmita.js', 'vivaz.js', 'corre.js', 'quadros.js', 'evolui.js', 'prosa.js', 'avisos.js', 'dinheiro.js', 'financas.js','tesouro.js', 'ferro.js', 'prato.js', 'trilha.js', 'noite.js', 'alma.js', 'perto.js', 'monta.js', 'tela.js', 'sabor.js', 'dedo.js', 'folego.js', 'bolso.js', 'porque.js', 'saldo.js', 'limpo.js', 'fala.js', 'pista.js', 'grana.js', 'vista.js', 'vendor/boneco3d.min.js', 'figura.js', 'fogo.js', 'arejado.js', 'liso.js', 'visual.js', 'melhorias48.js', 'recipy.js', 'zeca_sprites.js', 'zeca_posters.js', 'zeca_motor.js', 'zeca_cenas.js','zeca_objetos.js','zeca_elenco.js', 'zeca_rigs.js', 'zeca_anims.js', 'zeca_sons.js', 'zeca_som.js', 'zeca_vida.js', 'zeca_duo.js', 'zeca_palco.js', 'zeca_onboarding.js'):
     tag = '<script src="%s"></script>' % js
     assert tag in h
-    h = h.replace(tag, '<script>\n' + arte(leve(js, open(js, encoding='utf-8').read())) + '</script>', 1)
+    h = h.replace(tag, '' if js in DESLIGADO else '<script>\n' + som(js, arte(leve(js, open(js, encoding='utf-8').read()))) + '</script>', 1)
 exs = json.load(open('exercicios.json', encoding='utf-8'))
 import base64
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
-for f in ('bebe', 'crianca', 'jovem', 'forte', 'gordo'): dado('z3' + f, b64('zeca3d/%s.glb' % f))
-dado('z3foto', 'data:image/webp;base64,' + b64('zeca3d/foto.webp')); dado('z3movj', b64('zeca3d/movs.json')); dado('z3movb', b64('zeca3d/movs.bin'))
 dado('como', {e[0]: e[5] for e in exs})
 dado('exs', [e[:5] + [None] + e[6:] for e in exs])
 dado('pacote', json.load(open('offline/pacote.json')))

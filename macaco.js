@@ -36,7 +36,7 @@
 @keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
 @media (prefers-reduced-motion:reduce){.stage *,#party *,.say{animation:none!important}.fly{display:none}}`;document.head.append(css)})();
 
-const calm=()=>self.matchMedia?.("(prefers-reduced-motion:reduce)").matches;
+const menosMov=self.matchMedia?.("(prefers-reduced-motion:reduce)"),calm=()=>!!menosMov?.matches;
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 /* desenha uma animação; a anterior só sai quando a nova já está pronta, para não piscar */
 const seen=self.IntersectionObserver&&new IntersectionObserver(list=>{for(const e of list){const a=e.target.lottieItem;if(!a||a.still||calm())continue;e.isIntersecting?a.play():a.pause()}});

@@ -6,7 +6,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   const b = await chromium.launch(), p = await b.newPage({viewport: {width: 390, height: 844}, hasTouch: true}), errors = [];
   p.on('pageerror', e => errors.push(e.stack));
   await p.route(/^https:/, r => r.abort());
-  await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.waitForTimeout(700);
+  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.waitForTimeout(700);
   const wait = n => p.waitForTimeout(n), $e = (f, a) => p.evaluate(f, a);
   await $e(() => { data.metas = {k: 2000, p: 150, w: 2500}; data.extra = {fase: 3, bonus: 300, medals: Object.fromEntries(MEDALS.map(m => [m[0], 'x']))};
     data[todayK()] = {water: 2500, items: [{id: 'x1', n: 'Pizza', g: 100, k: 400, p: 30, meal: 'almoco', t: Date.now()}]}; pref('festa', todayK()); pref('data', party_()?.id + todayK()); render(); $('party')?.remove(); if ($('dlg').open) $('dlg').close(); show('hoje'); scrollTo(0, 0); });

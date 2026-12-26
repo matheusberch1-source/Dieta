@@ -30,20 +30,20 @@
 .rcp-top h2{margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px}
 .rcp-x{border:0;background:var(--soft);color:var(--fg);width:34px;height:34px;border-radius:99px;font-weight:900;cursor:pointer}
 .rcp-tabs{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.rcp-tabs button{flex:1;padding:9px 8px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-weight:800;font-size:12px;cursor:pointer}
+.rcp-tabs button{flex:1;padding:9px 8px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-weight:800;font-size:14px;cursor:pointer}
 .rcp-tabs button.on{background:linear-gradient(140deg,#ffd94f,#ff9f33);color:#2a1600;border-color:transparent}
 .rcp-body{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-.rcp-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.rcp-cats{flex:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .rcp-cats::-webkit-scrollbar{display:none}
-.rcp-cats button{flex-shrink:0;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-size:11px;font-weight:800;cursor:pointer}
+.rcp-cats button{flex-shrink:0;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-size:14px;font-weight:800;cursor:pointer}
 .rcp-cats button.on{background:#5ef08a;color:#052010;border-color:transparent}
 .rcp-sug{background:linear-gradient(135deg,rgba(94,240,138,.14),rgba(255,159,51,.14));border:1px solid rgba(255,159,51,.35);border-radius:20px;padding:13px;cursor:pointer}
 .rcp-card{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;position:relative}
 .rcp-card h3{margin:0 28px 4px 0;font-size:15px;font-weight:800}
 .rcp-fav{position:absolute;top:12px;right:12px;border:0;background:none;font-size:18px;cursor:pointer;padding:2px}
-.rcp-meta{font-size:12px;opacity:.85;display:flex;gap:10px;flex-wrap:wrap}
+.rcp-meta{font-size:14px;opacity:.85;display:flex;gap:10px;flex-wrap:wrap}
 .rcp-inp{width:100%;box-sizing:border-box;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:14px}
-.rcp-btn{padding:10px 13px;border-radius:99px;border:0;background:linear-gradient(140deg,#ffd94f,#ff9f33);color:#2a1600;font-weight:900;cursor:pointer;font-size:12px}
+.rcp-btn{padding:10px 13px;border-radius:99px;border:0;background:linear-gradient(140deg,#ffd94f,#ff9f33);color:#2a1600;font-weight:900;cursor:pointer;font-size:14px}
 .rcp-btn.sec{background:var(--soft);color:var(--fg);border:1px solid var(--line)}
 .rcp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .rcp-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:13px;cursor:pointer}
@@ -154,7 +154,7 @@
       body.innerHTML = `
         <input class="rcp-inp" id="rcpBusca" placeholder="Buscar por nome ou ingredientes (ex: ovo banana)..." value="${busca.replace(/"/g, "&quot;")}">
         <div class="rcp-cats">${cats.map(c => `<button type="button" class="${cat === c ? "on" : ""}" data-cat="${c}">${c === "Favoritas" ? "⭐ Favoritas" : c}</button>`).join("")}</div>
-        ${!busca && cat === "Todas" && sug ? `<div class="rcp-sug" data-open="${sug.id}"><div style="font-size:11px;font-weight:900;opacity:.8;margin-bottom:3px">🦍 SUGESTÃO DO ZECA PARA AGORA (${catHora.toUpperCase()})</div><div style="font-size:15px;font-weight:900">${sug.nome}</div><div class="rcp-meta"><span>⏱️ ${sug.tempo}</span><span>🔥 ${sug.kcal} kcal</span><span>💪 ${sug.prot}g prot</span></div></div>` : ""}
+        ${!busca && cat === "Todas" && sug ? `<div class="rcp-sug" data-open="${sug.id}"><div style="font-size:14px;font-weight:900;opacity:.8;margin-bottom:3px">👨‍🍳 SUGESTÃO DO ZECA PARA AGORA (${catHora.toUpperCase()})</div><div style="font-size:15px;font-weight:900">${sug.nome}</div><div class="rcp-meta"><span>⏱️ ${sug.tempo}</span><span>🔥 ${sug.kcal} kcal</span><span>💪 ${sug.prot}g prot</span></div></div>` : ""}
         ${filt.map(r => `
           <div class="rcp-card" data-open="${r.id}">
             <button type="button" class="rcp-fav" data-fav="${r.id}">${favs.has(r.id) ? "⭐" : "☆"}</button>

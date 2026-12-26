@@ -16,7 +16,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
     window.Android = {speak() {}, update() {}, remindersOn: () => true, reminders() {}, steps() {}, shared: () => '', keepOn() {}, runState: () => '{"on":false}', runStart() {}, creatine: () => '{"on":false,"h":9,"m":0,"taken":false}', booted() {},
       canRollback: () => false, secretGet: () => 'k', secretSet: () => true, backupState: () => '{"on":false}', backupWrite() {}, mascot() {}, rest(s) { window.REST = s; }, say(t) { window.SAID = t; }, listen() {}, healthState: () => 'velho', panel(j) { window.PANEL = JSON.parse(j); },
       slots(j) { window.SLOTS = JSON.parse(j); }, slotsDone() {}, notifyAsk() {}, workout() {}, ghost() {}, pending: () => '{}', bars(c) { window.BARS = c; }, lockState: () => window.LOCK, lockSet(v) { window.LOCK = v ? 'on' : 'off'; }, start() { const s = st; st = ''; return s; }}; });
-  await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.waitForTimeout(900);
+  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.waitForTimeout(900);
   ok(await p.evaluate(() => !$('v-treino').hidden && sub === 'musc'), 'atalho do ícone abre o treino');
   ok(await p.evaluate(() => !!$('t-meta').querySelector('.dot') && $('update').textContent.includes('999')), 'bolinha avisa versão nova');
   const r = await p.evaluate(async () => {

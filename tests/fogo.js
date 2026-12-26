@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), path = require('path'), ex = require
 const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { console.log((c ? 'ok   ' : 'FALHA') + ' ' + t, typeof x === 'string' ? x : JSON.stringify(x)); if (!c) falhas++ };
 (async () => {
   const b = await chromium.launch(), erros = [], p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true }); p.on('pageerror', e => erros.push(e.stack.slice(0, 300))); p.on('console', m => m.type() === 'error' && !/ERR_FAILED|navigator.vibrate/.test(m.text()) && erros.push(m.text()));
-  await p.route(/^https?:/, r => r.abort()); await p.goto('file://' + path.resolve(__dirname, '../app.html')); await p.waitForTimeout(500); await p.evaluate(ex); await p.waitForTimeout(900);
+  await p.route(/^https?:/, r => r.abort()); await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.resolve(__dirname, '../app.html')); await p.waitForTimeout(500); await p.evaluate(ex); await p.waitForTimeout(900);
   const e = (f, a) => p.evaluate(f, a);
   await e(() => { serve = () => {}; table = []; eating = false; self.cheio = c => { const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < x.length; i += 4) n += x[i] > 60; return n / c.width / c.height } });
   let r = await e(async () => { const o = {}; for (const t of ['hoje', 'treino', 'fin', 'hist', 'meta']) { show(t); await new Promise(r => setTimeout(r, 700)); const q = zecaVivo(), z = $('zeca').getBoundingClientRect(); o[t] = [+cheio(q.tela).toFixed(3), Math.round(z.top + scrollY) < 330, !Solto.some, q.q.all.isConnected] } return o });

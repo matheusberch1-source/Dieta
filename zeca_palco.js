@@ -1,7 +1,8 @@
 /* ---------- palco do mascote no alto do Hoje: ele no centro, a tela que cresce ao puxar e as abas embaixo ---------- */
 (() => {
   const nx = id => document.getElementById(id), prende = (v, a, b) => Math.max(a, Math.min(b, v)), quieto = () => typeof calm === "function" && calm();
-  const BAIXO = 226, alto = () => Math.round(Math.max(BAIXO + 90, Math.min(innerHeight * .56, innerWidth * 1.16, 560)));
+  const BAIXO = 226, conta = () => Math.round(Math.max(BAIXO + 90, Math.min(innerHeight * .56, innerWidth * 1.16, 560)));
+  let max = 0; const alto = () => max ||= conta(); addEventListener("resize", () => { max = 0; });   // perguntar o tamanho da tela a cada quadro força o celular a refazer contas
   /* a = quanto o palco está aberto (0 a 1); p = quanto a câmera chegou perto do rosto (0 a 1) */
   let a = 0, p = 0, alvoA = 0, alvoP = 0, roda = 0, antes = 0, volta = 0, spot = null, alca = null;
 

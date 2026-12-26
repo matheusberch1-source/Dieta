@@ -15,7 +15,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
       panel(j) { window.PANEL = JSON.parse(j); }, slots(j) { window.SLOTS = JSON.parse(j); }, slotsDone(d, j) { window.DONE = JSON.parse(j); }, notifyAsk() {}, workout(j) { window.LIVE = j; }, ghost(j) { window.GHOST = JSON.parse(j); }, shareImage() {},
       pending() { const o = {day: iso(new Date()), water, taken}; water = {}; taken = []; return JSON.stringify(o); }};
   });
-  await p.goto('file://' + path.join(__dirname, '..', 'app.html'));
+  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html'));
   await p.waitForTimeout(700);
   const r = await p.evaluate(async () => {
     const o = {}, wait = n => new Promise(r => setTimeout(r, n)), at = dayAt;
@@ -89,7 +89,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   // APK antigo sem as funções novas continua abrindo
   const q = await b.newPage(); q.on('pageerror', e => errors.push('antigo: ' + e.message)); await q.route(/^https:/, x => x.abort());
   await q.addInitScript(() => { window.Android = {widget() { window.W = 1; }, booted() { window.B = 1; }, shared: () => '', remindersOn: () => false, reminders() {}, steps() {}, secretGet: () => '', backupState: () => '{"on":false}', canRollback: () => false, creatine: () => '{"on":false,"h":9,"m":0}', runState: () => '{"on":false}', runStart() {}}; });
-  await q.goto('file://' + path.join(__dirname, '..', 'app.html')); await q.waitForTimeout(600);
+  await q.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await q.goto('file://' + path.join(__dirname, '..', 'app.html')); await q.waitForTimeout(600);
   ok(await q.evaluate(() => window.W && window.B && !!$('feastBox')), 'abre também no APK antigo');
   ok(errors.length === 0, 'sem erros de JavaScript ' + errors.join(' | '));
   await b.close(); process.exit(fails ? 1 : 0);
