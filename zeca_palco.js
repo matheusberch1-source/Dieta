@@ -67,8 +67,8 @@
     for (const b of cx.parentElement.querySelectorAll("[data-aba]")) { const s = b.dataset.aba === aba; b.classList.toggle("on", s); b.setAttribute("aria-selected", String(s)); }
     const estado = nx("zpaEstado"), resto = nx("zpaResto"); estado.hidden = aba !== "estado"; resto.hidden = aba === "estado";
     if (aba === "brincar") resto.innerHTML = botoes(M.UNICAS[sp].concat(M.FAZ).map(([id, n, i]) => ["faz:" + id, n, i, self.ZecaVida?.situacao("faz", id, sp)]));
-    else if (aba === "visual") resto.innerHTML = botoes([["estudio", "Roupas e cores", "👕"], ["conquistas", "Conquistas", "🏆"], ["fr:titulo", "Título", "🏷️"], ["fr:futuro", "Ver o futuro", "🔮"]]) + Object.entries(D().SPECIES_META).map(([k, m]) => `<button type="button" data-zp="sp:${k}" class="${k === sp ? "on" : ""}" aria-pressed="${k === sp}"><span>${m.emoji}</span>${m.label}</button>`).join("");
-    else if (aba === "comida") resto.innerHTML = botoes([["receitas", "Receitas", "📖"], ["agua", "Beber água", "💧"], ["registrar", "Registrar comida", "🍽️"], ["fr:troca", "Trocar alimento", "🔄"], ["fr:dia", "Dia pronto", "📋"], ["fr:vontade", "Bateu vontade", "🍫"]]);
+    else if (aba === "visual") resto.innerHTML = botoes([["estudio", "Roupas e cores", "👕"], ["conquistas", "Conquistas", "🏆"], ["fr:titulo", "Título", "🏷️"], ["fr:desafio", "Desafio", "🎯"]]) + Object.entries(D().SPECIES_META).map(([k, m]) => `<button type="button" data-zp="sp:${k}" class="${k === sp ? "on" : ""}" aria-pressed="${k === sp}"><span>${m.emoji}</span>${m.label}</button>`).join("");
+    else if (aba === "comida") resto.innerHTML = botoes([["receitas", "Receitas", "📖"], ["agua", "Beber água", "💧"], ["registrar", "Registrar comida", "🍽️"], ["fr:troca", "Trocar alimento", "🔄"], ["fr:dia", "Semana pronta", "📋"], ["fr:vontade", "Bateu vontade", "🍫"]]);
     else resto.innerHTML = "";
   }
   function toque(id) {

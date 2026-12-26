@@ -12,9 +12,11 @@ temCard=function(){
 function soma_agua(v){const t=todayK(),x=day(t);x.water=Math.max(0,x.water+v);save(t,x)}
 function aguaMais(){const d=dialog("Água",'<div class="grid2 aguaM"></div>'),g=$("dlg").querySelector(".aguaM");for(const v of[500,350,750,1000,-250,-500])g.append(button(v>0?`+${v} ml`:`Tirar ${-v} ml`,()=>{$("dlg").close();soma_agua(v)},v>0?"b":""));d.closeBtn()}
 function aguaUma(){
-  const w=$("water"),box=w?.querySelector(".water");if(!box||box.dataset.uma)return;box.dataset.uma=1;const b=button(`+${pt(self.FERR?.copo()||250)} ml`,()=>{if(b.dataset.abriu){delete b.dataset.abriu;return}soma_agua(self.FERR?.copo()||250);if(pref("aguaDica")!=="1"){pref("aguaDica","1");toast("Segure o botão para outras quantidades.")}},"b");
-  b.setAttribute("aria-label",`Somar ${self.FERR?.copo()||250} ml de água. Segure para outras quantidades`);let t=0;const larga=()=>clearTimeout(t),abre=()=>{larga();if(b.dataset.abriu)return;b.dataset.abriu=1;vib(20);aguaMais();setTimeout(()=>{delete b.dataset.abriu},700)};
-  b.onpointerdown=()=>{larga();t=setTimeout(abre,480)};b.onpointerup=b.onpointerleave=b.onpointercancel=larga;b.oncontextmenu=e=>{e.preventDefault();abre()};box.replaceChildren(b);
+  const w=$("water"),box=w?.querySelector(".water");if(!box||box.dataset.uma)return;box.dataset.uma=1;box.classList.add("tres");const abreMais=()=>{vib(20);aguaMais()};box.replaceChildren();
+  for(const v of self.FERR?.copos3()||[250,350,500]){let abriu=0,t=0;const larga=()=>clearTimeout(t),abre=()=>{larga();if(abriu)return;abriu=1;abreMais();setTimeout(()=>{abriu=0},700)};
+    const b=button(`+${pt(v)} ml`,()=>{if(abriu){abriu=0;return}soma_agua(v);if(pref("aguaDica")!=="1"){pref("aguaDica","1");toast("Segure um botão para outras quantidades ou para tirar.")}},"b");b.setAttribute("aria-label",`Somar ${v} ml de água. Segure para outras quantidades`);
+    b.onpointerdown=()=>{larga();t=setTimeout(abre,480)};b.onpointerup=b.onpointerleave=b.onpointercancel=larga;b.oncontextmenu=e=>{e.preventDefault();abre()};box.append(b)}
+  self.FERR?.linhaAgua();
 }
 /* dias seguidos: só o fogo e o número; a semana aparece ao tocar */
 function fogoToca(){const b=$("streak"),n=b?.querySelector(".n");if(!n||n.dataset.toca)return;n.dataset.toca=1;n.setAttribute("role","button");n.tabIndex=0;n.setAttribute("aria-label","Dias seguidos. Toque para ver a semana");const f=()=>{const a=b.classList.toggle("sem_");n.setAttribute("aria-expanded",a);self.confere?.(true);setTimeout(()=>confere(true),60)};n.onclick=f;n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}}

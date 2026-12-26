@@ -76,6 +76,7 @@ self.ZecaVida = (() => {
   const ganhos = () => xt().ganhos || {}, limpa = (sp, id) => { const u = self.ZecaMotor?.UNICAS[sp]?.findIndex(q => q[0] === id); return u > 0 ? "unica" + u : id; };
   /* devolve: { livre, guardado, falta, texto } */
   function situacao(l, id, sp) {
+    if (l === "roupa" && /^mes\d\d$/.test(id)) { const n = +id.slice(3) - 1; return self.FERR?.tenhoMes(id) ? { livre: true, ganho: true } : { livre: false, falta: 1, pct: 0, texto: "Prêmio do desafio de " + (self.FERR?.MES_N[n] || "").toLowerCase() }; }
     if (l === "faz") id = limpa(sp, id); const it = acha(l, id); if (!it || !it[4]) return { livre: true };
     const e = estado(), k = cha(l, id), tem = ganhos()[k] || e[it[4]] >= it[5], falta = Math.max(0, it[5] - e[it[4]]);
     if (!tem) return { livre: false, falta, pct: e[it[4]] / it[5], texto: `Faltam ${falta} ${CONTA[it[4]][falta === 1 ? 0 : 1]}`.replace(/^Faltam 1 /, "Falta 1 ") };
@@ -88,6 +89,8 @@ self.ZecaVida = (() => {
     for (const [l, p] of [["roupa", "cachecol"], ["cabeca", "topete"], ["oculos", "nenhum"], ["pele", "duo"]]) if (situacao(l, c[l]).guardado) { if (o === c) o = { ...c }; o[l] = p; }
     return o;
   }
+  /* no Visual entram as jaquetas ganhas e a do mês */
+  const daMes = () => (self.FERR?.MES_N || []).map((n, i) => ["roupa", "mes" + String(i + 1).padStart(2, "0"), "Jaqueta de " + n.toLowerCase(), "🏆"]).filter(i => self.FERR.tenhoMes(i[1]) || i[1] === self.FERR.mesAtual());
   const proximos = (n = 3) => ITENS.filter(i => i[4] && !situacao(i[0], i[1]).ganho).map(i => ({ i, s: situacao(i[0], i[1]) })).sort((a, b) => b.s.pct - a.s.pct || a.s.falta - b.s.falta).slice(0, n);
 
   let confere_ = false;
@@ -131,5 +134,5 @@ self.ZecaVida = (() => {
   self.pintaVida = () => { cartao(); self.ZECA_DUO?.corpoNovo?.(); self.ZECA_PALCO?.pinta(); };
   const base = self.renderIdeias; if (base) self.renderIdeias = () => { base(); atualiza(); };
   const pronto = self.afterReady; if (pronto) self.afterReady = () => { pronto(); memo = null; guardaIdade(); setTimeout(atualiza, 400); };
-  return { ela, gen, idade, estado, condicao, dica, forma, tom, nota, situacao, veste, proximos, ITENS, abre, guardaIdade, atualiza, esquece() { memo = null; }, anda };
+  return { ela, gen, idade, estado, condicao, dica, forma, tom, nota, situacao, veste, proximos, ITENS, daMes, abre, guardaIdade, atualiza, esquece() { memo = null; }, anda };
 })();

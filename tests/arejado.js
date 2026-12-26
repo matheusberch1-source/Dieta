@@ -1,4 +1,4 @@
-// Telas arejadas: comida em um lugar, água em um botão, treino do dia, corrida em um cartão, + só no Hoje; e o macaco novo. node tests/arejado.js
+// Telas arejadas: comida em um lugar, água em três copos, treino do dia, corrida em um cartão, + só no Hoje; e o macaco novo. node tests/arejado.js
 const { chromium } = require('playwright'), path = require('path'), ex = require('../.claude/skills/cyberchomp/scripts/exemplo.js');
 let falhas = 0; const ok = (c, t, x = '') => { console.log((c ? 'ok   ' : 'FALHA') + ' ' + t, typeof x === 'string' ? x : JSON.stringify(x)); if (!c) falhas++ };
 (async () => {
@@ -8,7 +8,7 @@ let falhas = 0; const ok = (c, t, x = '') => { console.log((c ? 'ok   ' : 'FALHA
   await e(() => { serve = () => {}; self.vis = s => [...document.querySelectorAll(s)].filter(n => n.checkVisibility() && n.offsetWidth > 2 && n.offsetHeight > 2).length; show('hoje') });
   let r = await e(() => [vis('#logo'), vis('#v-hoje #temBox .falaT'), $('reg').contains($('temBox')), vis('#streak .week')]); ok(r.join() === '0,1,true,0', 'topo limpo, comida em um cartão, semana guardada', r);
   await p.click('#streak .n'); r = await e(() => vis('#streak .week')); await p.click('#streak .n'); ok(r === 1 && await e(() => vis('#streak .week')) === 0, 'tocar no fogo mostra e guarda a semana');
-  const a0 = await e(() => day(todayK()).water); await p.click('#water .water button'); r = await e(() => [day(todayK()).water, vis('#water .water button')]); ok(r[0] === a0 + 250 && r[1] === 1, 'água em um botão', r);
+  const a0 = await e(() => day(todayK()).water); await p.click('#water .water button >> nth=0'); r = await e(() => [day(todayK()).water, vis('#water .water button')]); ok(r[0] === a0 + 250 && r[1] === 3, 'água em três copos, a escolha da pessoa', r);
   await e(() => { $('toast').hidden = true; $('water').scrollIntoView({ block: 'center' }) }); const q = await (await p.$('#water .water button')).boundingBox(); await p.mouse.move(q.x + 40, q.y + 20); await p.mouse.down(); await espera(700); await p.mouse.up(); await espera(200);
   r = await e(() => [day(todayK()).water, $('dlg').open, vis('.aguaM button')]); ok(r[0] === a0 + 250 && r[1] && r[2] === 6, 'segurar abre as outras quantidades sem somar', r);
   await p.click('.aguaM button:has-text("Tirar 250")'); ok(await e(() => day(todayK()).water) === a0, 'e dá para tirar');

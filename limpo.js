@@ -133,7 +133,7 @@ function montaTem(t,meal){const r=leTem(t)||leTem(`tem ${t} de janta`),q=r?.txt|
 
 /* ---- telas limpas: fica à vista o que se usa todo dia; o resto abre em um toque ---- */
 const mostra_={},USA={
-  treino:c=>c.matches(".remonta,.treinoS")||!!c.querySelector(".plan,.sess,.serie")||/^Seu treino/.test(c.querySelector("h2")?.textContent||""),
+  treino:c=>c.matches(".remonta,.treinoS,#ferrTre")||!!c.querySelector(".plan,.sess,.serie")||/^Seu treino/.test(c.querySelector("h2")?.textContent||""),
   hist:c=>["notaBox","mesBox","grafBox","calendar","summary","histMeals"].includes(c.id)||c.matches(".canto"),
   meta:c=>c.id==="upd"||c.id==="ajMetas"||c.matches(".canto")||/^\W*(?:Usar sem internet|Avisos e despertador|Aparência)/u.test(c.querySelector("summary")?.textContent.trim()||""),
   fin:c=>c.matches(".canto")||c.id==="finBox"||!c.querySelector("#finMeses")};

@@ -618,7 +618,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     }
     const avisa = t => { const a = studioDlg.querySelector(".zs-aviso"); a.hidden = !t; a.textContent = t || ""; };
     const lista = () => {
-      const cfg = loadCfg(), sp = cfg.especie || "macaco", M = self.ZecaMotor, A = self.ZecaAnims, itens = l => V().ITENS.filter(i => i[0] === l);
+      const cfg = loadCfg(), sp = cfg.especie || "macaco", M = self.ZecaMotor, A = self.ZecaAnims, itens = l => V().ITENS.filter(i => i[0] === l).concat(l === "roupa" ? V().daMes() : []);
       for (const b of studioDlg.querySelectorAll("[data-aba-z]")) { const on = b.dataset.abaZ === studioAba; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }
       const bloco = (attr, on, s, icone, n) => `<button type="button" class="zs-btn${on ? " on" : ""}${s.livre ? "" : " fora"}" ${attr} aria-pressed="${on}">${icone}${n}${s.livre ? "" : `<small>${s.texto}</small>`}</button>`;
       let h = "";

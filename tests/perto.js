@@ -14,7 +14,7 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   let p = await abre({ hora: 19.5 }); const c0 = p.context();
   const ve = () => p.evaluate(() => [...$('v-hoje').children].filter(n => n.offsetParent && n.offsetHeight > 0).map(n => n.id || n.textContent.trim().slice(0, 16)));
   const enxuta = await ve(), alt = await p.evaluate(() => document.documentElement.scrollHeight); await foto(p, 'hoje');
-  ok(enxuta.length <= 8 && ['reg', 'meters', 'water', 'maisOlhar'].every(i => enxuta.includes(i)) && alt < 1600, 'Hoje mostra só o que importa', { enxuta, alt });
+  ok(enxuta.length <= 8 && ['reg', 'meters', 'water', 'maisOlhar'].every(i => enxuta.includes(i)) && alt < 1750 /* v72: próximo copo, proteína à noite e missões, pedidos pela pessoa */, 'Hoje mostra só o que importa', { enxuta, alt });
   await p.click('#maisOlhar'); const toda = await ve(); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); await p.click('#maisOlhar');
   ok(toda.length >= enxuta.length + 3 && (await ve()).length === enxuta.length, 'o resto abre e fecha com um toque', toda);
   await p.evaluate(() => { pref('olhar', '0'); olhar() }); ok((await ve()).length > enxuta.length && !(await ve()).includes('maisOlhar'), 'dá para voltar à tela completa'); await p.evaluate(() => { pref('olhar', '1'); olhar() });

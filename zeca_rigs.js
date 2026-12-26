@@ -182,6 +182,8 @@
     return m[k] = o;
   }
 
+  /* jaquetas do desafio de 30 dias, uma cor por mês */
+  const JAQ = [["#2A6FB0", "#184873"], ["#C4452F", "#86291B"], ["#D9812B", "#985314"], ["#2F9C95", "#1B625E"], ["#8E2F45", "#5C1A2A"], ["#1F8FC4", "#125C81"], ["#4A4F5C", "#2B2E37"], ["#4C8A3A", "#2E5822"], ["#6B4AA0", "#432C69"], ["#B8762A", "#7A4A14"], ["#23262E", "#101217"], ["#1C6E4C", "#0F442E"]];
   /* R: { sp, p: pose do motor, pal, cfg, forma: { muscle, chubby (negativo = magro), g (de 0, começando, a 1, no auge), idade em anos, seco, vico }, det (perto, com detalhes), t, prop(ctx, mãoE, mãoD, quadro) } */
   function drawBicho(ctx, R) {
     const { cfg, modo, t } = R, sp = BICHO[R.sp] ? R.sp : "macaco", fem = !!R.forma.fem, B0 = (fem ? FEM : BICHO)[sp], F0 = R.forma, idade = F0.idade ?? 27, se = prende(F0.seco || 0, 0, 1), vc = prende(F0.vico || 0, 0, 1), jov = prende((20.5 - idade) / 6.5, 0, 1), vel = prende((idade - 38) / 34, 0, 1), ci = prende((idade - 41) / 24, 0, 1);
@@ -196,7 +198,7 @@
     const pelo = pal.limb || pal.fur, peloS = pal.limbDark || pal.furDark, maoC = pal.mao || pal.skinShade, maoS = pal.maoS || escuro(pal.skinShade, .78);
     const C0 = { traco: pal.traco || "#2A1711", pupila: "#160D0A", cil: fem ? 1 : 0, iris: B0.iris, aber: B0.aber * (1 - se * .3 - vel * .1) + jov * .1 + vc * .05, bri: prende(p.bri + vc * .45, 0, 1), branco: se || vel > .5 ? tinta("#F6F1E6", "#E2BFAE", se * .75 + vel * .2) : "#F6F1E6", olheira: se + vel * .45 };
     const cabK = cfg.cabeca, cab = modo === "treino" ? "faixa" : modo === "chef" ? "chef" : cabK, oculos = modo === "financas" ? "rosa" : cfg.oculos;
-    const roupa = modo === "financas" ? "plumas" : modo === "festa" ? "medalha" : cfg.roupa, lisa = roupa === "nenhum" || roupa === "nenhuma", nu = lisa && !fem, RO = { ...B0.roupa, ...(roupa === "regata" ? { cor: ["#3C86B4", "#235A7E"], capuz: 0, manga: 0 } : lisa && fem ? { cor: ["#3A3E49", "#24272F"], capuz: 0, manga: 0, corrente: 0, fone: 0 } : {}) };
+    const roupa = modo === "financas" ? "plumas" : modo === "festa" ? "medalha" : cfg.roupa, lisa = roupa === "nenhum" || roupa === "nenhuma", nu = lisa && !fem, MES = /^mes(\d\d)$/.exec(roupa || ""), RO = { ...B0.roupa, ...(MES ? { cor: JAQ[MES[1] - 1] || JAQ[0], capuz: 1, manga: 1, corrente: 0 } : roupa === "regata" ? { cor: ["#3C86B4", "#235A7E"], capuz: 0, manga: 0 } : lisa && fem ? { cor: ["#3A3E49", "#24272F"], capuz: 0, manga: 0, corrente: 0, fone: 0 } : {}) };
     ctx.save(); ctx.lineCap = ctx.lineJoin = "round";
     ctx.translate(160 + p.raizX, 308 - p.raizY); ctx.scale(.87 * alto, .87 * alto);
     const e = prende(p.estica, -.24, .24) * .7; ctx.scale(1 / (1 + e), 1 + e);
@@ -300,6 +302,8 @@
     if (roupa === "medalha") {
       const b = T.p(m.pano.x * 14 + bv, 42); ctx.lineWidth = 6; ctx.strokeStyle = "#7E1F28"; ctx.beginPath(); ctx.moveTo(...T.p(-PW - 1, -8)); ctx.lineTo(b[0], b[1] - 8); ctx.lineTo(...T.p(PW + 1, -8)); ctx.stroke();
       ctx.fillStyle = "#8E6417"; ctx.beginPath(); ctx.arc(b[0], b[1] + 1.5, 12.5, 0, TAU); ctx.fill(); ctx.fillStyle = "#E3B447"; ctx.beginPath(); ctx.arc(b[0], b[1], 11.5, 0, TAU); ctx.fill(); ctx.fillStyle = "#8E6417"; ctx.font = "900 14px Nunito,sans-serif"; ctx.textAlign = "center"; ctx.fillText("1", b[0], b[1] + 5);
+    } else if (MES) {                          // a estrela dourada do desafio
+      const q = T.p(-larg * .42 + bv, 25); ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(T.r - .08); for (const [c, d, r] of [["#7A5410", 1.6, 10], ["#F0C24F", 0, 9.4]]) { ctx.fillStyle = c; ctx.lineJoin = "round"; ctx.beginPath(); for (let i = 0; i < 10; i++) { const g = i * PI / 5 - PI / 2, k = i & 1 ? r * .48 : r; ctx.lineTo(C(g) * k, S(g) * k + d); } ctx.closePath(); ctx.fill(); } ctx.restore();
     } else if (roupa === "plumas") { for (const [c, d, r] of [["#7A2348", 3, 10], ["#B23A6B", 0, 9]]) { ctx.fillStyle = c; for (let i = -3; i <= 3; i++) { const q = T.p(i * larg * .24 + m.pano.x * 5, -3 + (3 - abs(i)) * 3 + d + (i & 1) * 2); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); ctx.fill(); } } }
     else if (roupa === "capa") { for (const l of [-1, 1]) { const q = T.p(l * larg * .62, 3); ctx.fillStyle = "#E3B447"; ctx.beginPath(); ctx.arc(q[0], q[1], 5.5, 0, TAU); ctx.fill(); } }
     segura(true);
