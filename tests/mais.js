@@ -18,7 +18,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
       slots(j) { window.SLOTS = JSON.parse(j); }, slotsDone() {}, notifyAsk() {}, workout() {}, ghost() {}, pending: () => '{}', bars(c) { window.BARS = c; }, lockState: () => window.LOCK, lockSet(v) { window.LOCK = v ? 'on' : 'off'; }, start() { const s = st; st = ''; return s; }}; });
   await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.waitForTimeout(900);
   ok(await p.evaluate(() => !$('v-treino').hidden && sub === 'musc'), 'atalho do ícone abre o treino');
-  ok(await p.evaluate(() => !!$('t-meta').querySelector('.dot') && $('update').textContent.includes('999')), 'bolinha avisa versão nova');
+  ok(await p.evaluate(() => !!$('t-meta').querySelector('.dot') && $('upd').textContent.includes('999') && $('update').textContent === 'Atualizar'), 'bolinha avisa versão nova');
   const r = await p.evaluate(async () => {
     const o = {}, wait = n => new Promise(r => setTimeout(r, n)), at = dayAt, food = (k, pr, meal, n = 'Pizza de queijo', t) => ({n, g: 100, k, p: pr, c: 0, l: 0, meal, ...(t ? {t} : {})});
     const clean = () => { for (const k of Object.keys(data)) delete data[k]; data.metas = {k: 2000, p: 150, w: 2500}; data.extra = {fase: 3, medals: Object.fromEntries(MEDALS.map(m => [m[0], 'x']))}; $('party')?.remove(); };
