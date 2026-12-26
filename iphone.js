@@ -19,28 +19,11 @@
   let visto = null; try { visto = localStorage.getItem(VISTO); } catch {}
   if (iOS && !icone && !visto) {
     const o = document.createElement("div"); o.id = "ziOS"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Pôr o Zeca na Tela de Início");
-    o.innerHTML = `<img src="iphone-180.png" alt=""><h1>Coloque o Zeca no seu iPhone</h1><p>Leva 10 segundos. Depois ele abre pelo ícone, em tela cheia e sem internet.</p><ol><li><i>1</i><span>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> no Safari</span></li><li><i>2</i><span>Role e toque em <b>Adicionar à Tela de Início</b></span></li><li><i>3</i><span>Toque em <b>Adicionar</b> e abra pelo ícone</span></li></ol><p>Se não achar Compartilhar, toque nos três pontinhos do Safari.</p><button type="button">Usar só no navegador</button>`;
+    o.innerHTML = `<img src="iphone-180.png" alt=""><h1>Coloque o Zeca no seu iPhone</h1><p>Leva 10 segundos. Depois ele abre pelo ícone, em tela cheia e sem internet.</p><ol><li><i>1</i><span>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></span></li><li><i>2</i><span>Role e toque em <b>Adicionar à Tela de Início</b></span></li><li><i>3</i><span>Toque em <b>Adicionar</b> e abra pelo ícone</span></li></ol><p>Se não achar Compartilhar, toque nos três pontinhos do Safari.</p><button type="button">Usar só no navegador</button>`;
     o.querySelector("button").onclick = () => { try { localStorage.setItem(VISTO, "1"); } catch {} o.remove(); }; document.body.append(o);
   }
 
-  /* sem internet e atualização: a página guardada abre sempre; a nova só entra inteira */
+  /* sem internet: a página guardada abre sempre. A troca de versão fica em atualiza.js */
   if (!("serviceWorker" in navigator) || !self.isSecureContext) return;
   navigator.serviceWorker.register("sw.js").catch(() => {});
-  let nova = 0, baixando = false; const cartao = document.getElementById("upd"), bt = document.getElementById("update"), msgU = document.getElementById("updMsg");
-  const diz = t => { if (msgU) msgU.textContent = t; };
-  async function procura(tocou) {
-    if (baixando) return; baixando = true;
-    try {
-      if (tocou) diz("Procurando…"); const v = (await (await fetch("versao.json?" + Date.now(), { cache: "no-store" })).json()).v;
-      if (v > VERSAO && nova < v) {
-        if (tocou) diz("Baixando a versão " + v + "…"); const r = await fetch("app.html?v=" + v, { cache: "reload" }), t = await r.clone().text();
-        if (!r.ok || !t.includes("VERSAO=" + v) || !/<\/script>\s*(<\/body>\s*)?(<\/html>)?\s*$/.test(t.slice(-200))) throw 0;   // chegou pela metade ou ainda é a antiga
-        const c = await caches.open("zeca"); await c.put(new URL("app.html", location.href).href, r); nova = v;
-      }
-      if (nova) { diz("Versão " + nova + " pronta. Toque para abrir."); if (bt) bt.textContent = "✨ Abrir a versão nova"; if (!tocou) toast("Versão nova pronta. Ela entra quando você abrir o app de novo."); } else if (tocou) diz("Você já tem a mais nova. Versão " + VERSAO);
-    } catch { if (tocou) diz("Não consegui agora. Confira a internet e tente de novo."); }
-    baixando = false;
-  }
-  if (cartao && bt) { cartao.hidden = false; diz("Versão " + VERSAO); bt.onclick = () => nova ? location.reload() : procura(true); }
-  const pronto = self.afterReady; self.afterReady = () => { pronto?.(); setTimeout(() => procura(false), 6000); };
 })();

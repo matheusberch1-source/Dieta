@@ -78,6 +78,8 @@ Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
 
 ## Lançar uma versão
 
+**Toda atualização chega por dentro do app** (pedido da pessoa, versão 73): `atualiza.js` mostra em Ajustes "Tem nova versão disponível" com o botão **Atualizar**, no Android e no navegador, lendo `versao.json` (número e `NEWS`, feitos pelo `build.py`). Nunca troque a versão sem o toque. No navegador a página vem do GitHub Pages; se a nova não abrir, `#rumo` no `index.html` volta para a anterior. Só o que mexe em `android/` ainda pede APK: avise. Testes: `tests/atualiza.js` e `tests/iphone.js`.
+
 1. Suba `VERSAO` e o texto "Versão N" no `index.html`; troque `NEWS` no `mais.js` por até 5 linhas do que mudou, em linguagem comum.
 2. Se mudou `android/`, suba também `versionCode` e `versionName` no `AndroidManifest.xml`.
 3. Mudança de comportamento pede teste novo. Teste antigo que falha: descubra se foi o app ou a expectativa que mudou, e nunca apague o teste só para passar.

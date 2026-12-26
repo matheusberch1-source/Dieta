@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zeca</title>
-<script id="rumo">/\.github\.io$/.test(location.hostname)&&!/app\.html$/.test(location.pathname)&&location.replace("app.html")</script>
+<script id="rumo">/\.github\.io$/.test(location.hostname)&&!/app\.html$/.test(location.pathname)&&location.replace("app.html");
+/* navegador: se a versão recém-instalada não abrir duas vezes seguidas, volta sozinho para a anterior */
+try{let n=+localStorage.zeca_troca||0;if(n>2){localStorage.removeItem("zeca_troca");(async()=>{const k=new URL("app.html",location.href).href,r=await(await caches.open("zeca-antes")).match(k);if(r){await(await caches.open("zeca")).put(k,r);location.reload()}})()}else if(n)localStorage.zeca_troca=n+1}catch(e){}</script>
 <meta name="theme-color" content="#0d2818">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -198,7 +200,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=72;
+const TACO=591, VERSAO=73;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -513,10 +515,6 @@ function fillForms(){
   const p=data.perfil||{};for(const k of["peso","altura","idade","sexo","ativ","obj"])if(p[k]!=null)$(k).value=p[k];
 }
 
-if(self.Android){
-  $("upd").hidden=false;$("update").onclick=()=>{$("updMsg").textContent="Baixando…";Android.update()};
-  self.onUpdateError=t=>$("updMsg").textContent=t;
-}
 
 /* ---------- eventos ---------- */
 const NAV_ICON={hoje:"house",treino:"barbell",fin:"coins",hist:"chart-bar",meta:"gear-six"};
@@ -656,6 +654,7 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="zeca_duo.js"></script>
 <script src="zeca_palco.js"></script>
 <script src="ferramentas.js"></script>
+<script src="atualiza.js"></script>
 <script src="iphone.js"></script>
 <script src="zeca_onboarding.js"></script>
 </body>

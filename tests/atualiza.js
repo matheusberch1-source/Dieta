@@ -1,0 +1,15 @@
+// Atualizar no Android: avisa em Ajustes, espera o toque, mostra erro e não perde nada · node tests/atualiza.js
+const { chromium } = require('playwright'), path = require('path'); let ruim = 0; const ok = (c, n, d) => { console.log((c ? 'ok    ' : 'FALHA ') + n + (c ? '' : ' ' + JSON.stringify(d))); if (!c) ruim = 1; };
+(async () => {
+  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 360, height: 740 } }), p = await c.newPage(), err = []; let v = 0, cai = false; p.on('pageerror', e => err.push(e.message));
+  await c.route(/^https?:/, r => cai || !r.request().url().includes('versao.json') ? r.abort() : r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(v ? { v, n: ['Coisa nova'] } : { v: 1 }) }));
+  await p.addInitScript(() => { localStorage.setItem('zeca_onboard_v66', '1'); self.PEDIU = 0; self.Android = new Proxy({}, { get: (t, k) => k === 'then' ? undefined : k === 'update' ? () => { PEDIU++; } : () => /State|avisos|body|heard|pending|wake|creatine|said|sets/.test(k) ? '{}' : '' }); });
+  const abre = async () => { await p.goto('file://' + path.join(__dirname, '../app.html')); await p.waitForFunction(() => typeof ready !== 'undefined' && ready); await p.waitForTimeout(700); }, txt = () => p.$eval('#upd', x => x.textContent);
+  await abre(); ok(await p.evaluate(() => !upd.hidden && !upd.classList.contains('nova') && !document.querySelector('#t-meta .dot')), 'sem versão nova, fica quieto', await txt());
+  await p.evaluate(() => document.getElementById('update').click()); await p.waitForTimeout(400); ok(/mais nova/.test(await txt()) && await p.evaluate(() => PEDIU === 0), 'procurar diz que está em dia', await txt());
+  v = 999; await abre(); ok(/Tem nova versão disponível/.test(await txt()) && /Coisa nova/.test(await txt()) && await p.evaluate(() => PEDIU === 0 && !!document.querySelector('#t-meta .dot')), 'ao abrir, avisa e espera o toque', await txt()); await p.waitForTimeout(1500); ok(await p.evaluate(() => /Tem nova versão\. Abra Ajustes/.test(document.body.innerText)), 'aviso ao abrir');
+  await p.evaluate(() => show('meta')); await p.waitForTimeout(300); if (process.argv[2]) await p.screenshot({ path: process.argv[2] }); await p.click('#update'); ok(await p.evaluate(() => PEDIU === 1 && document.getElementById('update').disabled), 'toque pede a troca uma vez'); await p.evaluate(() => onUpdateError('Sem conexão. Tente de novo.')); ok(/Sem conexão/.test(await txt()) && await p.evaluate(() => !document.getElementById('update').disabled), 'erro aparece e dá para tentar de novo', await txt());
+  await abre(); ok(/ainda está chegando/.test(await txt()), 'pediu e continua na antiga: explica', await txt());
+  cai = true; await p.evaluate(() => ATUALIZA.procura(true)); ok(/mais uma vez|internet/.test(await txt()), 'sem internet, diz', await txt());
+  ok(!err.length, 'sem erros', err); await b.close(); process.exit(ruim);
+})().catch(e => { console.log('FALHA ' + e.message.slice(0, 300)); process.exit(1); });

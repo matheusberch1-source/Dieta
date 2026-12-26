@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🎯 Três missões por dia, com prêmio extra para quem fecha todas","🏆 Desafio de 30 dias: um por mês, com jaqueta exclusiva","🤝 Treinar em dupla: troque um código e compare a semana","📋 Semana pronta na sua meta, com lista de compras","💧 Três tamanhos de copo e a hora do próximo gole"];
+const NEWS=["🔄 Atualização pelo app: quando sai versão nova, o botão Atualizar aparece em Ajustes","🎯 Três missões por dia, com prêmio extra para quem fecha todas","🏆 Desafio de 30 dias: um por mês, com jaqueta exclusiva","🤝 Treinar em dupla: troque um código e compare a semana","📋 Semana pronta na sua meta, com lista de compras"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -301,11 +301,7 @@ function lookCard(box){
   const r=el("div","grid2");r.style.marginTop="8px";r.append(button(pref("som")==="0"?"🔇 Som desligado":"🔊 Som ligado",()=>{pref("som",pref("som")==="0"?"1":"0");sound("toque");lookCard(box)}),button(pref("vibra")==="0"?"📳 Vibração desligada":"📳 Vibração ligada",()=>{pref("vibra",pref("vibra")==="0"?"1":"0");vib(30);lookCard(box)}),button("🧭 Tour rápido",tour),button("✨ Novidades",news),button("🎂 Meu aniversário",()=>form("Quando é seu aniversário?",[["d","Data (o ano não importa)","date",""]],v=>{if(v.d)saveXt(x=>{x.niver=v.d.slice(5)});toast("Vou lembrar 🎂")})));box.append(l,r);
 }
 function news(){const a=dialog("Novidades da versão "+VERSAO,NEWS.map(n=>`<p style="margin:8px 0">${esc(n)}</p>`).join(""));a.append(button("🧭 Fazer o tour",()=>{$("dlg").close();tour()}));a.closeBtn()}
-async function checkVersion(){
-  if(!self.Android)return;
-  try{const j=await(await fetch("https://raw.githubusercontent.com/matheusberch1-source/Dieta/main/versao.json?t="+Date.now(),{signal:AbortSignal.timeout(12000)})).json();newer(+j.v)}catch{}
-}
-function newer(v){const t=$("t-meta");t.querySelector(".dot")?.remove();if(!(v>VERSAO))return;const d=el("span","dot");d.setAttribute("aria-label","Atualização disponível");t.append(d);$("update").textContent=`🔄 Atualizar para a versão ${v}`;$("updMsg").textContent="Você está na versão "+VERSAO}
+function checkVersion(){self.ATUALIZA?.procura(false)}
 const TOUR=[["hoje","#streak","Oi! Eu sou o Zeca. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#corpoz","Eu sinto fome e sede com você. Quando você registra, eu como e bebo junto."],["hoje","#say","Fale ou digite o que comeu ou bebeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#mesBox","Seu mês em números, com gráficos logo abaixo."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
 function tour(){
   $("tour")?.remove();const o=overlay("tour"),hole=el("div","hole"),tip=el("div","tip"),st=stage(myPet(streakInfo().best),false),txt=el("div"),g=el("div","grid2");o.append(hole,tip);tip.append(st,txt,g);wear();let i=0;
