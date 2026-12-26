@@ -27,7 +27,7 @@
       return c;
     } catch { return { ...DEF_CFG }; }
   };
-  const saveCfg = c => { try { localStorage.setItem(KEY_CFG, JSON.stringify(c)); } catch {} };
+  const saveCfg = c => { try { localStorage.setItem(KEY_CFG, JSON.stringify(c)); } catch {} try { if (ready && c.nome && xt().nome !== c.nome) saveXt(x => { x.nome = c.nome; }); } catch {} };
 
   const PALETAS = {
     duo:       { fur: "#A9643B", furDark: "#80452A", furLight: "#C98655", rim: "#E3A672", skin: "#FFE6C4", skinShade: "#F2C795", earIn: "#F5BC93", cheek: "#FF8468", tuft: "#BE7647", tuftHi: "#E3A672" },

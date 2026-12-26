@@ -86,7 +86,7 @@ Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
 
 ### A chave de assinatura
 
-O celular só aceita atualização assinada com a chave original. Ela não fica no repositório: a pessoa recebeu o arquivo `chave-do-app-GUARDAR.keystore`. Em conversa nova, faça o trabalho e os testes e peça que ela anexe esse arquivo na hora de publicar. Nunca gere outra chave: o app instalado recusaria tudo dali em diante. O arquivo não entra em commit.
+O celular só aceita atualização assinada com a chave original. Ela não fica no repositório: a pessoa recebeu o arquivo `chave-nova-do-zeca-GUARDAR.keystore` (criado na versão 67, a pedido dela, porque a chave antiga se perdeu; a antiga não serve mais). Em conversa nova, faça o trabalho e os testes e peça que ela anexe esse arquivo na hora de publicar. Nunca gere outra chave: o app instalado recusaria tudo dali em diante. O arquivo não entra em commit.
 
 ## Segurança
 

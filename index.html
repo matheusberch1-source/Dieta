@@ -526,6 +526,7 @@ $("say").onsubmit=e=>{e.preventDefault();understand($("text").value)};
 $("profile").onsubmit=e=>{
   e.preventDefault();if(!ready)return;
   const p=Object.fromEntries(["peso","altura","idade","sexo","ativ","obj"].map(k=>[k,$(k).value]));
+  if(p.idade<18&&+p.obj<0){p.obj="0";setTimeout(()=>toast("Antes dos 18, o plano não corta comida. Para emagrecer, fale com um médico ou nutricionista."),2600)}
   const tmb=10*p.peso+6.25*p.altura-5*p.idade+(p.sexo==="m"?5:-161);
   const g={k:Math.round((tmb*p.ativ+ +p.obj)/50)*50,p:Math.round(p.peso*2),w:Math.round(p.peso*35)};
   save("perfil",p);save("metas",g);fillForms();toast(`Metas: ${g.k} kcal · ${g.p} g · ${g.w} ml`);

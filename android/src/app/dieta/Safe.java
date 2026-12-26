@@ -11,7 +11,7 @@ import javax.crypto.spec.GCMParameterSpec;
 /** Segredo cifrado pelo Android Keystore e conferência da assinatura das atualizações. */
 class Safe {
     // chave pública do mesmo certificado que assina o APK
-    static final String PUBLIC_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxzEqUMtZcvx7s7gK+5cC83mcRZABPYfjERdzPOeu6WDSPwGPwjs/ohNFVbtP6CvOyWwzkDoGu64lSVdbvrq+GzKOeZHrS6m5cOHWEdwTU7yPfUsoWU9w3d+FiGllFSIz/MPi17dpHWAjMhqAZ6Nb9+TZyrCxBD5mNHiyuZLL9raGrT8Yu2X5xUhQS8S16UTjuXIQ/T9jK5SDtIV/odmwYsFtpJoFI97DMkxAOIM6tyuqo4wxDucxo/YjpsebiPrtm7Kw5fr+H5vRuRrqOzZN20kR8KdcayhStBEPTcYe8rEDKPVNeRXdU7g2PFDrJRBrmQAakJ73+AC1Jo8cPrTJCQIDAQAB";
+    static final String PUBLIC_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA13nuXOv96icuynF93VzazAD8T90FT0J0OOhFMwzTGQDJPDgOfP9rGBl0X90GdWmLPxi8+jmMBvZlm7S16SiL1psVW0ld6qlHKDUKCL0uDCpoT2MNF4yAR7f7W7SudZokdPgJY6bo6XThR5eEtzQLuR5lJNwF7Ebb+wuarVCfTKnp8fFUXCcs7QxXgwoG3wnMPBXXoB76EyVs6xxRRJ9YrauCyEe8tbZ2DS1Vqoq81bO7ZcCrO1n+3UPuhcZ51Pfme7nr3pBCETSf51LpvqDc0WsPQSbliWuIGYz1/i+oUMygOskV3Y3i/IHISwi9xuSgE6K29Ug3QUgkfJar/A/CIwIDAQAB";
 
     static boolean verify(byte[] data, byte[] signature) {
         try {

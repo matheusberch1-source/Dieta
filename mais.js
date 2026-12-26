@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🎨 Zeca, Pipo, Léo e Kiko desenhados de novo, cada um com suas próprias animações", "🙌 O mascote agora fica no centro do Hoje: puxe a tela para baixo para ver ele de perto", "🎾 Abas embaixo dele: Estado, Brincar, Visual e Comida", "🌱 Ele cresce de bebê a adulto e engorda ou emagrece conforme seus treinos e sua comida", "🔧 Corrigido o erro que podia travar a abertura do app"];
+const NEWS=["🎨 Zeca, Pipo, Léo e Kiko desenhados de novo, cada um com suas próprias animações", "🙌 O mascote agora fica no centro do Hoje: puxe a tela para baixo para ver ele de perto", "🎾 Abas embaixo dele: Estado, Brincar, Visual e Comida", "🌱 Ele cresce de bebê a adulto e engorda ou emagrece conforme seus treinos e sua comida", "👋 Começo novo: escolha seu parceiro, responda 4 perguntas e receba seu plano do dia"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -311,7 +311,7 @@ function tour(){
   $("tour")?.remove();const o=overlay("tour"),hole=el("div","hole"),tip=el("div","tip"),st=stage(myPet(streakInfo().best),false),txt=el("div"),g=el("div","grid2");o.append(hole,tip);tip.append(st,txt,g);wear();let i=0;
   const end=()=>{closeLayer(o);pref("tour","1");$("tourBox").hidden=true;show("hoje")};
   const step=()=>{while(TOUR[i]&&(show(TOUR[i][0]),!document.querySelector(TOUR[i][1])?.offsetParent))i++;const s=TOUR[i];if(!s)return end();const t=document.querySelector(s[1]);t.scrollIntoView({block:"center"});
-    const r=t.getBoundingClientRect(),top=Math.max(6,r.top-6),bot=Math.min(innerHeight-6,r.bottom+6);hole.style.cssText=`left:${r.left-6}px;top:${top}px;width:${r.width+12}px;height:${bot-top}px`;txt.textContent=s[2];
+    const r=t.getBoundingClientRect(),top=Math.max(6,r.top-6),bot=Math.min(innerHeight-6,r.bottom+6);hole.style.cssText=`left:${r.left-6}px;top:${top}px;width:${r.width+12}px;height:${bot-top}px`;txt.textContent=s[2].replace("Eu sou o Zeca","Eu sou o "+zName());
     if((top+bot)/2>innerHeight/2){tip.style.top="16px";tip.style.bottom="auto"}else{tip.style.bottom="100px";tip.style.top="auto"}
     g.replaceChildren(button("Pular",end),button(i===TOUR.length-1?"Concluir":"Próximo",()=>{i++;step()},"primary"));st.querySelector(".pet").puppet.play(i?"professor":"oi")};
   step();
@@ -334,7 +334,7 @@ function buildMais(){
   $("v-hist").append(fold("🏆 Liga: você contra você","ligaBox"),fold("🧭 Dias mais difíceis","hardBox"),fold("🍽️ Fome ou vontade","fomeBox"));
   $("v-meta").prepend(fold("🎨 Aparência, trava e tour","lookBox"),fold("🌙 Rotina: água, pausas e sono","rotBox"));
   lookCard($("lookBox"));
-  $("tourBox").append(el("p",null,"Primeira vez aqui? O Zeca mostra tudo em 1 minuto."));const g=el("div","grid2");g.append(button("Fazer o tour",tour,"primary"),button("Agora não",()=>{pref("tour","1");$("tourBox").hidden=true}));$("tourBox").append(g);
+  $("tourBox").append(el("p",null,`Primeira vez aqui? ${zName()} mostra tudo em 1 minuto.`));const g=el("div","grid2");g.append(button("Fazer o tour",tour,"primary"),button("Agora não",()=>{pref("tour","1");$("tourBox").hidden=true}));$("tourBox").append(g);
 }
 let modeWas="";
 function renderMais(){
