@@ -76,6 +76,9 @@ Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
 
 `PASTA` fica fora do repositório.
 
+- **Musculação de cada um (versão 73):** `montador.js` pergunta foco, nível, lugar, dias e horário na primeira visita; `data.treino.meu.plans` troca o conteúdo de `PLANS` (`aplica`). Exercício sugerido entra em `LISTA`, por lugar. Teste: `tests/montador.js`.
+- **Logo (versão 73, escolhido pela pessoa):** Z feito de barras com um raio, amarelo no verde; laranja com fome, azul dormindo. O boneco não é mais o ícone.
+
 ## Lançar uma versão
 
 **Toda atualização chega por dentro do app** (pedido da pessoa, versão 73): `atualiza.js` mostra em Ajustes "Tem nova versão disponível" com o botão **Atualizar**, no Android e no navegador, lendo `versao.json` (número e `NEWS`, feitos pelo `build.py`). Nunca troque a versão sem o toque. No navegador a página vem do GitHub Pages; se a nova não abrir, `#rumo` no `index.html` volta para a anterior. Só o que mexe em `android/` ainda pede APK: avise. Testes: `tests/atualiza.js` e `tests/iphone.js`.

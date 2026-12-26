@@ -7,7 +7,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   p.on('pageerror', e => errors.push(e.stack)); await p.route(/^https:/, r => r.abort());
   await p.clock.install({time: new Date('2026-08-12T15:00:00')}); // quarta-feira
   await p.addInitScript(() => { self.RUN = '{"on":false}'; self.Android = {runState: () => self.RUN, slots: j => self.SLOTS = JSON.parse(j), slotsDone: (d, j) => self.DONE = JSON.parse(j), rest: s => self.REST = s, booted() { self.BOOTS = (self.BOOTS || 0) + 1; }, shared: () => '', secretGet: () => '', secretSet: () => true, remindersOn: () => true, reminders() {}, steps() {}, notifyAsk() {}, runStart() {}, workout() {}, say() {}, creatine: () => '{"on":false,"h":9,"m":0,"taken":false}', backupState: () => '{"on":false}', canRollback: () => false}; });
-  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.runFor(700);
+  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1');localStorage.setItem('montou','0')/* fica no treino padrão */}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html')); await p.clock.runFor(700);
   const $e = (f, a) => p.evaluate(f, a), run = n => p.clock.runFor(n);
   ok(await $e(() => BOOTS === 1 && typeof Object.getOwnPropertyDescriptor(ANIM, 'chefe_rex').get === 'function' && !exs[0][5] && exHow(exs[0]).length > 1), 'abre uma vez só e deixa o pesado para depois');
   await $e(() => { data.metas = {k: 2000, p: 150, w: 2500}; data.extra = {fase: 3, medals: Object.fromEntries(MEDALS.map(m => [m[0], 'x']))}; const F = (n, g, k, pr, meal, d, h) => ({id: n + d, n, g, k, p: pr, c: 0, l: 0, meal, t: +new Date(d + 'T' + h)});

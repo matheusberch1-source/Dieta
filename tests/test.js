@@ -19,7 +19,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
       rest(s) { window.REST = s; }, runPlan(j) { window.PLAN = JSON.parse(j); }, runStart() {}, runVoice() {}, runVoiceOn: () => true, say(t) { window.SAID = t; }, listen() {},
       healthState: () => 'ligado', healthSync() {}};
   });
-  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html'));
+  await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1');localStorage.setItem('montou','0')/* fica no treino padrão */}catch{}});await p.goto('file://' + path.join(__dirname, '..', 'app.html'));
   await p.waitForTimeout(900);
   ok(await p.evaluate(() => window.BOOTED), 'o app abre e avisa que abriu');
   ok(await p.evaluate(() => !!$('quick') && !!$('report') && !$('solid').hidden), 'todas as partes carregam ao abrir');

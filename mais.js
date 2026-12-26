@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🔄 Atualização pelo app: quando sai versão nova, o botão Atualizar aparece em Ajustes","🎯 Três missões por dia, com prêmio extra para quem fecha todas","🏆 Desafio de 30 dias: um por mês, com jaqueta exclusiva","🤝 Treinar em dupla: troque um código e compare a semana","📋 Semana pronta na sua meta, com lista de compras"];
+const NEWS=["🏋️ Treino só seu: escolha o músculo, os dias e o horário, e o app monta para você","👆 Prefere escolher? Monte cada dia tocando no músculo e no exercício","✨ Logo novo","🔄 Saiu versão nova? O botão Atualizar aparece em Ajustes","🎯 Três missões por dia e um desafio de 30 dias por mês"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
