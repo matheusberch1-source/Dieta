@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🎨 Zeca, Pipo, Léo e Kiko desenhados de novo, cada um com suas próprias animações", "🙌 O mascote agora fica no centro do Hoje: puxe a tela para baixo para ver ele de perto", "🎾 Abas embaixo dele: Estado, Brincar, Visual e Comida", "🌱 Ele cresce de bebê a adulto e engorda ou emagrece conforme seus treinos e sua comida", "👋 Começo novo: escolha seu parceiro, responda 4 perguntas e receba seu plano do dia"];
+const NEWS=["🔥 Zeca, Pipo, Léo e Kiko agora são adultos, com corpo, roupa e atitude de quem treina", "💪 Braços refeitos: movimento mais solto, rosca e supino com postura de verdade", "📈 Novas fases conforme você treina: Novato, Focado, Atleta e Monstro", "🏙️ Cenários novos: cidade, academia, deserto e parque", "📱 Ícone, abertura e widgets com o visual novo"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};

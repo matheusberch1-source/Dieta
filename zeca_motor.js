@@ -57,7 +57,7 @@
       }
       for (let i = 1; i < l.length - 1; i++) if (l[i].e === "passa") l[i].m = (l[i + 1].v - l[i - 1].v) / (l[i + 1].t - l[i - 1].t);
     }
-    return { dur: def.dur, volta: !!def.volta, base, trilhas, eventos: def.eventos || [], quieto: def.quieto || 0, folga: def.folga || 0, adereco: def.adereco || null, dados: def.dados || {}, pisca: def.pisca !== false };
+    return { dur: def.dur, volta: !!def.volta, base, trilhas, eventos: def.eventos || [], quieto: def.quieto || 0, folga: def.folga || 0, topo: def.topo || 0, adereco: def.adereco || null, dados: def.dados || {}, pisca: def.pisca !== false };
   }
 
   /* Escreve a cena por poses inteiras. passo: [começa, demora, curva, pose, { soma, ant }].

@@ -13,10 +13,10 @@
   const KEY_CFG = "zeca_rive_v61";
   const DEF_CFG = { especie: "macaco", nome: "Zeca", corpo: "auto", pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum" };
   const SPECIES_META = {
-    macaco: { label: "Macaco", emoji: "🐒", defNome: "Zeca", desc: "Ágil, divertido e cheio de energia!" },
-    panda:  { label: "Panda",  emoji: "🐼", defNome: "Pipo", desc: "Fofo, forte e mestre do bambu!" },
-    coala:  { label: "Coala",  emoji: "🐨", defNome: "Kiko", desc: "Calmo, carinhoso e focado na meta!" },
-    leao:   { label: "Leão",   emoji: "🦁", defNome: "Léo",  desc: "Corajoso, vibrante e rei dos treinos!" }
+    macaco: { label: "Macaco", emoji: "🐒", defNome: "Zeca", desc: "Ágil, esperto e sempre no corre." },
+    panda:  { label: "Panda",  emoji: "🐼", defNome: "Pipo", desc: "Calmo, pesado e difícil de derrubar." },
+    coala:  { label: "Coala",  emoji: "🐨", defNome: "Kiko", desc: "Na dele, sem pressa e sem falhar." },
+    leao:   { label: "Leão",   emoji: "🦁", defNome: "Léo",  desc: "Confiante, vaidoso e rei do salão." }
   };
   const loadCfg = () => {
     try {
@@ -30,18 +30,18 @@
   const saveCfg = c => { try { localStorage.setItem(KEY_CFG, JSON.stringify(c)); } catch {} try { if (ready && c.nome && xt().nome !== c.nome) saveXt(x => { x.nome = c.nome; }); } catch {} };
 
   const PALETAS = {
-    duo:       { fur: "#A9643B", furDark: "#80452A", furLight: "#C98655", rim: "#E3A672", skin: "#FFE6C4", skinShade: "#F2C795", earIn: "#F5BC93", cheek: "#FF8468", tuft: "#BE7647", tuftHi: "#E3A672" },
-    verde:     { fur: "#58CC02", furDark: "#3F9E00", furLight: "#82E82A", rim: "#C8FF7A", skin: "#D9FC96", skinShade: "#B2E660", earIn: "#B2E660", cheek: "#FF8585", tuft: "#89E219", tuftHi: "#D4FF7A" },
-    chocolate: { fur: "#8B5028", furDark: "#653617", furLight: "#AE6B3D", rim: "#E6A87C", skin: "#FCE5C4", skinShade: "#EBC596", earIn: "#F7CBA4", cheek: "#FF8080", tuft: "#58CC02", tuftHi: "#9BF038" },
-    caramelo:  { fur: "#C87D32", furDark: "#9A5B1C", furLight: "#E59D50", rim: "#FFD394", skin: "#FFF0D6", skinShade: "#EED0A3", earIn: "#F7D9B2", cheek: "#FF8585", tuft: "#FF9F1C", tuftHi: "#FFE066" },
-    cesar:     { fur: "#3C3836", furDark: "#211E1D", furLight: "#5B5552", rim: "#96908B", skin: "#D9B99B", skinShade: "#BC9877", earIn: "#C7A484", cheek: "#E57373", tuft: "#58CC02", tuftHi: "#9BF038" },
-    lendario:  { fur: "#F59E0B", furDark: "#B45309", furLight: "#FDE047", rim: "#FEF9C3", skin: "#FFF7D6", skinShade: "#FDE68A", earIn: "#FDE68A", cheek: "#FB7185", tuft: "#38BDF8", tuftHi: "#BAE6FD" },
-    neon:      { fur: "#7C3AED", furDark: "#5B21B6", furLight: "#A78BFA", rim: "#DDD6FE", skin: "#F3E8FF", skinShade: "#D8B4FE", earIn: "#E9D5FF", cheek: "#F472B6", tuft: "#22D3EE", tuftHi: "#A5F3FC" }
+    duo:       { fur: "#855339", furDark: "#5C3626", furLight: "#A3704F", rim: "#C9966F", skin: "#E3B68C", skinShade: "#BD8A62", earIn: "#A86E4F", cheek: "#C9664C", tuft: "#3E241B", tuftHi: "#6E4431" },
+    verde:     { fur: "#4F8A3C", furDark: "#33602A", furLight: "#74AC55", rim: "#A8CF7E", skin: "#CFDCA0", skinShade: "#A3B673", earIn: "#86A05A", cheek: "#C9664C", tuft: "#24421F", tuftHi: "#4B7A37" },
+    chocolate: { fur: "#5E3A29", furDark: "#3E251A", furLight: "#7E523B", rim: "#A87A5C", skin: "#CFA07A", skinShade: "#A67852", earIn: "#8A5C42", cheek: "#B0583F", tuft: "#1F1310", tuftHi: "#4A2E24" },
+    caramelo:  { fur: "#B87A3E", furDark: "#865324", furLight: "#D09A5E", rim: "#E6BF8A", skin: "#F0D0A4", skinShade: "#CBA06E", earIn: "#BD8450", cheek: "#C9664C", tuft: "#6B3A17", tuftHi: "#9C602E" },
+    cesar:     { fur: "#45434A", furDark: "#2C2A30", furLight: "#646169", rim: "#8E8A92", skin: "#C2A48C", skinShade: "#977A64", earIn: "#75604F", cheek: "#A85C4C", tuft: "#17161A", tuftHi: "#3F3D45" },
+    lendario:  { fur: "#C2902F", furDark: "#8A611A", furLight: "#E0B556", rim: "#F2D98E", skin: "#F3DFAE", skinShade: "#CDAE70", earIn: "#B78A3E", cheek: "#C9664C", tuft: "#4A3212", tuftHi: "#8A6424" },
+    neon:      { fur: "#5B4596", furDark: "#3C2C6B", furLight: "#7D67B8", rim: "#AC9BDB", skin: "#D8CBE8", skinShade: "#A897C4", earIn: "#8672AC", cheek: "#B0588C", tuft: "#1E7F92", tuftHi: "#4FB3C4" }
   };
   const SPECIES_PAL = {
-    panda: { fur: "#FFFDF8", furDark: "#D6DAE6", furLight: "#FFFFFF", rim: "#FFFFFF", skin: "#FFFFFF", skinShade: "#D6DAE6", earIn: "#2A3048", cheek: "#FFA0A8", tuft: "#3C4361", tuftHi: "#525B80", limb: "#3C4361", limbDark: "#2A3048", mao: "#4B5478", maoS: "#343B58", palpebra: "#525B80", lidLo: "#3C4361", traco: "#E8EBF7", risco: "#2A3048", sobr: "#3C4361" },
-    coala: { fur: "#9AA9C4", furDark: "#7384A6", furLight: "#C3CEE2", rim: "#DCE4F1", skin: "#F4EFE6", skinShade: "#D3CDC6", earIn: "#FFD3D8", cheek: "#FF9FB0", tuft: "#9AA9C4", tuftHi: "#C3CEE2", mao: "#B7C3DA", maoS: "#8797B8", palpebra: "#8797B8", lidLo: "#9AA9C4", traco: "#38415A" },
-    leao:  { fur: "#FFB93B", furDark: "#E8932A", furLight: "#FFD986", rim: "#FFE7B3", skin: "#FFF1D0", skinShade: "#F3D49C", earIn: "#F08A4B", cheek: "#FF8264", tuft: "#A8431F", tuftHi: "#D9622B", mane: "#A8431F", maneLight: "#D9622B", mao: "#FFCE6E", maoS: "#E9A13A", palpebra: "#F0A232", lidLo: "#FFB93B", traco: "#5A2412" }
+    panda: { fur: "#EDE7DB", furDark: "#B9B1A8", furLight: "#FAF6EE", rim: "#FFFFFF", skin: "#FAF6EE", skinShade: "#CFC7BB", earIn: "#17191F", cheek: "#C9664C", tuft: "#2B2E37", tuftHi: "#4A4E5B", limb: "#31343E", limbDark: "#1D1F26", mao: "#454956", maoS: "#262931", traco: "#0F1014", risco: "#2A2226", sobr: "#23252D", nariz: "#1D1F26" },
+    coala: { fur: "#8792A3", furDark: "#5F697B", furLight: "#A7B0BE", rim: "#C4CBD5", skin: "#D9D3C8", skinShade: "#ABA59C", earIn: "#C9A7A0", cheek: "#C9664C", tuft: "#5F697B", tuftHi: "#A7B0BE", mao: "#98A2B1", maoS: "#667083", traco: "#23262F", sobr: "#4A5263" },
+    leao:  { fur: "#D69A4A", furDark: "#A26C2C", furLight: "#E8B56C", rim: "#F2D09A", skin: "#F1DDB6", skinShade: "#CDAE7C", earIn: "#8E5530", cheek: "#C9664C", tuft: "#5A2B1A", tuftHi: "#8A4A2A", mane: "#4E2417", maneLight: "#7C3E24", mao: "#DDA75C", maoS: "#A06C30", traco: "#2B1510", nariz: "#5A2A24" }
   };
   /* outra cor num bicho que não é o macaco: muda o pelo e guarda o que faz dele panda, leão ou coala */
   const feitas = {};
@@ -84,12 +84,12 @@
         life: 0, max: type === "folha" ? 2.2 : type === "zzz" ? 1.7 : type === "confetti" ? 1.15 : type === "steam" ? 1.3 : 0.85,
         sz: type === "dust" ? 8 + Math.random() * 8 : 7 + Math.random() * 6,
         rot: Math.random() * 6.28, vr: (Math.random() - .5) * 8,
-        col: type === "confetti" ? ["#58CC02", "#FACC15", "#38BDF8", "#F472B6", "#FB923C"][i % 5]
+        col: type === "confetti" ? ["#58CC02", "#E3B447", "#F2EEE6", "#A8323A", "#4F86A8"][i % 5]
           : type === "water" ? "#38BDF8"
           : type === "sweat" ? "#BAE6FD"
-          : type === "heart" ? "#FF5C8A"
+          : type === "heart" ? "#D05564"
           : type === "migalha" ? "#F0C989"
-          : "#FDE047"
+          : "#E9C558"
       });
     }
   }
@@ -261,7 +261,7 @@
 
   function pinta(ctx, W, H, dpr, modo, st, now, cfg, sp, ov) {
     const palco = !!ov.sceneBg;
-    const M = self.ZecaMotor, t = now / 1000, quieto = calmo();
+    const M = self.ZecaMotor, t = now / 1000, quieto = !ov.foto && calmo();
     const dt = Math.min(.1, Math.max(0, (now - (st.lastNow || now)) / 1000));
     st.lastNow = now;
     if (st.sp !== sp) { st.sp = sp; st.ator = null; st.rep = null; }
@@ -304,16 +304,16 @@
       } });
 
     /* câmera: perto chega no rosto sem cortar o topo; ov.zoom vai de 1 (corpo todo) para cima */
-    const sc = Math.min(W / 320, H / 340) * (palco ? .92 * (ov.amplia || 1) : 1) * (ov.zoom || 1) * (st.abre ||= 1), foco = Math.max(0, (ov.zoom || 1) - 1), ox = W / 2 - 160 * sc, oy = H - 340 * sc + foco * 175 * sc / (ov.zoom || 1) + (palco ? -4 * dpr : (sc / (ov.zoom || 1) / st.abre * 340 - H) / 2 + 14 * sc / st.abre * (st.abre - 1));
+    const sc = Math.min(W / 320, H / 340) * (palco ? .92 * (ov.amplia || 1) : 1) * (ov.zoom || 1) * (st.abre ||= 1), foco = Math.max(0, (ov.zoom || 1) - 1), ox = W / 2 - 160 * sc, oy = H - 340 * sc + foco * 235 * sc / (ov.zoom || 1) + (palco ? -4 * dpr : (sc / (ov.zoom || 1) / st.abre * 340 - H) / 2 + 14 * sc / st.abre * (st.abre - 1));
     ctx.save();
     if (palco && self.ZecaRigs.drawSceneBg) { const b = Math.max(W / 320, H / 340) * (1 + foco * .3); ctx.save(); ctx.globalAlpha = ov.fundo ?? 1; ctx.translate((W - 320 * b) * .5, H - 340 * b); ctx.scale(b, b); self.ZecaRigs.drawSceneBg(ctx, sp, quieto ? 0 : t, ov.noite ?? document.documentElement.dataset.theme !== "light"); ctx.restore(); }
     ctx.translate(ox, oy); ctx.scale(sc, sc);
     const forma = shapeParams(cfg), alt = Math.max(0, p.raizY), e = Math.max(.5, 1 - alt / 130);
     ctx.fillStyle = `rgba(0,0,0,${(.26 * e).toFixed(3)})`;
-    const sw = (56 + forma.chubby * 12 + forma.muscle * 8) * e, sh = 7.5 * e; ctx.beginPath(); ctx.roundRect(160 + p.raizX + p.quadX * .5 - sw, 309 - sh, sw * 2, sh * 2, sh); ctx.fill();
+    if (!ov.semSombra) { const sw = (56 + forma.chubby * 12 + forma.muscle * 8) * e, sh = 7.5 * e; ctx.beginPath(); ctx.roundRect(160 + p.raizX + p.quadX * .5 - sw, 309 - sh, sw * 2, sh * 2, sh); ctx.fill(); }
     const ad = ap?.prop || c.cn.adereco, O = self.ZecaObjetos[c.antiga === undefined ? c.cn.adereco : ap?.prop], ta = c.cn.volta ? a.t % c.cn.dur : a.t;
     let vaza = 0; const chao = H - oy > 0 ? oy + 309 * sc : H, folga = c.cn.folga || 0;
-    self.ZecaRigs.drawBicho(ctx, { mede: (x, y, m) => { m = (m && m + folga) * sc; vaza = Math.max(vaza, (Math.abs(x - W / 2) + m) / (W / 2), (chao - y + m) / chao); }, sp, p, pal: getPal(cfg), cfg, forma, modo, t, cachecol: sp === "coala" && ["#FFC93C", "#E3A021"], det: Math.max(0, Math.min(1, (sc / dpr - .8) / .5)), prop: ad && ((g, E, D, q) => {
+    self.ZecaRigs.drawBicho(ctx, { mede: (x, y, m) => { m = (m === 6 ? 6 + (c.cn.topo || 0) : m && m + folga) * sc; vaza = Math.max(vaza, (Math.abs(x - W / 2) + m) / (W / 2), (chao - y + m) / chao); }, sp, p, pal: getPal(cfg), cfg, forma, modo, t, cachecol: sp === "coala" && ["#FFC93C", "#E3A021"], det: Math.max(0, Math.min(1, (sc / dpr - .8) / .5)), prop: ad && ((g, E, D, q) => {
       const surge = c.ato && !quieto ? Math.max(0, Math.min(1, a.tb / .14, (st.actDur - st.actT) / .16)) : 1; g.globalAlpha = surge;
       if (O) O(g, E, D, q, t, ta, c.cn.dados); else if (!q.tras) { g.save(); g.translate(0, -308); desenhaAdereco(g, ad, [E.x, E.y + 308], [D.x, D.y + 308], t, -160); g.restore(); }
       g.globalAlpha = 1;
@@ -595,10 +595,10 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
         <b style="font-size:11px;opacity:.8">AÇÕES & REAÇÕES</b>
         <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px">${cats.map(c => `<button type="button" class="zs-btn ${studioCat===c.id?"on":""}" style="white-space:nowrap;flex:0 0 auto;padding:6px 10px" data-cat="${c.id}">${c.label}</button>`).join("")}</div>
         <div class="zs-grid" style="max-height:142px;overflow-y:auto;padding-right:2px">${catList.map(a => `<button type="button" class="zs-btn" data-act="${a.id}">${a.icon} ${a.name}</button>`).join("")}</div>
-        <b style="font-size:11px;opacity:.8">IDADE</b>
-        <div class="zs-grid">${[["auto","✨ Automática"],["bebe","👶 Bebê"],["crianca","🧒 Criança"],["adolescente","🧑 Adolescente"],["adulto","🧔 Adulto"]].map(([k,l]) => `<button type="button" class="zs-btn ${(cfg.idade||"auto")===k?"on":""}" data-k="idade" data-v="${k}">${l}</button>`).join("")}</div>
+        <b style="font-size:11px;opacity:.8">NÍVEL</b>
+        <div class="zs-grid">${[["auto","✨ Automática"],["bebe","Novato"],["crianca","Focado"],["adolescente","Atleta"],["adulto","Monstro"]].map(([k,l]) => `<button type="button" class="zs-btn ${(cfg.idade||"auto")===k?"on":""}" data-k="idade" data-v="${k}">${l}</button>`).join("")}</div>
         <b style="font-size:11px;opacity:.8">CORPO</b>
-        <div class="zs-grid">${[["auto","✨ Pelos meus hábitos"],["magro","🏃 Magrinho"],["atletico","⚡ Atlético"],["musculoso","💪 Musculoso #1"],["gordinho","🍔 Gordinho"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.corpo===k?"on":""}" data-k="corpo" data-v="${k}">${l}</button>`).join("")}</div>
+        <div class="zs-grid">${[["auto","✨ Pelos meus hábitos"],["magro","🏃 Magro"],["atletico","⚡ Atlético"],["musculoso","💪 Musculoso #1"],["gordinho","🍔 Fora de forma"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.corpo===k?"on":""}" data-k="corpo" data-v="${k}">${l}</button>`).join("")}</div>
         <b style="font-size:11px;opacity:.8">COR / PELAGEM</b>
         <div class="zs-grid">${[["duo","Original"],["verde","Verde"],["chocolate","Chocolate"],["caramelo","Caramelo"],["cesar","César"],["lendario","⚡ Lendário"],["neon","💜 Neon"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.pele===k?"on":""}" data-k="pele" data-v="${k}">${l}</button>`).join("")}</div>
         <b style="font-size:11px;opacity:.8">CABEÇA & ÓCULOS</b>
@@ -607,7 +607,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
           ${[["nenhum","Sem óculos"],["rosa","🕶️ Rosa"],["escuro","🕶️ Boss"],["juliete","🕶️ Juliete"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.oculos===k?"on":""}" data-k="oculos" data-v="${k}">${l}</button>`).join("")}
         </div>
         <b style="font-size:11px;opacity:.8">ROUPA / ACESSÓRIO</b>
-        <div class="zs-grid">${[["cachecol","Cachecol"],["medalha","🏅 Medalha #1"],["capa","🦸 Capa Herói"],["plumas","🎀 Boa Rosa"],["regata","🎽 Regata"],["nenhum","Natural"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.roupa===k?"on":""}" data-k="roupa" data-v="${k}">${l}</button>`).join("")}</div>
+        <div class="zs-grid">${[["cachecol","👕 Roupa de treino"],["medalha","🏅 Medalha #1"],["capa","🦸 Capa Herói"],["plumas","🎀 Boa Rosa"],["regata","🎽 Regata"],["nenhum","Sem camisa"]].map(([k,l]) => `<button type="button" class="zs-btn ${cfg.roupa===k?"on":""}" data-k="roupa" data-v="${k}">${l}</button>`).join("")}</div>
         <div style="margin-top:8px;display:flex;gap:8px">
           <button type="button" class="zs-btn" id="zsRandAnim" style="flex:1">🎲 Surpresa</button>
           <button type="button" class="zs-btn" id="zsOnboard" style="flex:1">🚀 Configurar do Início</button>
@@ -685,5 +685,24 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   if (document.readyState !== "loading") requestAnimationFrame(init);
   else document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(init));
 
-  self.ZECA_DUO = { mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META };
+  /* ---- foto dele, com fundo transparente: widgets, avisos, figurinhas e imagem de compartilhar ---- */
+  function foto(cena, em, size, ov = {}) {
+    const c = document.createElement("canvas"), x = c.getContext("2d"), cfg = { ...loadCfg(), ...ov }, sp = SPECIES_META[cfg.especie] ? cfg.especie : "macaco", st = newState();
+    c.width = c.height = size; Object.assign(st, { seed: 1, lastNow: 1e4, nextAuto: 1e9 });
+    if (/^repouso/.test(cena)) st.rep = cena; else triggerAct(st, cena, 99, true);
+    for (let i = 0, n = Math.max(1, Math.round(em * 60)); i <= n; i++) { x.clearRect(0, 0, size, size); pinta(x, size, size, 1, "oi", st, 1e4 + em * 1000 * i / n, cfg, sp, { semSombra: true, foto: true, ...ov }); }
+    return c;
+  }
+  const CENA_FOTO = [[/^(beber)/, "beber", 1.8], [/^(correr)/, "correr", .5], [/^(sorrisao|confete|trofeu)/, "comemorar", 3.2], [/^(oi|joinha)/, "oi", 2], [/^(fome|morder)/, "comer", 1.6], [/^(rosca|supino|polichinelo)/, "treinar", 1.6], [/^cochilo/, "dormir", 5], [/^facepalm/, "triste", 2.6], [/^(beijinho|coracaozinho)/, "carinho", 1.4], [/^careta/, "toque", .6], [/^olha/, "pensar", 1.4]];
+  petSnap = async (z, u = 0, { size = 1080, breath, cara, faz, traje, seg = 0 } = {}) => {
+    const id = faz?.[2] || (typeof z === "string" ? z : z?.id) || "", r = CENA_FOTO.find(q => q[0].test(id)), M = self.ZecaMotor, sp = SPECIES_META[loadCfg().especie] ? loadCfg().especie : "macaco", dur = n => M.CENAS[sp][n].dur;
+    const forma = typeof evoState === "function" && ready ? undefined : { g: .6, muscle: .35, chubby: 0 }, o = forma ? { forma } : {};
+    if (faz && r && /correr|treinar/.test(r[1])) return foto(r[1], dur(r[1]) + seg / (r[1] === "correr" ? 1.17 : 1.25) * dur(r[1]), size, o);   // uma volta certinha
+    if (faz && id === "oi") return foto("oi", 1.4 + seg / 4.92 * 1.2, size, o);
+    if (r) return foto(r[1], r[2], size, o);
+    if (id === "rei") return foto(M.UNICAS[sp][1][0], 1.9, size, o);
+    const resp = .5 + ((breath ?? 0) + 1) * .3;
+    return cara?.e === "fecha" ? foto("dormir", 5 + resp, size, o) : cara?.e === "triste" ? foto("triste", 2.3 + resp, size, o) : cara?.m === "ri" ? foto("comemorar", 3 + resp * .3, size, o) : traje === "treino" ? foto("treinar", 1.4 + resp * .4, size, o) : foto("repouso", resp, size, o);
+  };
+  self.ZECA_DUO = { foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META };
 })();

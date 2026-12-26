@@ -3,7 +3,7 @@
 const novoApk28=()=>!!self.Android?.body;
 const LOOKS=()=>[...[0,1,2,3,4,5].map(i=>["zp_"+i,"",0,200,{breath:-Math.cos(i/6*2*Math.PI),bare:1}]),...[...Array(10)].map((_,i)=>["zeca_"+i,"correr",.125+i/10*.5,96,{bare:1}]),["mk_feliz","sorrisao",.5,160,{bare:1}],["mk_espera","olha",0,160,{bare:1}],["mk_dorme","cochilo",.5,160,{bare:1}],...[...Array(8)].map((_,i)=>["pulo_"+i,"polichinelo",.1+i/8*.4,300,{bare:1}]),...(novoApk28()?[["nt_agua","beber",.4],["nt_cafe","oi",.5],["nt_fome","fome",.4],["nt_treino","rosca",.35],["nt_dormir","cochilo",.5],["nt_passos","correr",.3],["nt_festa","confete",.45],["nt_remedio","joinha",.5]].map(([a,b,c])=>[a,b,c,160,{bare:1}]):[])];
 async function shot(name,u,size,o){if(o?.justo)o={...o,view:await enquadra(name,u,o)};const img=await petSnap(name,u,{size,...o}),c=document.createElement("canvas");c.width=c.height=size;c.getContext("2d").drawImage(img,0,0,size,size);return c}
-const lookKey=()=>JSON.stringify([look(),[...new Set(SHOP.map(q=>q[4]))].filter(k=>k!=="scene").map(k=>xt()[k]),phase(),Math.round(evo().g*25),Math.round(evo().m*8),Math.round(evo().f*8),myPet(streakInfo().best),VERSAO,!!self.Android?.avisos,!!self.Android?.moneyTable,!!self.Android?.runEasy]);
+const lookKey=()=>JSON.stringify([self.ZECA_DUO?.loadCfg(),look(),[...new Set(SHOP.map(q=>q[4]))].filter(k=>k!=="scene").map(k=>xt()[k]),phase(),Math.round(evo().g*25),Math.round(evo().m*8),Math.round(evo().f*8),myPet(streakInfo().best),VERSAO,!!self.Android?.avisos,!!self.Android?.moneyTable,!!self.Android?.runEasy]);
 let lookBusy=false;
 async function sendLook(){
   if(!self.Android?.look||lookBusy||!ready||document.hidden)return;const k=lookKey();if(mem.get("visual")===k)return;lookBusy=true;

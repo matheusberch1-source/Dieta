@@ -7,9 +7,9 @@ const e=(f,a)=>p.evaluate(f,a),foto=async(n,s)=>{if(pasta){await p.waitForTimeou
 let r=await e(()=>{const D='2026-01-05',seq=(n,passo)=>{const l=[];let i=0,k=D;while(l.length<n){if([1,3,5].includes(new Date(k+'T12:00:00').getDay()))l.push({d:k,ex:[]});k=maisDia(k,1)}return l};
   const nada=evoDe([],[],D),um=evoDe(seq(1),[],D),t18=seq(18),t60=seq(60),t150=seq(156),fim=t150.at(-1).d,cheio=evoDe(t150,[],fim),par=n=>evoDe(t60,[],maisDia(t60.at(-1).d,n)),todo=evoDe([...Array(60)].map((_,i)=>({d:maisDia(D,i),ex:[]})),[],maisDia(D,60)),volta=t60.concat([...Array(10)].map((_,i)=>({d:maisDia(t60.at(-1).d,60+i*2),ex:[]})));
   return{nada,um,m6:evoDe(t18,[],t18.at(-1).d),m20:par(0),p7:par(7),p21:par(21),p60:par(60),cheio,fim,todo,volta:evoDe(volta,[],volta.at(-1).d),corre:evoDe([],[{d:D,m:5000},{d:maisDia(D,1),m:200}],D).n,nunca:evoDe([],[],maisDia(D,365),D),txt:[alturaTxt(58),alturaTxt(193)]}});
-ok(r.nada.cm===58&&r.nada.fase===0,'nasce bebê com 58 cm',r.nada);ok(r.um.cm>58,'o primeiro treino já faz crescer',r.um);
-ok(r.m6.fase===1,'6 semanas de treino: criança',r.m6);ok(r.m20.fase===2,'20 semanas: jovem',r.m20);
-ok(r.cheio.cm===193&&r.cheio.fase===3&&r.cheio.m>.75&&r.cheio.f<.1,'1 ano focado: adulto de 1,93 m e forte',r.cheio);ok(r.txt[1]==='1,93 m'&&r.txt[0]==='58 cm','altura escrita certa',r.txt);
+ok(r.nada.cm===165&&r.nada.fase===0,'começa novato com 1,65 m',r.nada);ok(r.um.g>0,'o primeiro treino já faz crescer',r.um);
+ok(r.m6.fase===1,'6 semanas de treino: focado',r.m6);ok(r.m20.fase===2,'20 semanas: atleta',r.m20);
+ok(r.cheio.cm===193&&r.cheio.fase===3&&r.cheio.m>.75&&r.cheio.f<.1,'1 ano focado: monstro de 1,93 m e forte',r.cheio);ok(r.txt[1]==='1,93 m'&&r.txt[0]==='58 cm','altura escrita certa',r.txt);
 ok(r.p7.f===0&&r.p21.f>.15&&r.p60.f>.55,'parar engorda aos poucos',[r.p7.f,r.p21.f,r.p60.f]);ok(r.p60.m<r.m20.m*.6&&r.p60.cm>=r.m20.cm,'parar tira força, nunca altura',[r.m20.m,r.p60.m,r.p60.cm]);
 ok(r.volta.f<.2&&r.volta.f<r.p60.f/2,'voltar a treinar tira a barriga',r.volta.f);ok(r.todo.n<=40,'treinar todo dia não apressa além de 4 por semana',r.todo.n);ok(r.corre===.5,'corrida vale metade e trechinho não conta',r.corre);ok(r.nunca.cm===193&&r.nunca.f>.9&&r.nunca.m===0,'um ano sem treinar: 1,93 m, gordo e velho',r.nunca);
 /* no app: três momentos */
@@ -17,7 +17,7 @@ const poe=async(n,ate)=>e(([n,ate])=>{const l=[];for(let i=ate;l.length<n;i--){c
 const est=()=>e(()=>{const p=$('zeca').querySelector('.pet').puppet;return{G:p.evoG,K:p.evoK,m:p.musc,f:p.gordo,chip:$('evoChip')?.textContent,cm:evo().cm,fase:phase()}});
 await e(()=>{for(let i=0;i<4;i++){const d=day(dayAt(-i));d.items=[{n:'Arroz',k:600,p:40,t:Date.now()-i*864e5,id:'a'+i}];save(dayAt(-i),d)}});
 await poe(2,-1);const a=await est();await foto('bebe');await poe(156,-1);const c=await est();await foto('forte');await poe(60,-50);const g=await est();await foto('gordo');
-ok(a.G<.68&&/Bebê/.test(a.chip)&&c.G>.98&&/1,93 m/.test(c.chip)&&c.m>.75,'o boneco da tela acompanha',[a,c]);ok(g.f>.5&&/m$/.test(g.chip),'parado, a tela mostra gordinho',g);
+ok(a.G<.68&&/Novato/.test(a.chip)&&c.G>.98&&/1,93 m/.test(c.chip)&&c.m>.75,'o boneco da tela acompanha',[a,c]);ok(g.f>.5&&/m$/.test(g.chip),'parado, a tela mostra gordinho',g);
 await e(()=>show('hist'));await p.waitForTimeout(500);const h=await e(()=>({t:$('evoBox').innerText,w:document.documentElement.scrollWidth<=innerWidth}));ok(/Barriga/.test(h.t)&&/dias sem treinar/.test(h.t)&&h.w,'cartão no Progresso explica',h);await e(()=>$('evoBox').scrollIntoView({block:'center'}));await foto('cartao','#evoBox');
 await e(()=>evoBox());await p.waitForTimeout(400);ok(await e(()=>document.querySelectorAll('#evo_ .etapa').length===8&&[...document.querySelectorAll('#evo_ .stage,#evo_ b,#evo_ small,#evo_ p')].every(n=>n.getBoundingClientRect().right<=innerWidth+1)),'caminho até 1,93 m cabe na tela');await foto('caminho');await e(()=>{const q=$('evo_');q.scrollTop=9999});await foto('caminho2');await e(()=>closeLayer($('evo_')));for(const[n,q,a]of[['c1',2,-1],['c2',156,-1]]){await poe(q,a);await p.waitForTimeout(300);await e(()=>{$('party')?.remove();show('hist');$('evoBox').scrollIntoView({block:'center'})});await foto(n,'#evoBox')}
 ok(!err.length,'sem erros',err);await b.close();console.log(ruim?`${ruim} ruim`:'TUDO CERTO');process.exit(ruim?1:0)})();

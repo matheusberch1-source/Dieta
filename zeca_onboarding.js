@@ -50,7 +50,7 @@
   const vibra = () => { try { vib(12); } catch {} }, pode = () => { q(".zob-pri").disabled = !!TELAS[passo].falta?.(); };
 
   const TELAS = [
-    { palco: "g", cena: "oi", fala: () => `Oi! Eu sou o ${S.nome}.`, botao: "Começar", html: () => `<h1>Bora evoluir junto?</h1><p>Treino, comida e dinheiro no mesmo lugar. Você cuida de você, e eu cresço junto.</p>` },
+    { palco: "g", cena: "oi", fala: () => `Oi! Eu sou o ${S.nome}.`, botao: "Começar", html: () => `<h1>Bora evoluir junto?</h1><p>Treino, comida e dinheiro no mesmo lugar. Você cuida de você, e eu evoluo junto.</p>` },
     { cena: "oi", fala: () => `${S.nome} na área! Me escolhe?`, botao: "Continuar", html: () => `<h1>Escolha seu parceiro</h1><div class="zob-quem">${ORDEM.map(k => `<button type="button" data-sp="${k}" class="${S.especie === k ? "on" : ""}" aria-pressed="${S.especie === k}"><canvas></canvas>${meta(k).defNome}</button>`).join("")}</div><label class="zob-nome">Nome dele<input maxlength="16" autocomplete="off" enterkeyhint="done" value="${escapa(S.nome)}"></label>`,
       liga() {
         const inp = q(".zob-nome input"); inp.oninput = () => { S.nome = inp.value.trim() || meta(S.especie).defNome; diz(`Gostei! Pode me chamar de ${S.nome}.`); }; inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); };
@@ -71,7 +71,7 @@
     { cena: "comemorar", fala: () => "Seu plano está pronto! 🎉", botao: "Começar meu dia 1", html() { const g = plano(S), pode = !!self.Android?.reminders; return `<h1>Seu dia ideal</h1><div class="zob-plano"><div><span>🔥</span><b>${g.k}</b><small>calorias</small></div><div><span>🍗</span><b>${g.p} g</b><small>proteína</small></div><div><span>💧</span><b>${(g.w / 1000).toFixed(1).replace(".", ",")} L</b><small>água</small></div></div>${g.nota ? `<p class="zob-nota">${g.nota}</p>` : ""}<p>Comece leve: registre sua próxima refeição e um copo de água. Dá para mudar tudo em Ajustes.</p>${pode ? '<button type="button" class="zob-op" id="zobAviso"><span>🔔</span><div><b>Me lembre todo dia</b><small>Água e refeições, das 8h às 22h</small></div></button>' : ""}`; },
       liga() { const b = q("#zobAviso"); if (b) b.onclick = () => { S.aviso = !S.aviso; b.classList.toggle("on", S.aviso); b.setAttribute("aria-pressed", String(S.aviso)); vibra(); }; } }
   ];
-  const veste = sp => ({ especie: sp, pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum", sceneBg: true, noite: false, amplia: 1.04, forma: { g: .45, muscle: 0, chubby: 0 } });
+  const veste = sp => ({ especie: sp, pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum", sceneBg: true, noite: false, amplia: 1.04, forma: { g: .6, muscle: .35, chubby: 0 } });
 
   function vai(n) {
     clearTimeout(espera); passo = n; const t = TELAS[n], c = q(".zob-corpo");

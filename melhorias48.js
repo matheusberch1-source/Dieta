@@ -323,7 +323,7 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
   }
 
   /* Barra de 1 linha do Zeca: Patente/Skin, Pose, Pular, Banana, Recipy, +Água */
-  const PATENTE = { bebe: "Filhote", crianca: "Explorador", jovem: "Guerreiro", forte: "Líder Alfa", gordo: "Guardião" };
+  const PATENTE = { bebe: "Novato", crianca: "Focado", jovem: "Atleta", forte: "Monstro", gordo: "Fora de forma" };
   let poseIdx = 0;
   function atualizaPalcoBar() {
     const canto = document.querySelector("#v-hoje .canto");

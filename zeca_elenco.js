@@ -10,15 +10,14 @@
 
   /* ================= PIPO, O PANDA ================= */
   {
-    const CASA = { quadX: -4, quadR: -.05, peitoR: .03, cabR: -.05, vira: -.08, mEv: 1, mEf: .2, mEd: .3, mEg: 0, mDa: .42, mDr: .8, mDf: .3, mDg: -.2, peEr: .07, peDr: -.07, peDx: 2, bW: 14, bS: .75, bX: 0, ...L("sob", .25), boch: .5 };
+    const CASA = { quadX: -4, quadR: -.05, peitoR: .03, cabR: -.05, vira: -.08, mEa: .4, mEr: .84, mEf: .6, mEd: .1, mEg: -.1, mDa: .42, mDr: .8, mDf: .3, mDg: -.2, peEr: .07, peDr: -.07, peDx: 2, bW: 14, bS: .75, bX: 0, ...L("sob", .25), boch: .5 };
     const Z = {}, G = { mEv: 0 };                        // G solta a mão da barriga
     const GUARDA = { ...G, ...C.foco, quadY: 11, quadX: -8, quadR: -.05, peEx: -15, peDx: 15, peEr: -.1, peDr: .1, peitoR: .06, cabR: 0, vira: .35, mEa: 1.15, mEr: .72, mEf: 0, mEd: .1, mEz: 1, mEg: -.2, mDa: 1.5, mDr: 1.02, mDf: 0, mDd: .1, mDz: 1, mDg: 0 };
-    // coça a barriga, vê uma pétala, vira mestre por um segundo e volta a coçar
-    Z.repouso = seq({ dur: 7.6, volta: true, base: CASA, passos: [
-      [.4, .3, 0, { ...C.calmo, cabR: -.12, peitoR: .06 }], [2.2, .2, "seco", { olhX: .8, olhY: -.9, ...L("sob", .9), bW: 8, bS: .1 }], [2.4, .35, "molinha", { olhX: .8, olhY: -.8, vira: .5, inclina: -.35, cabR: .1, ...L("sob", .9), bW: 8, bS: .1, bO: .15 }],
-      [3.3, .16, "seco", { ...G, ...C.foco, olhX: .4, vira: .4, quadY: 5, mDa: 1.75, mDr: .95, mDf: 0, mDd: .1, mDz: 1, mEj: 1, mEf: 0, mEd: .1, cabR: 0, peitoR: -.04 }],
-      [4.35, .2, "seco", { ...G, ...C.foco, olhoD: 1.1, sobD: 1, sobRD: 0, olhX: -.8, quadY: 5, mDa: 1.75, mDr: .95, mDf: 0, mDz: 1, mEj: 1, mEf: 0, cabR: -.08, vira: -.2 }], [4.9, .45, "molinha", { ...C.feliz, bO: 0, cabR: -.12 }]],
-      vivo: [["mEg", .7, 2.1, .4, .3], ["quadX", .7, 2.1, 1.3, .3], ["mEg", 5.5, 7, .35, .34]], eventos: [fx(2.2, "folha", 236, 60)] });
+    // braços cruzados, observa o salão, estala o pescoço e aprova com a cabeça
+    const CRUZA = M.CRUZA = { ...L("mj", 1), sep: -30, ...L("mf", .2), ...L("md", 0), ...L("mg", 0) };
+    Z.repouso = seq({ dur: 8.2, volta: true, base: { ...CASA, ...CRUZA, bS: .55 }, passos: [
+      [.8, .5, "molinha", { olhX: -.8, vira: -.7, cabR: -.04, sobD: .5 }], [2.2, .7, 0, { olhX: .8, vira: .7, cabR: .03, sobE: .5 }], [3.6, .22, "seco", { ...C.foco, ...L("olho", .5), cabR: .26, vira: .1, ...L("omb", 3) }], [4.15, .22, "seco", { ...C.foco, ...L("olho", .5), cabR: -.27, vira: -.1, ...L("omb", 3) }],
+      [4.8, .4, "molinha", { ...C.esperto, sobD: .8 }], [5.5, .18, 0, { ...C.esperto, sobD: .8, inclina: .35, cabY: 2 }], [5.75, .3, "molinha", { ...C.esperto, sobD: .8 }], [6.6, .5, 0, {}]] });
     // tenta a pose da garça num pé só, bambeia e salva no último segundo
     Z.repouso2 = seq({ dur: 7.4, volta: true, base: CASA, passos: [
       [.5, .35, "sai", { ...G, ...C.foco, quadY: 4, ...L("ma", .8), ...L("mr", .85) }], [.95, .55, "molinha", { ...G, ...C.foco, quadX: 9, quadY: -4, peEy: 26, peEx: 5, peEr: .3, ...L("ma", 1.75, 1.75), ...L("mr", 1.05), ...L("mf", .2), ...L("mg", .5), peitoR: -.04, cabR: .05, quadR: .06 }],
@@ -83,7 +82,7 @@
       vivo: [["quadR", 2, 2.7, .025, .17], ["mEa", 1.95, 2.7, .1, .2]], eventos: [fx(.8, "ring", 246, 186), fx(1.15, "ring", 74, 186), fx(1.74, "ring", 236, 240), pouso(2.86)] });
     // gira o bastão feito mestre, finca a pose... e bambeia
     const BAS = { ...G, mEa: 1.1, mEr: .74, mDa: 1.1, mDr: .74, ...L("mf", 1), ...L("mz", 1), ...L("mg", .3), quadX: 0, peitoR: 0, quadR: 0, cabR: 0, vira: 0 };
-    Z.bastao = seq({ dur: 6, base: CASA, folga: 38, adereco: "bastao", dados: { gira: [.75, 2.55] }, quieto: 3, passos: [[0, .3, "molinha", { ...BAS, ...C.foco }], [.55, .2, "sai", { ...BAS, ...C.foco, quadY: 7, mDa: 1.9, mDr: 1, mEj: 1, mEf: 0, olhX: .4, olhY: -.3, vira: .3 }], [1.6, .3, 0, { ...BAS, ...C.foco, quadY: 7, quadX: 6, mDa: 2.2, mDr: 1.2, mEa: 1.4, mEr: .9, mEf: 0, olhY: -.6, vira: .2, inclina: -.2 }],
+    Z.bastao = seq({ dur: 6, base: CASA, folga: 48, adereco: "bastao", dados: { gira: [.75, 2.55] }, quieto: 3, passos: [[0, .3, "molinha", { ...BAS, ...C.foco }], [.55, .2, "sai", { ...BAS, ...C.foco, quadY: 7, mDa: 1.9, mDr: 1, mEj: 1, mEf: 0, olhX: .4, olhY: -.3, vira: .3 }], [1.6, .3, 0, { ...BAS, ...C.foco, quadY: 7, quadX: 6, mDa: 2.2, mDr: 1.2, mEa: 1.4, mEr: .9, mEf: 0, olhY: -.6, vira: .2, inclina: -.2 }],
       [2.5, .16, "seco", { ...GUARDA, ...L("mf", 1), mEa: .95, mEr: .8, mDa: 1.95, mDr: 1.12, vira: .5, bO: .4, bW: 15 }], [4, .3, 0, { ...GUARDA, ...L("mf", 1), ...C.susto, mEa: 1.4, mEr: .9, mDa: 1.5, mDr: 1.1, quadX: 5, peitoR: -.12, cabR: .15 }], [4.4, .4, "molinha", { ...BAS, ...C.riso, bO: .5 }], [5.3, .35, 0, { ...BAS }]],
       vivo: [["quadX", 2.7, 3.9, .8, .2]], eventos: [fx(2.6, "ring", 160, 200), fx(2.6, "star", 250, 90, 3)] });
     // dança da barriga
@@ -94,7 +93,7 @@
     Z.correr = M.fazCorrer({ ...CASA, ...G }, .7, { ...C.feliz, bO: .6, bW: 15, bS: .3, ...L("sobR", -.3) }, { pende: .05, braco: .76, alto: 6, pe: 11, ginga: .11 });
     M.CENAS.panda = Z; M.CASA.panda = CASA; M.REPOUSOS.panda = ["repouso", "repouso2", "repouso3"]; M.SORTEIO.panda = ["oi", "kungfu", "bastao", "danca", "comer", "pensar"];
     Z.danca.folga = 16;
-    M.UNICAS.panda = [["kungfu", "Kung fu", "🥋"], ["bastao", "Bastão de bambu", "🎋"], ["danca", "Dança da barriga", "💃"]];
+    M.UNICAS.panda = [["kungfu", "Kung fu", "🥋"], ["bastao", "Bastão de bambu", "🎋"], ["danca", "Dança da vitória", "🕺"]];
     M.APELIDO.panda = { ...COMUNS, kung_fu_panda: "kungfu", chute_bambu: "kungfu", cambalhota_bola: "comemorar", rolar_panda: "bastao", abracar_bambu: "bastao", mastigar_bambu: "comer", panda_zen: "dormir", panda_soneca: "dormir", panda_danca: "danca", dance: "danca", barriguinha: "danca", panda_coracao: "carinho", panda_fofo: "oi", chestBeat: "kungfu", juggle: "bastao" };
   }
 
@@ -123,7 +122,7 @@
     Z.beber = seq({ dur: 5.6, volta: true, base: { ...CASA, ...TA }, adereco: "taca", quieto: 2.2, passos: [[.2, .3, 0, { olhX: .85, olhY: .1, vira: .35, sobD: 1, bW: 12 }], [1.35, .45, 0, { ...C.calmo, mDb: 1, bW: 8, bS: 0, bO: .12, inclina: -.35, peitoR: -.1 }], [3.1, .4, 0, { ...C.calmo, bS: 1, inclina: -.1 }], [3.9, .3, "molinha", { ...PEITO, ...C.feliz, bO: .4, bW: 20, mDa: 1.75, mDr: 1.08, ombD: 6, peitoR: -.12, sobD: 1 }]], vivo: [["mDg", .55, 1.3, .22, .4], ["cabY", 1.85, 3, 1.6, .38], ["mDa", 4.3, 4.9, .05, .3]], eventos: [fx(4.1, "star", 250, 130, 3)] });
     // rosca alternada admirando o próprio braço
     const RO = { ...SOL, ...L("ma", .42), ...L("mr", .95), ...L("mf", 1), ...L("mz", 1), ...L("mg", 0), vira: 0, quadX: 0, quadR: 0, cabR: 0, peEx: -9, peDx: 9 }, sobe = l => ({ [l ? "mDa" : "mEa"]: 1.15, [l ? "mDr" : "mEr"]: .66, [l ? "ombD" : "ombE"]: 5, quadR: l ? .05 : -.05, peitoR: l ? -.1 : .06, vira: l ? .65 : -.65, olhX: l ? .8 : -.8, cabR: l ? .06 : -.06 });
-    Z.treinar = seq({ dur: 5.2, volta: true, base: { ...CASA, ...RO, ...C.foco }, adereco: "halter", dados: { dois: 1, cor: "#F2B01E" }, quieto: .6, passos: [[.2, .35, "sai", { ...sobe(1), ...C.foco, bO: .15 }], [.95, .4, 0, {}], [1.4, .35, "sai", { ...sobe(0), ...C.foco, bO: .15 }], [2.15, .4, 0, {}], [2.7, .3, "sai", { ...L("ma", 1.2), ...L("mr", .68), ...C.forca, ...L("omb", 6), estica: .02 }], [3.3, .25, "molinha", { ...PEITO, ...L("ma", 1.75), ...L("mr", .86), ...L("mc", 1), ...C.esperto, sobD: 1, olhX: .8, vira: .5, bS: 1, bW: 20 }], [4.5, .4, 0, {}]], vivo: [["raizX", 2.95, 3.25, 1.2, .1]], eventos: [fx(1.8, "sweat", 100, 96), fx(3, "sweat", 226, 96), fx(3.5, "star", 236, 170, 2)] });
+    Z.treinar = seq({ dur: 5.2, volta: true, base: { ...CASA, ...RO, ...C.foco }, adereco: "halter", dados: { dois: 1, cor: "#C9962E" }, quieto: .6, passos: [[.2, .35, "sai", { ...sobe(1), ...C.foco, bO: .15 }], [.95, .4, 0, {}], [1.4, .35, "sai", { ...sobe(0), ...C.foco, bO: .15 }], [2.15, .4, 0, {}], [2.7, .3, "sai", { ...L("ma", 1.2), ...L("mr", .68), ...C.forca, ...L("omb", 6), estica: .02 }], [3.3, .25, "molinha", { ...PEITO, ...L("ma", 1.75), ...L("mr", .86), ...L("mc", 1), ...C.esperto, sobD: 1, olhX: .8, vira: .5, bS: 1, bW: 20 }], [4.5, .4, 0, {}]], vivo: [["raizX", 2.95, 3.25, 1.2, .1]], eventos: [fx(1.8, "sweat", 100, 96), fx(3, "sweat", 226, 96), fx(3.5, "star", 236, 170, 2)] });
     // drama: a mão na testa, quase desmaia... e aí a tristeza é de verdade
     const FI = { ...SOL, ...C.triste, ...L("omb", -6), peitoY: -2, quadY: 5, cabY: 7, inclina: .45, vira: 0, mEa: .15, mDa: .15, mEf: .4, mDf: .4, peitoR: .04, orel: -.2 };
     Z.triste = seq({ dur: 7, base: CASA, quieto: 4, passos: [[0, .4, "sai", { ...C.triste, ...L("olho", 0), bO: .4, bW: 13, mDt: 1, mDf: .1, mDg: -.6, inclina: -.4, peitoR: -.2, cabR: .22, quadX: 8, mEa: 1.2, mEr: 1.05, mEf: 0, mEd: .6 }], [1.5, .16, "seco", { ...C.triste, olhoE: 1, olhoD: 0, mDt: 1, mDf: .1, mDg: -.6, inclina: -.35, peitoR: -.2, cabR: .22, quadX: 8, mEa: 1.2, mEr: 1.05, mEf: 0, olhX: -.5 }], [2.3, .7, 0, FI], [3.3, .3, 0, { ...FI, lag: 1, cabR: -.06 }], [4.7, .4, 0, { ...FI, olhY: -.4, ...L("olho", 1.1), inclina: .1, lag: .6, cabR: .1, bS: -.3 }], [6.1, .5, 0, {}]] });
@@ -155,7 +154,9 @@
     const CASA = { quadX: -3, quadY: 2, quadR: -.04, peitoR: .04, cabR: .07, cabY: 1, inclina: .06, mEa: .24, mEr: .8, mEf: .35, mDa: .22, mDr: .78, mDf: .35, peEr: -.06, peDr: .06, ...L("olho", .82), ...L("pal", .12), ...L("sob", .25), ...L("sobR", -.15), bW: 12, bS: .7, boch: .55 };
     const Z = {}, ABERTO = { ...L("olho", 1.02), ...L("sobR", 0) };
     // o sono vem, vem... e ele lembra que está acordado
-    Z.repouso = seq({ dur: 8.4, volta: true, base: CASA, passos: [[.6, 1.7, 0, { ...C.sono, ...L("olho", .2), cabR: .16, inclina: .25, quadX: -6 }], [2.5, .6, 0, { ...C.dorme, cabR: .22, inclina: .4, cabY: 5, quadX: -6 }], [3.7, .18, "seco", { ...ABERTO, ...C.uau, bO: 0, bri: 0, cabY: -2, orel: .2 }], [4.5, .9, 0, { ...C.feliz, ...L("olho", .75), bO: 0, cabR: -.08, quadX: 4, quadR: .04 }], [6.8, 1, 0, {}]] });
+    const BOLSO = { ...L("mv", 1), ...L("mf", .4) };
+    Z.repouso = seq({ dur: 8, volta: true, base: { ...CASA, ...BOLSO }, passos: [[.5, .5, 0, { ...C.calmo, bS: .8, cabR: .08, quadX: 4, quadR: .03 }], [3.4, .5, 0, { olhX: -.8, vira: -.6, sobE: .5, cabR: -.03 }], [4.8, .6, 0, { olhX: .7, vira: .5, cabR: .05, bS: .5 }], [6, .4, "molinha", { ...C.esperto, sobD: .7, cabR: -.06 }], [7.1, .5, 0, {}]],
+      vivo: [["cabY", 1, 3.2, 2.2, .55], ["inclina", 1, 3.2, .16, .55], ["quadY", 1, 3.2, 1.2, .55]] });
     // acompanha uma folhinha caindo, com calma
     Z.repouso2 = seq({ dur: 8.4, volta: true, base: CASA, passos: [[.7, .5, 0, { ...ABERTO, olhX: -.7, olhY: -.9, vira: -.4, inclina: -.3, bW: 8, bS: .2 }], [1.7, 1.2, 0, { ...ABERTO, olhX: .7, olhY: -.4, vira: .4, inclina: -.15, bW: 8, bS: .3, cabR: -.04 }], [3.1, 1.2, 0, { ...ABERTO, olhX: -.4, olhY: .5, vira: -.3, inclina: .2, cabR: .08, bS: .6 }], [4.6, .8, 0, { ...C.feliz, bO: 0, ...L("olho", .8), cabR: .1 }]], eventos: [fx(.7, "folha", 100, 60), fx(1.5, "folha", 190, 70)] });
     // ajeita a orelha, que demora a voltar para o lugar
@@ -174,7 +175,7 @@
     Z.beber = seq({ dur: 6, volta: true, base: { ...CASA, ...CP }, adereco: "copinho", quieto: 1.5, passos: [[.4, .6, 0, { ...L("olho", .55), olhY: .6, inclina: .35, cabY: 7, bW: 5, bS: 0, bO: .1, cabR: 0 }], [2.8, .5, 0, { ...C.mastiga, infla: .8, ...L("olho", 0), ...L("pal", .5), cabR: -.05 }], [3.9, .4, 0, { ...C.calmo, bS: 1, bW: 17, bO: .35, cabR: .14 }], [5, .7, 0, {}]], vivo: [["infla", 1.05, 2.75, .2, .5], ["cabR", 4.3, 4.9, .04, .6]], eventos: [fx(4.1, "heart", 210, 96)] });
     // o halter é minúsculo, o esforço é enorme
     const PE = { mDa: .5, mDr: .9, mDf: 1, mDz: 1, mEv: 1, quadX: 0, peEx: -4, peDx: 4 };
-    Z.treinar = seq({ dur: 6.4, volta: true, base: { ...CASA, ...PE, ...C.foco, ...L("olho", .75) }, adereco: "halter", dados: { k: .72, cor: "#FF8FA3" }, quieto: .2, passos: [[.4, 1.3, 0, { mDa: 1.1, mDr: .74, ...C.forca, cabR: .1, quadR: .05, ombD: 4 }], [1.8, .7, "sai", { mDa: 1.55, mDr: .7, ...C.forca, infla: .6, cabR: .15, quadR: .06, ombD: 7 }], [2.8, .5, 0, { mDa: 1.55, mDr: .7, ...C.feliz, bO: .5, olhX: .8, vira: .3, ombD: 5 }], [4, .9, 0, {}], [5.1, .4, 0, { ...C.sono }]], vivo: [["mDa", .8, 2.45, .045, .14], ["cabX", .8, 2.45, .9, .14]], eventos: [fx(1.4, "sweat", 214, 100), fx(2.2, "sweat", 110, 100), fx(3, "star", 236, 130, 2)] });
+    Z.treinar = seq({ dur: 6.4, volta: true, base: { ...CASA, ...PE, ...C.foco, ...L("olho", .75) }, adereco: "halter", dados: { k: .72, cor: "#C98F35" }, quieto: .2, passos: [[.4, 1.3, 0, { mDa: 1.1, mDr: .74, ...C.forca, cabR: .1, quadR: .05, ombD: 4 }], [1.8, .7, "sai", { mDa: 1.55, mDr: .7, ...C.forca, infla: .6, cabR: .15, quadR: .06, ombD: 7 }], [2.8, .5, 0, { mDa: 1.55, mDr: .7, ...C.feliz, bO: .5, olhX: .8, vira: .3, ombD: 5 }], [4, .9, 0, {}], [5.1, .4, 0, { ...C.sono }]], vivo: [["mDa", .8, 2.45, .045, .14], ["cabX", .8, 2.45, .9, .14]], eventos: [fx(1.4, "sweat", 214, 100), fx(2.2, "sweat", 110, 100), fx(3, "star", 236, 130, 2)] });
     // orelhas caem primeiro, depois ele inteiro
     const TT = { ...C.triste, ...L("olho", .92), orel: -.5, inclina: .4, cabY: 7, quadY: 6, ...L("omb", -5), mEa: -.5, mEr: .74, mDa: -.4, mDr: .7, ...L("mz", 1), ...L("mf", .3), cabR: .12, peitoR: .08 };
     Z.triste = seq({ dur: 7.4, base: CASA, quieto: 3, passos: [[0, .5, 0, { ...C.triste, orel: -.5 }], [.8, .9, 0, TT], [2.4, .6, 0, { ...TT, lag: 1 }], [4, .6, 0, { ...TT, lag: .9, cabR: -.08, quadX: 4 }], [5.1, .5, 0, { ...TT, olhY: -.5, ...L("olho", 1.08), inclina: .05, lag: .5, cabR: .1, bS: -.2 }], [6.5, .7, 0, {}]] });

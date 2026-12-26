@@ -258,7 +258,7 @@
     vivo: [["cabR", 1.95, 2.7, .035, .09], ["cabY", 3.15, 3.65, 3.5, .2]], eventos: [fx(.5, "ring", 160, 200), fx(1.1, "ring", 160, 200), fx(1.85, "ring", 160, 166)] });
   // três bananas no ar
   const JOGA = { ...L("ma", 1.15), ...L("mr", .72), ...L("mc", -.6), ...L("mf", .25), ...L("md", .4), ...L("mz", 1), ...L("mg", .3), olhY: -.9, inclina: -.3, quadX: 0, quadR: 0, cabR: 0, vira: 0, peitoR: 0, peEx: -5, peDx: 5 };
-  Z.malabares = seq({ dur: 6, base: CASA, adereco: "malabares", dados: { de: .35, ate: 4.45 }, quieto: 1, passos: [
+  Z.malabares = seq({ dur: 6, base: CASA, topo: 78, adereco: "malabares", dados: { de: .35, ate: 4.45 }, quieto: 1, passos: [
     [0, .25, "molinha", { ...JOGA, ...CARA.esperto }], [.9, .2, 0, { ...JOGA, ...CARA.foco, olhY: -.9, bW: 9, bO: .15 }], [2.4, .2, 0, { ...JOGA, ...CARA.feliz, olhY: -.9, bO: .6 }],
     [4.3, .18, "seco", { ...CARA.riso, ...L("ma", 1.9), ...L("mr", 1.15), ...L("mf", 1), estica: .03 }], [4.85, .22, 0, { ...CARA.calmo, bS: 1, bW: 18, mDj: .9, mDf: 0, inclina: .55, peitoR: .1, cabY: 6, quadY: 5 }]],
     vivo: [["mEr", .4, 4.3, .12, .54], ["mDr", .53, 4.3, .12, .54], ["quadX", .4, 4.3, 3, 1.08], ["olhX", .4, 4.3, .55, 1.08], ["cabR", .4, 4.3, .05, 1.08]], eventos: [fx(4.35, "star", 160, 60, 5)] });

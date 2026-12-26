@@ -18,15 +18,15 @@
       naMao(g, D, -.12 - q.p.mDb * .5, () => {
         g.scale(k, k);
         come(g, n, -40 + n * 11, 12, () => { cheio(g, "#F0DDA0", () => g.roundRect(-8, -42, 17, 44, 8)); cheio(g, "#FFF4CF", () => g.roundRect(-8, -42, 12, 44, 6)); });
-        cheio(g, "#FFC928", () => g.roundRect(-10, -8, 20, 30, 8));
-        for (const [r, c] of [[-1.15, "#E5A912"], [1.15, "#E5A912"], [.25, "#FFD84F"]]) { g.save(); g.translate(0, -5); g.rotate(r + sin(t * 9) * .03); cheio(g, c, () => { g.moveTo(-6, 0); g.quadraticCurveTo(-8, 18, 0, 25); g.quadraticCurveTo(8, 18, 6, 0); }); g.restore(); }
+        cheio(g, "#E3B23A", () => g.roundRect(-10, -8, 20, 30, 8));
+        for (const [r, c] of [[-1.15, "#B98720"], [1.15, "#B98720"], [.25, "#EFC75C"]]) { g.save(); g.translate(0, -5); g.rotate(r + sin(t * 9) * .03); cheio(g, c, () => { g.moveTo(-6, 0); g.quadraticCurveTo(-8, 18, 0, 25); g.quadraticCurveTo(8, 18, 6, 0); }); g.restore(); }
       }, -2);
     },
     garrafa(g, E, D, q, t, ta, d) {
       if (q.tras) return;
       const k = max(0, min(1, q.p.mDt)), v = atan2(q.boca[1] - D.y, q.boca[0] - D.x) + PI / 2;
       naMao(g, D, -.1 * (1 - k) + (v < -PI ? v + TAU : v > 0 ? v - TAU : v) * k, () => { g.translate(0, k * -4);
-        cheio(g, "#0B7FC0", () => g.roundRect(-11, -32, 22, 44, 8)); cheio(g, "#3DB5F2", () => g.roundRect(-11, -32, 17, 42, 7));
+        cheio(g, "#2F5E7E", () => g.roundRect(-11, -32, 22, 44, 8)); cheio(g, "#4F86A8", () => g.roundRect(-11, -32, 17, 42, 7));
         cheio(g, "#BFE6FB", () => g.roundRect(-7, -26, 4, 24, 2)); cheio(g, "#E4F4FD", () => g.roundRect(-6, -42, 12, 11, 3));
       }, -3);
     },
@@ -35,7 +35,7 @@
       const a = atan2(D.y - E.y, D.x - E.x);
       g.save(); g.translate((E.x + D.x) / 2, (E.y + D.y) / 2 - 8); g.rotate(a);
       cheio(g, "#94A3B8", () => g.roundRect(-128, -4, 256, 8, 4));
-      for (const l of [-1, 1]) { cheio(g, "#27334A", () => g.roundRect(l * 106 - 8, -29, 16, 58, 7)); cheio(g, "#EF4444", () => g.roundRect(l * 119 - 6, -21, 12, 42, 5)); }
+      for (const l of [-1, 1]) { cheio(g, "#27334A", () => g.roundRect(l * 106 - 8, -29, 16, 58, 7)); cheio(g, "#A8323A", () => g.roundRect(l * 119 - 6, -21, 12, 42, 5)); }
       g.restore();
     },
     /* barra de bambu com dois pãezinhos: o treino do panda */
@@ -43,14 +43,14 @@
       if (!q.tras) return;
       const a = atan2(D.y - E.y, D.x - E.x);
       g.save(); g.translate((E.x + D.x) / 2, (E.y + D.y) / 2 - 8); g.rotate(a);
-      cheio(g, "#5FA83A", () => g.roundRect(-124, -5, 248, 10, 5)); cheio(g, "#8ACB58", () => g.roundRect(-124, -5, 248, 5, 3));
-      for (const x of [-70, -20, 30, 76]) cheio(g, "#4A8A2B", () => g.rect(x, -6, 3.5, 12));
+      cheio(g, "#62803C", () => g.roundRect(-124, -5, 248, 10, 5)); cheio(g, "#8BA55A", () => g.roundRect(-124, -5, 248, 5, 3));
+      for (const x of [-70, -20, 30, 76]) cheio(g, "#4A632C", () => g.rect(x, -6, 3.5, 12));
       for (const l of [-1, 1]) { cheio(g, "#D9C9AE", () => g.arc(l * 114, 2, 27, 0, TAU)); cheio(g, "#FFF6E4", () => g.arc(l * 114 - 1.5, -1, 25, 0, TAU)); g.strokeStyle = "#D9C9AE"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); for (const r of [-.7, 0, .7]) { g.moveTo(l * 114 - 1, -13); g.lineTo(l * 114 - 1 + sin(r) * 12, -13 - cos(r) * 8); } g.stroke(); }
       g.restore();
     },
     halter(g, E, D, q, t, ta, d) {
       if (q.tras) return;
-      for (const h of d.dois ? [E, D] : [D]) naMao(g, h, d.r || 0, () => { const k = d.k || 1; g.scale(k, k); cheio(g, "#94A3B8", () => g.roundRect(-24, -4, 48, 8, 4)); for (const l of [-1, 1]) { cheio(g, "#27334A", () => g.roundRect(l * 24 - 7, -16, 14, 32, 6)); cheio(g, d.cor || "#EF4444", () => g.roundRect(l * 33 - 4, -11, 8, 22, 4)); } }, -8);
+      for (const h of d.dois ? [E, D] : [D]) naMao(g, h, d.r || 0, () => { const k = d.k || 1; g.scale(k, k); cheio(g, "#94A3B8", () => g.roundRect(-24, -4, 48, 8, 4)); for (const l of [-1, 1]) { cheio(g, "#27334A", () => g.roundRect(l * 24 - 7, -16, 14, 32, 6)); cheio(g, d.cor || "#A8323A", () => g.roundRect(l * 33 - 4, -11, 8, 22, 4)); } }, -8);
     },
     baozi(g, E, D, q, t, ta, d) {
       if (q.tras || some(d, ta)) return;
@@ -68,9 +68,9 @@
       if (q.tras) return;
       const k = (q.p.mEb + q.p.mDb) / 2, x = (E.x + D.x) / 2, y = (E.y + D.y) / 2 - 12;
       g.save(); g.translate(x, y); g.rotate(-k * .1);
-      if (k < .6) cheio(g, "#59C1F5", () => g.ellipse(0, -9, 25, 7 * (1 - k), 0, 0, TAU));
-      cheio(g, "#A93226", () => { g.moveTo(-29, -9); g.bezierCurveTo(-27, 20, 27, 20, 29, -9); g.quadraticCurveTo(0, 4 - k * 6, -29, -9); });
-      cheio(g, "#D94A3D", () => { g.moveTo(-29, -9); g.bezierCurveTo(-27, 15, 21, 17, 25, -7); g.quadraticCurveTo(0, 4 - k * 6, -29, -9); });
+      if (k < .6) cheio(g, "#7DB9D8", () => g.ellipse(0, -9, 25, 7 * (1 - k), 0, 0, TAU));
+      cheio(g, "#7C2028", () => { g.moveTo(-29, -9); g.bezierCurveTo(-27, 20, 27, 20, 29, -9); g.quadraticCurveTo(0, 4 - k * 6, -29, -9); });
+      cheio(g, "#A8323A", () => { g.moveTo(-29, -9); g.bezierCurveTo(-27, 15, 21, 17, 25, -7); g.quadraticCurveTo(0, 4 - k * 6, -29, -9); });
       cheio(g, "#F7D9A8", () => g.roundRect(-13, 9, 24, 5, 2)); g.restore();
     },
     bastao(g, E, D, q, t, ta, d) {
@@ -78,8 +78,8 @@
       const a = d.gira && ta > d.gira[0] && ta < d.gira[1] ? (ta - d.gira[0]) * 21 : atan2(D.y - E.y, D.x - E.x), so = d.gira && ta > d.gira[0] && ta < d.gira[1], x = so ? D.x : (E.x + D.x) / 2, y = so ? D.y - 8 : (E.y + D.y) / 2 - 8;
       g.save(); g.translate(x, y); g.rotate(a);
       if (so) for (const l of [0, PI]) { g.strokeStyle = "rgba(138,203,88,.30)"; g.lineWidth = 13; g.beginPath(); g.arc(0, 0, 80, l - .95, l); g.stroke(); }
-      cheio(g, "#4F9430", () => g.roundRect(-92, -5.5, 184, 11, 5)); cheio(g, "#86C955", () => g.roundRect(-92, -5.5, 184, 6, 4));
-      for (const v of [-56, -16, 24, 62]) cheio(g, "#3F7A25", () => g.rect(v, -6.5, 4, 13)); g.restore();
+      cheio(g, "#5C7838", () => g.roundRect(-92, -5.5, 184, 11, 5)); cheio(g, "#8BA55A", () => g.roundRect(-92, -5.5, 184, 6, 4));
+      for (const v of [-56, -16, 24, 62]) cheio(g, "#45602A", () => g.rect(v, -6.5, 4, 13)); g.restore();
     },
     coxa(g, E, D, q, t, ta, d) {
       if (q.tras || some(d, ta)) return;
@@ -95,7 +95,7 @@
         cheio(g, "#C98A12", () => { g.roundRect(-3.5, -8, 7, 18, 2); g.roundRect(-13, 8, 26, 6, 3); });
         cheio(g, "#D99A17", () => { g.moveTo(-19, -40); g.bezierCurveTo(-19, -10, 19, -10, 19, -40); });
         cheio(g, "#FFD04A", () => { g.moveTo(-19, -40); g.bezierCurveTo(-19, -14, 12, -12, 14, -40); });
-        cheio(g, "#59C1F5", () => g.ellipse(0, -40, 17, 4.5, 0, 0, TAU)); cheio(g, "#E2483D", () => g.arc(-2, -27, 4, 0, TAU));
+        cheio(g, "#7DB9D8", () => g.ellipse(0, -40, 17, 4.5, 0, 0, TAU)); cheio(g, "#E2483D", () => g.arc(-2, -27, 4, 0, TAU));
       });
     },
     copinho(g, E, D, q) {
@@ -147,7 +147,7 @@
       const u = min(1, (ta - d.de) / .34), f = ta > d.ate - .2 ? (d.ate - ta) / .2 : 1, quica = ta - d.de - .34, y = -(1 - u * u) * 150 - (quica > 0 && quica < .24 ? sin(quica / .24 * PI) * 9 : 0);
       g.save(); g.translate(q.topo[0], q.topo[1] + 5 + y); g.rotate(q.cabeca.r + .12); g.scale(f, f); g.lineJoin = "round";
       for (const [c, o] of [["#D08A0E", 3], ["#FFCB2E", 0]]) { g.fillStyle = g.strokeStyle = c; g.lineWidth = 6; g.beginPath(); g.moveTo(-26, 8 + o); g.lineTo(-32, -20 + o); g.lineTo(-13, -7 + o); g.lineTo(0, -29 + o); g.lineTo(13, -7 + o); g.lineTo(32, -20 + o); g.lineTo(26, 8 + o); g.closePath(); g.fill(); g.stroke(); }
-      cheio(g, "#E2483D", () => g.arc(0, 0, 5, 0, TAU)); for (const l of [-1, 1]) cheio(g, "#3DB5F2", () => g.arc(l * 16, 1, 3.6, 0, TAU)); g.restore();
+      cheio(g, "#E2483D", () => g.arc(0, 0, 5, 0, TAU)); for (const l of [-1, 1]) cheio(g, "#4F86A8", () => g.arc(l * 16, 1, 3.6, 0, TAU)); g.restore();
     },
     /* bolha de sono no nariz */
     bolha(g, E, D, q, t, ta, d) {
@@ -160,7 +160,7 @@
       const y = q.quadril.y - 14;
       g.strokeStyle = "#B4703A"; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(D.x - 2, D.y - 16); g.lineTo(q.quadril.x + (D.x - q.quadril.x) * .35, y + 4); g.stroke();
       g.save(); g.translate(q.quadril.x, y - 4); g.scale(1.14, 1.14);
-      cheio(g, "#FFF0CC", () => g.ellipse(0, 0, 36, 8, 0, 0, TAU)); cheio(g, "#0F7FB8", () => { g.moveTo(-37, 0); g.bezierCurveTo(-34, 38, 34, 38, 37, 0); g.quadraticCurveTo(0, 14, -37, 0); }); cheio(g, "#3DB5F2", () => { g.moveTo(-37, 0); g.bezierCurveTo(-34, 32, 26, 34, 31, 3); g.quadraticCurveTo(-4, 14, -37, 0); }); g.restore();
+      cheio(g, "#FFF0CC", () => g.ellipse(0, 0, 36, 8, 0, 0, TAU)); cheio(g, "#0F7FB8", () => { g.moveTo(-37, 0); g.bezierCurveTo(-34, 38, 34, 38, 37, 0); g.quadraticCurveTo(0, 14, -37, 0); }); cheio(g, "#4F86A8", () => { g.moveTo(-37, 0); g.bezierCurveTo(-34, 32, 26, 34, 31, 3); g.quadraticCurveTo(-4, 14, -37, 0); }); g.restore();
     }
   };
 })();
