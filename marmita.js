@@ -147,7 +147,7 @@ function marmitaBox(itens=[],o={}){
   find.placeholder="Escreva: arroz, feijão, bife e salada";find.setAttribute("aria-label","O que tem na marmita");find.autocomplete="off";find.oninput=busca;find.onkeydown=e=>{if(e.key==="Enter")res.querySelector("button")?.click()};
   const igual=button("🔁 Igual à última marmita",()=>{for(const i of xt().marmita.ult)l.push({...i,g0:i.g,s:i.s??null,med:false});draw()},"plan");
   const foto=button("📷 Foto da marmita<small>uma de cima e uma de lado acertam mais</small>",async()=>{
-    if(!sample)return self.Android?askKey():toast("A foto precisa da IA.");if(semNet())return toast("Sem internet agora. Escreva o que tem na marmita.");
+    if(!sample)return askKey(()=>foto.click());if(semNet())return toast("Sem internet agora. Escreva o que tem na marmita.");
     const f=await pickFotos();if(!f.length||!box.isConnected)return;foto.disabled=true;sum.innerHTML="<b>Medindo a marmita…</b><small>Costuma levar alguns segundos.</small>";
     try{const r=await sample.json(marmitaPrompt(f.length),{images:f});await self.fotoVeio?.(f[0],r,1);const novo=marmitaItens(r);if(!novo.length)toast("Não achei comida na foto. Tente de cima, com luz.");else{l.splice(0,l.length,...novo);st.foto=true;if(num(r.balanca)>30){cheia.value=Math.round(num(r.balanca));peso.open=true}pesar()}}
     catch(e){toast(e?.code==="bad_key"?"A chave do Gemini foi recusada. Troque em Ajustes.":e?.code==="rate_limited"?"Limite grátis atingido. Tente daqui a pouco.":"Não consegui ler agora. Escreva o que tem na marmita.")}finally{foto.disabled=false;draw()}},"plan");

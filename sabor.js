@@ -52,7 +52,7 @@ const conversaSabor=self.conversa;self.conversa=async t=>{if(ready&&(tentaGosto(
 
 /* ---- foto que aprende: guarda uma miniatura de cores da foto e quanto cada peso estava errado ---- */
 let fotoAtual=null;
-const miniatura=async f=>{const b=await createImageBitmap(f),c=el("canvas");c.width=c.height=5;const x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";const m=el("canvas");m.width=m.height=80;m.getContext("2d").drawImage(b,0,0,80,80);b.close();x.drawImage(m,0,0,5,5);const d=x.getImageData(0,0,5,5).data,o=[];for(let i=0;i<100;i+=4)o.push(d[i]>>3,d[i+1]>>3,d[i+2]>>3);return o};
+const miniatura=async f=>{const b=await abreImg(f),c=el("canvas");c.width=c.height=5;const x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";const m=el("canvas");m.width=m.height=80;m.getContext("2d").drawImage(b,0,0,80,80);b.close();x.drawImage(m,0,0,5,5);const d=x.getImageData(0,0,5,5).data,o=[];for(let i=0;i<100;i+=4)o.push(d[i]>>3,d[i+1]>>3,d[i+2]>>3);return o};
 const longe=(a,b)=>a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/a.length,noMeio=l=>[...l].sort((a,b)=>a-b)[l.length>>1];
 /* quanto multiplicar o peso desta comida nesta foto */
 self.fotoFator=(sig,n)=>{const F_=xt().fotos||[],k=foodKey(n),r=[],par=F_.filter(f=>longe(f.s,sig)<3.2).at(-1);for(const f of F_)for(const[q,a,b]of f.it)if(q===k&&a>0)r.push(b/a);

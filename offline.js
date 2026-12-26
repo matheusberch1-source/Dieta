@@ -21,6 +21,15 @@ async function abrePacote(){
   offCard();
 }
 const temLeitor=()=>!!pac.leitor;
+/* o leitor de prints sozinho, na hora em que faz falta (2,4 MB, só na primeira vez) */
+let pegando=null;
+const pegaLeitor=()=>temLeitor()?Promise.resolve(true):pegando??=(async()=>{
+  await abrePacote();if(temLeitor())return true;if(semNet())return false;
+  const[tam,sha]=PACOTE.leitor,r=await fetch(`${PACBASE}leitor.bin?v=${sha.slice(0,12)}`,{signal:AbortSignal.timeout(120000)});if(!r.ok)return false;const l=[],rd=r.body.getReader();let v=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;l.push(value);v+=value.length;step=`preparando o leitor, só desta vez: ${Math.min(100,Math.round(v/tam*100))}%`}
+  const b=new Blob(l);if(await digital(await b.arrayBuffer())!==sha)return false;
+  pac.leitor=b;cofre("readwrite",s=>s.put({sha,b},"leitor")).catch(()=>{});offCard();return true;
+})().catch(()=>false).finally(()=>{pegando=null});
 /* um toque só: fotos dos exercícios, leitor de prints e, no celular, a fala (limpo.js) */
 self.semNetTudo=()=>baixaPacote(true);
 async function baixaPacote(pedido){
@@ -73,11 +82,11 @@ async function leitor(){
 }
 /* cinza, contraste cheio e sempre letra escura em fundo claro */
 async function preparaImg(file){
-  const b=await createImageBitmap(file),s=Math.min(2,1600/b.width,Math.sqrt(9e6/(b.width*b.height))),c=el("canvas");c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);const x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(b,0,0,c.width,c.height);b.close();
+  const b=await abreImg(file),s=Math.min(2,1600/b.width,Math.sqrt(9e6/(b.width*b.height))),c=el("canvas");c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);const x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(b,0,0,c.width,c.height);b.close();
   const d=x.getImageData(0,0,c.width,c.height),p=d.data;let m=0;for(let i=0;i<p.length;i+=4){const g=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=g;m+=g}
   const neg=m/(p.length/4)<115;for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=neg?255-p[i]:p[i];x.putImageData(d,0,0);return c;
 }
-async function textoDe(file){if(!pac.leitor)return"";step="lendo aqui no celular";const w=await limit(leitor(),30000),r=await limit(w.recognize(await preparaImg(file)),60000);return r.data.text||""}
+async function textoDe(file){if(!await pegaLeitor())throw{code:"sem_leitor"};step="lendo aqui no celular";const w=await limit(leitor(),60000),r=await limit(w.recognize(await preparaImg(file)),90000);return r.data.text||""}
 
 /* ---- pedido (iFood, Rappi, WhatsApp) em texto → itens ---- */
 const SABOR=[["quatro queijos",/\b(?:quatro|4) queijos?\b/],["frango com catupiry",/\bfrango(?: (?:com |c\/ ?|e )?(?:catupiry|requeijao))?\b/],["calabresa",/\bcalabresa\b/],["portuguesa",/\bportuguesa\b/],["marguerita",/\bmarg(?:u|h)?erit[ha]*a?\b/],["pepperoni",/\bpeperoni\b|\bpepperoni\b/],["muçarela",/\bmucarela\b|\bmozzarella\b/],["chocolate",/\bchocolate\b|\bbrigadeiro\b|\bprestigio\b/]];
@@ -112,11 +121,11 @@ function lePedido(texto){
 /* tenta a IA; sem internet, sem chave ou sem resposta, lê aqui mesmo */
 async function lerImagem(file){
   const aqui=async()=>{const r=lePedido(await textoDe(file));if(!r.itens.length)throw 0;return{...r,aqui:1}};
-  if(!sample||semNet()){try{return await aqui()}catch{throw{code:sample?"offline":"sem_chave"}}}
+  if(!sample||semNet()){try{return await aqui()}catch(e){throw e?.code==="sem_leitor"&&!sample?e:{code:sample?"offline":"sem_chave"}}}
   const ia=sample.json((self.promptFoto||photoPrompt)(),{images:[file]});ia.catch(()=>{});
-  const demora=new Promise(ok=>setTimeout(ok,25000)).then(()=>temLeitor()?aqui():Promise.reject());
+  const demora=new Promise(ok=>setTimeout(ok,25000)).then(aqui);
   try{return await Promise.race([ia,demora.catch(()=>new Promise(()=>{}))])}
-  catch(e){if(!temLeitor())throw e;try{return await aqui()}catch{throw e}}
+  catch(e){try{return await aqui()}catch{throw e}}
 }
 /* rótulo: a 1ª coluna é por 100 g nas embalagens novas; nas antigas é por porção */
 function leRotulo(texto){
@@ -137,7 +146,7 @@ function leCardapio(texto){
 const aiBase=ai;
 ai=async function(title,prompt,opts){
   const img=opts?.images?.[0],b=/rótulo/.test(title)?leRotulo:/cardápio/.test(title)?leCardapio:null;
-  if(img&&b&&(!sample||semNet())&&temLeitor()){if(asking)return null;asking=true;dialog(title,'<p class="note" role="status">Lendo aqui no celular…</p>');try{const r=b(await textoDe(img));if(r)return r;$("dlg").close();toast("Não consegui ler sem internet. Tente mais perto e com luz.");return null}catch{$("dlg").close();toast("Não consegui ler sem internet.");return null}finally{asking=false}}
+  if(img&&b&&(!sample||semNet())){if(asking)return null;asking=true;dialog(title,'<p class="note" role="status">Lendo aqui no celular…</p>');try{const r=b(await textoDe(img));if(r)return r;$("dlg").close();toast("Não consegui ler sem internet. Tente mais perto e com luz.");return null}catch{$("dlg").close();toast("Não consegui ler sem internet.");return null}finally{asking=false}}
   if(sample&&semNet()){toast("Sem internet agora. Isso precisa da IA.");return null}
   return aiBase(title,prompt,opts);
 };

@@ -22,7 +22,7 @@ self.ATUALIZA = (() => {
   async function procura(tocou) {
     if (ocupado) return; ocupado = true; if (tocou) { erro = ""; fase = "procura"; pinta(); }
     try { const r = await fetch(FONTE + "?t=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw 0; const j = await r.json(); fase = ""; if (tocou) erro = ""; achou(+j.v, j.n); if (tocou && !nova) { msg.textContent = `Você já está na mais nova, a versão ${VERSAO}.`; } }
-    catch { fase = ""; if (tocou) erro = "Não consegui agora. Confira a internet e tente de novo."; pinta(); erro = ""; }
+    catch { fase = ""; if (tocou) erro = "Não consegui agora. Confira a internet e tente de novo."; pinta(); if (tocou) erro = ""; }
     ocupado = false;
   }
   async function instala() {
