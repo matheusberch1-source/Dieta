@@ -1,41 +1,44 @@
-/* ---------- começo do app: o mascote conduz, uma pergunta por tela, e no fim sai o plano do dia ---------- */
+/* ---------- começo do app: a bolsa mexe, ele pula para fora, ganha um nome e faz uma pergunta por tela ---------- */
 (() => {
-  const FEITO = "zeca_onboard_v66", ORDEM = ["macaco", "panda", "leao", "coala"];
-  const D = () => self.ZECA_DUO, meta = sp => D().SPECIES_META[sp], quieto = () => typeof calm === "function" && calm(), escapa = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  const OBJ = [["-500", "🔥", "Perder gordura", "Secar sem perder força"], ["300", "💪", "Ganhar massa", "Crescer com comida de verdade"], ["0", "⚡", "Ficar em forma", "Mais disposição no dia a dia"]];
-  const TREINO = [["1.2", "🌱", "Estou começando", "Ainda não treino"], ["1.375", "👟", "1 a 3 vezes", "por semana"], ["1.55", "🏋️", "3 a 5 vezes", "por semana"], ["1.725", "🚀", "Quase todo dia", "6 ou 7 vezes"]];
-  const REAGE = { "-500": ["correr", "Bora secar com saúde, sem passar fome!"], "300": ["treinar", "Hora de crescer! Eu cresço junto."], "0": ["comemorar", "Boa! Constância vence tudo."], "1.2": ["oi", "Todo mundo começa do zero. Eu também!"], "1.375": ["treinar", "Já é um ótimo ritmo!"], "1.55": ["treinar", "Aí sim! Gostei de ver."], "1.725": ["comemorar", "Uau! Só não esquece de descansar."] };
+  const FEITO = "zeca_onboard_v66", CHEGOU = "caramelo_v75";      // CHEGOU: já conheceu o Caramelo (quem vem das versões antigas só abre a bolsa e dá o nome)
+  const D = () => self.ZECA_DUO, C = self.CARAMELO, quieto = () => typeof calm === "function" && calm(), escapa = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const soa = (n, o) => self.ZecaSom?.toca(n, o), vibra = (n = 12) => { try { vib(n); } catch {} };
+  const NOMES = ["Paçoca", "Rapadura", "Bolota", "Pipoca", "Farofa", "Biscoito", "Tapioca", "Cuscuz", "Caramelo"];
+  const SEXO = [["m", "🙋‍♂️", "Homem", ""], ["f", "🙋‍♀️", "Mulher", ""]];
+  const OBJ = [["-500", "correr", .5, "Perder gordura", "Secar sem perder força"], ["300", "treinar", 5.5, "Ganhar massa", "Crescer com comida de verdade"], ["0", "alongar", 1.6, "Ficar em forma", "Mais disposição no dia a dia"]];
+  const TREINO = [["1.2", "dormir", 2.6, "Ainda não treino", "Vou começar agora"], ["1.375", "oi", 1.3, "1 a 2 vezes", "por semana"], ["1.55", "treinar", 5.5, "3 a 5 vezes", "por semana"], ["1.725", "festa", 4, "Quase todo dia", "6 ou 7 vezes"]];
+  const REAGE = { m: ["latir", "Prazer! Bora junto."], f: ["latir", "Prazer! Bora junto."], "-500": ["correr", "Secar com saúde, sem passar fome!"], "300": ["treinar", "Eu cresço junto com você!"], "0": ["festa", "Constância vence tudo."], "1.2": ["carinho", "Todo mundo começa do zero. Eu também!"], "1.375": ["oi", "Já é um bom começo!"], "1.55": ["treinar", "Aí sim! Gostei de ver."], "1.725": ["festa", "Uau! Só não esquece de descansar."] };
 
   const css = document.createElement("style"); css.textContent = `
-#zecaOnboard{position:fixed;inset:0;z-index:9999;background:#0c1613;color:#eef6f0;font-family:Nunito,system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden}
-#zecaOnboard[hidden]{display:none}#zecaOnboard *{box-sizing:border-box}
-.zob-in{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))}
-.zob-bar{display:flex;align-items:center;gap:12px;min-height:44px;flex:none}.zob-bar button{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#eef6f0;font-size:36px;font-weight:700;line-height:1;box-shadow:none}.zob-bar button[hidden]{display:none}
-.zob-track{flex:1;height:14px;border-radius:99px;background:#22332b;overflow:hidden}.zob-fill{height:100%;width:0;border-radius:99px;background:#58cc02;transition:width .5s cubic-bezier(.2,.9,.25,1.15)}.zob-bar.ini .zob-track{visibility:hidden}
-.zob-palco{position:relative;flex:none;height:34vh;min-height:170px;max-height:300px;margin:6px 0 0;border-radius:28px;overflow:hidden;transition:height .45s cubic-bezier(.2,.9,.25,1)}.zob-palco.g{height:50vh;max-height:470px}.zob-palco.m{height:26vh}.zob-palco.p{height:23vh;min-height:140px}
-.zob-palco canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.zob-fala{position:relative;flex:none;align-self:center;max-width:100%;margin:12px 0 0;padding:11px 18px;border-radius:20px;background:#fff;color:#17231c;font-size:17px;font-weight:800;line-height:1.3;text-align:center}.zob-fala::before{content:"";position:absolute;left:50%;top:-8px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
-.zob-corpo{flex:1;min-height:0;overflow-y:auto;padding:14px 2px 10px;scrollbar-width:none;display:flex;flex-direction:column;gap:10px}.zob-corpo::-webkit-scrollbar{display:none}
-.zob-corpo.vem{animation:zobVem .38s cubic-bezier(.2,.9,.25,1.05)}@keyframes zobVem{from{transform:translateX(38px);opacity:0}}
-.zob-corpo h1{margin:4px 0 0;font-size:27px;line-height:1.15;font-weight:900;text-align:center}.zob-corpo p{margin:0;text-align:center;font-size:17px;line-height:1.4;color:#bcd0c4}
-.zob-op{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 16px;text-align:left;border-radius:20px;border:2px solid #2b3f36;border-bottom-width:5px;background:#15231d;color:#eef6f0;box-shadow:none}.zob-op span{font-size:28px;width:34px;text-align:center}.zob-op b{display:block;font-size:18px;font-weight:900}.zob-op small{display:block;font-size:14.5px;font-weight:600;color:#a9c0b3}
-.zob-op.on,.zob-quem button.on,.zob-sexo button.on{border-color:#58cc02;background:#1b3a1f}.zob-op:active,.zob-pri:active{transform:translateY(3px);border-bottom-width:2px}
-.zob-quem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zob-quem button{padding:5px 5px 8px;min-height:0;border-radius:18px;border:2px solid #2b3f36;border-bottom-width:5px;background:#15231d;color:#eef6f0;font-size:15px;font-weight:900;box-shadow:none;display:block}.zob-quem canvas{width:100%;aspect-ratio:1;border-radius:13px;display:block;margin-bottom:5px;pointer-events:none}
-.zob-nome{display:block;font-size:15px;font-weight:800;color:#bcd0c4}.zob-nome input{width:100%;margin-top:6px;padding:13px 16px;border-radius:16px;border:2px solid #2b3f36;background:#15231d;color:#fff;font:800 18px Nunito,sans-serif}
-.zob-sexo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zob-sexo button{min-height:50px;border-radius:16px;border:2px solid #2b3f36;border-bottom-width:4px;background:#15231d;color:#eef6f0;font-size:17px;font-weight:900;box-shadow:none}
-.zob-num{display:grid;grid-template-columns:48px 1fr 48px;gap:4px 10px;align-items:center;padding:8px 12px 9px;border-radius:20px;background:#15231d}.zob-num>div{text-align:center;font-size:15px;font-weight:700;color:#a9c0b3}.zob-num>div b{font-size:25px;color:#fff;font-weight:900}.zob-num button{width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;background:#263a31;color:#fff;font-size:26px;font-weight:800;box-shadow:none}.zob-num input{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:#58cc02;touch-action:pan-y}
-.zob-plano{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.zob-plano div{padding:14px 4px;border-radius:20px;background:#15231d;text-align:center;animation:zobPop .5s backwards cubic-bezier(.2,1.5,.4,1)}.zob-plano div:nth-child(2){animation-delay:.12s}.zob-plano div:nth-child(3){animation-delay:.24s}@keyframes zobPop{from{transform:scale(.5);opacity:0}}.zob-plano span{font-size:24px;display:block}.zob-plano b{display:block;font-size:22px;font-weight:900}.zob-plano small{font-size:14px;color:#a9c0b3}
-.zob-corpo .zob-nota{font-size:14.5px;padding:10px 14px;border-radius:16px;background:#1b2f3a;color:#d3e8f3;text-align:left}
-.zob-pe{flex:none;display:grid;gap:4px;padding-top:8px}.zob-pri{width:100%;min-height:58px;border-radius:20px;border:0;border-bottom:5px solid #3f9e00;background:#58cc02;color:#0c2600;font-size:19px;font-weight:900;box-shadow:none}.zob-pri:disabled{background:#22332b;border-color:#1a2822;color:#75897e;opacity:1}
-.zob-sec{width:100%;min-height:46px;border:0;background:none;color:#a9c0b3;font-size:16px;font-weight:800;box-shadow:none}.zob-pontos{display:flex;gap:9px;justify-content:center;padding:16px}.zob-pontos i{width:13px;height:13px;border-radius:50%;background:#58cc02;animation:zobPulo .7s infinite alternate}.zob-pontos i:nth-child(2){animation-delay:.18s}.zob-pontos i:nth-child(3){animation-delay:.36s}@keyframes zobPulo{to{transform:translateY(-12px);opacity:.5}}
-@media(max-height:680px){.zob-palco,.zob-palco.m{height:22vh;min-height:120px}.zob-palco.p{height:17vh;min-height:104px}.zob-palco.g{height:40vh}.zob-op{min-height:58px}.zob-corpo h1{font-size:24px}}
+#zecaOnboard{position:fixed;inset:0;z-index:9999;background:#fff;color:#2b1a1f;font-family:Nunito,system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden}
+#zecaOnboard[hidden],#zecaOnboard [hidden]{display:none!important}#zecaOnboard *{box-sizing:border-box}
+.zob-in{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom))}
+.zob-bar{display:flex;align-items:center;gap:7px;min-height:48px;padding:0 20px;flex:none}.zob-bar button{width:46px;height:46px;min-height:0;padding:0 3px 3px 0;margin-right:9px;border:0;border-radius:50%;background:#f3efec;color:#2b1a1f;font-size:30px;font-weight:800;line-height:1;box-shadow:none}
+.zob-bar i{flex:1;height:9px;border-radius:9px;background:#efeae6;overflow:hidden}.zob-bar u{display:block;height:100%;width:0;border-radius:9px;background:#2fc26e;transition:width .5s cubic-bezier(.2,.9,.25,1)}
+.zob-tit{margin:0;padding:12px 24px 0;font-size:33px;line-height:1.08;font-weight:900;letter-spacing:-.8px;text-align:center;text-wrap:balance;flex:none}
+.zob-palco{position:relative;flex:1;min-height:0}.zob-palco.q{flex:none;height:23vh;min-height:130px;max-height:230px;display:flex;align-items:center}
+.zob-palco canvas{width:100%;height:100%;display:block;touch-action:manipulation}.zob-palco.q canvas{width:46%;flex:none}
+.zob-fala{position:relative;flex:1;margin:0 22px 0 4px;padding:13px 16px;border-radius:20px;background:#f3efec;font-size:17px;font-weight:800;line-height:1.28}.zob-fala::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:#f3efec}.zob-palco:not(.q) .zob-fala{display:none}
+.zob-corpo{flex:none;max-height:60vh;overflow-y:auto;padding:8px 20px 6px;scrollbar-width:none;display:flex;flex-direction:column;gap:10px}.zob-corpo.cheio{flex:1;min-height:0;max-height:none}.zob-corpo::-webkit-scrollbar{display:none}
+.zob-corpo.vem,.zob-tit.vem{animation:zobVem .38s cubic-bezier(.2,.9,.25,1.05)}@keyframes zobVem{from{transform:translateX(38px);opacity:0}}
+.zob-corpo p{margin:0;text-align:center;font-size:17px;line-height:1.4;font-weight:700;color:#6b5d61}
+.zob-op{display:flex;align-items:center;gap:14px;width:100%;min-height:82px;padding:8px 18px 8px 12px;text-align:left;border-radius:24px;border:3px solid #f3efec;background:#f3efec;color:#2b1a1f;box-shadow:none;flex:none}.zob-op>img,.zob-op>span{width:64px;height:64px;flex:none;display:grid;place-items:center;font-size:38px}.zob-op div{flex:1}.zob-op b{display:block;font-size:19px;font-weight:900}.zob-op small{display:block;font-size:15px;font-weight:700;color:#6b5d61}.zob-op.on{border-color:#2fc26e;background:#eafaf0}
+.zob-nome{width:100%;padding:0;border:0;outline:0;background:none;color:#2b1a1f;text-align:center;font:900 44px Nunito,sans-serif;letter-spacing:-1px;min-height:60px;border-radius:0;border-bottom:3px solid #efeae6}.zob-dado{align-self:center;min-height:50px;padding:0 22px;border:0;border-radius:99px;background:#f3efec;color:#2b1a1f;font-size:17px;font-weight:800;box-shadow:none}
+.zob-val{text-align:center;font-size:20px;font-weight:800;color:#6b5d61;padding-top:3vh}.zob-val b{font-size:76px;font-weight:900;line-height:1;letter-spacing:-3px;color:#2b1a1f;font-variant-numeric:tabular-nums}
+.zob-reg{position:relative;margin:2vh -20px 0;height:110px}.zob-reg::after{content:"";position:absolute;left:50%;top:0;width:6px;height:72px;margin-left:-3px;border-radius:9px;background:#2fc26e;pointer-events:none}.zob-reg>div{height:100%;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;outline-offset:-4px}.zob-reg>div::-webkit-scrollbar{display:none}.zob-reg svg{display:block}
+.zob-mm{display:flex;justify-content:center;gap:16px}.zob-mm button{width:58px;height:58px;min-height:0;padding:0 0 3px;border:0;border-radius:50%;background:#f3efec;color:#2b1a1f;font-size:30px;font-weight:800;box-shadow:none}
+.zob-plano{display:grid;grid-template-columns:1fr 1fr;gap:10px}.zob-plano div{padding:16px 10px;border-radius:24px;text-align:center;animation:zobPop .5s backwards cubic-bezier(.2,1.5,.4,1)}.zob-plano div:first-child{grid-column:1/-1;background:#2b1a1f;color:#fff}.zob-plano div:nth-child(2){animation-delay:.12s;background:#ffe9e5}.zob-plano div:nth-child(3){animation-delay:.24s;background:#e3f3ff}@keyframes zobPop{from{transform:scale(.5);opacity:0}}.zob-plano b{display:block;font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-1px}.zob-plano div:first-child b{font-size:52px}.zob-plano small{font-size:15.5px;font-weight:800}
+.zob-corpo .zob-nota{font-size:15px;padding:12px 16px;border-radius:18px;background:#fff4dc;color:#4a3713;text-align:left}
+.zob-pe{flex:none;display:grid;gap:4px;padding:10px 20px 0}.zob-pri{width:100%;min-height:62px;border-radius:99px;border:0;background:#2b1a1f;color:#fff;font-size:20px;font-weight:900;box-shadow:none}.zob-pri:disabled{background:#efeae6;color:#8d8084;opacity:1}
+.zob-sec{width:100%;min-height:46px;border:0;background:none;color:#6b5d61;font-size:16px;font-weight:800;box-shadow:none}
+.zob-pontos{display:flex;gap:9px;justify-content:center;padding:16px}.zob-pontos i{width:14px;height:14px;border-radius:50%;background:#2fc26e;animation:zobPulo .7s infinite alternate}.zob-pontos i:nth-child(2){animation-delay:.18s}.zob-pontos i:nth-child(3){animation-delay:.36s}@keyframes zobPulo{to{transform:translateY(-12px);opacity:.5}}
+@media(max-height:700px){.zob-tit{font-size:28px}.zob-palco.q{height:19vh;min-height:104px}.zob-op{min-height:70px}.zob-op>img,.zob-op>span{width:52px;height:52px}.zob-val b{font-size:60px}}
 @media(prefers-reduced-motion:reduce){#zecaOnboard *{animation:none!important;transition:none!important}}`;
   document.head.append(css);
 
-  let raiz = null, passo = 0, S = null, st = null, laco = 0, espera = 0;
-  const q = s => raiz.querySelector(s), faz = c => D().triggerAct(st, c), diz = t => { q(".zob-fala").textContent = t; };
-  const nomeDe = k => meta(k)[S.sexo === "f" ? "ela" : "ele"][1], g = (a, b) => S.sexo === "f" ? b : a;
-  const inicio = () => { const c = D().loadCfg(); let p = {}; try { p = data.perfil || {}; } catch {} return { especie: ORDEM.includes(c.especie) ? c.especie : "macaco", nome: c.nome || "Zeca", obj: null, ativ: null, sexo: p.sexo || null, idade: +p.idade || 22, altura: +p.altura || 170, peso: +p.peso || 70 }; };
+  let raiz = null, passo = 0, S = null, P = null, laco = 0, espera = 0, so = false, abriu = 0;
+  const q = s => raiz.querySelector(s), faz = c => { self.ZecaSom?.corta(); P.faz(c, C.CICLO[c] ? null : "parado"); }, diz = t => { q(".zob-fala").textContent = t; }, titulo = t => { const h = q(".zob-tit"); if (h.textContent === t) return; h.textContent = t; h.classList.remove("vem"); void h.offsetWidth; h.classList.add("vem"); };
+  const inicio = () => { const c = D().loadCfg(); let p = {}; try { p = data.perfil || {}; } catch {} return { nome: c.nome || "Caramelo", obj: null, ativ: null, sexo: p.sexo || null, idade: +p.idade || 22, altura: +p.altura || 170, peso: +p.peso || 70 }; };
 
   /* a conta: quem tem menos de 18 anos ou já está abaixo do peso não recebe corte de calorias */
   function plano(s) {
@@ -45,68 +48,83 @@
       nota: corta && jovem ? "Você ainda está crescendo, então seu plano não corta comida: ele foca em treino e comida boa. Para perder peso, fale com um médico ou nutricionista." : corta && magro ? "Seu peso já está baixo para a sua altura. Por isso, seu plano não corta comida. Se quiser emagrecer, fale com um médico ou nutricionista." : "" };
   }
 
-  const num = (k, nome, un, min, max, inc) => `<div class="zob-num" data-n="${k}"><button type="button" data-d="${-inc}" aria-label="Diminuir ${nome}">−</button><div>${nome}<br><b></b> ${un}</div><button type="button" data-d="${inc}" aria-label="Aumentar ${nome}">+</button><input type="range" min="${min}" max="${max}" step="${inc}" aria-label="${nome}"></div>`;
-  const opcoes = (l, k) => l.map(([v, i, t, d]) => `<button type="button" class="zob-op${S[k] === v ? " on" : ""}" aria-pressed="${S[k] === v}" data-v="${v}"><span>${i}</span><div><b>${t}</b><small>${d}</small></div></button>`).join("");
-  const escolhe = k => { for (const b of raiz.querySelectorAll(".zob-op")) b.onclick = () => { S[k] = b.dataset.v; for (const x of raiz.querySelectorAll(".zob-op")) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); } const [c, t] = REAGE[S[k]]; faz(c); diz(t); vibra(); pode(); }; };
-  const vibra = () => { try { vib(12); } catch {} }, pode = () => { q(".zob-pri").disabled = !!TELAS[passo].falta?.(); };
+  const fotos = {}, foto = (c, t) => fotos[c + t] ||= D().foto(c, t, 160, { corpo: { fase: .5, seco: 0 }, zoom: .84 }).toDataURL();
+  const pode = () => { q(".zob-pri").disabled = !!TELAS[passo].falta?.(); };
+  const opcoes = (l, k) => l.map(o => { const [v, i] = o, [t, d] = o.slice(-2); return `<button type="button" class="zob-op${S[k] === v ? " on" : ""}" aria-pressed="${S[k] === v}" data-v="${v}">${o.length > 4 ? `<img src="${foto(i, o[2])}" alt="">` : `<span>${i}</span>`}<div><b>${t}</b>${d ? `<small>${d}</small>` : ""}</div></button>`; }).join("");
+  const escolhe = k => { for (const b of raiz.querySelectorAll(".zob-op")) b.onclick = () => { S[k] = b.dataset.v; for (const x of raiz.querySelectorAll(".zob-op")) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); } const [c, t] = REAGE[S[k]]; faz(c); soa("bolha", { vol: .6 }); diz(t); vibra(); pode(); }; };
+  /* régua que desliza com o dedo: cada risco vale um passo */
+  const TR = 13, regua = (k, nome, un, a, b, inc, forte) => ({
+    html: () => { const n = Math.round((b - a) / inc); let r = "", tx = ""; for (let i = 0; i <= n; i++) { const v = a + i * inc, g = Math.round(v / inc) % forte === 0, x = i * TR + .5; r += `M${x} 0V${g ? 52 : 30}`; if (g) tx += `<text x="${x}" y="82">${v}</text>`; }
+      return `<div class="zob-val"><b></b> ${un}</div><div class="zob-reg"><div role="slider" tabindex="0" aria-label="${nome}" aria-valuemin="${a}" aria-valuemax="${b}"><svg width="${n * TR}" height="96" style="padding:0 50vw;box-sizing:content-box"><path d="${r}" stroke="#d3c9c4" stroke-width="3" stroke-linecap="round"/><g font-size="17" font-weight="800" fill="#6b5d61" text-anchor="middle">${tx}</g></svg></div></div><div class="zob-mm"><button type="button" data-d="-1" aria-label="Diminuir ${nome}">−</button><button type="button" data-d="1" aria-label="Aumentar ${nome}">+</button></div>`; },
+    liga() {
+      const r = q(".zob-reg>div"), svg = r.firstChild, L = r.clientWidth / 2; svg.style.padding = `0 ${L}px`; S[k] = Math.max(a, Math.min(b, Math.round(S[k] / inc) * inc));
+      const mostra = () => { q(".zob-val b").textContent = String(S[k]).replace(".", ","); r.setAttribute("aria-valuenow", S[k]); }, leva = () => { r.scrollLeft = (S[k] - a) / inc * TR; }; mostra(); leva(); let ut = 0;
+      r.onscroll = () => { const v = Math.max(a, Math.min(b, a + Math.round(r.scrollLeft / TR) * inc)); if (v === S[k]) return; S[k] = v; mostra(); const n = performance.now(); if (n - ut > 55) { ut = n; vibra(4); soa("bolha", { vol: .18, tom: 1.5 }); } };
+      const muda = d => { S[k] = Math.max(a, Math.min(b, S[k] + d * inc)); mostra(); leva(); vibra(); soa("bolha", { vol: .4, tom: 1 + d * .15 }); }; for (const x of raiz.querySelectorAll(".zob-mm button")) x.onclick = () => muda(+x.dataset.d); r.onkeydown = e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); muda(d); } };
+    }
+  });
+  const mede = (t, fala, cena, ...a) => { const r = regua(...a); return { t, q: 1, cena, fala: () => fala, botao: "Continuar", html: r.html, liga: r.liga }; };
 
   const TELAS = [
-    { palco: "g", cena: "oi", fala: () => S.sexo ? `Oi! Eu sou ${g("o", "a")} ${S.nome}.` : `Oi! Aqui é ${S.nome}.`, botao: "Começar", html: () => `<h1>Bora evoluir junto?</h1><p>Treino, comida e dinheiro no mesmo lugar. Você cuida de você, e eu evoluo junto.</p>` },
-    { palco: "m", cena: "oi", fala: () => S.sexo ? `${S.nome} na área! Me escolhe?` : "Primeiro, me conta: você é…", botao: "Continuar", falta: () => !S.sexo, html: () => `<h1>Escolha quem vai com você</h1><div class="zob-sexo"><button type="button" data-s="m">Homem</button><button type="button" data-s="f">Mulher</button></div><div class="zob-quem">${ORDEM.map(k => `<button type="button" data-sp="${k}" class="${S.especie === k ? "on" : ""}" aria-pressed="${S.especie === k}"><canvas></canvas><span>${nomeDe(k)}</span></button>`).join("")}</div><label class="zob-nome">Nome<input maxlength="16" autocomplete="off" enterkeyhint="done" value="${escapa(S.nome)}"></label>`,
-      liga() {
-        const inp = q(".zob-nome input"); inp.oninput = () => { S.nome = inp.value.trim() || nomeDe(S.especie); diz(`Gostei! Pode me chamar de ${S.nome}.`); }; inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); };
-        for (const b of raiz.querySelectorAll("[data-sp]")) {
-          b.onclick = () => { const padrao = D().nomePadrao(S.nome); S.especie = b.dataset.sp; if (padrao) S.nome = inp.value = nomeDe(S.especie); for (const x of raiz.querySelectorAll("[data-sp]")) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); } faz(self.ZecaMotor.UNICAS[S.especie][0][0]); diz(`${S.nome} na área! Bora?`); vibra(); };
-        }
-        const retratos = () => { for (const b of raiz.querySelectorAll("[data-sp]")) { b.lastChild.textContent = nomeDe(b.dataset.sp); D().renderZeca(b.firstChild, "oi", D().newState(), performance.now(), { ...veste(b.dataset.sp), zoom: 1.45, fundoDentro: true }); } };
-        requestAnimationFrame(retratos);
-        const marca = () => { for (const b of raiz.querySelectorAll("[data-s]")) { b.classList.toggle("on", b.dataset.s === S.sexo); b.setAttribute("aria-pressed", String(b.dataset.s === S.sexo)); } }; marca();
-        for (const b of raiz.querySelectorAll("[data-s]")) b.onclick = () => { S.sexo = b.dataset.s; if (D().nomePadrao(S.nome)) S.nome = inp.value = nomeDe(S.especie); marca(); retratos(); faz("oi"); diz(`${S.nome} na área! Bora?`); vibra(); pode(); };
-      } },
-    { cena: "pensar", fala: () => "O que você quer conquistar?", botao: "Continuar", falta: () => S.obj == null, html: () => opcoes(OBJ, "obj"), liga: () => escolhe("obj") },
-    { cena: "treinar", fala: () => "Quantas vezes você treina?", botao: "Continuar", falta: () => S.ativ == null, html: () => opcoes(TREINO, "ativ"), liga: () => escolhe("ativ") },
-    { palco: "p", cena: "oi", fala: () => "Me conta de você. Eu vou ter a sua idade!", botao: "Montar meu plano", html: () => num("idade", "Idade", "anos", 14, 90, 1) + num("altura", "Altura", "cm", 130, 215, 1) + num("peso", "Peso", "kg", 35, 200, .5),
-      liga() {
-        const idadeDele = k => { if (k === "idade") diz(`Então eu também tenho ${S.idade} anos!`); };
-        for (const c of raiz.querySelectorAll("[data-n]")) { const k = c.dataset.n, i = c.querySelector("input"), m = () => { c.querySelector("b").textContent = String(S[k]).replace(".", ","); i.value = S[k]; }; S[k] = Math.max(+i.min, Math.min(+i.max, S[k])); m(); i.oninput = () => { S[k] = +i.value; m(); idadeDele(k); }; for (const b of c.querySelectorAll("button")) b.onclick = () => { S[k] = Math.max(+i.min, Math.min(+i.max, S[k] + +b.dataset.d)); m(); vibra(); idadeDele(k); }; }
-      } },
-    { palco: "g", cena: "pensar", fala: () => "Só um segundo…", html: () => `<h1>Montando seu plano</h1><div class="zob-pontos"><i></i><i></i><i></i></div>`, liga() { espera = setTimeout(() => vai(passo + 1), quieto() ? 300 : 2300); } },
-    { cena: "comemorar", fala: () => "Seu plano está pronto! 🎉", botao: "Começar meu dia 1", html() { const g = plano(S), pode = !!self.Android?.reminders; return `<h1>Seu dia ideal</h1><div class="zob-plano"><div><span>🔥</span><b>${g.k}</b><small>calorias</small></div><div><span>🍗</span><b>${g.p} g</b><small>proteína</small></div><div><span>💧</span><b>${(g.w / 1000).toFixed(1).replace(".", ",")} L</b><small>água</small></div></div>${g.nota ? `<p class="zob-nota">${g.nota}</p>` : ""}<p>Comece leve: registre sua próxima refeição e um copo de água. Dá para mudar tudo em Ajustes.</p>${pode ? '<button type="button" class="zob-op" id="zobAviso"><span>🔔</span><div><b>Me lembre todo dia</b><small>Água e refeições, das 8h às 22h</small></div></button>' : ""}`; },
+    { t: "Tem alguém na sua bolsa…", botao: "Abrir a bolsa", html: () => "", liga() { abriu = 0; P.entra(); } },
+    { t: "Como ele vai se chamar?", botao: "Continuar", html: () => `<input class="zob-nome" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Nome dele" value="${escapa(S.nome)}"><button type="button" class="zob-dado">🎲 Outro nome</button>`,
+      liga() { const i = q(".zob-nome"); let n = Math.floor(Math.random() * NOMES.length); i.oninput = () => { S.nome = i.value.trim() || "Caramelo"; }; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; q(".zob-dado").onclick = () => { S.nome = i.value = NOMES[n++ % NOMES.length]; vibra(); faz(["latir", "festa", "sacudir"][n % 3]); }; } },
+    { t: "Quem vai treinar comigo?", q: 1, cena: "oi", fala: () => `Oi! Eu sou ${S.nome}. E você?`, botao: "Continuar", falta: () => !S.sexo, html: () => opcoes(SEXO, "sexo"), liga: () => escolhe("sexo") },
+    { t: "O que você quer conquistar?", q: 1, cena: "pensar", fala: () => "Escolhe um. Dá para mudar depois.", botao: "Continuar", falta: () => S.obj == null, html: () => opcoes(OBJ, "obj"), liga: () => escolhe("obj") },
+    { t: "Quantas vezes você treina?", q: 1, cena: "alongar", fala: () => "Pode falar a verdade, eu não julgo.", botao: "Continuar", falta: () => S.ativ == null, html: () => opcoes(TREINO, "ativ"), liga: () => escolhe("ativ") },
+    mede("Quantos anos você tem?", "Eu sou só um filhote!", "latir", "idade", "Idade", "anos", 14, 90, 1, 5),
+    mede("Qual é a sua altura?", "Eu ainda vou crescer muito.", "alongar", "altura", "Altura", "cm", 130, 215, 1, 10),
+    mede("E o seu peso?", "É só para fazer a conta certa.", "anotar", "peso", "Peso", "kg", 35, 200, .5, 10),
+    { t: "Montando o seu plano", cena: "anotar", html: () => `<div class="zob-pontos"><i></i><i></i><i></i></div>`, liga() { espera = setTimeout(() => vai(passo + 1), quieto() ? 300 : 2600); } },
+    { t: "Seu dia ideal ficou pronto!", q: 1, cheio: 1, cena: "festa", fala: () => "Se você se cuidar, em uns 3 meses eu fico adulto e forte!", botao: "Começar meu dia 1", html() { const g = plano(S), av = !!self.Android?.reminders; return `<div class="zob-plano"><div><b>${pt(g.k)}</b><small>calorias por dia</small></div><div><b>${g.p} g</b><small>de proteína</small></div><div><b>${(g.w / 1000).toFixed(1).replace(".", ",")} L</b><small>de água</small></div></div>${g.nota ? `<p class="zob-nota">${g.nota}</p>` : ""}${av ? '<button type="button" class="zob-op" id="zobAviso"><span>🔔</span><div><b>Me lembre todo dia</b><small>Água e refeições, das 8h às 22h</small></div></button>' : ""}<p>Dá para mudar tudo em Ajustes.</p>`; },
       liga() { const b = q("#zobAviso"); if (b) b.onclick = () => { S.aviso = !S.aviso; b.classList.toggle("on", S.aviso); b.setAttribute("aria-pressed", String(S.aviso)); vibra(); }; } }
   ];
-  const veste = sp => ({ especie: sp, pele: "duo", cabeca: "topete", roupa: "cachecol", oculos: "nenhum", sceneBg: true, noite: false, amplia: 1.04, forma: self.ZecaVida.forma([.5, .3, 0], { idade: S?.idade || 22, v: .25, fem: S?.sexo === "f" }) });
+  const FIM = TELAS.length - 1;
 
   function vai(n) {
     clearTimeout(espera); passo = n; const t = TELAS[n], c = q(".zob-corpo");
-    q(".zob-palco").className = "zob-palco " + (t.palco || ""); q(".zob-bar").classList.toggle("ini", n === 0); q(".zob-fill").style.width = n / (TELAS.length - 1) * 100 + "%"; q("#zobBack").hidden = n === 0 || n >= 5;
-    c.innerHTML = t.html(); c.scrollTop = 0; c.classList.remove("vem"); void c.offsetWidth; c.classList.add("vem"); diz(t.fala());
-    const b = q(".zob-pri"); b.hidden = !t.botao; b.textContent = t.botao || ""; q("#zobSkip").hidden = n !== 0; t.liga?.(); if (t.botao) pode(); faz(t.cena);
+    q(".zob-palco").className = "zob-palco" + (t.q ? " q" : ""); q(".zob-bar").style.visibility = n < 2 || so ? "hidden" : ""; q("#zobBack").hidden = n < 3 || n >= FIM - 1;
+    const f = Math.max(0, (n - 1) / (FIM - 1)) * 3; [...raiz.querySelectorAll(".zob-bar u")].forEach((u, i) => { u.style.width = Math.max(0, Math.min(1, f - i)) * 100 + "%"; });
+    titulo(t.t); c.classList.toggle("cheio", !!t.q); c.innerHTML = t.html(); c.scrollTop = 0; c.classList.remove("vem"); void c.offsetWidth; c.classList.add("vem"); if (t.fala) diz(t.fala());
+    const b = q(".zob-pri"); b.hidden = !t.botao; b.textContent = t.botao || ""; q("#zobSkip").hidden = n !== 0 || so; t.liga?.(); if (t.botao) pode(); if (t.cena) faz(t.cena);
   }
-  function fecha() { cancelAnimationFrame(laco); laco = 0; clearTimeout(espera); try { localStorage.setItem(FEITO, "1"); } catch {} raiz.hidden = true; }
+  function abreBolsa() { if (abriu) return; abriu = 1; P.abre(); titulo("Quem será?"); q(".zob-pri").hidden = true; q("#zobSkip").hidden = true; vibra([12, 40, 12]); }
+  function fecha() { cancelAnimationFrame(laco); laco = 0; clearTimeout(espera); self.ZecaSom?.corta(); try { localStorage.setItem(FEITO, "1"); localStorage.setItem(CHEGOU, "1"); } catch {} raiz.hidden = true; }
+  function guardaNome() { const c = D().loadCfg(); c.nome = S.nome; D().saveCfg(c); }
   function termina() {
-    const g = plano(S), c = D().loadCfg(); Object.assign(c, { especie: S.especie, nome: S.nome, pele: "duo", genero: "" }); D().saveCfg(c);
+    const g = plano(S); guardaNome();
     save("perfil", { peso: String(S.peso), altura: String(S.altura), idade: String(S.idade), sexo: S.sexo, ativ: S.ativ, obj: String(g.obj) }); save("metas", { k: g.k, p: g.p, w: g.w }); self.ZecaVida.guardaIdade(); D().corpoNovo(); fillForms(); render();
     if (S.aviso) try { Android.reminders(true); } catch {}
     fecha(); show("hoje"); scrollTo(0, 0); self.ZECA_PALCO?.pinta(); setTimeout(() => D().mostra("festa", "Dia 1! Me conta o que você comeu hoje."), 500);
   }
+  function segue() {
+    vibra(); if (passo === 0) return abreBolsa(); soa("bolha", { vol: .5 });
+    if (passo === 1 && so) { guardaNome(); fecha(); streakKey = ""; render(); show("hoje"); scrollTo(0, 0); return void setTimeout(() => D().mostra("oi", `Oi! Eu sou ${S.nome}. Agora eu cresço com você.`), 500); }
+    passo === FIM ? termina() : vai(passo + 1);
+  }
   function abre(forca = false) {
-    if (!forca && localStorage.getItem(FEITO) === "1") return;
+    const li = k => { try { return localStorage.getItem(k) === "1"; } catch { return false; } }; if (!forca && li(FEITO) && li(CHEGOU)) return;
     if (!D() || typeof ready === "undefined" || !ready) return void setTimeout(() => abre(forca), 120);
-    /* quem já tem registros (voltou de um backup, por exemplo) não precisa se apresentar de novo */
-    if (!forca && data.perfil?.idade && Object.keys(data).some(k => /^\d{4}-\d\d-\d\d$/.test(k) && data[k].items?.length)) { try { localStorage.setItem(FEITO, "1"); } catch {} return; }
-    S = inicio(); st = D().newState(); st.nextAuto = 1e9; st.fala = true;
+    /* quem já tem perfil e registros só conhece o Caramelo; o resto continua como estava */
+    so = !forca && (li(FEITO) || !!data.perfil?.idade && Object.keys(data).some(k => /^\d{4}-\d\d-\d\d$/.test(k) && data[k].items?.length));
+    S = inicio(); P = new C.Palco(0); P.a.som = e => { if (!raiz.hidden) soa(e.p, { vol: e.v, tom: e.r }); };
     if (!raiz) {
-      raiz = document.createElement("div"); raiz.id = "zecaOnboard"; raiz.setAttribute("role", "dialog"); raiz.setAttribute("aria-label", "Vamos começar");
-      raiz.innerHTML = `<div class="zob-in"><div class="zob-bar"><button type="button" id="zobBack" aria-label="Voltar">‹</button><div class="zob-track"><div class="zob-fill"></div></div></div><div class="zob-palco"><canvas></canvas></div><div class="zob-fala" aria-live="polite"></div><div class="zob-corpo"></div><div class="zob-pe"><button type="button" class="zob-pri" id="zobNext"></button><button type="button" class="zob-sec" id="zobSkip">Já tenho um backup</button></div></div>`;
+      raiz = document.createElement("div"); raiz.id = "zecaOnboard"; raiz.dataset.mudo = ""; raiz.setAttribute("role", "dialog"); raiz.setAttribute("aria-label", "Vamos começar");
+      raiz.innerHTML = `<div class="zob-in"><div class="zob-bar"><button type="button" id="zobBack" aria-label="Voltar">‹</button><i><u></u></i><i><u></u></i><i><u></u></i></div><h1 class="zob-tit" aria-live="polite"></h1><div class="zob-palco"><canvas></canvas><div class="zob-fala" aria-live="polite"></div></div><div class="zob-corpo"></div><div class="zob-pe"><button type="button" class="zob-pri" id="zobNext"></button><button type="button" class="zob-sec" id="zobSkip">Já tenho um backup</button></div></div>`;
       document.body.append(raiz);
-      q("#zobNext").onclick = () => { vibra(); passo === TELAS.length - 1 ? termina() : vai(passo + 1); }; q("#zobBack").onclick = () => vai(passo - 1);
+      q("#zobNext").onclick = segue; q("#zobBack").onclick = () => { soa("bolha", { vol: .4, tom: .8 }); vai(passo - 1); }; q(".zob-palco canvas").onclick = () => { if (passo === 0) abreBolsa(); else faz(["carinho", "toque", "latir"][Math.floor(Math.random() * 3)]); };
       q("#zobSkip").onclick = () => { fecha(); show("meta"); try { mostra_.meta = true; enxugaTudo(); } catch {} const b = document.getElementById("backup"); for (let n = b; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true; b?.scrollIntoView({ block: "center" }); };
     }
-    raiz.hidden = false; vai(0);
-    const cv = q(".zob-palco canvas"), anda = now => { if (raiz.hidden) return; D().renderZeca(cv, "oi", st, now, { ...veste(S.especie), forma: self.ZecaVida.forma([.3, .1, 0], { idade: S.idade, v: .15, fem: S.sexo === "f" }) }); laco = requestAnimationFrame(anda); }; cancelAnimationFrame(laco); laco = requestAnimationFrame(anda);
+    raiz.hidden = false; vai(0); const cv = q(".zob-palco canvas"); let ult = performance.now();
+    const anda = now => {
+      if (raiz.hidden) return; const dt = Math.min(.1, Math.max(0, (now - ult) / 1000)); ult = now; P.anda(quieto() && P.ent == null ? dt * .25 : dt);
+      if (passo === 0 && abriu === 1 && P.ent > 5.4) { abriu = 2; titulo("Ele é o seu novo parceiro!"); espera = setTimeout(() => vai(1), 1500); }
+      const d = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } P.pinta(cv.getContext("2d"), w, h, TELAS[passo].q ? { fundo: "branco", zoom: 1.3, ch: .93 } : { fundo: "branco", zoom: passo ? 1.15 : .92, ch: .88 }); }
+      laco = requestAnimationFrame(anda);
+    }; cancelAnimationFrame(laco); laco = requestAnimationFrame(anda);
   }
   /* o botão voltar do celular volta uma pergunta */
-  const antes = self.onBack; self.onBack = () => { if (raiz && !raiz.hidden) { if (passo > 0 && passo < 5) { vai(passo - 1); return true; } return passo >= 5; } return antes ? antes() : false; };
-  self.ZECA_ONBOARD = { open: abre, plano };
+  const antes = self.onBack; self.onBack = () => { if (raiz && !raiz.hidden) { if (passo > 2 && passo < FIM - 1) { vai(passo - 1); return true; } return passo >= FIM - 1; } return antes ? antes() : false; };
+  self.ZECA_ONBOARD = { open: abre, plano, chaves: [FEITO, CHEGOU] };
   if (document.readyState !== "loading") abre(); else document.addEventListener("DOMContentLoaded", () => abre());
 })();

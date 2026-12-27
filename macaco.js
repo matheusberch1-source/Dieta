@@ -73,7 +73,7 @@ function sound(kind){
 }
 
 /* amigos liberados pelo recorde de dias */
-const FRIENDS=[["macaco","Zeca",0],["olhos","Tímido",3],["boca","Fofoqueiro",7],["ouvidos","Zen",10],["orango","Vovô",14],["gorila","Monstrão",30]];
+const FRIENDS=[["macaco","Caramelo",0],["olhos","Tímido",3],["boca","Fofoqueiro",7],["ouvidos","Zen",10],["orango","Vovô",14],["gorila","Monstrão",30]];
 const myPet=best=>{const f=FRIENDS.find(f=>f[0]===pref("bicho"));return f&&best>=f[2]?f[0]:"macaco"};
 
 /* experiência, nível e bananas saem dos próprios registros */
@@ -201,7 +201,7 @@ function renderMacaco(){
     box.querySelector(".n").textContent="🔥 "+s.n;
     box.querySelector(".status").textContent=s.done?"Ofensiva garantida hoje!":s.n?"Falta registrar hoje":"Ofensiva apagada";
     box.querySelector(".week").innerHTML=s.week.map(d=>`<span class="${d.ok?"ok":""}${d.today?" hoje":""}">${d.l}<i>${d.ok?"✓":d.ice?"🧊":""}</i></span>`).join("");
-    box.querySelector(".lv small").textContent=`Nível ${g.level} · faltam ${g.left} XP · 🍌 ${g.bananas}`;
+    box.querySelector(".lv small").textContent=`Nível ${g.level} · faltam ${g.left} XP · ❤️ ${g.bananas}`;
     box.querySelector(".xp i").style.width=g.pct+"%";
   }
   self.Android?.mascot?.(s.mood,s.n);

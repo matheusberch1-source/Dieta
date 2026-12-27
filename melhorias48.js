@@ -1,4 +1,4 @@
-/* ---------- Zeca v51 César Edition: Interface 60fps ultraleve + Planeta dos Macacos + Física + Efeitos Cinematográficos ---------- */
+/* ---------- melhorias de uso: cabeçalho, atalhos, valores escondidos nas finanças ---------- */
 (() => {
   const calmo = () => (typeof calm === "function" && calm()) || matchMedia("(prefers-reduced-motion:reduce)").matches;
   const vibra = (ms = 12) => { if (!calmo() && navigator.vibrate) try { navigator.vibrate(ms); } catch {} };
@@ -12,32 +12,12 @@ html { overscroll-behavior-y: contain; }
 /* Números tabulares para nunca pular largura */
 .dia4 b, .finH>b, #water .top b, #streak .n, .num, time, .timer, .kcal { font-variant-numeric: tabular-nums; }
 
-/* Paleta cinematográfica Planeta dos Macacos no modo escuro + contraste aprimorado */
-:root:not([data-theme=light]):not([data-tema=oceano]):not([data-tema=poente]):not([data-tema=preto]) {
-  --muted: #c2ced9;
-  --line: rgba(255,255,255,.10);
-}
-:root:not([data-theme=light]):not([data-tema=oceano]):not([data-tema=poente]):not([data-tema=preto]) #fundo {
-  background: linear-gradient(#090d0b,#090d0b00 80px),
-    radial-gradient(110% 420px at 80% -40px,rgba(45,175,115,.22),transparent),
-    radial-gradient(90% 380px at 15% 10%,rgba(255,176,58,.14),transparent),
-    #070a09;
-}
-
 /* Cabeçalho sticky ultraleve (sem blur pesado que engasga no scroll do Android) */
 #top { position: sticky; top: 0; z-index: 6; }
 #top.z48-rolou { border-radius: 0 0 22px 22px; }
-:root[data-theme=light] #top.z48-rolou { background: rgba(234,246,245,.94); box-shadow: 0 6px 18px rgba(27,59,75,.10); }
-:root:not([data-theme=light]) #top.z48-rolou { background: rgba(9,13,11,.94); box-shadow: 0 6px 20px rgba(0,0,0,.42); }
+:root[data-theme=light] #top.z48-rolou { background: var(--bg); }
+:root:not([data-theme=light]) #top.z48-rolou { background: var(--bg); }
 
-/* Barra inferior flutuante leve nos dois temas */
-:root:not([data-theme=light]):not([data-tema=oceano]):not([data-tema=poente]):not([data-tema=preto]) nav {
-  left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
-  padding: 8px 6px; border-radius: 32px; max-width: 480px; margin: auto;
-  background: rgba(14, 19, 17, .96);
-  border: 1px solid rgba(255,255,255,.10);
-  box-shadow: 0 10px 26px rgba(0,0,0,.52);
-}
 nav button b { transition: transform .25s ease; }
 nav button[aria-selected=true] b { transform: translateY(-2px) scale(1.04); }
 
@@ -409,7 +389,7 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
     if (aj && !aj.querySelector(".z48-versao")) {
       const v = document.createElement("div");
       v.className = "z48-versao";
-      v.textContent = "🦍 Zeca v51 · César Edition + Recipy";
+      v.textContent = "Zeca + Recipy";
       aj.appendChild(v);
     }
   }

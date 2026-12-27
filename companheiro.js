@@ -109,7 +109,7 @@ function diaryOf(k){
   if(logs.length)a.push(pick(["Hoje a gente treinou","Teve treino","Suamos na academia"])+` (${logs[0].name})${said.treino==="pesado"?" e foi pesado":""}`);if(runs.length)a.push(`corremos ${(runs.reduce((s,r)=>s+r.m,0)/1000).toFixed(1).replace(".",",")} km`);
   if(d.items.length){const top=[...d.items].sort((p,q)=>q.k-p.k)[0].n.split(",")[0].toLowerCase();a.push(pick(["comemos","provei","teve"])+` ${top}`);b.push(pr>=g.p*.95?"A proteína fechou bonito.":`Ficamos em ${Math.round(pr)} g de proteína.`);if(kc>g.k*1.05)b.push("Passou um pouco da conta, e tá tudo bem.")}
   if(d.water>=g.w)b.push("Bebemos toda a água!");if(said.dia)b.push(`Você disse que o dia foi ${said.dia}.`);
-  const cap=s=>s[0].toUpperCase()+s.slice(1);return[a.length?cap(a.join(", "))+".":"Dia de ficar em casa.",b.slice(0,3).join(" ")||"Dormi pensando em banana."];
+  const cap=s=>s[0].toUpperCase()+s.slice(1);return[a.length?cap(a.join(", "))+".":"Dia de ficar em casa.",b.slice(0,3).join(" ")||"Dormi sonhando com osso."];
 }
 function diary(){const l=[...Array(30)].map((_,i)=>dayAt(-i)).map(k=>[k,diaryOf(k)]).filter(x=>x[1]).slice(0,14);dialog("Diário do "+zName(),l.length?l.map(([k,[a,b]])=>`<div style="border-left:4px solid var(--brand);padding:4px 0 4px 12px;margin:12px 0"><b>${k===todayK()?"Hoje, até agora":br(k)}</b><p style="margin:4px 0 0">${esc(a)}<br>${esc(b)}</p></div>`).join(""):'<p class="note">Ainda não tenho nada para contar. Registre o dia de hoje!</p>').closeBtn()}
 
@@ -117,22 +117,22 @@ function diary(){const l=[...Array(30)].map((_,i)=>dayAt(-i)).map(k=>[k,diaryOf(
 function weekDone(mon){const l=daysFrom(mon,7).filter(k=>k<=todayK()),w=new Set([...tr().logs,...tr().runs].map(x=>x.d));return{reg:l.filter(k=>day(k).items.length).length,tre:l.filter(k=>w.has(k)).length}}
 function giftWeek(){const now=mondayOf(todayK()),was=mondayOf(dayAt(-7)),got=xt().presentes||{};return[was,now].find(m=>{const w=weekDone(m);return!got[m]&&w.reg>=5&&w.tre>=3})}
 function openGift(){
-  const m=giftWeek();if(!m){const w=weekDone(mondayOf(todayK()));return dialog("Presente do "+zName(),`<p>Cumpra a semana e eu te dou 25 bananas 🍌.</p>${stats([[`${w.reg} de 5`,"dias registrados"],[`${w.tre} de 3`,"treinos"]])}`).closeBtn()}
+  const m=giftWeek();if(!m){const w=weekDone(mondayOf(todayK()));return dialog("Presente do "+zName(),`<p>Cumpra a semana e eu te dou 25 corações ❤️.</p>${stats([[`${w.reg} de 5`,"dias registrados"],[`${w.tre} de 3`,"treinos"]])}`).closeBtn()}
   const id="bananas";
   saveXt(x=>{if(x.presentes?.[m])return;x.presentes={...x.presentes,[m]:id};id==="bananas"?x.bonus+=25:x.own.push(id)});
-  const it=SHOP.find(s=>s[0]===id),a=dialog("Presente do "+zName()+" 🎁",it?`<div style="text-align:center"><img src="${ROUPA[id][0]}" alt="" style="width:120px"><p><b>${it[2]}</b><br>Item raro, por ter cumprido a semana!</p></div>`:"<p>Semana cumprida! Tome 25 bananas 🍌</p>");sfx("chestOpen");setTimeout(()=>sfx("achievement"),400);vib([40,60,40,60,160]);
+  const it=SHOP.find(s=>s[0]===id),a=dialog("Presente do "+zName()+" 🎁",it?`<div style="text-align:center"><img src="${ROUPA[id][0]}" alt="" style="width:120px"><p><b>${it[2]}</b><br>Item raro, por ter cumprido a semana!</p></div>`:"<p>Semana cumprida! Tome 25 corações ❤️</p>");sfx("chestOpen");setTimeout(()=>sfx("achievement"),400);vib([40,60,40,60,160]);
   if(it)a.append(button("Usar agora",()=>{saveXt(x=>{x[it[4]]=id});$("dlg").close();wear()},"primary"));a.closeBtn();act("Presente aberto!",null,"bau");
 }
 /* amigos e mais */
 function friendsBox(){
   const s=streakInfo(),a=dialog("Quem fica com você",'<div class="friends" style="max-width:none"></div>'),f=$("dlg").querySelector(".friends");
   for(const[id,name,need]of FRIENDS){const open=s.best>=need,b=el("button",id===myPet(s.best)?"sel":""),m=el("div","mini");b.disabled=!open;b.append(m,el("span",null,open?(id==="macaco"?esc(zName()):name):`🔒 ${need} dias`));b.onclick=()=>{pref("bicho",id);streakKey="";$("dlg").close();closeAnims(f);renderMacaco()};f.append(b);if(id==="macaco")petSnap("",0,{size:220}).then(c=>{c.style.cssText="width:100%;height:100%";m.append(c)}).catch(()=>{});else{const q=anim(m,id);q.still=true;q.goToAndStop(0,true)}}
-  a.append(button("✏️ Mudar o nome",()=>form("Nome do macaco",[["n","Nome","text",zName()]],v=>{saveXt(x=>{x.nome=String(v.n).trim().slice(0,16)||"Zeca"})})));a.closeBtn();
+  a.append(button("✏️ Mudar o nome",()=>form("Nome dele",[["n","Nome","text",zName()]],v=>{saveXt(x=>{x.nome=String(v.n).trim().slice(0,16)||"Caramelo"})})));a.closeBtn();
 }
 const closeAnims=n=>n.querySelectorAll("*").forEach(q=>{if(q.lottieItem){seen?.unobserve(q);q.lottieItem.destroy()}});
 /* tudo do Zeca num lugar só */
 function zecaBox(){
-  const g=progress(),a=dialog(esc(zName()),`<p style="margin:0">Nível ${g.level} · 🍌 ${g.bananas}</p><div class="xp"><i style="width:${g.pct}%"></i></div><small class="note">Faltam ${g.left} pontos para o próximo nível</small>`),go=f=>()=>{$("dlg").close();f()};a.style.gridTemplateColumns="1fr 1fr";
+  const g=progress(),a=dialog(esc(zName()),`<p style="margin:0">Nível ${g.level} · ❤️ ${g.bananas}</p><div class="xp"><i style="width:${g.pct}%"></i></div><small class="note">Faltam ${g.left} pontos para o próximo nível</small>`),go=f=>()=>{$("dlg").close();f()};a.style.gridTemplateColumns="1fr 1fr";
   a.append(button("🖼️ Nome, cenário e voz",go(()=>studio()),"primary"),button("🎁 Presente"+(giftWeek()?" ❗":""),openGift),button("🏅 Medalhas",()=>album()),button("📔 Diário",diary),button("📷 Foto dele",go(()=>photoBox())),button("💬 Figurinhas",go(()=>stickerBox())),button("🐵 Trocar de amigo",friendsBox));
   a.closeBtn();a.lastChild.style.gridColumn="1/-1";a.append(el("small","note","Zeca: cabeça a partir do macaco do Google Noto Emoji (Apache 2.0) e corpo a partir do Kabi mascot de Bryl Lim (github.com/bryllim/kabi-mascot, CC BY 4.0), os dois modificados; motor Rive (MIT). Arte: Google Noto Emoji (CC BY 4.0) e Microsoft Fluent Emoji (MIT). Vozes: Jordan Irwin (CC0) e Frédéric Berthommier (MIT). Efeitos: plinkfx (CC0)."));a.lastChild.style.gridColumn="1/-1";
 }
@@ -141,7 +141,7 @@ const REFUND={"m_quadro":8,"m_planta":10,"m_livros":12,"m_urso":15,"m_bola":10,"
 function refundHouse(){
   const got=xt().own.filter(i=>i in REFUND);if(!got.length)return 0;const n=got.reduce((s,i)=>s+REFUND[i],0);
   saveXt(x=>{x.own=x.own.filter(i=>!(i in REFUND));x.spent-=n;for(const k of["pos","parede","piso","horta","bicho","boia","servido","zdias"])delete x[k]});
-  toast(`A casa do ${zName()} saiu. Suas ${n} bananas voltaram 🍌`);return n;
+  toast(`A casa do ${zName()} saiu. Seus ${n} corações voltaram ❤️`);return n;
 }
 (()=>{const css=document.createElement("style");css.textContent=`
 #corpoz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.sente{display:flex;gap:8px;align-items:center}.sente>div{flex:1;min-width:0}.sente b{font-size:14px;line-height:1.1}.sente span{font-size:22px}.sente .bar{height:8px;margin:4px 0 0}.sente .bar i{transition:width 1.2s cubic-bezier(.2,.8,.2,1),background .6s}

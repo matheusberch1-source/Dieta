@@ -3,7 +3,7 @@
 const novoApk28=()=>!!self.Android?.body;
 const LOOKS=()=>[...[0,1,2,3,4,5].map(i=>["zp_"+i,"",0,200,{breath:-Math.cos(i/6*2*Math.PI),bare:1}]),...[...Array(10)].map((_,i)=>["zeca_"+i,"correr",.125+i/10*.5,96,{bare:1}]),["mk_feliz","sorrisao",.5,160,{bare:1}],["mk_espera","olha",0,160,{bare:1}],["mk_dorme","cochilo",.5,160,{bare:1}],...[...Array(8)].map((_,i)=>["pulo_"+i,"polichinelo",.1+i/8*.4,300,{bare:1}]),...(novoApk28()?[["nt_agua","beber",.4],["nt_cafe","oi",.5],["nt_fome","fome",.4],["nt_treino","rosca",.35],["nt_dormir","cochilo",.5],["nt_passos","correr",.3],["nt_festa","confete",.45],["nt_remedio","joinha",.5]].map(([a,b,c])=>[a,b,c,160,{bare:1}]):[])];
 async function shot(name,u,size,o){if(o?.justo)o={...o,view:await enquadra(name,u,o)};const img=await petSnap(name,u,{size,...o}),c=document.createElement("canvas");c.width=c.height=size;c.getContext("2d").drawImage(img,0,0,size,size);return c}
-const lookKey=()=>JSON.stringify([self.ZECA_DUO?.loadCfg(),look(),[...new Set(SHOP.map(q=>q[4]))].filter(k=>k!=="scene").map(k=>xt()[k]),phase(),Math.round(evo().g*25),Math.round(evo().m*8),Math.round(evo().f*8),myPet(streakInfo().best),VERSAO,!!self.Android?.avisos,!!self.Android?.moneyTable,!!self.Android?.runEasy]);
+const lookKey=()=>JSON.stringify([self.ZECA_DUO?.loadCfg(),look(),[...new Set(SHOP.map(q=>q[4]))].filter(k=>k!=="scene").map(k=>xt()[k]),phase(),Math.round(evo().g*20),Math.round(evo().seco*5),myPet(streakInfo().best),VERSAO,!!self.Android?.avisos,!!self.Android?.moneyTable,!!self.Android?.runEasy]);
 let lookBusy=false;
 async function sendLook(){
   if(!self.Android?.look||lookBusy||!ready||document.hidden)return;const k=lookKey();if(mem.get("visual")===k)return;lookBusy=true;
@@ -13,7 +13,7 @@ async function sendLook(){
 let lookTimer;const lookSoon=()=>{if(!self.Android?.look)return;clearTimeout(lookTimer);lookTimer=setTimeout(sendLook,6000)};
 
 /* figurinhas: contorno branco e frase, no formato que o WhatsApp pede (512 × 512, até 100 KB) */
-const STICK=[["oi",.5,"Oi!","👋"],["joinha",.5,"Fechou!","👍"],["sorrisao",.5,"Boa!","😁"],["beijinho",.5,"Beijo!","😘"],["rosca",.35,"Tá pago!","💪"],["supino",.4,"Bora treinar!","🏋️"],["correr",.3,"Correndo!","🏃"],["fome",.4,"Tô com fome","🍽️"],["morder",.3,"Nham!","🍌"],["beber",.4,"Beba água!","💧"],["facepalm",.5,"Eita…","🤦"],["cochilo",.5,"Boa noite","😴"],["confete",.45,"Parabéns!","🎉"],["coracaozinho",.5,"Te amo","❤️"],["careta",.5,"Não acredito","😜"],["rei",.5,"Sou o rei","👑"]];
+const STICK=[["oi",.5,"Oi!","👋"],["joinha",.5,"Fechou!","👍"],["sorrisao",.5,"Boa!","😁"],["beijinho",.5,"Beijo!","😘"],["rosca",.35,"Tá pago!","💪"],["supino",.4,"Bora treinar!","🏋️"],["correr",.3,"Correndo!","🏃"],["fome",.4,"Tô com fome","🍽️"],["morder",.3,"Nham!","🍎"],["beber",.4,"Beba água!","💧"],["facepalm",.5,"Eita…","🤦"],["cochilo",.5,"Boa noite","😴"],["confete",.45,"Parabéns!","🎉"],["coracaozinho",.5,"Te amo","❤️"],["careta",.5,"Não acredito","😜"],["rei",.5,"Au au!","🐶"]];
 async function sticker([z,u,text,,o]){
   if(o)o={...o,view:await enquadra(z,u,o,.02)};
   const img=await petSnap(z,u,{size:430,bare:1,...o});await document.fonts.ready;const s=document.createElement("canvas"),q=s.getContext("2d");s.width=s.height=512;q.drawImage(img,41,8,430,430);
@@ -34,7 +34,7 @@ function stickerBox(){
 }
 
 /* despertador: toca de verdade no Android, com ele pulando e falando */
-const DOW1=["D","S","T","Q","Q","S","S"],WAKE_SAY=["Bom dia! Levanta, dorminhoco!","Acorda! O treino não se faz sozinho!","Bom dia! Bora beber um copão de água!","Levanta que eu já tô pulando!","Uh uh ah ah! Hora de acordar!"];
+const DOW1=["D","S","T","Q","Q","S","S"],WAKE_SAY=["Bom dia! Levanta, dorminhoco!","Acorda! O treino não se faz sozinho!","Bom dia! Bora beber um copão de água!","Levanta que eu já tô pulando!","Au au! Hora de acordar!"];
 const wakeState=()=>{try{return JSON.parse(self.Android?.wake?.()||"null")}catch{return null}};
 function wakeCard(box){
   const s=wakeState();box.replaceChildren();if(!s)return box.append(el("p","note",self.Android?"O despertador precisa do APK novo.":"O despertador funciona no app do celular."));
@@ -51,7 +51,7 @@ function buildFora(){
   const w=el("div","card");w.id="resumoBox";w.hidden=true;$("streak").after(w);
   $("v-hist").append(fold("🏁 Desafio de 30 dias","desafioBox"));$("ligaBox").closest("details").before($("desafioBox").closest("details"));
   weekBtn();
-  $("rotBox").closest("details").after(fold("⏰ Zeca te acorda","wakeBox"));$("wakeBox").closest("details").addEventListener("toggle",()=>wakeCard($("wakeBox")));wakeCard($("wakeBox"));
+  $("rotBox").closest("details").after(fold("⏰ Ele te acorda","wakeBox"));$("wakeBox").closest("details").addEventListener("toggle",()=>wakeCard($("wakeBox")));wakeCard($("wakeBox"));
 }
 function renderFora(){
   if(!$("desafioBox"))return;
@@ -59,7 +59,7 @@ function renderFora(){
   challengeCard($("desafioBox"));const q=challenge(),k="desafioHoje";let h=$(k);if(!q)h?.remove();else{if(!h){h=button("",()=>{show("hist");openPart("desafioBox")},"wide");h.id=k;$("maisHoje").prepend(h)}h.innerHTML=`${q.def[1]} Desafio: ${q.ok} de ${NEED} dias${q.won?" · pegue o prêmio!":""}`}
   lookSoon();
 }
-const weekBtn=()=>{const r=$("report");if(r&&!r.querySelector("button"))r.append(button("📅 O Zeca conta a semana",weekBox,"wide"))};$("t-hist")?.addEventListener("click",weekBtn);
+const weekBtn=()=>{const r=$("report");if(r&&!r.querySelector("button"))r.append(button("📅 Ele conta a semana",weekBox,"wide"))};$("t-hist")?.addEventListener("click",weekBtn);
 const vivoRender=self.renderIdeias;self.renderIdeias=()=>{vivoRender();renderFora()};
 const vivoReady=self.afterReady;self.afterReady=()=>{vivoReady();buildFora();renderFora()};
 const backBase=self.onBack;self.onBack=()=>{if($("dlg").open)return backBase();for(const id of["semana_","figuras"]){const n=$(id);if(n){closeLayer(n);return true}}return backBase()};

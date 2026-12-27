@@ -9,7 +9,7 @@ async function caso(b, base, android) {
     if (/leitor\.bin/.test(u)) { if (cai) return r.abort(); leitor++; return r.fulfill({ path: R + '/offline/leitor.bin', headers: { 'access-control-allow-origin': '*' } }); }
     if (/generativelanguage/.test(u)) { ia++; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'prato', total: 0, itens: [{ n: 'Arroz branco', unidade: 'porção', qtd: 1, g: 150, k: 190, p: 4, c: 42, l: 0 }] }) }] } }] }) }); }
     return r.abort(); });
-  await p.addInitScript(a => { try { localStorage.setItem('zeca_onboard_v66', '1'); } catch {} if (a) { let k = ''; self.__s = ''; self.Android = { runState: () => '{"on":false}', slots() {}, slotsDone() {}, rest() {}, booted() {}, shared: () => { const s = self.__s; self.__s = ''; return s; }, secretGet: () => k, secretSet: v => { k = v; return true; } }; } }, android);
+  await p.addInitScript(a => { try { [localStorage.setItem('zeca_onboard_v66', '1'),localStorage.setItem('caramelo_v75','1')]; } catch {} if (a) { let k = ''; self.__s = ''; self.Android = { runState: () => '{"on":false}', slots() {}, slotsDone() {}, rest() {}, booted() {}, shared: () => { const s = self.__s; self.__s = ''; return s; }, secretGet: () => k, secretSet: v => { k = v; return true; } }; } }, android);
   await p.goto(base + '/app.html'); await p.waitForFunction(() => ready); await p.waitForTimeout(900);
   const limpa = () => p.evaluate(() => { if ($('dlg').open) $('dlg').close(); $('party')?.remove(); $('tour')?.remove(); data[todayK()] = { water: 0, items: [] }; render(); });
   await limpa();

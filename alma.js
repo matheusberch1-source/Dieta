@@ -167,15 +167,12 @@ const topicsAlma=topics;topics=s=>{const t=topicsAlma(s),n=tr().logs.length,a=MA
   const v=xt().niver;if(v){const h=new Date(todayK()+"T12:00:00"),d=new Date(h.getFullYear()+"-"+v+"T12:00:00");if(d<h)d.setFullYear(d.getFullYear()+1);const q=Math.round((d-h)/864e5);if(q>0&&q<=7)t.push({id:"niver",peso:48,say:[q===1?"Amanhã é seu aniversário! Já separei a cartola.":`Faltam ${q} dias para o seu aniversário!`]})}return t};
 
 /* ---- álbum do crescimento: um retrato de cada fase, com a data ---- */
-const FOTOS=[["Primeiro dia",0,"oi",1.2],["Primeiro treino",1/150,"treinar",1.6],["Virou focado",.12,"comemorar",1.35],["1,75 m",.298,"oi",1.2],["Virou atleta",.38,"pensar",1.4],["1,85 m",.673,"treinar",1],["Virou monstro",.75,"beber",1.8],["1,93 m",1,"comemorar",3.2]];
-function albumDe(){
-  const t=tr(),h=todayK(),e=evo(),N=Math.max(0,Math.round(diaN(h)-diaN(e.ini)));
-  return FOTOS.map(([n,g,cena,em])=>{const f={n,g,cena,em,cm:Math.round(EVO.min+(EVO.max-EVO.min)*g**.85)};if(g&&e.g<g-1e-9)return{...f,falta:Math.max(1,Math.ceil(g*EVO.fim-e.n))};let a=0,b=N;if(g)while(a<b){const c=(a+b)>>1;evoDe(t.logs,t.runs,maisDia(e.ini,c),xt().evoD0).g>=g-1e-9?b=c:a=c+1}const d=maisDia(e.ini,g?a:0),q=evoDe(t.logs,t.runs,d,xt().evoD0);return{...f,d,m_:q.m,f_:q.f}});
-}
+const FOTOS=[["Saiu da bolsa",0,"oi",1.2],["Primeira semana",7,"latir",1.7],["Quase jovem",18,"beber",2],["Virou jovem",30,"festa",4],["Forte e feliz",50,"treinar",5.5],["Quase adulto",70,"correr",.5],["Virou adulto",90,"festa",.9]];
+function albumDe(){const V=self.ZecaVida,e=evo(),m=V.marcas(FOTOS.map(f=>f[1]||.01));return FOTOS.map(([n,g,cena,em],i)=>g&&!m[i]?{n,cena,em,fase:V.faseDe(g),falta:Math.max(1,Math.ceil(g-e.n))}:{n,cena,em,fase:V.faseDe(g),d:m[i]||e.ini})}
 const dataTxt=k=>new Date(k+"T12:00:00").toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,"").replace(/ de /g," ");
 function albumBox(){
   const o=folha("album_","Álbum do "+nomeEvo()),c=el("div","albG"),L=albumDe();o.append(c);
-  for(const f of L){const x=el("div","foto"+(f.falta?" falta":"")),j=el("div","janela"),s=figEvo([f.g,f.m_||0,f.f_||0],152,f.falta?null:f.cena,f.em);j.append(s);x.append(j,el("b",null,esc(f.n)),el("small",null,f.falta?`faltam ${f.falta} ${f.falta===1?"treino":"treinos"}`:`${dataTxt(f.d)} · ${alturaTxt(f.cm)}`));c.append(x)}
+  for(const f of L){const x=el("div","foto"+(f.falta?" falta":"")),j=el("div","janela"),s=figEvo({fase:f.fase,seco:0},152,f.falta?null:f.cena,f.em);j.append(s);x.append(j,el("b",null,esc(f.n)),el("small",null,f.falta?`${f.falta===1?"falta 1 dia bom":`faltam ${f.falta} dias bons`}`:dataTxt(f.d)));c.append(x)}
   const D=datasNossas();if(D.length){const k=el("div","card albD","<h2>📅 Datas nossas</h2>");for(const[d,t,falta]of D)k.append(el("div","item"+(falta?" falta":""),`<div class="t">${esc(t)}<small>${falta||dataTxt(d)}</small></div>`));o.append(k)}
 }
 function datasNossas(){

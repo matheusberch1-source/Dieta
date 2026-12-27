@@ -15,7 +15,7 @@ const LOOK={
  voz:["Voz",{fina:["Fininha",1.65],esquilo:["Esquilo",1.95],normal:["Normal",1.4],grossa:["Grossa",.8],robo:["Lenta e grave",.65]}]};
 const DEFAULT={pelo:"castanho",pele:"clara",olho:"preto",forma:"normal",cabelo:"nada",corcabelo:"marrom",marca:"nada",sobr:"nada",boca:"laranja",corpo:"normal",voz:"fina"};
 const look=()=>({...DEFAULT,...xt().look});
-const zName=()=>xt().nome||"Zeca";
+const zName=()=>{const n=xt().nome;return!n||self.ZECA_DUO?.nomePadrao(n)?"Caramelo":n};
 const voiceRate=()=>LOOK.voz[1][look().voz]?.[1]||1.65;
 const HAIR0={black:'<circle cx="372" cy="262" r="292" fill="C"/><circle cx="140" cy="330" r="92" fill="C"/><circle cx="600" cy="210" r="96" fill="C"/>',maria:'<circle cx="112" cy="222" r="78" fill="C"/><circle cx="640" cy="130" r="78" fill="C"/><circle cx="150" cy="238" r="20" fill="#ff6fae"/><circle cx="596" cy="160" r="20" fill="#ff6fae"/>',coque:'<circle cx="395" cy="66" r="82" fill="C"/>'};
 const CAP='M128,330C108,200 220,96 372,100C520,104 606,190 604,268C560,232 520,236 484,250C420,214 372,240 330,286C280,262 206,268 180,330C160,352 136,356 128,330Z';
@@ -71,7 +71,7 @@ let tile="scene";
 function studio(open){
   if(TILES.some(t=>t[0]===open))tile=open;$("studio")?.remove();
   const o=overlay("studio"),st=stage("macaco",false),bar=el("div","chips"),grid=el("div","opts"),top=el("div","stop"),done=button("Pronto",()=>{closeLayer(o);streakKey="";render()},"primary wide sair");
-  const nm=button("",()=>form("Nome do macaco",[["n","Nome","text",zName()]],v=>{saveXt(x=>{x.nome=String(v.n).trim().slice(0,16)||"Zeca"});draw()}),"nome"),dice=button("🎲 Sortear",()=>{saveXt(x=>{x.look={...x.look};for(const k of CREATE)if(k!=="voz"){const l=Object.keys(LOOK[k][1]);x.look[k]=l[Math.floor(Math.random()*l.length)]}});say("coin");after()});
+  const nm=button("",()=>form("Nome dele",[["n","Nome","text",zName()]],v=>{saveXt(x=>{x.nome=String(v.n).trim().slice(0,16)||"Caramelo"});draw()}),"nome"),dice=button("🎲 Sortear",()=>{saveXt(x=>{x.look={...x.look};for(const k of CREATE)if(k!=="voz"){const l=Object.keys(LOOK[k][1]);x.look[k]=l[Math.floor(Math.random()*l.length)]}});say("coin");after()});
   top.append(nm,dice);o.append(top,st,bar,grid,done);self.touchPet?.(st,{full:1});
   const say=()=>sound("toque"),after=()=>{wear();poke(st,"roupa");draw()};
   function draw(){
@@ -82,8 +82,8 @@ function studio(open){
     else for(const[id,e,n,price,kind]of SHOP.filter(s=>s[4]===tile)){
       const own=x.own.includes(id),on=x[kind]===id,desaf=DE_DESAFIO.includes(id),raro=RAROS.includes(id)||desaf,img=ROUPA[id.split("_")[0]],item=SHOP.find(s=>s[0]===id),col=Array.isArray(item[5])&&/^#/.test(item[5][0])?item[5]:null;
       const pic_=kind==="scene"?`<i style="background:${item[5]}"></i>`:col?`<i style="background:linear-gradient(135deg,${col[0]} 55%,${col[1]} 55%)"></i>`:img?`<img src="${img[0]}" alt="" style="${item[5]?.[4]!=null?`filter:hue-rotate(${item[5][4]}deg)`:""}">`:`<em data-emoji>${e}</em>`;
-      const k=button(`${pic_}<span>${n}</span><small>${on?"usando":own?"seu":desaf?"🏁 desafio":raro?"🎁 semanal":price+" 🍌"}</small>`,()=>{
-        if(!own&&raro)return toast(`${n} é raro: ${desaf?"complete um desafio de 30 dias":"ganhe como presente da semana"}.`);if(!own&&progress().bananas<price)return toast(`Faltam ${price-progress().bananas} bananas.`);
+      const k=button(`${pic_}<span>${n}</span><small>${on?"usando":own?"seu":desaf?"🏁 desafio":raro?"🎁 semanal":price+" ❤️"}</small>`,()=>{
+        if(!own&&raro)return toast(`${n} é raro: ${desaf?"complete um desafio de 30 dias":"ganhe como presente da semana"}.`);if(!own&&progress().bananas<price)return toast(`Faltam ${price-progress().bananas} corações.`);
         saveXt(y=>{if(!y.own.includes(id)){y.own.push(id);y.spent+=price}y[kind]=on?"":id});sound("festa");after()},on?"primary":own?"own":"");if(!own&&(raro||b<price))k.style.opacity=.5;grid.append(k)}
   }
   draw();wear();draw();

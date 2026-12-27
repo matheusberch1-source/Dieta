@@ -188,13 +188,13 @@ function breathe(min){
   p.deep=1;p.breath=now=>{if(!t0)return-1;const s=(now-t0)/1000%12;return s<4?-Math.cos(s/4*Math.PI):s<6?1:Math.cos((s-6)/6*Math.PI)};
   setTimeout(()=>{t0=performance.now();let was="";iv=setInterval(()=>{const e=(performance.now()-t0)/1000,s=e%12,w=s<4?"Inspire":s<6?"Segure":"Solte devagar";if(e>=min*60)return end(true);if(w!==was){was=w;big.textContent=w;vib(w==="Inspire"?40:20)}n.textContent=clock(Math.max(0,min*60000-e*1000))},200)},1200);
 }
-const breatheAsk=()=>{const a=dialog("Respirar com o Zeca",'<p class="note">Acompanhe o corpo dele. Se ficar tonto, pare e respire normal.</p>');for(const m of[1,3,5])a.append(button(m+" min",()=>{$("dlg").close();breathe(m)},m===3?"primary":""));a.closeBtn()};
+const breatheAsk=()=>{const a=dialog("Respirar com ele",'<p class="note">Acompanhe o corpo dele. Se ficar tonto, pare e respire normal.</p>');for(const m of[1,3,5])a.append(button(m+" min",()=>{$("dlg").close();breathe(m)},m===3?"primary":""));a.closeBtn()};
 
 /* ---- rotina de dormir, pausas e água ---- */
 self.moreSlots=()=>{
   const x=xt(),s=[],extra=novoApk()?{sempre:true}:{};
   if(x.rotina)s.push({id:"dormir",t:(bedMin()-45)%1440,txt:"Hora de desacelerar: luz baixa e celular longe 🌙",...extra});
-  if(x.pausa&&novoApk())for(let h=x.pausaDe??9;h<=(x.pausaAte??18);h++)s.push({id:"pausa",t:h*60+20,txt:"Levanta e anda 2 minutos! 🐵",sempre:true});
+  if(x.pausa&&novoApk())for(let h=x.pausaDe??9;h<=(x.pausaAte??18);h++)s.push({id:"pausa",t:h*60+20,txt:"Levanta e anda 2 minutos! 🐶",sempre:true});
   return s;
 };
 function sleepCue(){
@@ -230,7 +230,7 @@ function routineCard(box){
 /* ---- baú diário ---- */
 function chest(){
   let win=0;saveXt(x=>{if(x.bau===todayK()||!streakInfo().done)return;win=Math.random()<.1?10:1+Math.floor(Math.random()*4);x.bau=todayK();x.bonus+=win});if(!win)return;
-  act(win===10?"BAÚ LENDÁRIO: +10 bananas! 🤯":`Tinha ${win} banana(s) no baú!`,"festa","bau");fly("🍌",$("zeca"));
+  act(win===10?"BAÚ LENDÁRIO: +10 corações! 🤯":`Tinha ${win} ${win===1?"coração":"corações"} no baú!`,"festa","bau");fly("❤️",$("zeca"));
 }
 function chestButton(){
   const box=$("streak");let b=box.querySelector(".chest");const can=streakInfo().done&&xt().bau!==todayK();
@@ -239,7 +239,7 @@ function chestButton(){
 /* ---- lista de animações ---- */
 const GROUPS={truque:"Acrobacias",parado:"Parado",toque:"Carinho e toque",comer:"Comendo",agua:"Água",treino:"Treino",corrida:"Corrida",festa:"Festa e dança",ops:"Passou da meta",fome:"Com fome",sede:"Com sede",sono:"Sono",fala:"Conversa",premio:"Prêmios",clima:"Clima e datas",nariz:"Nariz",olho:"Olhos",boca:"Boca",orelha:"Orelhas",carinho:"Cafuné",barriga:"Cócegas na barriga",rabo:"Rabo",mao:"Mãos",pe:"Pés",brincar:"Brincadeiras"};
 function animList(){
-  const a=dialog(`Animações do Zeca · ${ZECA.length}`,'<div id="anPet" style="display:grid;place-items:center;position:sticky;top:-18px;background:var(--card);z-index:1;padding:14px 0 6px"></div>'),st=stage("macaco",false);$("anPet").append(st);wear();
+  const a=dialog(`Animações dele`,'<div id="anPet" style="display:grid;place-items:center;position:sticky;top:-18px;background:var(--card);z-index:1;padding:14px 0 6px"></div>'),st=stage("macaco",false);$("anPet").append(st);wear();
   for(const[g,t]of Object.entries(GROUPS)){a.append(el("h2",null,t));const d=el("div","anims");for(const z of zGroup(g))d.append(button(z.name,()=>{st.querySelector(".pet").puppet.play(z);sound("toque")}));a.append(d)}
   a.closeBtn();
 }
@@ -302,7 +302,7 @@ function lookCard(box){
 }
 function news(){const a=dialog("Novidades da versão "+VERSAO,NEWS.map(n=>`<p style="margin:8px 0">${esc(n)}</p>`).join(""));a.append(button("🧭 Fazer o tour",()=>{$("dlg").close();tour()}));a.closeBtn()}
 function checkVersion(){self.ATUALIZA?.procura(false)}
-const TOUR=[["hoje","#streak","Oi! Eu sou o Zeca. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#corpoz","Eu sinto fome e sede com você. Quando você registra, eu como e bebo junto."],["hoje","#say","Fale ou digite o que comeu ou bebeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#mesBox","Seu mês em números, com gráficos logo abaixo."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
+const TOUR=[["hoje","#streak","Oi! Eu sou o Caramelo. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#corpoz","Eu sinto fome e sede com você. Quando você registra, eu como e bebo junto."],["hoje","#say","Fale ou digite o que comeu ou bebeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#mesBox","Seu mês em números, com gráficos logo abaixo."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
 function tour(){
   $("tour")?.remove();const o=overlay("tour"),hole=el("div","hole"),tip=el("div","tip"),st=stage(myPet(streakInfo().best),false),txt=el("div"),g=el("div","grid2");o.append(hole,tip);tip.append(st,txt,g);wear();let i=0;
   const end=()=>{closeLayer(o);pref("tour","1");$("tourBox").hidden=true;show("hoje")};

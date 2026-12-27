@@ -30,7 +30,7 @@ Puppet.prototype.acende=function(){
   const s=this.root.querySelector("svg"),c=document.createElement("canvas");this.q.all.remove();this.q.shade.remove();s.style.cssText="position:absolute;inset:0;overflow:visible";
   c.className="fogo";FOGO.poster(this,c);c.style.cssText=`position:absolute;left:${TELA.l*100}%;top:${TELA.t*100}%;width:${TELA.w*100}%;height:${TELA.h*100}%;pointer-events:none`;s.before(c);self.vigia?.(this,c);for(const k of["prop","fx","aura"])if(this.q[k]&&!s.contains(this.q[k]))s.append(this.q[k]);this.tela=c;this.fogo=true;this.t00=0;FOGO.vivos.add(this);FOGO.acorda();
 };
-Puppet.prototype.forma_=function(){return this.fixo||(ready?(e=>[e.g,e.m,e.f])(evo()):[0,0,0])};
+Puppet.prototype.forma_=function(){return this.fixo||(ready?[0,0,0]:[0,0,0])};
 Puppet.prototype.draw=function(t){
   if(!this.rig)return drawVelho.call(this,t);if(!this.fogo)this.acende();if(this.snap)return;
   const z=this.now;let u=0;if(z){u=Math.max(0,(t-z.start)/z.ms);if(u>=1){this.finish();return this.draw(t)}}

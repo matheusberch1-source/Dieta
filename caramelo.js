@@ -171,7 +171,7 @@ class Ator{
   faz(no,depois='parado'){if(!A[no])return;this.y0=this.s.y;this.no=no;this.u=0;this.depois=depois;this.alt=[-1,1].map(()=>({y:-24,v:0}));this.presa=0}
   anda(dt){dt=Math.min(.1,dt);const n=Math.max(1,Math.ceil(dt*150)),h=dt/n;for(let i=0;i<n;i++)this.passo(h)}
   passo(h){
-    this.t+=h;const u0=this.u;this.u+=h;const a=A[this.no];if(this.som&&a.s)for(const e of a.s)if(e.t>u0&&e.t<=this.u)this.som(e);if(this.u>=a.dur){if(this.depois){const d=this.depois;this.no=d;this.depois=null;this.u=0}else this.u-=A[this.no].dur}
+    this.t+=h;{const k=1-Math.exp(-h*14);this.ox=(this.ox||0)+((this.tx||0)-(this.ox||0))*k;this.oy=(this.oy||0)+((this.ty||0)-(this.oy||0))*k}const u0=this.u;this.u+=h;const a=A[this.no];if(this.som&&a.s)for(const e of a.s)if(e.t>u0&&e.t<=this.u)this.som(e);if(this.u>=a.dur){if(this.depois){const d=this.depois;this.no=d;this.depois=null;this.u=0}else this.u-=A[this.no].dur}
     this.seco+=((this.alvoSeco||0)-this.seco)*Math.min(1,h*2.2);const o=ler(this.no,this.u,this.o),s=this.s,v=this.v,no=this.no;
     if(no==='correr'){const f=this.t*PI*3.6;o.y=-Math.abs(S(f))*15;o.am+=Math.cos(f*2)*.045;o.pe=Math.max(0,S(f))*34;o.pd=Math.max(0,-S(f))*34;o.fe=Math.cos(f)*10;o.fd=-Math.cos(f)*10;o.ex=-54+S(f)*24;o.dx=54+S(f)*24;o.ey=-84+S(f)*26;o.dy=-84-S(f)*26;o.hr+=S(f)*.05;o.qx=S(f)*4}
     if(no==='sacudir'&&this.u>.45&&this.u<2.05){const e=S(cl((this.u-.45)/1.6)*PI),f=this.t*PI*9;o.hr+=S(f)*.62*e;o.qx+=S(f-.8)*12*e;o.vira+=S(f+.5)*1.1*e}
@@ -196,7 +196,7 @@ class Ator{
   pose(){const p={...this.s},t=this.t,r=S(t*2.1);p.t=t;p.u=this.u;p.no=this.no;p.am+=r*.012;p.hy=r*1.8+S(t*2.1-.7)*.8;p.barr+=r*.14;p.oe=this.oe+S(t*2.1-1)*.022;p.od=this.od+S(t*2.1-1.3)*.022;p.rab=this.rab;p.alt=this.alt;p.presa=this.presa;p.seco=this.seco;p.oe2=this.oe2;p.od2=this.od2;p.tp=this.tp+S(t*1.7)*.02;p.rh=i=>this.hist[(this.hi-Math.round(i*2.6))&63];p.hr+=S(t*.9)*.012;p.qx+=S(t*.75)*1.1;p.vira+=S(t*.6)*.03;
     p.ex+=r*.8;p.dx-=r*.8;p.ey+=S(t*2.1-.5)*1.2;p.dy+=S(t*2.1-.5)*1.2;
     if(this.pf&&p.fecha<.3&&p.feliz<.4&&p.pisca<.3){const f=this.pf;p.fecha=Math.max(p.fecha,f<.07?f/.07:f<.11?1:1-EZ.io((f-.11)/.13))}
-    p.am=cl(p.am,-.22,.3);p.abre=cl(p.abre,0,1.05);p.fecha=cl(p.fecha);const u=p.u,m=this.no==='comer'&&((u>2&&u<3)||(u>3.4&&u<4.05));this.ms=(this.ms||0)+((m?1:0)-(this.ms||0))*.2;p.mast=this.ms>.4;return p}
+    p.lx=cl(p.lx+(this.ox||0),-1,1);p.ly=cl(p.ly+(this.oy||0),-1,1);p.vira=cl(p.vira+(this.ox||0)*.45*(1-p.toc),-1,1);p.am=cl(p.am,-.22,.3);p.abre=cl(p.abre,0,1.05);p.fecha=cl(p.fecha);const u=p.u,m=this.no==='comer'&&((u>2&&u<3)||(u>3.4&&u<4.05));this.ms=(this.ms||0)+((m?1:0)-(this.ms||0))*.2;p.mast=this.ms>.4;return p}
 }
 
 let semS=false;const PADRAO={roupa:'cachecol',cabeca:'topete',oculos:'nenhum',pele:'duo'};
@@ -319,7 +319,7 @@ class Palco{
     this.w=Math.min(1,this.w+dt*2.4);this.z=(this.z??1)+((this.no==='treinar'?.92-.1*this.a.fase:1)-(this.z??1))*Math.min(1,dt*6);this.vr=(this.vr||0)+((this.no==='correr'?260:0)-(this.vr||0))*Math.min(1,dt*4);this.rola+=this.vr*dt}
   abre(){if(this.ent!=null&&this.espera){this.espera=0;this.ent=1.8}}
   /* o: {zoom, ch (onde fica o chão), fundo: 'sim' | 'branco' | 'nao', sombra, veste} */
-  pinta(ctx,w,h,o={}){X=ctx;const zoom=o.zoom||1,ch=h*(o.ch??.84)+(o.desce||0),branco=o.fundo==='branco',s=Math.min(w/385,h/440)*zoom*(this.z??1),f=this.a.fase,t=this.a.t;Object.assign(VS,PADRAO,o.veste);semS=o.sombra===false;
+  pinta(ctx,w,h,o={}){X=ctx;const zoom=o.zoom||1,branco=o.fundo==='branco',s=Math.min(w/385,h/440)*zoom*(this.z??1),f=this.a.fase,t=this.a.t;const eF=fase(f),ch0=h*(o.ch??.84),ch=o.foco?lerp(ch0,h*.56-(eF.pesc-66*eF.hs)*eF.e*s,o.foco):ch0;Object.assign(VS,PADRAO,o.veste);semS=o.sombra===false;
     if(this.ent!=null&&o.fundo!=='nao'||branco){X.fillStyle=o.papel||'#fff';X.fillRect(0,0,w,h)}
     else if(o.fundo!=='nao'){const sf=Math.max(w/385,h/620)*(o.zf||1),pinta=()=>{if(this.w<1&&this.ant)fundo(this.ant,t,w,h,ch,sf,this.rola);X.save();if(this.w<1){X.beginPath();X.arc(w/2,ch-150*s,EZ.io(this.w)*Math.hypot(w,h),0,7);X.clip()}fundo(this.no,t,w,h,ch,sf,this.rola);X.restore()};
       /* o cenário muda devagar: fica guardado e só se refaz algumas vezes por segundo */

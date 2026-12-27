@@ -23,7 +23,7 @@ function clima(){
 }
 const festaClima=self.festive;self.festive=x=>{const f=festaClima(x);if(!f.neck&&clima()?.id==="frio")f.neck="cachecol";return f};
 self.onWhere=()=>{const[a,o]=String(self.Android?.where?.()||"").split(",").map(Number);if(!isFinite(a)||!isFinite(o)||!a&&!o)return toast("Não consegui pegar o lugar. Escolha a cidade.");saveXt(x=>{x.cidade={n:"Onde estou",a,o}});weather(true)};
-const cidadeAntes=pickCity;pickCity=()=>{if(!self.Android?.whereAsk)return cidadeAntes();const a=dialog("Tempo lá fora",'<p class="note">O Zeca sente a chuva, o calor e o frio de onde você está. Só um lugar aproximado (cerca de 10 km) vai para o serviço de clima.</p>');a.append(button("📍 Usar onde estou",()=>{$("dlg").close();Android.whereAsk()},"primary"),button("Escolher a cidade",()=>{$("dlg").close();cidadeAntes()}));if(xt().cidade)a.append(button("Desligar",()=>{$("dlg").close();saveXt(x=>{delete x.cidade;delete x.clima});ceu()}));a.closeBtn()};
+const cidadeAntes=pickCity;pickCity=()=>{if(!self.Android?.whereAsk)return cidadeAntes();const a=dialog("Tempo lá fora",'<p class="note">Ele sente a chuva, o calor e o frio de onde você está. Só um lugar aproximado (cerca de 10 km) vai para o serviço de clima.</p>');a.append(button("📍 Usar onde estou",()=>{$("dlg").close();Android.whereAsk()},"primary"),button("Escolher a cidade",()=>{$("dlg").close();cidadeAntes()}));if(xt().cidade)a.append(button("Desligar",()=>{$("dlg").close();saveXt(x=>{delete x.cidade;delete x.clima});ceu()}));a.closeBtn()};
 
 /* ---- lembra de você: só com o que está registrado ---- */
 function lembra(){
@@ -51,7 +51,7 @@ self.conversa=async t=>{
   const r=await zecaResponde(t);talk.push({me:1,t},{t:r.say});talk=talk.slice(-12);p?.play("falar",{quiet:1});self.zDiz(r.say);
   if(r.items.length)confirmItems(r.items.map(i=>({...i,meal:$("meal").value})));
 };
-const falaCom=()=>{if(!self.Android?.listen)return chat();self.speechTo=conversa;Android.listen("Fale com o Zeca")};
+const falaCom=()=>{if(!self.Android?.listen)return chat();self.speechTo=conversa;Android.listen("Fale com ele")};
 const zecaAntes=homeZeca;homeZeca=()=>{zecaAntes();const b=$("streak");if(b&&!b.querySelector(".papear")){const h=button("💬",falaCom,"papear");h.setAttribute("aria-label","Conversar com o Zeca por voz");b.append(h)}};
 (()=>{const css=document.createElement("style");css.textContent=`
 #streak .papear{position:absolute;left:2px;bottom:112px;width:auto;padding:9px 14px;border-radius:99px;background:var(--card);font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}#streak .papear::after{content:"Conversar"}#streak .papear .ic{margin:0;width:20px;height:20px}

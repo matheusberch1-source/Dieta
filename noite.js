@@ -46,7 +46,7 @@ function sonoSeq(){let n=0,vazio=0,i=xt().sleep[todayK()]?0:1;for(;i<400;i++){co
 const SONO_FESTA=[3,5,7,10,14,21,30,45,60,90,120,180,365];
 function sonoFesta(){
   if(!ready||zecaMode()==="sono"||!xt().sleep[todayK()])return;const n=sonoSeq(),x=xt(),ini=dayAt(-n);if(n>num(x.sonoRec))saveXt(y=>{y.sonoRec=n});const u=x.sonoFesta;if(!SONO_FESTA.includes(n)||u?.d===todayK()||u?.n===n&&u.d>dayAt(-n))return;saveXt(y=>{y.sonoFesta={d:todayK(),n};y.bonus=num(y.bonus)+n});
-  setTimeout(()=>{const p=zecaVivo();if(p&&!calm())encadeia(p,festaDe("geral"));sfx("levelUp");self.zDiz(`${n} noites boas seguidas! +${n} 🍌`)},5200);
+  setTimeout(()=>{const p=zecaVivo();if(p&&!calm())encadeia(p,festaDe("geral"));sfx("levelUp");self.zDiz(`${n} noites boas seguidas! +${n} ❤️`)},5200);
 }
 const seqTxt=n=>n===1?"1 noite boa":`${n} noites boas seguidas`;
 
@@ -87,10 +87,10 @@ function tempoFrase(q,nome){
 let tempoN=0;
 function tempoCard(){
   let c=$("tempoBox");if(!c){c=el("div","card");c.id="tempoBox";($("grafBox")||$("mesBox"))?.after(c)}const todos=TEMPO.map(([n,t])=>({n,t,q:comparaTempo(n)})),ok=todos.filter(x=>x.q.l.length>=2);c.hidden=!ok.length;if(c.hidden)return;const s=ok.find(x=>x.n===tempoN)||ok.findLast(x=>x.n<=3)||ok[0];tempoN=s.n;
-  const e=(k)=>evoDe(tr().logs.filter(l=>l.d<=k),tr().runs.filter(r=>r.d<=k),k,xt().evoD0),x=e(s.q.a.k),y=evo();
+  const x=self.ZecaVida.corpoEm(s.q.a.k),y=evoState();
   c.innerHTML=`<h2>🪞 Você há um tempo</h2><div class="grid3 tempoT"></div><div class="tempoZ"><div></div><span>→</span><div></div></div><p>${esc(tempoFrase(s.q,s.t))}</p><div class="tempoL">${s.q.l.map(r=>`<div><span>${r.nome}${r.x?`<small>${esc(r.x)}</small>`:""}</span><s>${r.a}</s><b class="${r.igual?"":r.bom?"sobe":r.bom===false?"cai":""}">${r.b}</b></div>`).join("")}</div>`;
   for(const v of todos){const b=button(v.t,()=>{tempoN=v.n;tempoCard()},v.n===s.n?"primary":"");b.disabled=!ok.includes(v);b.setAttribute("aria-pressed",v.n===s.n);c.querySelector(".tempoT").append(b)}
-  const z=c.querySelectorAll(".tempoZ>div");[[x,"antes"],[y,"hoje"]].forEach(([v,t],i)=>z[i].append(figEvo([v.g,v.m,v.f],Math.round(80+40*v.cm/193)),el("small",null,`${t} · ${alturaTxt(v.cm)}`)));wear();
+  const z=c.querySelectorAll(".tempoZ>div");[[x,"antes"],[y,"hoje"]].forEach(([v,t],i)=>z[i].append(figEvo(v,120),el("small",null,t)));wear();
 }
 const showNoite=show;show=(...a)=>{const r=showNoite(...a);if(ready&&!$("v-hist").hidden)tempoCard();return r};
 const readyNoite=self.afterReady;self.afterReady=()=>{readyNoite();if(!$("v-hist").hidden)tempoCard()};

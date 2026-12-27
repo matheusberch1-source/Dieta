@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), path = require('path'), fotos = process.argv[2]; let ruim = 0; const ok = (c, n, d) => { console.log((c ? 'ok    ' : 'FALHA ') + n + (c ? '' : ' ' + JSON.stringify(d))); if (!c) ruim = 1; };
 (async () => {
   const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 360, height: 760 }, colorScheme: process.argv[3] || 'dark' }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message)); await c.route(/^https?:/, r => r.abort());
-  await p.addInitScript(() => localStorage.setItem('zeca_onboard_v66', '1'));
+  await p.addInitScript(() => [localStorage.setItem('zeca_onboard_v66', '1'),localStorage.setItem('caramelo_v75','1')]);
   const abre = async () => { await p.goto('file://' + path.join(__dirname, '../app.html')); await p.waitForFunction(() => typeof ready !== 'undefined' && ready); await p.waitForTimeout(700); }, e = (f, a) => p.evaluate(f, a), h = () => e(() => document.querySelector('.monta h2')?.textContent || '');
   p.setDefaultTimeout(15000); const toca = async t => { await p.locator('.monta .mMu button, .monta .mOp, .monta .wide', { hasText: t }).first().click(); await p.waitForTimeout(80); }, foto = async n => { if (fotos) { await e(() => { document.querySelectorAll('.toast,#toast').forEach(x => x.style.visibility = 'hidden'); }); await p.screenshot({ path: `${fotos}/${n}.png`, fullPage: true }); } };
   const largo = async n => ok(await e(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.monta button')].every(x => x.scrollWidth <= x.clientWidth + 1 && x.getBoundingClientRect().right <= innerWidth)), 'cabe na tela: ' + n);

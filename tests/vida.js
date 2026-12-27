@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), path = require('path'), pasta = proc
 let ruim = 0; const ok = (c, n, d) => { console.log((c ? 'ok    ' : 'FALHA ') + n + (c || d === undefined ? '' : ' ' + JSON.stringify(d))); if (!c) ruim = 1; };
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), c = await b.newContext({ viewport: { width: 393, height: 851 }, isMobile: true, hasTouch: true, deviceScaleFactor: pasta ? 2 : 1, colorScheme: claro ? 'light' : 'dark' }), p = await c.newPage(), err = [];
-  p.on('pageerror', e => err.push(e.stack.slice(0, 300))); await p.route(/^https?:/, r => r.abort()); await p.addInitScript(() => { localStorage.setItem('zeca_onboard_v66', '1'); });
+  p.on('pageerror', e => err.push(e.stack.slice(0, 300))); await p.route(/^https?:/, r => r.abort()); await p.addInitScript(() => { [localStorage.setItem('zeca_onboard_v66', '1'),localStorage.setItem('caramelo_v75','1')]; });
   await p.goto('file://' + path.join(__dirname, '../app.html')); await p.waitForFunction(() => typeof ready !== 'undefined' && ready && document.getElementById('zpaPainel')); await p.waitForTimeout(900);
   /* o navegador de teste não abre MP3 (o Android abre): aqui a fita vira silêncio do mesmo tamanho */
   await p.evaluate(() => { window.fitaMp3 = ZECA_FITA.mp3; const d = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (...a) { return d.apply(this, a).catch(() => this.createBuffer(1, 70 * 8000, 8000)); }; });

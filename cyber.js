@@ -149,7 +149,7 @@ function learned(){
 let slotKey="",doneKey="";
 /* só o que falta: refeições que a pessoa costuma registrar, no máximo 2 avisos de água (se estiver atrasada) e o treino */
 function planSlots(){
-  const l=learned(),def={cafe:480,almoco:720,lanche:960,janta:1200},text={cafe:"Já tomou café? Me conta o que foi 🍌",almoco:"Hora do almoço. O que vai ser?",lanche:"E o lanche? Registra aí",janta:"Bora registrar o jantar"},s=[],t=todayK(),d=day(t),g=goals(),x=xt();
+  const l=learned(),def={cafe:480,almoco:720,lanche:960,janta:1200},text={cafe:"Já tomou café? Me conta o que foi 🦴",almoco:"Hora do almoço. O que vai ser?",lanche:"E o lanche? Registra aí",janta:"Bora registrar o jantar"},s=[],t=todayK(),d=day(t),g=goals(),x=xt();
   let n=0;const seen={};for(let i=1;i<=28;i++){const q=day(dayAt(-i)).items;if(!q.length)continue;n++;for(const m of new Set(q.map(y=>y.meal)))seen[m]=(seen[m]||0)+1}
   const lk=Math.round(g.k-total(d,"k")),lp=Math.round(g.p-total(d,"p")),lw=g.w-d.water;
   for(const m of Object.keys(MEALS))if(n<5||(seen[m]||0)>=Math.max(2,n*.3)){const e={id:m,t:l[m]??def[m],txt:text[m]};if(m!=="cafe"&&d.items.length&&lk>100){e.dia=t;e.hoje=`${text[m].split(/[.?]/)[0]}${text[m].includes("?")&&!text[m].includes(".")?"?":"."} Cabem ${pt(lk)} kcal${lp>5?` e faltam ${lp} g de proteína`:""}.`}s.push(e)}
@@ -175,7 +175,7 @@ function takePending(){
 }
 
 /* fases do Zeca */
-const PHASES=[["Novato"],["Focado"],["Atleta"],["Monstro"]];
+const PHASES=[["Filhote"],["Jovem"],["Adulto"]];
 let phaseEvo=()=>0; /* evolui.js: vem dos treinos */
 const phase=()=>phaseEvo();
 function dressPhase(){
@@ -185,7 +185,7 @@ function dressPhase(){
 function evolve(f){
   $("party")?.remove();const p=el("div");p.id="party";const boom=el("div","fire");boom.style.cssText="position:absolute;inset:0;pointer-events:none;opacity:.7";
   const ok=button("Continuar",()=>closeLayer(p),"primary");
-  const fig=figEvo(evoState(),1,"comemorar");fig.style.width="min(70vw,280px)";p.append(boom,fig,el("div","big",PHASES[f][0]),el("p",null,`${esc(nomeEvo())} evoluiu com os seus treinos! Agora ele tem ${alturaTxt(evo().cm)}.`),ok);p.querySelector(".big").style.fontSize="44px";
+  const fig=figEvo(evoState(),1,"festa");fig.style.width="min(70vw,280px)";p.append(boom,fig,el("div","big",PHASES[f][0]),el("p",null,`${esc(nomeEvo())} cresceu com o seu cuidado! ${f===2?"Agora ele é adulto e forte.":"Agora ele é jovem, com mais energia."}`),ok);p.querySelector(".big").style.fontSize="44px";
   document.body.append(p);wear();sound("festa");
 }
 
@@ -211,7 +211,7 @@ function bossCard(){
   bossEl.querySelector("b").textContent=w.b[1];bossEl.querySelector(".bar i").style.width=w.left/BOSS_HP*100+"%";
   bossEl.querySelector("p").textContent=w.left?`${w.left} de ${BOSS_HP} de vida · ${end===1?"último dia":end+" dias"} para vencer. Treino tira 20; proteína e calorias, 10; água, 5; missão, 3.`:"Derrotado! Outro chega na segunda.";
   bossEl.classList.toggle("dead",!w.left);bossEl.querySelector("button")?.remove();
-  if(!w.left&&!got)bossEl.lastChild.append(button("Pegar 15 🍌",()=>{saveXt(x=>{if(x.boss?.[w.id])return;(x.boss??={})[w.id]=1;x.bonus+=15});sound("festa");fly("🍌",$("zeca"))},"primary"));
+  if(!w.left&&!got)bossEl.lastChild.append(button("Pegar 15 ❤️",()=>{saveXt(x=>{if(x.boss?.[w.id])return;(x.boss??={})[w.id]=1;x.bonus+=15});sound("festa");fly("❤️",$("zeca"))},"primary"));
   if(bossHp!=null&&w.left<bossHp){bossEl.classList.remove("hit");void bossEl.offsetWidth;bossEl.classList.add("hit")}bossHp=w.left;
   $("missBox").prepend(bossEl);
   const s=$("missBox").previousElementSibling,l=missions();s.textContent=`🎯 Missões ${l.filter(m=>m.ok).length} de ${l.length} · 👾 ${w.left?Math.ceil(w.left/BOSS_HP*100)+"% de vida":"venceu!"}`+(l.some(m=>m.ok&&!m.got)||!w.left&&!got?" · 🍌":"");
@@ -228,7 +228,7 @@ function checkMedals(){
   if(checking)return;const have=xt().medals||{},s=medalStats(),fresh=MEDALS.filter(m=>!have[m[0]]&&s[m[4]]>=m[5]),f=phase(),grew=f>(data.extra?.fase??-1),first=data.extra?.fase==null;
   if(!fresh.length&&!grew)return;checking=true;
   setTimeout(()=>{saveXt(x=>{x.medals={...x.medals};for(const m of fresh)x.medals[m[0]]=todayK();x.bonus+=fresh.length*3;x.fase=f});checking=false;
-    if(fresh.length)toast(fresh.length===1?`🏅 Medalha: ${fresh[0][2]} (+3 🍌)`:`🏅 ${fresh.length} medalhas novas (+${fresh.length*3} 🍌). Veja no cantinho do macaco.`);
+    if(fresh.length)toast(fresh.length===1?`🏅 Medalha: ${fresh[0][2]} (+3 ❤️)`:`🏅 ${fresh.length} medalhas novas (+${fresh.length*3} ❤️). Veja em Loja, no alto do Hoje.`);
     if(grew&&!first)evolve(f)},0);
 }
 function album(){
@@ -248,12 +248,12 @@ async function recapImage(month,weight){
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#123a2c");bg.addColorStop(1,"#0b1511");x.fillStyle=bg;x.fillRect(0,0,W,H);
 x.drawImage(await petSnap("",0,{size:400,faz:["oi","feliz"]}),W/2-190,60,380,380);
   const text=(s,y,size,color,xx=W/2,max=940)=>{x.fillStyle=color;x.textAlign="center";let z=size;do{x.font=`800 ${z}px Nunito,sans-serif`}while(x.measureText(s).width>max&&(z-=2)>16);x.fillText(s,xx,y)};
-  text("Zeca",520,72,"#ffd23f");text("Meu mês: "+name,596,46,"#e8f4ec");
+  text(nomeEvo(),520,72,"#ffd23f");text("Meu mês: "+name,596,46,"#e8f4ec");
   const cells=[[r.dias,"dias registrados"],[r.treinos,"treinos"],[pt(r.kg),"kg levantados"],[r.km.toFixed(1).replace(".",","),"km corridos"],[r.prot+" g","proteína por dia"],[r.fogo,"recorde de dias seguidos"]];
   cells.forEach(([v,l],i)=>{const cx=290+(i%2)*500,cy=680+Math.floor(i/2)*280;x.fillStyle="#1f322a";x.beginPath();x.roundRect(cx-230,cy,460,250,40);x.fill();text(String(v),cy+130,100,"#ffd23f",cx,410);text(l,cy+196,34,"#a6bbb0",cx,410)});
   if(r.top)text("Mais comi: "+r.top,1610,48,"#e8f4ec");
   if(weight&&r.peso!=null)text(`Peso: ${r.peso>0?"+":""}${r.peso.toFixed(1).replace(".",",")} kg`,1690,48,"#7dd666");
-  text(`Zeca ${PHASES[phase()][0].toLowerCase()} · ${alturaTxt(evo().cm)}`,1800,40,"#a6bbb0");
+  text(`${nomeEvo()} · ${PHASES[phase()][0].toLowerCase()}`,1800,40,"#a6bbb0");
   return c.toDataURL("image/png");
 }
 function recapCard(box){
@@ -292,7 +292,7 @@ function ghostEnd(run){
   const g=mem.get("fantasma");mem.set("fantasma",null);self.Android?.ghost?.("[]");if(!g)return;
   if(run.m<g.m-5)return void setTimeout(()=>dialog("👻 O fantasma escapou",`<p>Faltaram ${pt(g.m-run.m)} m para completar a distância dele.</p>`).closeBtn(),300);
   const t=timeAt(run,g.m),win=t<g.ms;if(win)saveXt(x=>{x.fantVit=(x.fantVit||0)+1;x.bonus+=5});
-  setTimeout(()=>dialog(win?"👻 Você venceu!":"👻 Quase!",`<p>${clock(Math.abs(g.ms-t))} ${win?"mais rápido que":"atrás d"+"o"} seu melhor em ${(g.m/1000).toFixed(2)} km.${win?" +5 🍌":""}</p>`).closeBtn(),300);
+  setTimeout(()=>dialog(win?"👻 Você venceu!":"👻 Quase!",`<p>${clock(Math.abs(g.ms-t))} ${win?"mais rápido que":"atrás d"+"o"} seu melhor em ${(g.m/1000).toFixed(2)} km.${win?" +5 ❤️":""}</p>`).closeBtn(),300);
 }
 
 /* montagem */

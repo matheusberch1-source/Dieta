@@ -1,8 +1,8 @@
-/* ---------- visual da versão 47: vidro colorido de dia, escuro com luz à noite, e movimentos de mola ---------- */
+/* ---------- visual do app: cartões chapados, tinta escura e movimentos de mola ---------- */
 /* escolhido pela pessoa em fotos. As cores ficam numa folha parada atrás de tudo: a tela rola sem repintar o fundo. */
 
 /* ---- a cor das barras do celular é a mesma do alto da tela ---- */
-const BARRA_V={dia:"#cdeefb",noite:"#0b0d11"};
+const BARRA_V={dia:"#f6f3f0",noite:"#16100f"};
 const temaVisual=theme;theme=function(...a){
   const r=temaVisual(...a),d=document.documentElement,dia=d.dataset.theme==="light";if(dia||!d.dataset.tema)self.Android?.bars?.(dia?self.Android.body?BARRA_V.dia:"#0b1511":BARRA_V.noite);return r;
 };
@@ -43,28 +43,22 @@ nav b{height:36px;width:62px}.dia4 b{font-weight:800}dialog{border-radius:28px}
 button{transition:transform .5s var(--mola)}button:not(#mao):not(.view button[disabled]):active{transform:scale(.93);transition:transform .07s}summary{transition:transform .5s var(--mola)}summary:active{transform:scale(.98);transition:transform .07s}.bar>i{transform-origin:0 50%}
 ${P} #ceu:not(.cena){display:none}${P} body{background:var(--bg)}
 
-/* dia: vidro colorido */
-${D}{--bg:#eaf6f5;--soft:#e1f0ef;--line:#d3e3e4;--fg:#10201c;--muted:#3b524b;--nav:#fff}
-${D} #fundo{background:linear-gradient(#cdeefb,#cdeefb00 90px),linear-gradient(0deg,#cdeefb,#cdeefb00 70px),radial-gradient(90% 420px at 100% 0,#ffd98a,#ffd98a00),radial-gradient(100% 520px at 0 90px,#8fe6ff,#8fe6ff00),radial-gradient(110% 560px at 100% 62%,#b9a8ff99,#b9a8ff00),radial-gradient(110% 480px at 0 100%,#7ff0b8aa,#7ff0b800),#eaf6f5}
-${D} :is(${C},${F},.g3){--soft:#ffffffc4;background:linear-gradient(150deg,#ffffffdb,#ffffff96);border:1.5px solid #ffffffe0;box-shadow:0 6px 18px #2a5a6a1f!important}${D} .g3{border-width:0 1.5px}${D} #g3_gastos{border-top-width:1.5px}${D} #g3_guardF{border-bottom-width:1.5px}
-${D} :is(#treinoTabs button:not(.primary),#top button,.canto .diz,#streak .say,.casa,.papear,#maisOlhar,.maisL){background-color:#ffffffc4}${D} #reg input,${D} .finA input{background:#fff}
-${D} nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 6px;border-radius:32px;background:#fff;border:0;box-shadow:0 8px 24px #1b3b4b30;max-width:480px;margin:auto}
-${D} main{padding-bottom:calc(124px + env(safe-area-inset-bottom))}${D} #mao{bottom:calc(118px + env(safe-area-inset-bottom))}#mao{bottom:calc(118px + env(safe-area-inset-bottom))!important}.maoL{bottom:calc(186px + env(safe-area-inset-bottom))}${D} #toast{bottom:calc(110px + env(safe-area-inset-bottom))}${D} body.comMao #toast{bottom:calc(182px + env(safe-area-inset-bottom))}
-${D} #water .b{background:linear-gradient(140deg,#0b84d6,#1d5fe0);color:#fff;box-shadow:0 6px 16px #1d5fe03d}${D} #water .bar i{background:linear-gradient(90deg,#0b84d6,#25b8e8)}
-
-${D} body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(84px + env(safe-area-inset-bottom));z-index:3;pointer-events:none;background:linear-gradient(#cdeefb00,#cdeefb 62%)}
-${D} .bar,${D} .correC #kmMes .trilha{background:#cfe0e2}${D} #streak .n{color:#b05400}${D} .aguaM .b{background:#0b62b8;color:#fff}
-
-/* noite: escuro com luz */
-${N}{--bg:#07090c;--card:#141920;--soft:#1f262f;--line:#2b3440;--fg:#f5f8fb;--muted:#aeb9c6;--nav:#0d1116;--blue:#3ad3ff;--leaf:#5ef08a;--kcal:#ffc53d}
-${N} #fundo{background:linear-gradient(#0b0d11,#0b0d1100 70px),radial-gradient(120% 460px at 80% -60px,#ff7a1a5c,#ff7a1a00),radial-gradient(90% 420px at 0 0,#ffc53d30,#ffc53d00),radial-gradient(100% 420px at 0 100%,#1f6bff26,#1f6bff00),#07090c}
-${N} :is(${C},${F},.g3){background:linear-gradient(180deg,#1a2028,#12161b);box-shadow:inset 0 1px 0 #ffffff14!important;border-color:transparent}${N} :is(#g3_contasF,#g3_guardF){box-shadow:none!important}
-${N} nav{border:0;background:#0b0d11}
-${N} #water .b{background:linear-gradient(135deg,#4be0ff,#2b95ff);color:#001a2c;box-shadow:0 0 22px #2aa6ff4d}${N} #water .bar i{background:linear-gradient(90deg,#1f8bff,#4be0ff);box-shadow:0 0 12px #2aa6ff99}
-
+/* cores da versão 75: branco quente, tinta escura e cartões chapados */
+${P}{--brand:#ffb02e;--ink:#2b1a1f;--prot:#ff6b57;--carb:#ffc52e;--gord:#a98bff;--agua:#45aefc}
+${D}{--bg:#f6f3f0;--card:#fff;--soft:#f1ece8;--line:#e4dcd7;--fg:#2b1a1f;--muted:#6b5d61;--nav:#fff;--tinta:#2b1a1f;--papel:#fff;--leaf:#17834a;--blue:#1377c9;--kcal:#d97a00;--orange:#c46200;--red:#cf3f2a;--copo:#e6f3fc}
+${N}{--bg:#16100f;--card:#251b1a;--soft:#352826;--line:#453633;--fg:#fff5ef;--muted:#cdbcb5;--nav:#251b1a;--tinta:#fff5ef;--papel:#2b1a1f;--leaf:#5fdc92;--blue:#64bcff;--kcal:#ffc04a;--orange:#ffa75c;--red:#ff8a75;--copo:#22384a}
+${P} #fundo{background:var(--bg)!important}
+${P} :is(${C},${F},.g3){background:var(--card);border-color:transparent;box-shadow:none!important}
+${D} #reg input,${D} .finA input{background:var(--soft)}
+nav{left:14px!important;right:14px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;padding:7px 6px!important;border-radius:99px!important;border:0!important;background:var(--nav)!important;box-shadow:0 8px 26px #2b140a29!important;max-width:480px;margin:auto}${N} nav{box-shadow:0 6px 18px #0006!important}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}#mao{bottom:calc(112px + env(safe-area-inset-bottom))!important}.maoL{bottom:calc(182px + env(safe-area-inset-bottom))}#toast{bottom:calc(106px + env(safe-area-inset-bottom))}body.comMao #toast{bottom:calc(182px + env(safe-area-inset-bottom))}
+${P} body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(78px + env(safe-area-inset-bottom));z-index:3;pointer-events:none;background:linear-gradient(transparent,var(--bg) 70%)}
+${P} .bar,${P} .correC #kmMes .trilha{background:var(--soft)}
+${P} #water .b{background:color-mix(in srgb,var(--agua) 22%,var(--card));color:var(--fg);border-color:transparent;box-shadow:none}${P} #water .bar i{background:var(--agua)}${D} .aguaM .b{background:#0b62b8;color:#fff}
 /* o botão principal é o mesmo nos dois */
-${P} :is(.primary,#reg #send,#mao){--ink:#2a1600;background:linear-gradient(140deg,#ffd94f,#ff9f33);color:#2a1600;border-color:transparent}${P} nav button[aria-selected=true] b{background:linear-gradient(140deg,#ffd94f,#ff9f33);color:#2a1600}
-${D} :is(.wide.primary,#send,.comeca){box-shadow:0 6px 16px #ff9d2e47}${N} :is(.wide.primary,#send,.comeca){box-shadow:0 0 22px #ff9a2e4d}${N} nav button[aria-selected=true] b{box-shadow:0 0 18px #ff9a2e59}
+${P} :is(.primary,#reg #send,#mao){--ink:var(--papel);background:var(--tinta);color:var(--papel);border-color:transparent;box-shadow:none}${P} :is(.primary,#reg #send,#mao) .ic{color:inherit}
+${P} nav button[aria-selected=true] b{background:var(--tinta);color:var(--papel);box-shadow:none}${P} nav button[aria-selected=true] b .ic{color:inherit}
+:is(.wide.primary,.comeca){border-radius:99px!important;font-weight:900}
 @media(prefers-reduced-motion:reduce){button,summary,button:active{transition:none!important}}
 `}))})();
 if(ready)theme();

@@ -191,9 +191,9 @@ function missions(){
   return out.map(id=>({id,t:MISSIONS[id][0],ok:!!MISSIONS[id][1](d),got:got.includes(id)}));
 }
 function missionCard(box,sumry){
-  const l=missions();sumry.textContent=`🎯 Missões de hoje · ${l.filter(m=>m.ok).length} de ${l.length}`+(l.some(m=>m.ok&&!m.got)?" · 🍌 pegue!":"");
+  const l=missions();sumry.textContent=`🎯 Missões de hoje · ${l.filter(m=>m.ok).length} de ${l.length}`+(l.some(m=>m.ok&&!m.got)?" · ❤️ pegue!":"");
   box.replaceChildren(...l.map(m=>{const r=el("div","item",`<div class="t">${m.ok?"✅":"⬜"} ${esc(m.t)}</div>`);
-    if(m.ok)r.append(m.got?el("small",null,"🍌 recebida"):button("Pegar 🍌",()=>{saveXt(x=>{const c=x.claims[todayK()]??=[];if(c.includes(m.id))return;c.push(m.id);x.bonus++;for(const k of Object.keys(x.claims))if(k<dayAt(-30))delete x.claims[k]});act("Oba, banana! 🍌","comer","premio",{food:"🍌"});fly("🍌",$("zeca"))},"primary"));return r}));
+    if(m.ok)r.append(m.got?el("small",null,"❤️ recebido"):button("Pegar ❤️",()=>{saveXt(x=>{const c=x.claims[todayK()]??=[];if(c.includes(m.id))return;c.push(m.id);x.bonus++;for(const k of Object.keys(x.claims))if(k<dayAt(-30))delete x.claims[k]});act("Oba, banana! 🍌","comer","premio",{food:"🍌"});fly("🍌",$("zeca"))},"primary"));return r}));
 }
 
 /* 19 · loja. Roupa: [id, emoji, nome, preço, lugar no corpo, [centro x, centro y, largura, giro]] no desenho do Zeca */
@@ -234,7 +234,7 @@ function wear(){
   });
 }
 function shop(){
-  const x=xt(),b=progress().bananas,a=dialog(`Loja · ${b} 🍌`);
+  const x=xt(),b=progress().bananas,a=dialog(`Loja · ${b} ❤️`);
   for(const[k,t]of Object.entries(KINDS)){a.append(el("h2",null,t+(k==="hat"||k==="scene"?"":" <small>(só no Zeca)</small>")));const g=el("div","grid2");a.append(g);
    for(const[id,e,n,price,kind]of SHOP.filter(s=>s[4]===k)){const own=x.own.includes(id),on=x[kind]===id;
     const k=button(`${ROUPA[id]?`<img src="${ROUPA[id][0]}" alt="" style="width:34px;height:34px;min-height:0;object-fit:contain;background:none">`:e} ${n}<small>${on?"usando (toque para tirar)":own?"seu (toque para usar)":price+" 🍌"}</small>`,()=>{saveXt(y=>{if(!y.own.includes(id)){if(progress().bananas<price)return;y.own.push(id);y.spent+=price}y[kind]=on?"":id});sound("festa");wear();document.querySelectorAll(".stage").forEach(s=>{if(s.offsetParent)poke(s,"roupa")});const top=$("dlg").scrollTop;shop();$("dlg").scrollTop=top},"plan"+(on?" primary":""));
@@ -254,7 +254,7 @@ async function zecaResponde(t){
       asking=true;
       try{
         const d=day(todayK()),g=goals();
-        const r=await sample.json(`Você é o Zeca, um macaco simpático dentro de um app de dieta e treino. Responda em português do Brasil, em até 2 frases curtas, com humor leve e honestidade. Use os números abaixo. Não faça diagnóstico; em caso de doença, dor forte ou remédio, mande procurar um profissional. Nunca incentive pular refeições.
+        const r=await sample.json(`Você é ${zName()}, um cachorro vira-lata caramelo simpático, dentro de um app de dieta e treino. Responda em português do Brasil, em até 2 frases curtas, com humor leve e honestidade. Use os números abaixo. Não faça diagnóstico; em caso de doença, dor forte ou remédio, mande procurar um profissional. Nunca incentive pular refeições.
 Hoje: ${Math.round(total(d,"k"))} de ${g.k} kcal, ${Math.round(total(d,"p"))} de ${g.p} g de proteína, ${d.water} de ${g.w} ml de água, treinou: ${d.train?"sim":"não"}. Comeu: ${d.items.map(i=>i.n).join(", ")||"nada registrado"}.
 Conversa: ${JSON.stringify([...talk.filter(m=>m.t!=="…"),...(talk.some(m=>m.t===t)?[]:[{me:1,t}])].slice(-8).map(m=>[m.me?"pessoa":"Zeca",m.t]))}
 Se na última mensagem a pessoa contar que JÁ comeu algo, liste em "itens" para registrar; se só perguntar, deixe vazio. Responda só JSON: {"fala":"texto","itens":[{"n":"nome","g":gramas,"k":kcal,"p":proteína,"c":carboidrato,"l":gordura}]}`);
@@ -265,7 +265,7 @@ Se na última mensagem a pessoa contar que JÁ comeu algo, liste em "itens" para
   return{say,items};
 }
 function chat(){
-  const a=dialog("Conversar com o macaco",'<div id="talk" style="max-height:45vh;overflow:auto;display:grid;gap:8px"></div><form class="row" id="talkF" style="margin-top:8px"><input id="talkI" placeholder="Ex.: posso comer pizza hoje?" autocomplete="off"><button class="primary">OK</button></form>');
+  const a=dialog("Conversar com ele",'<div id="talk" style="max-height:45vh;overflow:auto;display:grid;gap:8px"></div><form class="row" id="talkF" style="margin-top:8px"><input id="talkI" placeholder="Ex.: posso comer pizza hoje?" autocomplete="off"><button class="primary">OK</button></form>');
   const draw=()=>{const b=$("talk");if(!b)return;b.innerHTML=talk.map(m=>`<div style="padding:10px 12px;border-radius:14px;max-width:85%;${m.me?"justify-self:end;background:var(--brand);color:var(--ink)":"background:var(--soft)"}">${esc(m.t)}</div>`).join("")||'<p class="note">Pergunte sobre sua dieta ou treino, ou conte o que comeu.</p>';b.scrollTop=b.scrollHeight};
   const send=async t=>{
     t=t.trim();if(!t||asking)return;talk.push({me:1,t});talk=talk.slice(-12);draw();
@@ -274,7 +274,7 @@ function chat(){
     if(items.length)$("dlg").querySelector(".acts")?.prepend(button("➕ Registrar o que comi",()=>{$("dlg").close();confirmItems(items.map(i=>({...i,meal:$("meal").value})))},"primary"));
   };
   $("talkF").onsubmit=e=>{e.preventDefault();const t=$("talkI").value;$("talkI").value="";send(t)};
-  if(self.Android)a.append(button("🎤 Falar",()=>{self.speechTo=send;if(!native("listen","Fale com o macaco"))native("speak")},"primary"));
+  if(self.Android)a.append(button("🎤 Falar",()=>{self.speechTo=send;if(!native("listen","Fale com ele"))native("speak")},"primary"));
   a.closeBtn();draw();
 }
 

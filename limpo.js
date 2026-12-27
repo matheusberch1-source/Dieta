@@ -33,7 +33,7 @@ const SABER_=[
  [/ressaca/,()=>"Água, comida leve e descanso. Hoje não é dia de carga pesada."],
  [/sem tempo|pouco tempo/,()=>"Faça só os 3 primeiros exercícios do dia. Treino curto feito vale mais que treino perfeito que não saiu."],
  [/motiv|desanim|preguica|sem vontade|nao quero treinar|desistir/,()=>{const n=tr().logs.length;return`${n>3?`Você já fez ${n} treinos. `:""}Combina comigo: só 10 minutos. Se ainda não quiser depois disso, pode ir embora. Quase ninguém vai.`}],
- [/piada|me faz rir|conta uma/,()=>one(["Por que o macaco foi para a academia? Para fazer rosca... de banana.","O que o ovo falou para o frango? Relaxa, somos a mesma proteína.","Qual o exercício preferido da batata? Purê e simples: agachamento.","Dieta de segunda-feira é igual banana verde: ninguém sabe quando vai amadurecer."])],
+ [/piada|me faz rir|conta uma/,()=>one(["Por que o cachorro foi para a academia? Para ficar mais au-tlético.","O que o ovo falou para o frango? Relaxa, somos a mesma proteína.","Qual o exercício preferido da batata? Purê e simples: agachamento.","Dieta de segunda-feira é igual banana verde: ninguém sabe quando vai amadurecer."])],
  [/quem (?:e|eh) voce|seu nome|qual (?:o )?teu nome/,()=>`Sou o ${zName()}! Cuido da sua comida, do seu treino e do seu dinheiro. Quanto mais você treina, mais eu cresço.`],
  [/(?:o que|oq|que) (?:mais )?(?:voce|vc) (?:sabe|consegue|pode|faz)|me ajuda|ajuda\b|como (?:eu )?(?:uso|falo)/,()=>"Fale comigo assim: “tem arroz, feijão e frango de janta”, “comi 2 ovos”, “bebi 500 ml”, “gastei 30 no mercado”, “tirei 30 do banco”, “começar treino”, “quanto falta hoje?” ou “como faço supino?”. Tudo isso funciona sem internet."],
  [/^(?:tudo bem|tudo bom|como (?:vai|voce esta|vc ta|ce ta)|beleza|blz)/,()=>{const s=streakInfo().streak;return`Tudo ótimo! ${s>1?`Já são ${s} dias seguidos juntos. `:""}E você, já comeu?`}],
@@ -109,7 +109,7 @@ const guardaPac=self.semNetTudo;self.semNetTudo=()=>{if(!semNet()&&self.Android?
 function baixaFala(){if(semNet())return toast("Precisa de internet só desta vez.");Android.ouveBaixa();ouveEst="baixando";offCard();toast("Guardando no celular. Pode continuar usando.");for(const s of[2e4,6e4,18e4])setTimeout(()=>Android.ouveTem(),s)}
 const offLimpo=offCard;offCard=function(so){
   offLimpo(so);const c=$("offCard");if(!c||!self.Android||c.querySelector(".falaOff"))return;const b=el("div","falaOff"),novo=!!Android.ouveTem,T={pronto:"✅",baixando:"guardando…",baixar:"falta",talvez:"depende do celular",nao:"pelo teclado"}[ouveEst]||(novo?"vendo…":"arquivo novo");
-  b.append(el("div","item",`<div class="t">Falar com o Zeca</div><b>${T}</b>`));
+  b.append(el("div","item",`<div class="t">Falar com ele</div><b>${T}</b>`));
   if(novo&&ouveEst==="baixar"){const p=c.querySelector("p");if(p?.textContent.startsWith("✅"))p.textContent="Só falta guardar a fala para usar tudo sem internet.";if(!baixando&&!c.querySelector("button"))b.append(button("Guardar tudo",()=>semNetTudo(),"primary wide"))}
   else if(novo&&(ouveEst==="talvez"||ouveEst==="nao"))b.append(el("p","note",ouveEst==="nao"?"Este celular não ouve sozinho sem internet. Sem conexão, abro o campo de escrever, e o microfone do teclado funciona se o português estiver baixado nele.":"Se a fala não funcionar sem internet, baixe o português nos ajustes de voz do celular."),button("Abrir ajustes de voz",()=>Android.ouveAjustes(),"wide"));
   else if(!novo)b.append(el("p","note","Para falar sem internet, instale o arquivo novo do app."));

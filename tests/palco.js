@@ -4,7 +4,7 @@ let ruim = 0; const ok = (c, t, x) => { console.log((c ? 'ok    ' : 'FALHA ') + 
 (async () => {
   const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 393, height: 851 }, hasTouch: true, isMobile: true }), p = await c.newPage(), err = [];
   p.setDefaultTimeout(8000); p.on('pageerror', e => err.push(e.message)); await p.route(/^https?:/, r => r.abort());
-  await p.addInitScript(() => localStorage.setItem('zeca_onboard_v66', '1'));
+  await p.addInitScript(() => [localStorage.setItem('zeca_onboard_v66', '1'),localStorage.setItem('caramelo_v75','1')]);
   await p.goto('file://' + path.join(__dirname, '../app.html')); await p.waitForFunction(() => typeof ready !== 'undefined' && ready && document.getElementById('zpaPainel')); await p.waitForTimeout(600);
   const e = (f, a) => p.evaluate(f, a), cdp = await c.newCDPSession(p), toque = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const arrasta = async (x0, y0, x1, y1, n = 14) => { await toque('touchStart', x0, y0); for (let i = 1; i <= n; i++) { await toque('touchMove', x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); await p.waitForTimeout(14); } await toque('touchEnd'); await p.waitForTimeout(700); };

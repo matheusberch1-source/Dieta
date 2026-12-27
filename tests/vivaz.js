@@ -6,7 +6,7 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   const abre = async hora => {
     const c = await b.newContext({ viewport: { width: 393, height: 851 } }), p = await c.newPage(); p.on('pageerror', e => erros.push(e.stack.slice(0, 300))); await p.route(/^https?:/, r => r.abort());
     if (hora != null) await p.addInitScript(h => { const R = Date, t0 = R.now(), a = new R(); a.setHours(Math.floor(h), h % 1 * 60, 0, 0); const d = a - t0; class D extends R { constructor(...x) { x.length ? super(...x) : super(R.now() + d) } static now() { return R.now() + d } } self.Date = D }, hora);
-    await p.addInitScript(()=>{try{localStorage.setItem('zeca_onboard_v66','1')}catch{}});await p.goto('file://' + path.resolve(__dirname, '../app.html')); await p.waitForTimeout(500); await p.evaluate(ex); await p.waitForTimeout(500); await p.evaluate(() => { self.userTouched = true; table = []; eating = false; zecaVivo().now && zecaVivo().finish() }); await p.waitForTimeout(900); return p
+    await p.addInitScript(()=>{try{[localStorage.setItem('zeca_onboard_v66','1'),localStorage.setItem('caramelo_v75','1')]}catch{}});await p.goto('file://' + path.resolve(__dirname, '../app.html')); await p.waitForTimeout(500); await p.evaluate(ex); await p.waitForTimeout(500); await p.evaluate(() => { self.userTouched = true; table = []; eating = false; zecaVivo().now && zecaVivo().finish() }); await p.waitForTimeout(900); return p
   };
   const partes = {
     async tela() {

@@ -2,14 +2,14 @@
 const apkAvisos=()=>!!self.Android?.avisos;
 /* t = título; o = abertura quando há números do dia; v = frases inteiras. Mudam a cada dia */
 const AVISOS={
-  cafe:{t:["Zeca com fome 🍌","Uaaah, bom dia!"],v:["Já tomou café? Me conta o que foi 🍌","Acordei com a barriga roncando. O que tem no café?","Café registrado é dia bem começado. Me conta!"]},
-  almoco:{t:["Zeca com fome 🍌","Cheirinho de almoço…"],o:["Hora do almoço.","Meu prato tá vazio, e o seu?","Almoça que eu almoço junto."],v:["Hora do almoço. O que vai ser?","Meu prato tá vazio, e o seu?","Almoçou? Me conta que eu como junto."]},
-  lanche:{t:["Lanchinho? 👀","Zeca com fome 🍌"],o:["E o lanche?","Uma banana cairia bem.","Hora de um lanchinho."],v:["E o lanche? Registra aí","Uma banana cairia bem agora. E você?","Teve lanchinho escondido? Me conta 👀"]},
-  janta:{t:["Zeca na mesa 🍽️","Última refeição do dia"],o:["Bora jantar?","Já tô na mesa.","Janta caprichada?"],v:["Bora registrar o jantar","Já tô na mesa com o garfo na mão. O que vai ser?","Jantou? Me conta antes que eu durma."]},
-  agua:{t:["Zeca com sede 💧","Glub glub 💧"],o:["Bebe um copo comigo.","Minha língua tá seca, a sua também.","Um copo agora e a gente chega lá."],v:["Como está a água de hoje? Bebe um copo comigo 💧","Minha língua tá seca. Um copo agora?","Levanta, enche o copo e volta. Eu espero 💧"]},
-  treino:{t:["Personal Zeca 📋","Bora, bora!"],v:["Daqui a 30 min é seu horário de treino 💪","Separa o tênis: em 30 min a gente treina.","Trinta minutos para o treino. Já tô aquecendo!"]},
+  cafe:{t:["Caramelo com fome 🦴","Uaaah, bom dia!"],v:["Já tomou café? Me conta o que foi 🦴","Acordei com a barriga roncando. O que tem no café?","Café registrado é dia bem começado. Me conta!"]},
+  almoco:{t:["Caramelo com fome 🦴","Cheirinho de almoço…"],o:["Hora do almoço.","Meu prato tá vazio, e o seu?","Almoça que eu almoço junto."],v:["Hora do almoço. O que vai ser?","Meu prato tá vazio, e o seu?","Almoçou? Me conta que eu como junto."]},
+  lanche:{t:["Lanchinho? 👀","Caramelo com fome 🦴"],o:["E o lanche?","Um lanchinho cairia bem.","Hora de um lanchinho."],v:["E o lanche? Registra aí","Um lanchinho cairia bem agora. E você?","Teve lanchinho escondido? Me conta 👀"]},
+  janta:{t:["Caramelo na mesa 🍽️","Última refeição do dia"],o:["Bora jantar?","Já tô na mesa.","Janta caprichada?"],v:["Bora registrar o jantar","Já tô na mesa com o garfo na mão. O que vai ser?","Jantou? Me conta antes que eu durma."]},
+  agua:{t:["Caramelo com sede 💧","Glub glub 💧"],o:["Bebe um copo comigo.","Minha língua tá seca, a sua também.","Um copo agora e a gente chega lá."],v:["Como está a água de hoje? Bebe um copo comigo 💧","Minha língua tá seca. Um copo agora?","Levanta, enche o copo e volta. Eu espero 💧"]},
+  treino:{t:["Personal Caramelo 📋","Bora, bora!"],v:["Daqui a 30 min é seu horário de treino 💪","Separa o tênis: em 30 min a gente treina.","Trinta minutos para o treino. Já tô aquecendo!"]},
   andar:{t:["Bora andar? 🐾"],v:["Bora dar uma volta e fechar os passos de hoje?","Meu rabo já tá na porta. Vamos andar?","Uma voltinha rápida e o dia fecha bonito."]},
-  pausa:{t:["Pausa do Zeca"],v:["Levanta e anda 2 minutos! 🐵","Estica as pernas comigo. São 2 minutinhos.","Coluna reta, macaco! Vai dar uma voltinha."]},
+  pausa:{t:["Pausa do Caramelo"],v:["Levanta e anda 2 minutos! 🐾","Estica as pernas comigo. São 2 minutinhos.","Coluna reta! Vai dar uma voltinha."]},
   dormir:{t:["Shh… 🌙"],v:["Hora de desacelerar: luz baixa e celular longe 🌙","Já tô de pijama. Vem dormir também 🌙","Dormir bem é metade do músculo. Bora deitar?"]},
   resumo:{t:["Saiu o resumo 📅"],v:["Preparei o resumo da sua semana 📅","Sua semana virou passeio. Vem ver comigo 📅"]}
 };
@@ -35,7 +35,7 @@ const planAvisos=planSlots;planSlots=()=>{
     const id=avTipo(e.id),A=AVISOS[id];if(!A)continue;const pega=l=>l[n%l.length];
     if(/^(agua|andar|resumo)$/.test(id)){const h=avisoHora(e.id,e.t);if(h.t!==e.t||h.menos)avisoMudou.push([id,h.t,h.menos]);e.t=h.t;if(h.menos&&!e.w)e.w=["1","3","5"]}
     if(e.hoje&&A.o){const c=e.hoje.match(/(Cabem|Faltam) .*$/)?.[0];if(c)e.hoje=id==="agua"?`${c.replace(/ Bebe um copo comigo 💧$/,"")} ${pega(A.o)}`:`${pega(A.o)} ${c}`}
-    e.txt=pega(A.v);if(apkAvisos()){e.var=[...A.v.slice(n%A.v.length),...A.v.slice(0,n%A.v.length)];e.vd=todayK();e.tit=pega(A.t).replace("Zeca",()=>zName())}
+    e.txt=pega(A.v);if(apkAvisos()){e.var=[...A.v.slice(n%A.v.length),...A.v.slice(0,n%A.v.length)];e.vd=todayK();e.tit=pega(A.t).replace("Caramelo",()=>zName())}
   }
   return r;
 };
@@ -45,7 +45,7 @@ const syncAvisos=syncSlots;syncSlots=()=>{
   if(t.length)p.textContent+=" "+t.join(" ");
 };
 
-/* enquadra o desenho no tamanho real dele, para o Zeca não ficar pequeno; os quadros da mesma série usam o mesmo enquadramento */
+/* enquadra o desenho no tamanho real dele, para o Caramelo não ficar pequeno; os quadros da mesma série usam o mesmo enquadramento */
 const quadroDe=new Map();
 async function enquadra(z,u,o,folga=.05){
   const id=JSON.stringify([z,u,o.pose,o.traje,o.cara,folga,lookKey()]);if(quadroDe.has(id))return quadroDe.get(id);

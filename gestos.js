@@ -16,14 +16,14 @@ function zoneOf([x,y]){
   if(x>690&&y<940)return"rabo";if(y<250)return"cabeca";if(y<600)return"rosto";if(y>880)return"pe";if(near([x,y],[365,750],78))return"mao";return"barriga";
 }
 const ZONE_ANIM={nariz:"nariz",olho:"olho",boca:"boca",orelha:"orelha",rabo:"rabo",cabeca:"carinho",rosto:"toque",pe:"pe",mao:"mao",barriga:"barriga"};
-const ZONE_SAY={nariz:["Fon fon!","Meu nariz não é botão!","Vou espirrar…"],olho:["Ai! No olho não!","Ei, cuidado!","Assim eu fico bravo."],boca:["Tem comida aí?","Nhac!","Dedo não é banana."],orelha:["Tô te ouvindo!","Faz cócega na orelha!"],rabo:["Solta meu rabo!","Uuuh, esse rabo tem vida própria."],pe:["Hahaha, no pé não!","Cuidado com o chulé."],mao:["Toca aqui!","Parceiros!"],carinho:["Que delícia de cafuné…","Não para!","Ganhei meu dia."],barriga:["Hahaha, para, para!","Cócega não vale!"],colo:["Opa, me segura!","De novo! De novo!"]};
+const ZONE_SAY={nariz:["Fon fon!","Meu nariz não é botão!","Vou espirrar…"],olho:["Ai! No olho não!","Ei, cuidado!","Assim eu fico bravo."],boca:["Tem comida aí?","Nhac!","Dedo não é osso."],orelha:["Tô te ouvindo!","Faz cócega na orelha!"],rabo:["Solta meu rabo!","Uuuh, esse rabo tem vida própria."],pe:["Hahaha, no pé não!","Cuidado com o chulé."],mao:["Toca aqui!","Parceiros!"],carinho:["Que delícia de cafuné…","Não para!","Ganhei meu dia."],barriga:["Hahaha, para, para!","Cócega não vale!"],colo:["Opa, me segura!","De novo! De novo!"]};
 /* sorteia uma animação do grupo; se não for grupo, é o nome de uma */
 const react=(st,k)=>{const p=st.querySelector(".pet").puppet;p.play(zGroup(k).length?p.pick(k):k)};
 const one=l=>l[Math.floor(Math.random()*l.length)];
 
 function touchPet(st,o={}){
   const P=()=>st.querySelector(".pet")?.puppet;let g=null,taps=[];
-  st.style.touchAction=o.home?"pan-y":"none";st.tabIndex=0;st.setAttribute("role","button");st.setAttribute("aria-label","Macaco: toque, faça carinho ou cócegas");
+  st.style.touchAction=o.home?"pan-y":"none";st.tabIndex=0;st.setAttribute("role","button");st.setAttribute("aria-label","Mascote: toque, faça carinho ou cócegas");
   st.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();o.home?tapPet():poke(st)}};
   const say=k=>o.say?.(one(ZONE_SAY[k]||ZONE_SAY.barriga));
   const down=e=>{
