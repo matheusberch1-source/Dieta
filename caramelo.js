@@ -169,7 +169,7 @@ const CICLO={dormir:1,danca:1,correr:1,triste:1,fraco:1,mexer:1,parado:1};
 class Ator{
   constructor(f=0,no='parado'){this.fase=f;this.no=no;this.t=0;this.u=0;this.s={...D};this.v={};for(const n of CAN)this.v[n]=0;this.o={};this.oe=this.od=this.rab=this.oe2=this.od2=this.tp=this.vtp=0;this.hist=Array(64).fill(0);this.hi=0;this.ht=0;this.seco=0;this.voe=this.vod=this.vrab=0;this.pis=1.2;this.pf=0;this.alt=[-1,1].map(()=>({y:-24,v:0}));this.presa=0;this.depois=null}
   faz(no,depois='parado'){if(!A[no])return;this.y0=this.s.y;this.no=no;this.u=0;this.depois=depois;this.alt=[-1,1].map(()=>({y:-24,v:0}));this.presa=0}
-  anda(dt){dt=Math.min(.1,dt);const n=Math.max(1,Math.ceil(dt*150)),h=dt/n;for(let i=0;i<n;i++)this.passo(h)}
+  anda(dt){dt=Math.min(.1,dt);if(!(dt>0))return;/* dois quadros no mesmo instante: nada a andar */const n=Math.max(1,Math.ceil(dt*150)),h=dt/n;for(let i=0;i<n;i++)this.passo(h)}
   passo(h){
     this.t+=h;{const k=1-Math.exp(-h*14);this.ox=(this.ox||0)+((this.tx||0)-(this.ox||0))*k;this.oy=(this.oy||0)+((this.ty||0)-(this.oy||0))*k}const u0=this.u;this.u+=h;const a=A[this.no];if(this.som&&a.s)for(const e of a.s)if(e.t>u0&&e.t<=this.u)this.som(e);if(this.u>=a.dur){if(this.depois){const d=this.depois;this.no=d;this.depois=null;this.u=0}else this.u-=A[this.no].dur}
     this.seco+=((this.alvoSeco||0)-this.seco)*Math.min(1,h*2.2);const o=ler(this.no,this.u,this.o),s=this.s,v=this.v,no=this.no;

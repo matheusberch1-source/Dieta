@@ -24,7 +24,7 @@
     if (quieto()) { a = na; p = np; poe(); return; }
     if (!roda) { antes = performance.now(); roda = requestAnimationFrame(anda); }
   }
-  const visao = () => ({ sceneBg: true, amplia: .75 + a * .1, ch: .85 + a * .015, foco: p });
+  const visao = () => ({ sceneBg: true, amplia: (innerHeight < 720 ? .64 : .75) + a * (innerHeight < 720 ? .21 : .1), ch: (innerHeight < 720 ? .88 : .85) + a * .015, foco: p });
 
   /* arrastar: no alto da tela, para baixo abre e para cima fecha; passar do fim chega no rosto */
   let g = null;

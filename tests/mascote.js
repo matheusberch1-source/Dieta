@@ -17,5 +17,6 @@ let ruim = 0; const ok = (n, c, d) => { console.log((c ? 'ok    ' : 'FALHA ') + 
   ok('fases, fraqueza, roupas e cores mudam o desenho', Object.values(vazio).every(v => v > 40), vazio);
   const ms = await p.evaluate(() => { const C = CARAMELO, P = new C.Palco(1), c = document.createElement('canvas'), v = []; c.width = 786; c.height = 860; const g = c.getContext('2d'); P.faz('festa'); for (let i = 0; i < 160; i++) { P.anda(1 / 60); const t = performance.now(); P.pinta(g, 786, 860, {}); if (i % 8 === 0) { g.getImageData(0, 0, 1, 1); v.push(performance.now() - t); } } v.sort((a, b) => a - b); return v[v.length >> 1]; });
   console.log('      desenho por quadro, tela cheia: ' + ms.toFixed(1) + ' ms (só para acompanhar)');
+  ok(await p.evaluate(() => { const a = new CARAMELO.Palco(.5).a; a.anda(1 / 60); a.anda(0); a.anda(1 / 60); return [a.oe, a.od, a.rab, a.tp].every(Number.isFinite); }), 'dois quadros no mesmo instante não somem com a bandana nem travam as orelhas');
   ok('sem erro na página', !err.length, err.slice(0, 3)); await b.close(); process.exit(ruim);
 })().catch(e => { console.log('FALHA ' + e.message.slice(0, 500)); process.exit(1); });
