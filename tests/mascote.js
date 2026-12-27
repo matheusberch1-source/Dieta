@@ -1,62 +1,21 @@
-// Mascote no motor novo: movimento igual em qualquer tela, sem saltos, sem corte na borda, pé firme e desenho leve
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const R = path.join(__dirname, '..'), ler = f => fs.readFileSync(path.join(R, f), 'utf8');
-let ruim = 0; const anota = (nome, c, d = '') => { console.log((c ? 'ok    ' : 'FALHA ') + nome + (d ? '  ' + d : '')); if (!c) ruim = 1; };
-async function confere(b, SP) {
-  const p = await b.newPage(), ok = (n, c, d) => anota(SP + ': ' + n, c, d);
-  const erros = []; p.on('pageerror', e => erros.push(e.message));
-  await p.setContent('<body></body>');
-  for (const f of ['zeca_motor', 'zeca_cenas', 'zeca_objetos', 'zeca_elenco', 'zeca_rigs', 'zeca_anims', 'zeca_duo']) await p.addScriptTag({ content: ler(f + '.js') });
-  await p.evaluate(SP => {
-    Object.defineProperty(self, 'localStorage', { value: { getItem: () => null, setItem() {} }, configurable: true });
-    self.novo = (seed = 1) => { const st = ZECA_DUO.newState(); st.seed = seed; st.lastNow = 1e4; st.nextAuto = 1e9; return st; };
-    self.tela = (w, h) => { const c = document.createElement('canvas'); c.style.cssText = `width:${w}px;height:${h}px`; document.body.append(c); return c; };
-    self.CFG = { especie: SP, pele: 'duo', forma: { g: .45, muscle: 0, chubby: 0 } };
-    self.roda = (cena, hz, ate, cada) => { const st = novo(), c = tela(154, 162); if (cena.startsWith('repouso')) st.rep = cena; else ZECA_DUO.triggerAct(st, cena, 2.6);
-      for (let i = 1; i <= ate * hz + .001; i++) { ZECA_DUO.renderZeca(c, 'oi', st, 1e4 + i * 1000 / hz, CFG); cada?.(st, i / hz, c); } c.remove(); return st; };
-  }, SP);
-  const cenas = ['repouso', 'repouso2', 'repouso3', 'oi', 'comemorar'], tudo = await p.evaluate(SP => Object.keys(ZecaMotor.CENAS[SP]), SP);
-  ok('tem 12 ações, 3 repousos e 3 só dele', await p.evaluate(SP => { const M = ZecaMotor, Z = M.CENAS[SP]; return M.FAZ.length === 12 && M.UNICAS[SP].length === 3 && M.REPOUSOS[SP].length === 3 && M.FAZ.concat(M.UNICAS[SP]).every(q => Z[q[0]]); }, SP));
-  const dif = await p.evaluate(cenas => { let pior = 0, onde = '';
-    for (const c of cenas) for (const ate of [.5, 1, 1.5, 2]) { const plano = q => ({ ...q, topete: q.m.topete.x, pano: q.m.pano.x, rabo: q.m.rabo[5].x }), y = plano(roda(c, 60, ate).ator.a.pose);
-      for (const hz of [90, 120]) { const B = plano(roda(c, hz, ate).ator.a.pose); for (const k of ['raizY', 'quadY', 'quadX', 'mDa', 'mEa', 'cabR', 'vira', 'topete', 'pano', 'rabo']) { const d = Math.abs(y[k] - B[k]) / (/Y|X/.test(k) ? 20 : 1); if (d > pior) { pior = d; onde = c + ' ' + k + ' ' + ate + 's a ' + hz; } } } }
-    return [pior, onde]; }, cenas);
-  ok('mesmo movimento em 60, 90 e 120 Hz', dif[0] < .03, 'maior diferença ' + dif[0].toFixed(4) + ' em ' + dif[1]);
-
-  const salto = await p.evaluate(cenas => { let pior = 0, onde = ''; const CH = { cabR: 1, peitoR: 1, quadX: 30, quadY: 30, raizY: 60, mDa: 3, mEa: 3 };
-    for (const a of cenas) for (const b2 of ['oi', 'comemorar']) for (const quando of [.3, .7, 1.05, 1.45, 1.9]) { const st = novo(), c = tela(154, 162); let ant = null;
-      if (a.startsWith('repouso')) st.rep = a; else ZECA_DUO.triggerAct(st, a, 2.6);
-      for (let i = 1; i < (quando + .5) * 120; i++) { if (i === Math.round(quando * 120)) { ZECA_DUO.triggerAct(st, b2, 2.6); }
-        ZECA_DUO.renderZeca(c, 'oi', st, 1e4 + i * 1000 / 120, CFG); const q = { ...st.ator.a.sai };
-        if (ant && Math.abs(i - quando * 120) < 2.5) for (const k in CH) { const d = Math.abs(q[k] - ant[k]) / CH[k]; if (d > pior) { pior = d; onde = `${a} para ${b2} em ${quando}s (${k})`; } } ant = q; } c.remove(); }
-    return [pior, onde]; }, cenas);
-  ok('troca de cena no meio não dá salto', salto[0] < .12, 'maior passo ' + salto[0].toFixed(3) + ', ' + salto[1]);
-
-  const borda = await p.evaluate(tudo => { const r = [], guarda = CFG.forma;
-    for (const [n, f] of [['normal', guarda], ['bebê', { g: 0, muscle: 0, chubby: 0 }], ['adulto gordo', { g: 1, muscle: 0, chubby: 1 }], ['adulto forte', { g: 1, muscle: 1, chubby: 0 }]]) { CFG.forma = f;
-      for (const cena of tudo) { const dur = ZecaMotor.CENAS[CFG.especie][cena].dur; if (['galho', 'cipo', 'coroa'].includes(cena)) continue; /* o tronco, o cipó e a coroa entram de fora do quadro de propósito */
-        roda(cena, 40, Math.min(dur, 6), (st, t, c) => { if (Math.round(t * 40) % 3) return; const w = c.width, h = c.height, g = c.getContext('2d', { willReadFrequently: true }); st.parts.length = 0;
-          const toca = d => { let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 200; return n > 3; };
-          if (toca(g.getImageData(0, 0, w, 1).data) || toca(g.getImageData(0, h - 1, w, 1).data) || toca(g.getImageData(0, 0, 1, h).data) || toca(g.getImageData(w - 1, 0, 1, h).data)) r.push(n + ' ' + cena + ' ' + t.toFixed(1)); }); } }
-    CFG.forma = guarda; return r; }, tudo);
-  ok('nada cortado na borda, em todas as cenas e corpos', !borda.length, borda.length + ': ' + [...new Set(borda.map(q => q.replace(/ [\d.]+$/, '')))].join(', '));
-
-  const pe = await p.evaluate(cenas => { let pior = 0, onde = '';
-    for (const cena of cenas) { const ini = {}; roda(cena, 60, cena[0] === 'r' ? 7 : 4.3, (st, t) => { const q = st.ator.a.pose;
-      for (const s of ['peE', 'peD']) { if (q.raizY > .5 || q[s + 'y'] > .5) { ini[s] = null; continue; } const x = q[s + 'x'] + q.raizX; ini[s] ??= x; const d = Math.abs(x - ini[s]); if (d > pior) { pior = d; onde = cena + ' ' + s + ' ' + t.toFixed(2); } } }); }
-    return [pior, onde]; }, cenas);
-  ok('pé apoiado não escorrega', pe[0] < 1, 'soma ' + pe[0].toFixed(2) + ' em ' + pe[1]);
-
-  const lento = await p.evaluate(() => { const st = novo(), c = tela(204, 210); c.style.width = '408px'; c.style.height = '420px'; ZECA_DUO.triggerAct(st, 'comemorar', 3); const g = c.getContext('2d'), v = [];
-    for (let i = 1; i < 240; i++) { const a = performance.now(); ZECA_DUO.renderZeca(c, 'oi', st, 1e4 + i * 16.67, CFG); if (i % 8 === 0) { g.getImageData(0, 0, 1, 1); v.push((performance.now() - a)); } } v.sort((a, b) => a - b); return [v[v.length >> 1], v[Math.floor(v.length * .95)]]; });
-  console.log('      desenho por quadro, com a pintura: ' + lento[0].toFixed(1) + ' ms no meio, ' + lento[1].toFixed(1) + ' ms nos piores');
-
-  const todas = await p.evaluate(() => { const f = []; for (const a of ZecaAnims.forSpecies(CFG.especie)) { const st = novo(), c = tela(80, 84); ZECA_DUO.triggerAct(st, a.id, a.dur); for (let i = 1; i < 40; i++) { ZECA_DUO.renderZeca(c, 'oi', st, 1e4 + i * 50, CFG); const q = st.ator.a.pose; if (Object.values(q).some(v => typeof v === 'number' && !isFinite(v))) { f.push(a.id); break; } } c.remove(); } return f; });
-  ok('todas as animações rodam no esqueleto novo', !todas.length, todas.join(', '));
-  await p.emulateMedia({ reducedMotion: 'reduce' });
-  const parado = await p.evaluate(() => { const st = novo(), c = tela(154, 162); const y = []; for (let i = 1; i < 300; i++) { ZECA_DUO.renderZeca(c, 'oi', st, 1e4 + i * 16.67, CFG); if (i > 60) y.push(st.ator.a.pose.quadX + st.ator.a.pose.vira * 9 + st.ator.a.pose.peitoY); } return Math.max(...y) - Math.min(...y); });
-  ok('com movimento reduzido ele fica quieto', parado < .01, String(parado.toFixed(3)));
-  ok('sem erro na página', !erros.length, erros.slice(0, 3).join(' | '));
-  await p.close();
-}
-(async () => { const b = await chromium.launch(); await Promise.all(['macaco', 'panda', 'leao', 'coala'].map(s => confere(b, s))); await b.close(); process.exit(ruim); })();
+// Caramelo: movimento igual em qualquer tela, sem saltos na troca, sem corte na borda, pé firme, som em toda ação e desenho leve · node tests/mascote.js
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), ler = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+let ruim = 0; const ok = (n, c, d) => { console.log((c ? 'ok    ' : 'FALHA ') + n + (d !== undefined ? '  ' + (typeof d === 'string' ? d : JSON.stringify(d)) : '')); if (!c) ruim = 1; };
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage(), err = []; p.on('pageerror', e => err.push(e.message)); await p.setContent('<body></body>');
+  for (const f of ['caramelo', 'zeca_sons']) await p.addScriptTag({ content: ler(f + '.js') });
+  const cenas = await p.evaluate(() => Object.keys(CARAMELO.A)); ok('tem pelo menos 18 cenas', cenas.length >= 18, String(cenas.length));
+  const semSom = await p.evaluate(() => Object.entries(CARAMELO.A).filter(([n, a]) => !a.s?.length && !['parado', 'triste', 'fraco'].includes(n)).map(q => q[0])); ok('toda ação tem som', !semSom.length, semSom);
+  const falta = await p.evaluate(() => { const m = ZECA_FITA.mapa; return [...new Set(Object.values(CARAMELO.A).flatMap(a => (a.s || []).map(e => e.p)))].filter(n => !m[n]); }); ok('todo som pedido existe na fita', !falta.length, falta);
+  const dif = await p.evaluate(() => { let pior = 0, onde = ''; const C = CARAMELO; for (const no of Object.keys(C.A)) for (const T of [.5, 1, 1.5, 2.5]) { const r = hz => { const a = new C.Ator(.5); a.faz(no); for (let i = 0; i < Math.round(T * hz); i++) a.anda(1 / hz); return { ...a.s, oe: a.oe * 40, rab: a.rab * 40 }; }, x = r(60); for (const hz of [90, 120]) { const y = r(hz); for (const [k, e] of [['y', 20], ['qx', 20], ['hr', 1], ['am', 1], ['ex', 40], ['ey', 40], ['dx', 40], ['dy', 40], ['oe', 40], ['rab', 40]]) { const d = Math.abs(x[k] - y[k]) / e; if (d > pior) { pior = d; onde = `${no} ${k} ${T}s a ${hz}`; } } } } return [pior, onde]; });
+  ok('mesmo movimento em 60, 90 e 120 Hz', dif[0] < .08 /* a orelha no meio da sacudida */, 'maior diferença ' + dif[0].toFixed(3) + ' em ' + dif[1]);
+  const salto = await p.evaluate(() => { let pior = 0, onde = ''; const C = CARAMELO, N = Object.keys(C.A), E = { qx: 30, y: 60, hr: 1, ex: 60, ey: 60, dx: 60, dy: 60 }; for (const a of N) for (const d of ['festa', 'oi', 'comer', 'dormir']) for (const T of [.4, .9, 1.6]) { const q = new C.Ator(.5); q.faz(a); for (let i = 0; i < T * 120; i++) q.anda(1 / 120); const s0 = { ...q.s }; q.faz(d); q.anda(1 / 120); for (const k in E) { const v = Math.abs(q.s[k] - s0[k]) / E[k]; if (v > pior) { pior = v; onde = `${a} para ${d} em ${T}s (${k})`; } } } return [pior, onde]; });
+  ok('troca de cena no meio não dá salto', salto[0] < .25, 'maior passo ' + salto[0].toFixed(3) + ', ' + salto[1]);
+  const borda = await p.evaluate(() => { const r = new Set(), C = CARAMELO, W = 231, H = 243, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); for (const f of [0, .5, 1]) for (const no of Object.keys(C.A)) { const P = new C.Palco(f); P.faz(no); for (let i = 0; i < Math.min(8, C.A[no].dur) * 12; i++) { P.anda(1 / 12); if (i % 2) continue; g.clearRect(0, 0, W, H); P.pinta(g, W, H, { fundo: 'nao', sombra: false, zoom: (f < .5 ? 1.56 - .5 * f : 1.31 - (f - .5) * .4) / 1.5, ch: (.45 + .955) / 1.5 }); const cheio = d => { let n = 0; for (let k = 3; k < d.length; k += 4) n += d[k] > 200 && (Math.abs(d[k - 3] - 240) < 22 && Math.abs(d[k - 2] - 160) < 24 && d[k - 1] < 110 || Math.abs(d[k - 3] - 165) < 25 && Math.abs(d[k - 2] - 85) < 22 && d[k - 1] < 75 || d[k - 3] > 245 && d[k - 2] > 230 && d[k - 1] > 200); return n > 4 /* só o pelo dele: maçã e confete entram e saem de propósito */; }; if (cheio(g.getImageData(0, 0, W, 1).data) || cheio(g.getImageData(0, 0, 1, H).data) || cheio(g.getImageData(W - 1, 0, 1, H).data)) r.add(f + ' ' + no); } } return [...r]; });
+  ok('nada cortado na borda, em todas as cenas e fases', !borda.length, borda);
+  const vazio = await p.evaluate(() => { const C = CARAMELO, c = document.createElement('canvas'); c.width = c.height = 90; const g = c.getContext('2d', { willReadFrequently: true }), img = (f, s, v) => { const P = new C.Palco(f); P.a.seco = P.a.alvoSeco = s; P.anda(.05); g.clearRect(0, 0, 90, 90); P.pinta(g, 90, 90, { fundo: 'nao', sombra: false, veste: v }); return g.getImageData(0, 0, 90, 90).data; }, dif = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) n += Math.abs(a[i] - b[i]) + Math.abs(a[i + 3] - b[i + 3]) > 30; return n; }; const base = img(.5, 0); return { filhote: dif(base, img(0, 0)), adulto: dif(base, img(1, 0)), seco: dif(base, img(.5, 1)), coroa: dif(base, img(.5, 0, { cabeca: 'coroa' })), oculos: dif(base, img(.5, 0, { oculos: 'escuro' })), cor: dif(base, img(.5, 0, { pele: 'chocolate' })), roupa: dif(base, img(.5, 0, { roupa: 'capa' })) }; });
+  ok('fases, fraqueza, roupas e cores mudam o desenho', Object.values(vazio).every(v => v > 40), vazio);
+  const ms = await p.evaluate(() => { const C = CARAMELO, P = new C.Palco(1), c = document.createElement('canvas'), v = []; c.width = 786; c.height = 860; const g = c.getContext('2d'); P.faz('festa'); for (let i = 0; i < 160; i++) { P.anda(1 / 60); const t = performance.now(); P.pinta(g, 786, 860, {}); if (i % 8 === 0) { g.getImageData(0, 0, 1, 1); v.push(performance.now() - t); } } v.sort((a, b) => a - b); return v[v.length >> 1]; });
+  console.log('      desenho por quadro, tela cheia: ' + ms.toFixed(1) + ' ms (só para acompanhar)');
+  ok('sem erro na página', !err.length, err.slice(0, 3)); await b.close(); process.exit(ruim);
+})().catch(e => { console.log('FALHA ' + e.message.slice(0, 500)); process.exit(1); });

@@ -116,7 +116,7 @@ self.ZecaVida = (() => {
   function cartao() {                            // na aba Estado
     const cx = document.getElementById("zpaEstado"); if (!cx || !vivo()) return; let b = document.getElementById("zvida"); if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "zvida"; b.onclick = abre; cx.prepend(b); } else if (b.parentElement !== cx) cx.prepend(b);
     const e = estado(), c = condicao(), p = proximos(1)[0], k = [e.v.toFixed(2), e.falha, e.seq, idade(), p?.s.texto, e.guarda, Math.floor(e.cresce)].join(); if (b.dataset.k === k) return; b.dataset.k = k;
-    b.innerHTML = `<div class="zv-t"><b>${c[2]} ${c[1]}</b></div><div class="zv-b"><i style="width:${Math.round((e.v + 1) * 50)}%" class="${e.v < -.05 ? "mal" : ""}"></i></div><small>${e.guarda ? "🔒 Itens guardados: faltam dias bem cuidados" : e.falha > 1 || e.v < -.05 || !p ? dica(e) : `${p.i[3]} ${p.i[2]}: ${p.s.texto.toLowerCase()}`}</small>`;
+    b.innerHTML = `<div class="zv-t"><b>${c[2]} ${c[1]}</b></div><div class="zv-b"><i style="width:${Math.round((e.v + 1) * 50)}%" class="${e.v < -.05 ? "mal" : ""}"></i></div>${e.guarda || e.falha > 1 || e.v < -.05 ? `<small>${e.guarda ? "🔒 Itens guardados: faltam dias bem cuidados" : dica(e)}</small>` : ""}`;
   }
   function abre() {
     const o = folha("zvida_", "Conquistas"), e = estado(), c = condicao(), g = { roupa: "Roupas", cabeca: "Cabeça", oculos: "Óculos", cenario: "Cenários", pele: "Cores", faz: "Brincadeiras" }, t = el("div", "card zv-c");

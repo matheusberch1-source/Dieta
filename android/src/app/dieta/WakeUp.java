@@ -81,14 +81,14 @@ public class WakeUp extends Activity implements android.hardware.SensorEventList
         h.postDelayed(new Runnable() { public void run() { volume(.8f); }}, 3500);
         h.postDelayed(this, 9000);
     }};
-    /** ele chama com som de macaco, e a frase aparece escrita */
+    /** ele chama com latido, e a frase aparece escrita */
     private MediaPlayer voice;
     private void chatter() {
         try {
             if (voice == null) {
                 voice = new MediaPlayer();
                 voice.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
-                android.content.res.AssetFileDescriptor f = getResources().openRawResourceFd(R.raw.macaco);
+                android.content.res.AssetFileDescriptor f = getResources().openRawResourceFd(R.raw.chama);
                 voice.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                 f.close();
                 voice.prepare();

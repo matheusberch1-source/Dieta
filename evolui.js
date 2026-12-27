@@ -10,12 +10,14 @@ phaseEvo=()=>ready?evo().fase:0;
 function evoQuando(e=evo()){if(e.g>=1)return"";const V=self.ZecaVida;let b=0,n=0;for(let i=1;i<=14;i++){const q=V.nota(dayAt(-i));n++;b+=q>=.7?1:q>=.4?.4:0}if(b<4)return"";const d=new Date();d.setDate(d.getDate()+(EVO.fim-e.n)/(b/n));return`${MES[d.getMonth()]} de ${d.getFullYear()}`}
 const evoState=()=>self.ZecaVida.corpo();
 /* ele na fase e no estado pedidos. vivo=1 fica animado; outro número é a altura em px, e ele é desenhado uma vez, na pose da cena pedida */
-const figEvo=(corpo,vivo,cena,em)=>{const s=el("div","stage figE"),c=document.createElement("canvas");c.className="z60-rive";s.append(c);if(vivo>1)s.style.width=Math.round(vivo)+"px";const liga=()=>{const Z=self.ZECA_DUO;if(!Z)return void setTimeout(liga,300);const st=Z.newState();if(cena)Z.triggerAct(st,cena);Z.palcos.add({cv:c,getModo:()=>"oi",st,ov:()=>({corpo}),uma:vivo!==1,em:em||.4});Z.iniciaLoop()};requestAnimationFrame(liga);return s};
+const figEvo=(corpo,vivo,cena,em)=>{const s=el("div","stage figE"),c=document.createElement("canvas");c.className="z60-rive solta";s.append(c);if(vivo>1)s.style.width=Math.round(vivo)+"px";const liga=()=>{const Z=self.ZECA_DUO;if(!Z)return void setTimeout(liga,300);const st=Z.newState();if(cena)Z.triggerAct(st,cena);Z.palcos.add({cv:c,getModo:()=>"oi",st,ov:()=>({corpo}),uma:vivo!==1,em:em||.4});Z.iniciaLoop()};requestAnimationFrame(liga);return s};
 function evoFrase(e=evo()){
   const pr=EVO.fases[e.fase+1],falta=Math.max(1,Math.ceil((pr?pr[1]:0)-e.n)),l=[];
   if(e.seco>=.2)l.push("Ele está fraco e com sede. Dois dias comendo bem e bebendo água, e ele se recupera.");else if(e.par>=2)l.push(`Faz ${e.par} dias sem cuidado. No terceiro ele começa a enfraquecer.`);else l.push("Cada dia comendo bem e bebendo água faz ele crescer.");
   l.push(pr?`${falta===1?"Falta":"Faltam"} ${diasBons(falta)} para virar ${pr[0].toLowerCase()}.`:"Ele já é adulto e forte. Agora é manter.");return l;
 }
+/* a mesma frase, dita por ele */
+const evoEu=t=>t.replace("Ele está fraco","Estou fraco").replace("e ele se recupera","e eu me recupero").replace("No terceiro ele começa","No terceiro eu começo").replace("faz ele crescer","me faz crescer").replace("Ele já é","Já sou").replace("para virar","para eu virar");
 const trilhaE=e=>`<div class="trilhaE" role="img" aria-label="${Math.round(e.g*100)}% do caminho até adulto">${[0,.5].map(a=>`<i><b style="width:${Math.round(clamp((e.g-a)*2,0,1)*100)}%"></b></i>`).join("")}</div>`;
 function evoCard(){
   const b=$("evoBox");if(!b||!ready)return;const e=evo(),k=JSON.stringify([e.n.toFixed(1),e.seco.toFixed(2),e.par,nomeEvo()]);if(b.dataset.k===k)return;b.dataset.k=k;const q=evoQuando(e),[a,c]=evoFrase(e);
@@ -33,8 +35,8 @@ function evoBox(){
 function evoAvisa(){
   if(!ready||!xt().evoD0)return;const e=evo(),f=e.seco>=.55?2:e.seco>=.2?1:0,af=+(pref("carSeco")||0);if(f!==af){pref("carSeco",f);setTimeout(()=>self.zDiz(f>af?f===2?"Tô sem forças… Me dá um copo de água?":"Tô meio fraquinho. Vamos comer direito hoje?":f?"Já tô melhorando!":"Olha só, tô novinho em folha! 💪"),4200)}
 }
-const topicsEvo=topics;topics=s=>{const t=topicsEvo(s),e=evo(),[a,c]=evoFrase(e);t.push({id:"evo",peso:e.seco>=.2?66:e.par>=2?50:22,say:[e.seco>=.2?"Tô com sede e sem forças. Bora se cuidar hoje?":c.replace("Ele já é","Já sou").replace("para virar","para eu virar")]});return t};
-const homeEvo=homeZeca;homeZeca=()=>{homeEvo();const b=$("streak")?.querySelector(".lv");if(!b)return;let c=$("evoChip");if(!c){c=button("",()=>evoBox());c.id="evoChip";b.before(c)}const e=evo(),k=e.fase+"|"+Math.floor(e.n)+"|"+e.seco.toFixed(1);if(c.dataset.k!==k){c.dataset.k=k;const pr=EVO.fases[e.fase+1];c.innerHTML=`<b>${EVO.fases[e.fase][0]}</b><span>${pr?`${diasBons(Math.ceil(pr[1]-e.n))} para virar ${pr[0].toLowerCase()}`:"Adulto e forte"}</span>${trilhaE(e)}`}};
+const topicsEvo=topics;topics=s=>{const t=topicsEvo(s),e=evo(),[a,c]=evoFrase(e);t.push({id:"evo",peso:e.seco>=.2?66:e.par>=2?50:22,say:[e.seco>=.2?"Tô com sede e sem forças. Bora se cuidar hoje?":evoEu(c)]});return t};
+const homeEvo=homeZeca;homeZeca=()=>{homeEvo();const b=$("streak")?.querySelector(".lv");if(!b)return;let c=$("evoChip");if(!c){c=button("",()=>evoBox());c.id="evoChip";b.before(c)}const e=evo(),k=e.fase+"|"+Math.floor(e.n)+"|"+e.seco.toFixed(1);if(c.dataset.k!==k){c.dataset.k=k;const pr=EVO.fases[e.fase+1];c.innerHTML=`<b>${EVO.fases[e.fase][0]}</b><span>${pr?`${pr[0].toLowerCase()} em ${Math.ceil(pr[1]-e.n)} ${Math.ceil(pr[1]-e.n)===1?"dia bom":"dias bons"} ›`:"Adulto e forte"}</span>`}};
 const renderEvo=self.renderIdeias;self.renderIdeias=()=>{renderEvo();if(!ready)return;evoAvisa();if(!$("v-hist").hidden)evoCard()};
 const showEvo=show;show=(...a)=>{const r=showEvo(...a);if(!$("v-hist").hidden)evoCard();return r};
 /* quem vem das versões antigas tinha outra contagem de fase: acerta sem fazer festa */

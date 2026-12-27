@@ -66,7 +66,7 @@
   function renderZeca(canvas, modo, st, now, ov = {}) {
     ov ||= {}; const dpr = Math.min(self.devicePixelRatio || 1, 2), [mw, mh] = medida(canvas), W = Math.round((mw || 152) * dpr), H = Math.round((mh || 162) * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    const x = canvas.getContext("2d"), P = anda(st, modo, now, ov); if (!ov.sceneBg) x.clearRect(0, 0, W, H); P.pinta(x, W, H, opcoes(ov, P.a.fase));
+    const x = canvas.getContext("2d"), P = anda(st, modo, now, ov); if (!ov.sceneBg) x.clearRect(0, 0, W, H); const o = opcoes(ov, P.a.fase); if (canvas.classList.contains("solta")) { o.zoom /= 1.5; o.ch = (.45 + o.ch) / 1.5; } P.pinta(x, W, H, o);
   }
   const palcos = new Set(), donos = new WeakMap(), olheiro = typeof IntersectionObserver === "function" ? new IntersectionObserver(l => { for (const e of l) { const p = donos.get(e.target); if (p) p.vis = e.isIntersecting; } }) : null;
   let loopOn = false;
@@ -122,8 +122,9 @@
   /* sons de toque */
   function som(tipo) { const q = { pop: ["bolha", .5], agua: ["enche", .8], ding: ["brilho", 1], whoosh: ["vup2", .9], festa: ["sobe", .6] }[tipo]; if (q) return soa(q[0], { vol: q[1] }); soa(["cao_late", "cao_late2", "cao_hum"][Math.floor(Math.random() * 3)], { vol: .9 }); }
 
-  function ligaInteracaoCanvas(cv, st) {
-    st.fala = true;
+  /* "solta": o quadro é maior que o lugar dele, para braço e pulo não serem cortados. O toque vale só no lugar, não na folga */
+  function ligaInteracaoCanvas(tela, st) {
+    st.fala = true; const cv = tela.classList.contains("solta") && tela.parentElement || tela;
     let downY = 0, downX = 0, down = false, afago = 0, ux = 0;
     cv.addEventListener("pointerdown", e => { down = true; downX = ux = e.clientX; downY = e.clientY; afago = 0; });
     cv.addEventListener("pointermove", e => {
@@ -151,6 +152,7 @@
 
   const css = `
 body:has(dialog[open]) #zduo-peek, body:has(>.jogao) #zduo-peek { display: none !important; }
+.canto .spot, .zduo-avatar, .stage.vivo2 { position: relative; touch-action: pan-y; } .canto .spot { width: 154px; height: 162px; } canvas.z60-rive.solta { position: absolute !important; left: -25% !important; top: -45% !important; right: auto !important; bottom: auto !important; width: 150% !important; height: 150% !important; margin: 0 !important; max-width: none !important; pointer-events: none; }
 .stage.vivo2 { position: relative; } .stage.vivo2 > :is(.pet, .fire, .zzz) { opacity: 0 !important; } .stage.vivo2 > canvas.z60-rive { position: absolute; inset: 0; width: 100%; height: 100%; }
 #solto, .casa, .papear, .z48-palco-bar, .z48-aura { display: none !important; }
 .canto .spot canvas:not(.z60-rive), #streak canvas:not(.z60-rive) { display: none !important; }
@@ -224,11 +226,11 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     const alvos = [...document.querySelectorAll(".canto .spot, #streak .spot, #streak .stage, #streak .pet, #streak .z60-stage")];
     for (const el of alvos) {
       if (el.querySelector("canvas.z60-rive")) continue;
-      const cv = document.createElement("canvas"); cv.className = "z60-rive";
+      const cv = document.createElement("canvas"); cv.className = el.closest("#streak") ? "z60-rive" : "z60-rive solta";
       const st = newState();
       const getModo = () => el.closest("#v-treino") ? "treino" : el.closest("#v-fin") ? "financas" : "oi";
-      ligaInteracaoCanvas(cv, st);
       el.appendChild(cv);
+      ligaInteracaoCanvas(cv, st);
       palcos.add({ cv, getModo, st });
       iniciaLoop();
     }
@@ -254,7 +256,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     if (document.querySelector("dialog[open],body>.jogao,#zeca-onboard,#zecaOnboard:not([hidden])")) return;   // nunca por cima de uma tela aberta
     if (!peekEl) {
       peekEl = document.createElement("div"); peekEl.id = "zduo-peek";
-      peekEl.innerHTML = `<div class="zduo-avatar"><canvas class="z60-rive"></canvas></div><div class="zduo-balao"><small></small><span></span></div>`;
+      peekEl.innerHTML = `<div class="zduo-avatar"><canvas class="z60-rive solta"></canvas></div><div class="zduo-balao"><small></small><span></span></div>`;
       document.body.appendChild(peekEl);
       const cv = peekEl.querySelector("canvas"); ligaInteracaoCanvas(cv, peekSt); palcos.add({ cv, getModo: () => peekModo, st: peekSt });
     }
@@ -293,7 +295,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       document.body.appendChild(dlg); dlg.querySelector("#zsFechar").onclick = () => dlg.close(); dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
       dlg.addEventListener("close", () => { prova = null; self.ZecaSom?.corta(); });
       dSt = newState(); const cv = dlg.querySelector("canvas"); ligaInteracaoCanvas(cv, dSt);
-      dP = { cv, getModo: () => "oi", st: dSt, ov: () => { foco += (focoAlvo - foco) * .14; if (Math.abs(focoAlvo - foco) < .002) foco = focoAlvo; return { sceneBg: true, amplia: 1.05, ch: .87, foco, ...prova }; } };
+      dP = { cv, getModo: () => "oi", st: dSt, ov: () => { foco += (focoAlvo - foco) * .14; if (Math.abs(focoAlvo - foco) < .002) foco = focoAlvo; return { sceneBg: true, amplia: .98 - (aba === "faz" ? .2 : 0), ch: .88, foco, ...prova }; } };
     }
     const av = dlg.querySelector(".zs-aviso"), avisa = (t, item) => { av.hidden = !t; av.textContent = t || ""; if (item) { const p = V().preco(...item), tem = coracoes(), b = document.createElement("button"); b.type = "button"; b.className = "zs-troca"; b.textContent = `Trocar por ${p} ❤️`; b.disabled = tem < p; b.onclick = () => { if (!V().compra(...item)) return; vibra([14, 30, 14]); soa("moeda"); soa("coracao", { em: .15 }); prova = null; clearTimeout(provaT); const c = loadCfg(); if (item[0] !== "faz") { c[item[0]] = item[1]; saveCfg(c); } avisa(""); lista(); triggerAct(dSt, "festa"); }; av.append(b); if (tem < p) av.append(Object.assign(document.createElement("small"), { textContent: `Faltam ${p - tem} ❤️` })); } };
     const lista = () => {
@@ -365,11 +367,11 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   const CENA_FOTO = [[/^(beber)/, "beber", 2], [/^(correr)/, "correr", .5], [/^(sorrisao|confete|trofeu|comemorar|festa)/, "festa", 4], [/^(oi|joinha)/, "oi", 1.3], [/^(fome|morder)/, "comer", 1.2], [/^(rosca|supino|polichinelo)/, "treinar", 5.5], [/^cochilo/, "dormir", 2.6], [/^facepalm/, "triste", 3], [/^(beijinho|coracaozinho)/, "carinho", 1.4], [/^careta/, "toque", .6], [/^olha/, "pensar", 1.4], [/^rei/, "latir", 1.7]];
   petSnap = async (z, u = 0, { size = 1080, breath, cara, faz, traje, seg = 0 } = {}) => {
     const id = faz?.[2] || (typeof z === "string" ? z : z?.id) || "", r = CENA_FOTO.find(q => q[0].test(id)), o = typeof ready !== "undefined" && ready ? {} : { corpo: { fase: .5, seco: 0 } }, resp = .5 + ((breath ?? 0) + 1) * .3;
-    if (r) return foto(r[1], r[2] + (faz ? seg : 0), size, o);
+    if (r) return foto(r[1], r[2] + (r[1] === "correr" ? u * 1.111 : 0) + (faz ? seg : 0), size, o);
     return cara?.e === "fecha" ? foto("dormir", 2 + resp, size, o) : cara?.e === "triste" ? foto("triste", 1 + resp, size, o) : cara?.m === "ri" ? foto("festa", 3.8 + resp * .3, size, o) : traje === "treino" ? foto("treinar", 5.2 + resp * .4, size, o) : foto("parado", resp, size, o);
   };
   /* põe o mascote vivo em qualquer lugar da tela */
-  function poeEm(el, modo, ov = {}) { const cv = document.createElement("canvas"), st = newState(); cv.className = "z60-rive"; el.append(cv); ligaInteracaoCanvas(cv, st); palcos.add({ cv, getModo: () => modo, st, ov: () => ov }); iniciaLoop(); return st; }
+  function poeEm(el, modo, ov = {}) { const cv = document.createElement("canvas"), st = newState(); cv.className = "z60-rive" + (el.classList.contains("vivo2") ? " solta" : ""); el.append(cv); ligaInteracaoCanvas(cv, st); palcos.add({ cv, getModo: () => modo, st, ov: () => ov }); iniciaLoop(); return st; }
   /* telas antigas pediam o boneco 3D, que saiu: o mascote de agora entra no lugar e faz o gesto pedido */
   const GESTO = [[/festa|comemor|trofeu|confete|danc|medalha|tchans|pula|joinha|palma|coroa|rei/, "comemorar"], [/^com|morder|fome|mastig/, "comer"], [/beb|agua/, "beber"], [/^ex_|rosca|supino|forca|treino|halter|flexao/, "treinar"], [/corr|caminh|anda|passeio/, "correr"], [/dorm|cochil|sono|boce/, "dormir"], [/trist|chor|ops|saudade/, "triste"], [/pens|duvid|escut|olha/, "pensar"]], gesto = z => { const i = String(z?.id || z || ""); return (GESTO.find(q => q[0].test(i)) || [0, "oi"])[1]; }, vivos_ = new WeakMap();
   if (typeof stage === "function" && typeof Puppet === "function") {

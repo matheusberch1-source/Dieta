@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["📸 Mandar foto e print voltou a funcionar, no Android e no navegador","🧾 Print de pedido é lido no próprio celular, sem precisar de chave","🍽️ Para foto de prato, o app mostra como ligar em 3 passos"];
+const NEWS=["🐶 Chegou o Caramelo: ele começa filhote e cresce conforme você se cuida","🎒 Tela Hoje nova, com ele no cenário e as calorias logo abaixo","❤️ Corações por comer bem, beber água e treinar, para trocar na loja de roupas","⏱️ Jejum com cronômetro, para maiores de 18 anos","🔊 Som em tudo o que ele faz"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -292,7 +292,7 @@ function askData(){
 }
 
 /* ---- temas, trava, versão, novidades e tour ---- */
-const THEMES={selva:["Selva","#18221d","#ffd23f","#0b1511"],oceano:["Oceano","#10222f","#4fd1ff","#06141f"],poente:["Pôr do sol","#2a181f","#ff9f5f","#1a0e13"],preto:["Preto","#000","#ffd23f","#000000"]};
+const THEMES={selva:["Padrão","#18221d","#ffd23f","#0b1511"],oceano:["Oceano","#10222f","#4fd1ff","#06141f"],poente:["Pôr do sol","#2a181f","#ff9f5f","#1a0e13"],preto:["Preto","#000","#ffd23f","#000000"]};
 function theme(t=pref("tema")||"selva"){if(!THEMES[t])t="selva";t==="selva"?delete document.documentElement.dataset.tema:document.documentElement.dataset.tema=t;self.Android?.bars?.(THEMES[t][3])}
 function lookCard(box){
   const now=pref("tema")||"selva",g=el("div","themes");box.replaceChildren(g);

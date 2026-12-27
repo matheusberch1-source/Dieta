@@ -142,7 +142,7 @@ const weekKey=()=>{const w=new Date(todayK()+"T12:00:00").getDay();return monday
 const weekDue=()=>{const w=new Date(todayK()+"T12:00:00").getDay();return(w===0&&nowMin()>=600||w===1)&&xt().resumo!==weekKey()&&Object.keys(data).some(k=>/^\d{4}-/.test(k)&&k<dayAt(-2))};
 
 /* desafios de 30 dias: vale com 25 dias cumpridos */
-const CHALL=[["agua","💧","Água","Bater a meta de água",d=>d.water>=goals(d.k).w,"golfinho","Golfinho"],["prot","🍗","Proteína","Fechar 90% da proteína",d=>total(d,"p")>=goals(d.k).p*.9,"leao","Juba de leão"],["passos","👟","Passos","Dar 8 mil passos",d=>d.steps>=8000,"raio","Raio nas costas"]],NEED=25;
+const CHALL=[["agua","💧","Água","Bater a meta de água",d=>d.water>=goals(d.k).w,"golfinho","Golfinho"],["prot","🍗","Proteína","Fechar 90% da proteína",d=>total(d,"p")>=goals(d.k).p*.9,"leao","Juba de festa"],["passos","👟","Passos","Dar 8 mil passos",d=>d.steps>=8000,"raio","Raio nas costas"]],NEED=25;
 function challenge(){
   const c=xt().desafio;if(!c)return null;const def=CHALL.find(q=>q[0]===c.id);if(!def)return null;const days=[...Array(30)].map((_,i)=>{const k=iso(new Date(Date.parse(c.ini+"T12:00:00")+i*864e5));return{k,ok:k<=todayK()&&!!def[4]({k,...day(k)}),past:k<todayK()}}),ok=days.filter(d=>d.ok).length,miss=days.filter(d=>d.past&&!d.ok).length;
   return{c,def,days,ok,miss,won:ok>=NEED,lost:miss>30-NEED};
@@ -151,7 +151,7 @@ function challengeCard(box){
   const q=challenge(),own=xt().own;box.replaceChildren();
   if(!q){box.append(el("p","note",`Escolha um. Em 30 dias, cumpra pelo menos ${NEED} e o ${esc(zName())} ganha 50 corações para trocar na loja.`));for(const[id,e,n,t,,it,pn]of CHALL)box.append(button(`${e} ${n}<small>${t}</small>`,()=>saveXt(x=>{x.desafio={id,ini:todayK()}}),"plan wide"));return}
   box.append(node(`<div><p><b>${q.def[1]} ${q.def[3]}</b><br>${q.ok} de ${NEED} dias cumpridos · pode falhar ${30-NEED}, falhou ${q.miss}</p><div class="trinta">${q.days.map((d,i)=>`<i class="${d.ok?"ok":d.past?"nao":d.k===todayK()?"hoje":""}" title="${br(d.k)}">${i+1}</i>`).join("")}</div></div>`));
-  if(q.won)box.append(button("🎁 Receber o prêmio",()=>{let got=false;saveXt(x=>{if(!x.desafio)return;got=true;x.bonus+=50;delete x.desafio;x.desafios=(x.desafios||0)+1});if(!got)return;sfx("achievement");act(`Desafio completo! Ganhei 50 bananas!`,"premio","festa");toast("🏁 50 bananas para trocar por cenários.")},"primary wide"));
+  if(q.won)box.append(button("🎁 Receber o prêmio",()=>{let got=false;saveXt(x=>{if(!x.desafio)return;got=true;x.bonus+=50;delete x.desafio;x.desafios=(x.desafios||0)+1});if(!got)return;sfx("achievement");act(`Desafio completo! Ganhei 50 corações!`,"premio","festa");toast("🏁 50 corações para trocar por cenários.")},"primary wide"));
   else if(q.lost)box.append(el("p","note","Passou do limite de falhas. Tudo bem: recomece hoje."),button("Recomeçar",()=>saveXt(x=>{x.desafio={id:q.c.id,ini:todayK()}}),"primary wide"));
   if(!q.won)box.append(button("Desistir",()=>form("Desistir deste desafio?",[],()=>saveXt(x=>{delete x.desafio})),"wide"));
 }

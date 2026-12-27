@@ -15,7 +15,7 @@ const LOOK={
  voz:["Voz",{fina:["Fininha",1.65],esquilo:["Esquilo",1.95],normal:["Normal",1.4],grossa:["Grossa",.8],robo:["Lenta e grave",.65]}]};
 const DEFAULT={pelo:"castanho",pele:"clara",olho:"preto",forma:"normal",cabelo:"nada",corcabelo:"marrom",marca:"nada",sobr:"nada",boca:"laranja",corpo:"normal",voz:"fina"};
 const look=()=>({...DEFAULT,...xt().look});
-const zName=()=>{const n=xt().nome;return!n||self.ZECA_DUO?.nomePadrao(n)?"Caramelo":n};
+const zName=()=>{const D=self.ZECA_DUO,bom=n=>n&&!D?.nomePadrao(n);const n=xt().nome,c=D?.loadCfg().nome;return bom(n)?n:bom(c)?c:"Caramelo"};
 const voiceRate=()=>LOOK.voz[1][look().voz]?.[1]||1.65;
 const HAIR0={black:'<circle cx="372" cy="262" r="292" fill="C"/><circle cx="140" cy="330" r="92" fill="C"/><circle cx="600" cy="210" r="96" fill="C"/>',maria:'<circle cx="112" cy="222" r="78" fill="C"/><circle cx="640" cy="130" r="78" fill="C"/><circle cx="150" cy="238" r="20" fill="#ff6fae"/><circle cx="596" cy="160" r="20" fill="#ff6fae"/>',coque:'<circle cx="395" cy="66" r="82" fill="C"/>'};
 const CAP='M128,330C108,200 220,96 372,100C520,104 606,190 604,268C560,232 520,236 484,250C420,214 372,240 330,286C280,262 206,268 180,330C160,352 136,356 128,330Z';

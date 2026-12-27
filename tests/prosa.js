@@ -7,7 +7,7 @@ const q=async t=>e(async t=>(await zecaResponde(t)).say,t);
 await e(()=>{saveXt(x=>{x.sleep[todayK()]=5.2});const o=day(dayAt(-1));save(dayAt(-1),{...o,items:[{n:'Maçã',k:300,p:2,c:60,l:1,g:300,t:Date.now()-864e5,id:'z'}]})});
 let r=await q('por que estou tão cansado hoje?');ok(/5h12/.test(r)&&/300 kcal/.test(r),'cansaço cruza sono e comida',r);
 r=await q('posso treinar hoje?');ok(/dormiu|treinou/.test(r),'treinar hoje olha o sono e o plano',r);r=await q('como foi minha semana?');ok(/treino/.test(r)&&/sono/.test(r)&&!/NaN|undefined|null/.test(r),'resumo dos 7 dias',r);
-r=await q('meu peso não desce');ok(/peso|pesagens|descendo/i.test(r),'peso parado explica',r);r=await q('quantos cm você mede?');r=await q('quanto você mede, Zeca?');ok(/Tenho/.test(r),'fala da própria altura',r);
+r=await q('meu peso não desce');ok(/peso|pesagens|descendo/i.test(r),'peso parado explica',r);r=await q('quantos cm você mede?');r=await q('quanto você mede, Zeca?');ok(/Sou (filhote|jovem|adulto)/i.test(r)&&!/\bele\b/i.test(r),'fala do próprio tamanho, em primeira pessoa',r);
 r=await q('quanta proteína comi ontem?');const r2=await q('e hoje?');ok(/prote/i.test(r)&&/prote/i.test(r2)&&r!==r2,'"e hoje?" continua o assunto',[r,r2]);
 r=await q('eu não gosto de frango');ok(/Guardei/.test(r),'guarda o que a pessoa conta',r);r=await q('o que você lembra de mim?');ok(/não gosta de frango/.test(r),'lembra depois',r);r=await q('o que eu posso comer agora?');ok(!/frango/i.test(r),'sugestão respeita o gosto',r);
 r=await e(()=>{lembraFato('minha senha é 1234');return xt().fatos.length+','+xt().papo.length});ok(r.split(',')[0]==='1'&&+r.split(',')[1]>=16,'não guarda senha; conversa fica salva',r);

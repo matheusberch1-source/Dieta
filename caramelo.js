@@ -177,7 +177,7 @@ class Ator{
     if(no==='sacudir'&&this.u>.45&&this.u<2.05){const e=S(cl((this.u-.45)/1.6)*PI),f=this.t*PI*9;o.hr+=S(f)*.62*e;o.qx+=S(f-.8)*12*e;o.vira+=S(f+.5)*1.1*e}
     if(no==='mexer'){o.dx+=Math.cos(this.t*7)*13;o.dy+=S(this.t*7)*5}
     for(const n of DIR)if(n!=='y')s[n]=o[n];
-    const ya=s.y;s.y=o.y;const vy=(s.y-ya)/h;if(this.y0){/* troca no meio do pulo cai sem saltar */this.y0*=Math.exp(-h*16);if(Math.abs(this.y0)<.3)this.y0=0;s.y+=this.y0}
+    const ya=s.y;s.y=o.y;const vy=(s.y-ya)/h;if(this.y0){/* troca no meio do pulo cai sem saltar */this.y0*=Math.exp(-h*11);if(Math.abs(this.y0)<.3)this.y0=0;s.y+=this.y0}
     if(ya<-.6&&s.y>=-.6&&no!=='correr')v.am+=cl(Math.abs(vy)/260,0,1.6)*2.2;
     for(const n in MOLA){const[f,z]=MOLA[n],w=2*PI*f;v[n]+=((o[n]-s[n])*w*w-2*z*w*v[n])*h;s[n]+=v[n]*h}
     /* orelhas e rabo: balançam com o movimento, cada um no seu tempo */
