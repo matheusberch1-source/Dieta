@@ -5,13 +5,18 @@ self.ZecaSom = (() => {
   const BICHOS = /^cao_/;
   let ctx, buf, saida, abrindo, vivos = [], ultimoRep = -1e9, cenaAte = 0, ultimo = 0;
   const mudo = () => document.hidden || (typeof pref === "function" && pref("som") === "0"), nivel = () => self.volAgora?.() ?? 1, sorte = l => l[Math.floor(Math.random() * l.length)];
+  /* prepara as gravações logo depois da abertura, para o primeiro toque já sair com som */
+  function prepara() {
+    if (buf || abrindo) return abrindo; const X = self.OfflineAudioContext || self.webkitOfflineAudioContext, d = X ? new X(1, 1, 44100) : ctx;
+    const b = atob(ZECA_FITA.mp3), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return abrindo = new Promise((sim, nao) => { const r = d.decodeAudioData(u.buffer, sim, nao); r?.catch?.(() => {}); }).then(x => { buf = x; ZECA_FITA.mp3 = ""; }).catch(() => { abrindo = null; });
+  }
   function abre() {
     if (typeof SFX !== "undefined") ctx ||= SFX.context(); ctx ||= new (self.AudioContext || self.webkitAudioContext)();
-    if (buf || abrindo) return abrindo;
-    saida = ctx.createGain(); const k = ctx.createDynamicsCompressor(); k.threshold.value = -12; k.ratio.value = 6; k.attack.value = .003; saida.connect(k).connect(ctx.destination);
-    const b = atob(ZECA_FITA.mp3), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-    return abrindo = ctx.decodeAudioData(u.buffer).then(x => { buf = x; ZECA_FITA.mp3 = ""; }).catch(() => { abrindo = null; });
+    if (!saida) { saida = ctx.createGain(); const k = ctx.createDynamicsCompressor(); k.threshold.value = -12; k.ratio.value = 6; k.attack.value = .003; saida.connect(k).connect(ctx.destination); }
+    return prepara();
   }
+  setTimeout(() => { const f = () => { try { if (!mudo()) prepara(); } catch {} }; self.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : f(); }, 1500);
   function toca(nome, { vol = 1, tom = 1, em = 0 } = {}) {
     if (mudo()) return false; const c = ZECA_FITA.mapa[nome]; if (!c) return false;
     try { abre(); } catch { return false; }
