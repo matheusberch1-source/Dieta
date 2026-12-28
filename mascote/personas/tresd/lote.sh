@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; for k in 0 1 2 3; do ../rig/bl/bin/python roda.py $k 4 > log$k 2>&1 & done; wait; ls f | wc -l; grep -h Error log? | head -3; ../rig/bl/bin/python -V; python3 filme.py caramelo-3d.mp4; ls -la caramelo-3d.mp4
