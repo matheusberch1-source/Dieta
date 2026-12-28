@@ -381,7 +381,7 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
     if (reg && !reg.querySelector(".z48-recipy-btn")) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "z48-chip-acao z48-recipy-btn";
-      b.style.marginTop = "8px"; b.textContent = "📖 Abrir Recipy (Receitas Fit)";
+      b.style.marginTop = "8px"; b.textContent = "📖 Ver receitas";
       b.onclick = () => { vibra(10); self.RECIPY?.abre?.(); };
       reg.appendChild(b);
     }
@@ -389,7 +389,7 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
     if (aj && !aj.querySelector(".z48-versao")) {
       const v = document.createElement("div");
       v.className = "z48-versao";
-      v.textContent = "Zeca + Recipy";
+      v.textContent = "Zeca";
       aj.appendChild(v);
     }
   }

@@ -1,7 +1,7 @@
 /* ---------- tocar no Zeca: cada parte do corpo responde de um jeito ---------- */
 const sfx=(n,o)=>{if(pref("som")==="0")return;try{return VOZ.tem(n)?VOZ.som(n,o):SFX.fx(n,{...o,volume:Math.min(1,(o?.volume??1)*(self.volAgora?.()??1))})}catch{}};
 /* sons do app: efeitos do plinkfx no lugar dos bipes antigos */
-sound=kind=>({toque:()=>sfx("toque",{volume:.8}),comer:()=>sfx("mastiga"),agua:()=>sfx("potionDrink",{volume:.7}),forca:()=>sfx("land",{volume:.7}),festa:()=>{sfx("levelUp",{volume:.45});sfx("chama")},ops:()=>sfx("triste")})[kind]?.();
+sound=kind=>({toque:()=>sfx("toque",{volume:.1}),comer:()=>sfx("mastiga"),agua:()=>sfx("potionDrink",{volume:.7}),forca:()=>sfx("land",{volume:.7}),festa:()=>{sfx("levelUp",{volume:.45});sfx("chama")},ops:()=>sfx("triste")})[kind]?.();
 /* voz do Zeca: pela animação ou, se não houver, pelo grupo */
 const VOICE_ID={atchim:"atchim",espirro:"atchim",arroto:"arroto",bocejo:"bocejo",aiolho:"ai",bravinho:"bravo",virar:"bravo",dedo:"bravo",ouvido:"ai",rabopuxado:"ai",susto:"espanto",beijinho:"beijo",fazbico:"beijo",careta:"arroto",ronco:"ronco",chorinho:"triste",pega:"oba",batucar:"tamborim",tocaaqui:"slap",soquinho:"slap",soco:"slap",cabecada:"bounce",chute:"ballKick",pousar:"land",narizinho:"squish",morderdedo:"mastiga",farejar:"clickSoft"};
 const VOICE_GROUP={toque:"macaco",barriga:"riso",pe:"riso",carinho:"ronrom",orelha:"riso",olho:"ai",boca:"macaco",nariz:"macaco",rabo:"ai",mao:"oba",comer:"mastiga",festa:"oba",premio:"oba",treino:"esforco",corrida:"macaco",fome:"fome",sede:"fome",ops:"triste",truque:"oba",sono:"ronco"};

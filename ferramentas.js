@@ -80,7 +80,7 @@ self.FERR = (() => {
     if (mudou) grava(x => { x.niv = novo; }); if (!subiu.length) return;
     const k = subiu.sort((a, b) => r[b].i - r[a].i)[0], t = `Subi de nível com você: ${NOMN[r[k].i]} no ${NIV[k][0].toLowerCase()}! 🥇`; let n = 0;
     /* espera a tela ficar livre: não aparece por cima do treino nem do resumo */
-    const tenta = () => { if (document.hidden || document.querySelector("dialog[open],body>.jogao") || session()) return ++n < 400 && setTimeout(tenta, 1500); D()?.mostra("festa", t, "dir", 6500); toast(`🥇 ${NIV[k][0]}: nível ${NOMN[r[k].i]}`); som_("torcida"); vib([60, 50, 120]); }; setTimeout(tenta, 1500);
+    const tenta = () => { if (document.hidden || document.querySelector("dialog[open],body>.jogao,body>.rx-tela") || session()) return ++n < 400 && setTimeout(tenta, 1500); D()?.mostra("festa", t, "dir", 6500); toast(`🥇 ${NIV[k][0]}: nível ${NOMN[r[k].i]}`); som_("torcida"); vib([60, 50, 120]); }; setTimeout(tenta, 1500);
   }
   const GAS = { firme: ["Firme", ["Uma série de cada vez. Começa a primeira.", "Você não precisa de vontade. Precisa começar.", "Hoje é o treino que o preguiçoso pula. Bora."]], parceiro: ["Parceiro", ["Tô contigo. Vamos fazer o de hoje e voltar para casa tranquilos.", "Nem todo treino é o melhor da vida. Só não falta.", "Lembra de como você sai de lá? É por isso."]], calmo: ["Calmo", ["Respira fundo três vezes. Entra, faz o seu, sai.", "Sem comparação com ninguém. Só você e a barra.", "Devagar e bem feito vale mais que pesado e torto."]], zoeira: ["Zoeira", ["O sofá vai continuar lá quando você voltar. A preguiça também.", "Se até eu treino, que sou um desenho, você consegue.", "Bora antes que alguém ocupe o supino por 40 minutos."]] };
   function gas(o) {

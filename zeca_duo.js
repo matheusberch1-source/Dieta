@@ -253,7 +253,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   function mostra(modo = "oi", texto = "", lado = null, ms = 4400) {
     const P = self.ZECA_PALCO, cenaDe = modo === "festa" ? "festa" : DO_MODO[modo] || "oi", l = FALAS[modo] || FALAS.oi, msg = texto || l[Math.floor(Math.random() * l.length)];
     if (P?.naVista() && !document.querySelector("dialog[open]") && P.faz(cenaDe)) { P.diz?.(msg); return; }
-    if (document.querySelector("dialog[open],body>.jogao,#zeca-onboard,#zecaOnboard:not([hidden])")) return;   // nunca por cima de uma tela aberta
+    if (document.querySelector("dialog[open],body>.jogao,body>.rx-tela,#party,#zeca-onboard,#zecaOnboard:not([hidden])")) return;   // nunca por cima de uma tela aberta
     if (!peekEl) {
       peekEl = document.createElement("div"); peekEl.id = "zduo-peek";
       peekEl.innerHTML = `<div class="zduo-avatar"><canvas class="z60-rive solta"></canvas></div><div class="zduo-balao"><small></small><span></span></div>`;
@@ -269,7 +269,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   /* de surpresa, ele atravessa a tela correndo; quem consegue tocar ganha um latido */
   let corrEl = null, correndo = false; const corrSt = newState();
   function passaCipo() {
-    if (calmo() || correndo || document.hidden || document.querySelector("dialog[open],body>.jogao")) return; correndo = true;
+    if (calmo() || correndo || document.hidden || document.querySelector("dialog[open],body>.jogao,body>.rx-tela,#party")) return; correndo = true;
     if (!corrEl) { corrEl = document.createElement("div"); corrEl.id = "zduo-corre"; corrEl.innerHTML = '<canvas class="z60-rive"></canvas>'; document.body.appendChild(corrEl); palcos.add({ cv: corrEl.firstChild, getModo: () => "corrida", st: corrSt }); }
     corrSt.fala = true; corrEl.classList.add("on"); iniciaLoop(); const t0 = performance.now(), W = innerWidth;
     corrEl.onclick = () => { vibra(16); soa("cao_auau"); corrEl.onclick = null; mostra("festa", "Haha! Você me pegou! 🐾", "dir", 3600); };
@@ -313,7 +313,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     };
     const troca = a => { aba = a; focoAlvo = PERTO[a] || 0; prova = null; clearTimeout(provaT); avisa(""); lista(); dlg.querySelector(".zs-body").scrollTop = 0; }, abas = dlg.querySelector(".zs-abas");
     abas.innerHTML = ABAS.map(([k, n]) => `<button type="button" role="tab" data-aba-z="${k}">${n}</button>`).join("");
-    abas.onclick = e => { const b = e.target.closest("[data-aba-z]"); if (b) { vibra(10); som("pop"); troca(b.dataset.abaZ); b.scrollIntoView({ block: "nearest", inline: "center", behavior: calmo() ? "auto" : "smooth" }); } };
+    abas.onclick = e => { const b = e.target.closest("[data-aba-z]"); if (b) { vibra(10); troca(b.dataset.abaZ); b.scrollIntoView({ block: "nearest", inline: "center", behavior: calmo() ? "auto" : "smooth" }); } };
     troca(ABAS.some(a => a[0] === qual) ? qual : "roupa"); if (!dlg.open) { dlg.showModal(); soa("ziper", { vol: .5 }); } palcos.add(dP); dP.vis = undefined; iniciaLoop();
   }
 
@@ -342,15 +342,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     show = function (...a) { const r = showOrig(...a); limpaESubstitui(); return r; };
   }
 
-  const ligaRecipy = () => {
-    if (self.RECIPY?.abre && !self.RECIPY._duo) {
-      const orig = self.RECIPY.abre;
-      self.RECIPY.abre = function () { orig(); mostra("chef", "", "dir", 3800); };
-      self.RECIPY._duo = true;
-    }
-  };
-
-  const init = () => { limpaESubstitui(); ligaRecipy(); };
+  const init = () => { limpaESubstitui(); };
   if (typeof self.afterReady === "function") {
     const prev = self.afterReady;
     self.afterReady = function () { prev(); requestAnimationFrame(init); };

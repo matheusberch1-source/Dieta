@@ -19,13 +19,9 @@
 .week .ok i{background:linear-gradient(#ffd23f,#ffa033);color:#3b1600}
 .week .hoje i{outline:2px solid #ffa033;outline-offset:1px}
 .fly{position:fixed;z-index:30;font-size:34px;pointer-events:none;transition:transform .8s cubic-bezier(.4,-.4,.5,1),opacity .8s}
-#party,#den{position:fixed;inset:0;z-index:20;background:#0b1511fa;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center;color:#e8f4ec;overflow:auto}
-#party{justify-content:center;overflow:hidden}
-#party>:not(.fire):not(u){position:relative;z-index:1}
-#party .stage,#den .stage{width:min(280px,76vw);flex:none}
-#party .big{font-size:80px;font-weight:900;color:#ffa033;line-height:1;animation:pop .6s cubic-bezier(.2,1.8,.4,1)}
-#party button,#den>button,#den>.say{width:100%;max-width:340px;flex:none}
-#party>u{position:absolute;top:-20px;width:9px;height:15px;text-decoration:none;animation:fall 2.6s linear infinite}
+#den{position:fixed;inset:0;z-index:20;background:#0b1511fa;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center;color:#e8f4ec;overflow:auto}
+#den .stage{width:min(280px,76vw);flex:none}
+#den>button,#den>.say{width:100%;max-width:340px;flex:none}
 .friends{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:340px;flex:none}
 .friends button{display:flex;flex-direction:column;align-items:center;padding:6px;font-size:13.5px;border:2px solid transparent;background:#18221d;color:#e8f4ec}
 .friends button.sel{border-color:#7dd666}
@@ -160,21 +156,7 @@ function streakInfo(){
   week.forEach((d,i)=>d.ice=i<=monday&&used.has(at(monday-i)));
   return{n,done,best,shield,week,mood:done?"feliz":n?"espera":"dorme"};
 }
-function party(s,celebrate){
-  $("party")?.remove();
-  const p=el("div");p.id="party";
-  const next=[3,7,14,30,50,100,200,365].find(m=>m>s.n)||s.n+100;
-  const boom=el("div","fire");boom.style.cssText="position:absolute;inset:0;pointer-events:none;opacity:.7";
-  const st=stage(myPet(s.best),true);
-  p.append(boom,st,el("div","big",String(s.n)),el("h2",null,s.n===1?"dia seguido":"dias seguidos"),el("p",null,s.n===1?"Começou a ofensiva!":"Mandou bem! Mais um dia."),el("p","note",`🧊 Protetores: ${s.shield} de 2 · Recorde: ${s.best} · Próxima meta: ${next} dias`));
-  p.querySelector("h2").style.cssText="color:#e8f4ec;font-size:20px";
-  boom.remove();
-  for(let i=0;i<40;i++){const c=el("u");c.style.cssText=`left:${Math.random()*100}%;background:${["#ffd23f","#ffa033","#7dd666","#33d1f7","#ff8b65"][i%5]};animation-delay:${Math.random()*2}s`;p.append(c)}
-  const ok=el("button","primary","Continuar");ok.onclick=()=>closeLayer(p);p.append(ok);
-  document.body.append(p);
-  setTimeout(()=>{if(st.isConnected)poke(st,"festa")},500);
-  sound("festa");vib([60,60,60,60,200])
-}
+function party(s){FESTA.dias(s)} /* festa.js */
 function closeLayer(node){node.querySelectorAll("*").forEach(n=>{if(n.lottieItem){seen?.unobserve(n);n.lottieItem.destroy()}n.puppet?.end()});node.remove()}
 
 let streakKey="",last=null;

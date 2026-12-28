@@ -78,7 +78,7 @@ const claroAgora=()=>{const m=nowMin();return m>=375&&m<1065};
 const temaCor=theme;theme=function(t){
   const v=pref("claro")||"auto",claro=v==="1"||v==="auto"&&claroAgora(),r=document.documentElement;temaCor(t);if(claro){delete r.dataset.tema;r.dataset.theme="light";self.Android?.bars?.(self.Android.body?"#eef9f2":"#0b1511")}else delete r.dataset.theme;self.ceu?.();
 };
-let eraClaro=null;setInterval(()=>{if((pref("claro")||"auto")!=="auto")return;const c=claroAgora();if(eraClaro!=null&&c!==eraClaro&&!document.querySelector("body>.jogao"))theme();eraClaro=c},30000);
+let eraClaro=null;setInterval(()=>{if((pref("claro")||"auto")!=="auto")return;const c=claroAgora();if(eraClaro!=null&&c!==eraClaro&&!document.querySelector("body>.jogao,body>.rx-tela"))theme();eraClaro=c},30000);
 const lookLivro=lookCard;lookCard=function(box){
   lookLivro(box);const now=pref("claro")||"auto",g=el("div","claros");for(const[k,t]of[["auto","🌗 Automático"],["1","☀️ Claro"],["0","🌙 Escuro"]])g.append(button(t,()=>{pref("claro",k);theme();lookCard(box)},k===now?"primary":""));box.prepend(g,el("p","note",now==="auto"?"Claro de dia e escuro à noite. A cor abaixo vale para o escuro.":"A cor abaixo vale para o escuro."));
   if(self.Android?.iconSet){const on=pref("iconeVivo")==="1";box.append(button((on?"✅":"⬜")+" Ícone do app muda com o humor dele",()=>{if(on){pref("iconeVivo","0");Android.iconSet("Main");return lookCard(box)}form("Ícone que muda",[],()=>{pref("iconeVivo","1");icone();lookCard(box)});$("dlg").querySelector("h2").after(el("p","note","A troca acontece quando você sai do app, no máximo algumas vezes por dia. Em alguns celulares, o atalho da tela inicial some e precisa ser colocado de novo."))},"wide"))}

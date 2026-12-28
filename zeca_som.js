@@ -18,7 +18,7 @@ self.ZecaSom = (() => {
   }
   setTimeout(() => { const f = () => { try { if (!mudo()) prepara(); } catch {} }; self.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : f(); }, 1500);
   function toca(nome, { vol = 1, tom = 1, em = 0 } = {}) {
-    if (mudo()) return false; const c = ZECA_FITA.mapa[nome]; if (!c) return false;
+    if (mudo()) return false; if (nome === "bolha") vol = Math.min(vol, .07);/* toque de botão: quase nada */ const c = ZECA_FITA.mapa[nome]; if (!c) return false;
     try { abre(); } catch { return false; }
     ultimo = performance.now();
     const vai = () => {
@@ -40,10 +40,10 @@ self.ZecaSom = (() => {
     toca(ev.p, { vol: v, tom: ev.r });
   }
 
-  /* ---- som em cada toque do app: discreto, e nunca por cima de um som que já saiu ---- */
+  /* ---- som em cada toque do app: bem baixinho, mudo ao trocar de aba, e nunca por cima de um som que já saiu ---- */
     document.addEventListener("click", e => {
-    const b = e.target.closest?.("button,summary,select,.chip,[role=tab],[role=button]"); if (!b || b.disabled || b.closest(".zs-body,.zpa-brinca,[data-mudo]")) return; const quando = performance.now();
-    setTimeout(() => { if (ultimo > quando - 20 || performance.now() < cenaAte - 1500) return; const x = /[✕×]|^fechar$|^voltar$|^agora não$|^cancelar$/i.test((b.textContent || "").trim()) || /fechar|voltar/i.test(b.getAttribute("aria-label") || ""), ok = b.matches(".primary,.mais-r,.cta") || /salvar|guardar|continuar|pronto|começar/i.test(b.textContent || ""); toca(x ? "bolha" : ok ? "moeda" : "bolha", { vol: x ? .3 : ok ? .35 : .4, tom: x ? .8 : ok ? .85 : b.closest("nav") ? 1.15 : 1 }); }, 30);
+    const b = e.target.closest?.("button,summary,select,.chip,[role=tab],[role=button]"); if (!b || b.disabled || b.closest("nav,#top,[role=tab],.zs-body,.zpa-brinca,[data-mudo]") || b.matches("[role=tab]")) return; const quando = performance.now();
+    setTimeout(() => { if (ultimo > quando - 20 || performance.now() < cenaAte - 1500) return; const x = /[✕×]|^fechar$|^voltar$|^agora não$|^cancelar$/i.test((b.textContent || "").trim()) || /fechar|voltar/i.test(b.getAttribute("aria-label") || ""), ok = b.matches(".primary,.mais-r,.cta") || /salvar|guardar|continuar|pronto|começar/i.test(b.textContent || ""); toca(x ? "bolha" : ok ? "moeda" : "bolha", { vol: x ? .05 : ok ? .09 : .06, tom: x ? .8 : ok ? .85 : 1 }); }, 30);
   }, { passive: true });
   /* ---- a voz do app é a dele ---- */
   const FALA = { voz: ["cao_hum", "cao_hum2", "cao_late", "cao_late2"], riso: ["cao_late", "cao_late2"], forte: ["cao_au", "cao_rosna"], oba: ["cao_auau", "cao_au2"], triste: ["cao_gane", "cao_gane2"] };

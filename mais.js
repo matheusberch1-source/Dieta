@@ -7,10 +7,10 @@
 .buddy{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.buddy .stage{width:120px}.buddy .stage>.scene{display:none}
 .anims{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.anims button{font-size:14px;padding:9px 6px}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.themes button{font-size:13.5px;padding:8px 2px}.themes i{display:block;height:26px;border-radius:8px;margin-bottom:5px}
-#t-meta{position:relative}#t-meta .dot{position:absolute;top:8px;right:calc(50% - 26px);width:11px;height:11px;border-radius:50%;background:var(--red)}
+#t-meta{position:relative}#t-meta .dot{position:absolute;top:0;right:0;width:13px;height:13px;border:2px solid var(--bg);border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🍽️ Imagem em todos os pratos e receitas, com ideias para a hora do dia","📷 Tirar foto da comida ou mandar print ficou mais simples","⌚ Meu relógio: passos, sono, treinos e batimentos entram sozinhos","👆 Botões mais macios de tocar","📝 Perguntas novas no começo, para o plano sair mais certo"];
+const NEWS=["🥘 Aba Recipy: diga quanto quer gastar e receba o cardápio e a lista de compras","🍳 Toque nos aparelhos da cozinha em 3D para escolher o que usar","🥕 Marque o que tem em casa e veja o que dá para fazer","🎉 Tela de parabéns nova e janelas desalinhadas corrigidas","⚙️ Ajustes foi para o alto, à direita, e os toques ficaram bem mais baixos"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};

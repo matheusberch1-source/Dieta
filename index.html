@@ -140,6 +140,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <div class="card" id="week"></div>
 <div class="card" id="calendar"></div><div class="card" id="summary"></div><div id="histMeals" class="view"></div><details class="fold"><summary>⚖️ Peso e medidas</summary><div class="card"><button class="wide" id="addBody">➕ Registrar</button><div id="body"></div></div></details>
 </div>
+<div class="view" id="v-rec" hidden></div>
 <div class="view" id="v-meta" hidden>
 <details class="fold"><summary>🎯 Metas do dia</summary><form class="card" id="goals">
     <label>Kcal em dia de treino<input id="gk" type="number" min="500" required></label>
@@ -200,7 +201,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=76;
+const TACO=591, VERSAO=77;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -522,15 +523,15 @@ function fillForms(){
 
 
 /* ---------- eventos ---------- */
-const NAV_ICON={hoje:"house",treino:"barbell",fin:"coins",hist:"chart-bar",meta:"gear-six"};
-const TABS=[["hoje","🏠","Hoje"],["treino","🏋️","Treino"],["fin","💰","Finanças"],["hist","📊","Progresso"],["meta","⚙️","Ajustes"]];
+const NAV_ICON={hoje:"house",treino:"barbell",fin:"coins",hist:"chart-bar",rec:"cooking-pot",meta:"gear-six"};
+const TABS=[["hoje","🏠","Hoje"],["treino","🏋️","Treino"],["fin","💰","Finanças"],["hist","📊","Progresso"],["rec","🥘","Recipy"],["meta","⚙️","Ajustes"]];
 function show(id){
   for(const[t]of TABS){$("v-"+t).hidden=t!==id;$("t-"+t).setAttribute("aria-selected",t===id)}
   $("title").textContent=TABS.find(x=>x[0]===id)[2];$("topDate").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
   scrollTo(0,0);
   if(id==="treino")renderTreino();
 }
-for(const[id,icon,name]of TABS){const b=el("button",null,`<b data-emoji>${self.icon?self.icon(NAV_ICON[id],ICONS_FILL):icon}</b>${name}`);b.id="t-"+id;b.addEventListener("click",()=>show(id));$("nav").append(b)}
+for(const[id,icon,name]of TABS){const b=el("button",null,`<b data-emoji>${self.icon?self.icon(NAV_ICON[id],ICONS_FILL):icon}</b>${name}`);b.id="t-"+id;b.addEventListener("click",()=>show(id));if(id==="meta"){/* Ajustes fica no alto, à direita, em todas as abas */b.textContent=icon;b.setAttribute("aria-label",name);$("top").append(b)}else $("nav").append(b)}
 for(const[k,v]of Object.entries(MEALS))$("meal").add(new Option(v,k));
 $("meal").value=mealNow();
 $("say").onsubmit=e=>{e.preventDefault();understand($("text").value)};
@@ -646,6 +647,10 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="liso.js"></script>
 <script src="visual.js"></script>
 <script src="melhorias48.js"></script>
+<script src="festa.js"></script>
+<script src="receitas.js"></script>
+<script src="cozinha_fotos.js"></script>
+<script src="cozinha.js"></script>
 <script src="recipy.js"></script>
 <script src="caramelo.js"></script>
 <script src="zeca_sons.js"></script>

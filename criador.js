@@ -91,7 +91,7 @@ function studio(open){
 /* prévia: o próprio macaco, com aquela opção */
 function preview(st,kind,id){
   const p=st.querySelector(".pet").puppet;if(!p?.rig)return null;const r=p.root.cloneNode(true),s=r.querySelector("svg"),l=look(),c=LOOK.corcabelo[1][l.corcabelo][1],q=n=>r.querySelector(".z-"+n),paint=h=>(h||"").replaceAll('"C"',`"${c}"`).replaceAll('"H"',`"${c}"`);
-  r.className="previa "+p.root.className.replace(/layer|puppet/g,"");r.style.visibility="";s.setAttribute("viewBox",kind==="corpo"?"40 0 900 1000":"20 -30 720 720");for(const n of["prop","fx","aura","extra","foam"])q(n)?.replaceChildren();if(kind!=="corpo")for(const n of["hat","face"])q(n)?.replaceChildren();
+  r.className="previaR "+p.root.className.replace(/layer|puppet/g,"");r.style.visibility="";s.setAttribute("viewBox",kind==="corpo"?"40 0 900 1000":"20 -30 720 720");for(const n of["prop","fx","aura","extra","foam"])q(n)?.replaceChildren();if(kind!=="corpo")for(const n of["hat","face"])q(n)?.replaceChildren();
   if(kind==="cabelo"){q("hair0").innerHTML=paint(HAIR0[id]);q("hair").innerHTML=paint(HAIR[id])}
   if(kind==="marca"){q("mark0").innerHTML=id==="corado"?MARK.corado:"";q("mark").innerHTML=id==="corado"?"":paint(MARK[id])}
   if(kind==="sobr")q("brow").innerHTML=BROW[id]?`<g fill="none" stroke="${c}" stroke-linecap="round">${BROW[id]}</g>`:"";
@@ -108,6 +108,6 @@ shop=()=>studio("scene");
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.chips button{flex:none;font-size:14px;padding:8px 13px;border-radius:99px}
 #studio .opts{flex:1 1 0;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;align-content:start}
 #studio .opts button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:13.5px;line-height:1.15;border-radius:16px}#studio .opts .own{border-color:var(--leaf)}
-.previa{position:relative;width:66px;height:66px;pointer-events:none}
+.previaR{position:relative;width:66px;height:66px;pointer-events:none}
 #studio .opts i{width:40px;height:40px;border-radius:50%;border:2px solid #ffffff55}#studio .opts img{width:42px;height:42px;object-fit:contain}#studio .opts em{font-style:normal;font-size:30px;line-height:42px}#studio .opts small{font-size:13px;opacity:.8}
 `;document.head.append(css)})();

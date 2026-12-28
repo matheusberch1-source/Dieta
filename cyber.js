@@ -182,12 +182,7 @@ function dressPhase(){
   const f=phase();
   document.querySelectorAll(".stage").forEach(s=>{s.dataset.fase=f;let m=s.querySelector(".mama");m?.remove()});
 }
-function evolve(f){
-  $("party")?.remove();const p=el("div");p.id="party";const boom=el("div","fire");boom.style.cssText="position:absolute;inset:0;pointer-events:none;opacity:.7";
-  const ok=button("Continuar",()=>closeLayer(p),"primary");
-  const fig=figEvo(evoState(),1,"festa");fig.style.width="min(70vw,280px)";p.append(boom,fig,el("div","big",PHASES[f][0]),el("p",null,`${esc(nomeEvo())} cresceu com o seu cuidado! ${f===2?"Agora ele é adulto e forte.":"Agora ele é jovem, com mais energia."}`),ok);p.querySelector(".big").style.fontSize="44px";
-  document.body.append(p);wear();sound("festa");
-}
+function evolve(f){FESTA.cresceu(f)} /* festa.js */
 
 /* chefão da semana */
 const BOSSES=[["chefe_rex","T-Rex Comilão"],["chefe_ogro","Ogro da Preguiça"],["chefe_invasor","Invasor do Açúcar"],["chefe_alien","Alien Sem Água"]],BOSS_HP=160;

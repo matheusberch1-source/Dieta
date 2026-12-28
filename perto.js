@@ -21,7 +21,7 @@ const CAPA="zeca-capa";
 function guardaCapa(){
   try{
     if(self.Android?.runEasy)return void localStorage.removeItem(CAPA); // a abertura do celular já cobre
-    if(!ready||tabNow()!==0||scrollY>40||document.querySelector("body>.jogao,#party,#tour")||$("dlg").open)return;
+    if(!ready||tabNow()!==0||scrollY>40||document.querySelector("body>.jogao,body>.rx-tela,#party,#tour")||$("dlg").open)return;
     const c=node(`<div>${$("top").outerHTML}${$("v-hoje").outerHTML}</div>`);c.querySelectorAll(".pet,script,#maisHoje,#comiBox,.guarda,#papo,[hidden]:not(.view)").forEach(n=>n.remove());for(const i of c.querySelectorAll("input"))i.removeAttribute("value");
     const h=c.innerHTML;if(/R\$/.test(c.textContent)||h.length>9e4)return void localStorage.removeItem(CAPA);
     const s=getComputedStyle(document.documentElement),vars=["--bg","--card","--soft","--line","--fg","--muted","--brand","--ink","--kcal","--blue","--orange","--leaf","--glow"].map(k=>`${k}:${s.getPropertyValue(k)}`).join(";");
@@ -39,7 +39,7 @@ const camadaPerto=fullLayer;fullLayer=function(id,t){
   const o=camadaPerto(id,t);if(calm()||!o.animate)return o;const q=toqueEm&&performance.now()-toqueEm.at<900?toqueEm.r.map(v=>Math.max(0,Math.round(v))):null;
   o.animate(q?[{clipPath:`inset(${q.map(v=>v+"px").join(" ")} round 22px)`,opacity:.5},{opacity:1,offset:.35},{clipPath:"inset(0px 0px 0px 0px round 0px)",opacity:1}]:[{transform:"translateY(26px)",opacity:0},{transform:"none",opacity:1}],{duration:q?340:240,easing:"cubic-bezier(.22,.9,.24,1)"});return o;
 };
-const fechaPerto=closeLayer;closeLayer=function(n){const cheia=n?.classList?.contains("jogao")&&n.isConnected;fechaPerto(n);if(cheia&&!calm()&&!document.querySelector("body>.jogao"))document.querySelector("main").animate([{opacity:.35,scale:".975"},{opacity:1,scale:"1"}],{duration:240,easing:"cubic-bezier(.22,.9,.24,1)"})};
+const fechaPerto=closeLayer;closeLayer=function(n){const cheia=n?.classList?.contains("jogao")&&n.isConnected;fechaPerto(n);if(cheia&&!calm()&&!document.querySelector("body>.jogao,body>.rx-tela"))document.querySelector("main").animate([{opacity:.35,scale:".975"},{opacity:1,scale:"1"}],{duration:240,easing:"cubic-bezier(.22,.9,.24,1)"})};
 
 /* ---- cores da estação: o céu anda minuto a minuto, com o nascer e o pôr do sol da época e o tempo de verdade ---- */
 function solDe(d=new Date()){

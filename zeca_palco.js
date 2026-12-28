@@ -29,7 +29,7 @@
   /* arrastar: no alto da tela, para baixo abre e para cima fecha; passar do fim chega no rosto */
   let g = null;
   addEventListener("touchstart", e => {
-    g = null; if (e.touches.length > 1 || !spot?.isConnected || nx("v-hoje")?.hidden || document.querySelector("dialog[open], body>.jogao, #zecaOnboard:not([hidden]), #tour, #party, #studio, #zen")) return;
+    g = null; if (e.touches.length > 1 || !spot?.isConnected || nx("v-hoje")?.hidden || document.querySelector("dialog[open], body>.jogao,body>.rx-tela, #zecaOnboard:not([hidden]), #tour, #party, #studio, #zen")) return;
     const naAlca = !!e.target.closest(".zpa-alca");
     if (!e.target.closest("#v-hoje") || e.target.closest("input,textarea,select,.pega,.desl,svg[data-drag]")) return;
     g = { x: e.touches[0].clientX, y: e.touches[0].clientY, a: alvoA, naAlca, liga: false, t: performance.now() };
@@ -90,7 +90,7 @@
       const b = document.createElement("div"); b.className = "zpa";
       b.innerHTML = `<div class="zpa-abas" role="tablist">${ABAS.map(([id, n]) => `<button type="button" role="tab" data-aba="${id}">${n}</button>`).join("")}</div><div id="zpaPainel"><div id="zpaEstado"></div><div id="zpaResto"></div></div>`;
       s.append(b);
-      b.onclick = e => { const t = e.target.closest("[data-aba],[data-zp]"); if (!t) return; try { vib(10); } catch {} if (t.dataset.aba === "loja") D().abreStudio("roupa"); else if (t.dataset.aba) { aba = t.dataset.aba; self.ZecaSom?.toca("bolha", { vol: .4 }); pinta(); } else toque(t.dataset.zp); };
+      b.onclick = e => { const t = e.target.closest("[data-aba],[data-zp]"); if (!t) return; try { vib(10); } catch {} if (t.dataset.aba === "loja") D().abreStudio("roupa"); else if (t.dataset.aba) { aba = t.dataset.aba; pinta(); } else toque(t.dataset.zp); };
       pinta();
     }
     for (const id of ["corpoz", "evoChip"]) { const n = nx(id), c = nx("zpaEstado"); if (n && c && n.parentElement !== c) c.append(n); }
@@ -129,9 +129,9 @@
 #v-hoje>#streak>.top{display:contents}#v-hoje>#streak .casa,#v-hoje>#streak .papear,#v-hoje>#streak>.lv{display:none!important}
 #streak .spot{order:0;width:100%!important;max-width:none!important;height:var(--alt,400px)!important;min-height:0!important;margin:0!important;border-radius:0;overflow:hidden!important;isolation:isolate;position:relative;grid-area:auto}
 #streak .spot canvas.z60-rive{width:100%!important;height:100%!important;position:absolute;inset:0;margin:0!important}
-.zpa-topo{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:18px;right:70px;height:46px;display:flex;align-items:center;gap:10px;color:#2b1a1f;pointer-events:none;transition:color .5s}.zpa-topo b{font-size:27px;font-weight:900;letter-spacing:-.6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.escuro .zpa-topo{color:#fff}
+.zpa-topo{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:18px;right:118px;height:46px;display:flex;align-items:center;gap:10px;color:#2b1a1f;pointer-events:none;transition:color .5s}.zpa-topo b{font-size:27px;font-weight:900;letter-spacing:-.6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.escuro .zpa-topo{color:#fff}
 .zpa-topo .zpa-cor{pointer-events:auto;margin-left:auto;flex:none;min-height:44px;padding:0 15px;border:0;border-radius:99px;background:#fff;color:#2b1a1f;font-size:17px;font-weight:900;box-shadow:none}
-body:has(#v-hoje:not([hidden])) #top{position:absolute;z-index:4;background:none!important;box-shadow:none!important;top:calc(10px + env(safe-area-inset-top));right:16px;padding:0;width:46px;height:46px;overflow:visible;margin:0}body:has(#v-hoje:not([hidden])) #top>:not(button){display:none!important}body:has(#v-hoje:not([hidden])) #top button{width:46px;height:46px;min-height:0;margin:0;background:#fff;color:#2b1a1f;border:0;box-shadow:none}
+body:has(#v-hoje:not([hidden])) #top{position:absolute;z-index:4;background:none!important;box-shadow:none!important;top:calc(10px + env(safe-area-inset-top));right:14px;padding:0;gap:8px;width:auto;height:46px;overflow:visible;margin:0}body:has(#v-hoje:not([hidden])) #top>:not(button){display:none!important}body:has(#v-hoje:not([hidden])) #top button{width:46px;height:46px;min-height:0;margin:0;background:#fff;color:#2b1a1f;border:0;box-shadow:none}
 body:has(#v-hoje:not([hidden])) main,body:has(#v-hoje:not([hidden])) #ceu{padding-top:0!important}
 #streak .top>div:last-child{position:absolute;top:calc(60px + env(safe-area-inset-top));left:18px;z-index:3;margin:0!important;padding:0 12px;border-radius:22px;background:#fff;color:#2b1a1f;max-width:calc(100% - 36px)}#streak .top>div:last-child .status{color:#6b5d61}
 #v-hoje #streak .top>div:last-child .n{padding:0!important;min-height:38px;font-size:16px;font-weight:900;color:#2b1a1f}#streak.sem_ .top>div:last-child{padding-bottom:10px;z-index:5}
