@@ -330,7 +330,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   document.addEventListener("click", e => {
     const btn = e.target.closest("button"); if (!btn) return;
     if (btn.id === "rcpRegDieta") { mostra("festa", "Receita registrada na dieta! Chef aprova 👨‍🍳🔥", "dir", 4400); return; }
-    if (btn.matches(".doDia .comeca")) { mostra("treino", "Bora destruir esse treino! 💪🔥", "dir", 4000); return; }
+    if (btn.matches(".doDia .comeca:not(.feito)")) { mostra("treino", "Bora destruir esse treino! 💪🔥", "dir", 4000); return; }
     if (btn.closest("#treinoTabs") && /corrida/i.test(btn.textContent || "")) { mostra("corrida", "", "dir", 3600); return; }
     if (btn.closest("#v-treino") && /feito|conclu|ok|✓/i.test(btn.textContent || "")) { mostra("treino", "Série concluída! Mais uma pra conta 💪", "esq", 3400); }
   }, { passive: true });

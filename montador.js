@@ -10,37 +10,46 @@ self.MONTADOR = (() => {
   const TEMPO = [30, 45, 60, 75, 90], HORAS = [["07:00", "Manhã"], ["12:00", "Almoço"], ["16:00", "Tarde"], ["19:00", "Noite"]];
   /* o que fazer em cada lugar, do mais importante para o menos. novo = aparelhos guiados, para quem está aprendendo */
   const LISTA = {
-    novo: { P: "Machine_Bench_Press Butterfly Dumbbell_Bench_Press Incline_Dumbbell_Press", C: "Wide-Grip_Lat_Pulldown Seated_Cable_Rows One-Arm_Dumbbell_Row V-Bar_Pulldown", O: "Machine_Shoulder_Military_Press Side_Lateral_Raise Dumbbell_Shoulder_Press Reverse_Machine_Flyes", B: "Dumbbell_Bicep_Curl Hammer_Curls Machine_Bicep_Curl", T: "Triceps_Pushdown Triceps_Pushdown_-_Rope_Attachment Machine_Triceps_Extension", Q: "Leg_Press Leg_Extensions Goblet_Squat Smith_Machine_Squat", H: "Lying_Leg_Curls Seated_Leg_Curl Stiff-Legged_Dumbbell_Deadlift", G: "Butt_Lift_Bridge Thigh_Abductor One-Legged_Cable_Kickback", N: "Standing_Calf_Raises Seated_Calf_Raise", A: "Crunches Reverse_Crunch Ab_Crunch_Machine" },
-    forte: { P: "Barbell_Bench_Press_-_Medium_Grip Incline_Dumbbell_Press Cable_Crossover Butterfly", C: "Wide-Grip_Lat_Pulldown Bent_Over_Barbell_Row Seated_Cable_Rows Pullups", O: "Dumbbell_Shoulder_Press Side_Lateral_Raise Face_Pull Arnold_Dumbbell_Press", B: "Barbell_Curl Hammer_Curls Incline_Dumbbell_Curl", T: "Triceps_Pushdown Lying_Triceps_Press Triceps_Pushdown_-_Rope_Attachment", Q: "Barbell_Squat Leg_Press Leg_Extensions Dumbbell_Lunges", H: "Romanian_Deadlift Lying_Leg_Curls Seated_Leg_Curl", G: "Barbell_Hip_Thrust One-Legged_Cable_Kickback Thigh_Abductor", N: "Standing_Calf_Raises Seated_Calf_Raise", A: "Cable_Crunch Hanging_Leg_Raise Crunches" },
-    halt: { P: "Dumbbell_Floor_Press Pushups Incline_Push-Up", C: "One-Arm_Dumbbell_Row Bent_Over_Two-Dumbbell_Row", O: "Dumbbell_Shoulder_Press Side_Lateral_Raise Seated_Bent-Over_Rear_Delt_Raise Front_Dumbbell_Raise", B: "Dumbbell_Bicep_Curl Hammer_Curls Concentration_Curls", T: "Standing_Dumbbell_Triceps_Extension Tricep_Dumbbell_Kickback Push-Ups_-_Close_Triceps_Position", Q: "Dumbbell_Squat Dumbbell_Lunges Split_Squat_with_Dumbbells", H: "Stiff-Legged_Dumbbell_Deadlift", G: "Plie_Dumbbell_Squat Butt_Lift_Bridge Glute_Kickback", N: "Standing_Dumbbell_Calf_Raise Dumbbell_Seated_One-Leg_Calf_Raise", A: "Crunches Reverse_Crunch Russian_Twist" },
-    nada: { P: "Incline_Push-Up Pushups Push-Up_Wide", C: "Superman Hyperextensions_With_No_Hyperextension_Bench", O: "", B: "", T: "Bench_Dips Push-Ups_-_Close_Triceps_Position", Q: "Bodyweight_Squat Bodyweight_Walking_Lunge", H: "Single_Leg_Glute_Bridge", G: "Butt_Lift_Bridge Glute_Kickback", N: "", A: "Crunches Reverse_Crunch Air_Bike Mountain_Climbers" }
+    novo: { P: "Machine_Bench_Press Incline_Dumbbell_Press Butterfly Dumbbell_Bench_Press Dumbbell_Flyes Cable_Crossover", C: "Wide-Grip_Lat_Pulldown Seated_Cable_Rows One-Arm_Dumbbell_Row V-Bar_Pulldown Straight-Arm_Pulldown", O: "Machine_Shoulder_Military_Press Side_Lateral_Raise Reverse_Machine_Flyes Front_Dumbbell_Raise Dumbbell_Shoulder_Press Face_Pull", B: "Dumbbell_Bicep_Curl Hammer_Curls Machine_Bicep_Curl Concentration_Curls", T: "Triceps_Pushdown Triceps_Pushdown_-_Rope_Attachment Machine_Triceps_Extension Cable_Rope_Overhead_Triceps_Extension", Q: "Leg_Press Leg_Extensions Goblet_Squat Smith_Machine_Squat Dumbbell_Lunges", H: "Lying_Leg_Curls Seated_Leg_Curl Stiff-Legged_Dumbbell_Deadlift Standing_Leg_Curl", G: "Butt_Lift_Bridge Thigh_Abductor One-Legged_Cable_Kickback Glute_Kickback Step-up_with_Knee_Raise", N: "Standing_Calf_Raises Seated_Calf_Raise Calf_Press_On_The_Leg_Press_Machine", A: "Crunches Reverse_Crunch Ab_Crunch_Machine Air_Bike Plank" },
+    forte: { P: "Barbell_Bench_Press_-_Medium_Grip Incline_Dumbbell_Press Cable_Crossover Butterfly Dumbbell_Flyes Dumbbell_Bench_Press", C: "Wide-Grip_Lat_Pulldown Bent_Over_Barbell_Row Seated_Cable_Rows Straight-Arm_Pulldown Pullups One-Arm_Dumbbell_Row", O: "Dumbbell_Shoulder_Press Side_Lateral_Raise Face_Pull Front_Dumbbell_Raise Reverse_Machine_Flyes Arnold_Dumbbell_Press", B: "Barbell_Curl Hammer_Curls Incline_Dumbbell_Curl Preacher_Curl", T: "Triceps_Pushdown Lying_Triceps_Press Triceps_Pushdown_-_Rope_Attachment Cable_Rope_Overhead_Triceps_Extension", Q: "Barbell_Squat Leg_Press Leg_Extensions Dumbbell_Lunges Hack_Squat", H: "Romanian_Deadlift Lying_Leg_Curls Seated_Leg_Curl Standing_Leg_Curl", G: "Barbell_Hip_Thrust One-Legged_Cable_Kickback Thigh_Abductor Pull_Through Butt_Lift_Bridge", N: "Standing_Calf_Raises Seated_Calf_Raise Calf_Press_On_The_Leg_Press_Machine", A: "Cable_Crunch Hanging_Leg_Raise Crunches Russian_Twist Plank" },
+    halt: { P: "Dumbbell_Floor_Press Pushups Push-Up_Wide Incline_Push-Up Push-Ups_With_Feet_Elevated", C: "One-Arm_Dumbbell_Row Bent_Over_Two-Dumbbell_Row Bent_Over_Two-Dumbbell_Row_With_Palms_In Superman Hyperextensions_With_No_Hyperextension_Bench", O: "Dumbbell_Shoulder_Press Side_Lateral_Raise Seated_Bent-Over_Rear_Delt_Raise Front_Dumbbell_Raise Arnold_Dumbbell_Press", B: "Dumbbell_Bicep_Curl Hammer_Curls Concentration_Curls Cross_Body_Hammer_Curl", T: "Standing_Dumbbell_Triceps_Extension Tricep_Dumbbell_Kickback Push-Ups_-_Close_Triceps_Position Bench_Dips", Q: "Dumbbell_Squat Dumbbell_Lunges Split_Squat_with_Dumbbells Dumbbell_Rear_Lunge Dumbbell_Step_Ups", H: "Stiff-Legged_Dumbbell_Deadlift Single_Leg_Glute_Bridge", G: "Plie_Dumbbell_Squat Butt_Lift_Bridge Glute_Kickback Step-up_with_Knee_Raise", N: "Standing_Dumbbell_Calf_Raise Dumbbell_Seated_One-Leg_Calf_Raise", A: "Crunches Reverse_Crunch Russian_Twist Air_Bike Plank" },
+    nada: { P: "Incline_Push-Up Pushups Push-Up_Wide Push-Ups_With_Feet_Elevated", C: "Superman Hyperextensions_With_No_Hyperextension_Bench", O: "", B: "", T: "Bench_Dips Push-Ups_-_Close_Triceps_Position Incline_Push-Up_Close-Grip", Q: "Bodyweight_Squat Bodyweight_Walking_Lunge Freehand_Jump_Squat", H: "Single_Leg_Glute_Bridge", G: "Butt_Lift_Bridge Glute_Kickback Step-up_with_Knee_Raise", N: "", A: "Crunches Reverse_Crunch Air_Bike Mountain_Climbers Plank Russian_Twist" }
   };
   const lista = (r, m) => { const l = LISTA[r.lugar === "acad" ? r.nivel < 2 ? "novo" : "forte" : r.lugar][m].split(" ").filter(id => id && exById(id)); return r.lugar === "nada" && r.nivel > 1 && m === "P" ? [...l.slice(1), l[0]] : l; };
-  const MOLDE = { todoA: "QPCHOABTN", todoB: "HCPGOTAQB", todoC: "QCOPGBTNA", cima: "PCOCPBTO", baixo: "QHGQNAH", empurra: "POPTOTP", puxa: "CCBCBOA", pernas: "QHQGNHA" };
-  const NOME = { todoA: "Corpo todo", todoB: "Corpo todo", todoC: "Corpo todo", cima: "Parte de cima", baixo: "Pernas", empurra: "Peito e tríceps", puxa: "Costas e bíceps", pernas: "Pernas" };
-  const divide = (n, nivel) => n < 3 || n === 3 && nivel < 2 ? ["todoA", "todoB", "todoC"].slice(0, n) : n === 3 ? ["empurra", "puxa", "pernas"] : n === 4 ? ["cima", "baixo", "cima", "baixo"] : n === 5 ? ["cima", "baixo", "empurra", "puxa", "pernas"] : ["empurra", "puxa", "pernas", "empurra", "puxa", "pernas"];
+  /* cada dia tem o seu músculo, com 5 exercícios (pedido da pessoa, versão 82). Uma letra é um exercício; com poucos dias, dois músculos dividem o dia.
+     com foco e 4 dias ou mais, o músculo escolhido ganha um segundo dia só dele */
+  const DIV = { 1: ["QPCHA"], 2: ["PPCCO", "QQHGN"], 3: ["PPPTT", "CCCBB", "QQHOO"], 4: ["PPPTT", "CCCBB", "QQHGN", "OOOAA"], 5: ["PPPPP", "CCCCC", "QQHGN", "OOOAA", "BBBTT"], 6: ["PPPPP", "CCCCC", "QQQQN", "OOOAA", "BBBTT", "HHHGG"] };
+  const COMFOCO = { 3: ["PPPTT", "CCCBB", "QQHOO"], 4: ["PPPTT", "CCCBB", "QQHGN", "OOOAA"], 5: ["PPPPP", "CCCCC", "QQHGN", "OOOAA", "BBBTT"] };
+  /* sem peso nenhum não dá para isolar ombro nem bíceps */
+  const SEMPESO = { 1: ["QPCHA"], 2: ["PPTCA", "QQHGG"], 3: ["PPPTT", "QQHGG", "CCAAA"], 4: ["PPPTT", "QQQHG", "CCAAA", "GGGHQ"], 5: ["PPPPT", "QQQHG", "CCAAA", "TTTPP", "GGGHQ"], 6: ["PPPPT", "QQQHG", "CCAAA", "TTTPP", "GGGHQ", "AAAAA"] };
+  const RESERVA = { P: "T", T: "P", C: "A", O: "A", B: "C", Q: "GH", H: "GQ", G: "HQ", N: "QG", A: "C" };
+  const nomeLetras = t => { const c = [...new Set(t)], so = q => c.every(m => q.includes(m)); return c.length > 4 ? "Corpo todo" : c.length === 1 ? M[c[0]] : so("BT") ? "Braços" : so("GH") ? "Posterior e glúteos" : so("QN") ? "Coxa e panturrilha" : so("QHGN") ? "Pernas" : t === "PPCCO" || t === "PPTCA" ? "Parte de cima" : junta2([...c.filter(m => !"QHGN".includes(m) && m !== c[0] || m === c[0] && !"QHGN".includes(m)).map(m => M[m]), ...(c.some(m => "QHGN".includes(m)) ? ["Pernas"] : [])].sort((a, b) => (b === "Pernas") - (a === "Pernas")).map((n, i) => i ? n.toLowerCase() : n)); };
+  function divide(n, foco, lugar) {
+    const base = lugar === "nada" ? SEMPESO : DIV; if (!foco.length) return [...base[n]];
+    /* 4 dias ou mais: um dia inteiro para o foco, o mais longe possível do dia normal dele */
+    if (n > 3) { const d = [...(lugar === "nada" ? SEMPESO : COMFOCO)[n - 1]], so = foco.length < 2 ? foco[0].repeat(5) : foco[0].repeat(3) + foco[1].repeat(2), i = d.findIndex(x => x.includes(foco[0])); return i < 0 || i < d.length / 2 ? [...d, so] : [so, ...d]; }
+    /* até 3 dias: o foco enche o próprio dia, sem entrar no dia de outro músculo */
+    const d = [...base[n]]; for (const f of foco) { let i = d.findIndex(x => x.includes(f)); if (i < 0) i = "HGN".includes(f) ? Math.max(0, d.findIndex(x => x.includes("Q"))) : f === "A" ? n - 1 : 0; const tem = d[i].split("").filter(m => m === f).length, k = foco.length < 2 ? Math.max(3, Math.min(4, tem + 1)) : Math.max(2, tem), resto = d[i].split("").filter(m => m !== f), um = [...new Set(resto)], outros = foco.filter(q => q !== f && resto.includes(q)).flatMap(q => resto.filter(m => m === q)); d[i] = (f.repeat(k) + [...outros, ...um.filter(m => !foco.includes(m)), ...resto].join("")).slice(0, 5); } return d;
+  }
   const jovem = () => +data.perfil?.idade > 0 && +data.perfil.idade < 18;
   const reps = (id, m, r) => m === "A" || m === "N" ? 15 : r.nivel < 1 || jovem() || r.lugar === "nada" ? 12 : isolado(id) ? 12 : +data.perfil?.obj > 0 ? 8 : 10;
   const doDia = d => ORDEM.indexOf(d), semana = dias => [...dias].sort((a, b) => doDia(a) - doDia(b));
   const mDe = id => { for (const l of Object.values(LISTA)) for (const m in l) if (l[m].split(" ").includes(id)) return m; return { Peito: "P", Dorsais: "C", Costas: "C", Lombar: "C", Trapézio: "C", Ombros: "O", Bíceps: "B", Antebraço: "B", Tríceps: "T", Quadríceps: "Q", Adutores: "Q", "Posterior de coxa": "H", Glúteos: "G", Abdutores: "G", Panturrilha: "N", Abdômen: "A" }[exById(id)?.[2]] || "A"; };
   const junta2 = l => l.length < 2 ? l[0] || "" : l.slice(0, -1).join(", ") + " e " + l.at(-1);
 
-  /* monta a semana: divide o corpo pelos dias, põe o foco no começo e para quando enche o tempo */
+  /* monta a semana: um músculo por dia, 5 exercícios, e tira o último se passar do tempo da pessoa */
   function semanaPronta(r) {
-    const dias = semana(r.dias), mold = divide(dias.length, r.nivel), foco = [...new Set(r.foco.join(""))], usos = {}, slots = mold.map(k => [...MOLDE[k]]);
-    for (const f of foco) {
-      let tem = slots.map((s, i) => s.includes(f) ? i : -1).filter(i => i >= 0);
-      if (tem.length < 2 && slots.length > 1) { const longe = slots.map((_, i) => i).filter(i => !tem.includes(i)).sort((a, b) => Math.min(...tem.map(t => Math.abs(t - b))) - Math.min(...tem.map(t => Math.abs(t - a))))[0]; if (longe != null) { slots[longe].splice(1, 0, f); } }
-      for (const i of tem) { slots[i].splice(slots[i].indexOf(f), 1); slots[i].splice(foco.indexOf(f), 0, f, ...(foco.length < 2 ? [f] : [])); }
-    }
+    const dias = semana(r.dias), foco = [...new Set(r.foco.join(""))], slots = divide(dias.length, foco, r.lugar), usos = {}, nomes = slots.map(nomeLetras);
     return dias.map((d, i) => {
-      const ids = [], teto = r.nivel < 1 ? 6 : 8;
+      const ids = [];
       for (const m of slots[i]) {
-        const l = lista(r, m).filter(id => !ids.some(x => x[0] === id)); if (!l.length) continue;
-        const todos = lista(r, m), n = usos[m] || 0, id = l.find(x => todos.indexOf(x) >= n % todos.length) || l[0], novo = [...ids, [id, reps(id, m, r)]];
-        if (ids.length >= 3 && (minutos(novo) > r.min || ids.length >= teto)) break; ids.push(novo.at(-1)); usos[m] = n + 1;
+        const acha = q => { const todos = lista(r, q), l = todos.filter(id => !ids.some(x => x[0] === id)); if (!l.length) return null; const n = usos[q] || 0; usos[q] = n + 1; return [l.find(x => todos.indexOf(x) >= n % todos.length) || l[0], q]; };
+        const a = acha(m) || [...slots[i], ...(RESERVA[m] || ""), ..."AQGP"].reduce((v, q) => v || acha(q), null); if (!a) continue;
+        ids.push([a[0], reps(a[0], a[1], r)]);
       }
-      return { d, n: NOME[mold[i]], ids: arruma(ids) };
+      while (ids.length > 3 && minutos(arruma(ids)) > r.min) { /* sai o que menos falta faz: um exercício do músculo que mais aparece no dia */
+        const q = ids.map(x => mDe(x[0])), v = q.map(y => q.filter(w => w === y).length - (foco.includes(y) ? 1 : 0)), k = v.lastIndexOf(Math.max(...v)); ids.splice(k, 1); }
+      return { d, n: nomes[i], ids: arruma(ids) };
     });
   }
   const arruma = ids => ids.map((x, i) => [x, mDe(x[0]) === "A" ? 2 : isolado(x[0]) ? 1 : 0, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
@@ -69,7 +78,7 @@ self.MONTADOR = (() => {
 
   function tela() {
     const c = node('<div class="card monta"></div>'), T = [
-      ["Qual músculo você quer focar?", "Escolha até 2. O resto do corpo também entra."], ["Você já treinou musculação?", "O treino começa no seu nível."], ["Onde você vai treinar?", ""],
+      ["Qual músculo você quer focar?", "Escolha até 2. Cada dia tem o seu músculo, e o resto do corpo também entra."], ["Você já treinou musculação?", "O treino começa no seu nível."], ["Onde você vai treinar?", ""],
       ["Quais dias você pode treinar?", "Toque nos dias livres."], ["Que horas e por quanto tempo?", "Eu te lembro meia hora antes."], ["Quem escolhe os exercícios?", "Dá para mudar tudo depois."], ["", ""]][passo], g = el("div", "mGr"), ir = button("Continuar", () => vai(passo === 0 && jaSei() ? 3 : passo + 1), "primary wide"); let pode = true;
     if (passo < 6) { c.append(node(`<div class="mBar" role="img" aria-label="Pergunta ${passo + 1} de 6"><i style="width:${(passo + 1) / 6 * 100}%"></i></div>`), el("h2", "", esc(T[0]))); if (T[1]) c.append(el("p", "mTx", esc(T[1]))); }
     if (passo === 0) {
@@ -83,7 +92,7 @@ self.MONTADOR = (() => {
       const h = node(`<label class="mHora">Horário<input type="time" value="${R.hora}"></label>`), i = h.lastChild; i.onchange = () => { if (i.value) { R.hora = i.value; i.blur(); pinta(); } }; const a = el("div", "mGr quatro"), t = el("div", "mGr cinco");
       for (const [k, n] of HORAS) a.append(op(n, k.replace(":00", "h"), R.hora === k, () => { R.hora = k; pinta(); })); for (const k of TEMPO) t.append(op(String(k), "min", R.min === k, () => { R.min = k; pinta(); })); g.append(a, h, el("b", "mT", "Tempo de treino"), t);
     } else if (passo === 5) {
-      g.append(op("Monta para mim", "treino pronto com base nas suas respostas", 0, () => { R.auto = true; R.sem = semanaPronta(R); dia = 0; musc = null; vai(6); }), op("Eu quero escolher", "você toca nos músculos e nos exercícios de cada dia", 0, () => { R.auto = false; R.sem = semana(R.dias).map(d => ({ d, n: "", ids: [] })); dia = 0; musc = null; vai(6); }));
+      g.append(op("Monta para mim", "um músculo por dia, com 5 exercícios para ele", 0, () => { R.auto = true; R.sem = semanaPronta(R); dia = 0; musc = null; vai(6); }), op("Eu quero escolher", "você toca nos músculos e nos exercícios de cada dia", 0, () => { R.auto = false; R.sem = semana(R.dias).map(d => ({ d, n: "", ids: [] })); dia = 0; musc = null; vai(6); }));
     } else return editor(c);
     c.append(g); const p = el("div", "mPe"); if (passo) p.append(button("Voltar", () => vai(passo === 3 && jaSei() ? 0 : passo - 1))); if (passo < 5) { ir.disabled = !pode; p.append(ir); } c.append(p);
     if (!passo) c.append(button(meu() ? "Cancelar" : "Agora não, usar um treino padrão", () => { aberto = false; if (!meu()) pref("montou", "0"); renderTreino(); }, "fraco wide")); return c;

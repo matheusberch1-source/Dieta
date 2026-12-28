@@ -172,7 +172,7 @@ function ordena(){
 }
 /* em dia de treino, o atalho aparece perto da hora */
 function treinoHoje(){
-  let c=$("treinoHoje");const p=plansNow().find(q=>q[0]===new Date().getDay()),k=todayK(),h=learned().treino?.m,ini=h!=null?h-120:840,m=nowMin(),on=p&&!session()&&!tr().logs.some(l=>l.d===k)&&m>=ini&&m<1320&&!light();if(!on){c?.remove();return}if(!c){c=el("div");c.id="treinoHoje";$("meters").before(c);$("v-hoje").dataset.o="?"}const t=cabe(p[2]).l;if(c.dataset.k===p[1]+t.length)return;c.dataset.k=p[1]+t.length;
+  let c=$("treinoHoje");const f=!session()&&feitoHoje();if(f){if(!c){c=el("div");c.id="treinoHoje";$("meters").before(c);$("v-hoje").dataset.o="?"}if(c.dataset.k!=="f"+f.h){c.dataset.k="f"+f.h;c.replaceChildren(feitoBtn(f))}return}const p=plansNow().find(q=>q[0]===new Date().getDay()),k=todayK(),h=learned().treino?.m,ini=h!=null?h-120:840,m=nowMin(),on=p&&!session()&&!tr().logs.some(l=>l.d===k)&&m>=ini&&m<1320&&!light();if(!on){c?.remove();return}if(!c){c=el("div");c.id="treinoHoje";$("meters").before(c);$("v-hoje").dataset.o="?"}const t=cabe(p[2]).l;if(c.dataset.k===p[1]+t.length)return;c.dataset.k=p[1]+t.length;
   c.replaceChildren(button(`▶ ${esc(p[1])}<small>É hoje · ${t.length} exercícios · cerca de ${minutos(t)} min</small>`,()=>{show("treino");sub="musc";startSession(p[1],p[2])},"plan wide comeca"));
 }
 const lookQuadros=lookCard;lookCard=box=>{lookQuadros(box);const on=pref("ordem")!=="0";box.append(button((on?"✅":"⬜")+" Cartões mudam de ordem conforme a hora",()=>{pref("ordem",on?"0":"1");ordena();lookCard(box)},"wide"))};

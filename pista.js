@@ -1,14 +1,14 @@
 /* ---------- versão 43: treino esquecido fecha sozinho, histórico enxuto, caminhadas juntas, um botão de correr, voz escolhida e ritmo leve ---------- */
 
 /* ---- treino esquecido aberto: fecha com a hora da última série ---- */
-const ESQUECE=90*6e4;
+const ESQUECE=90*6e4,TUDOFEITO=5*6e4; /* todas as séries marcadas: finaliza sozinho em 5 min */
 function fechaEsquecido(){
   const s=session();if(!ready||!s||s.ficou>Date.now()-ESQUECE)return false;const t=s.ex.flatMap(e=>e.sets.filter(q=>q.ok&&q.t).map(q=>q.t)),feitas=s.ex.some(e=>e.sets.some(q=>q.ok)),fim=t.length?Math.max(...t):s.start+(feitas?s.ex.flatMap(e=>e.sets).filter(q=>q.ok).length*3*6e4:0);
-  if(Date.now()-fim<ESQUECE)return false;const limpaS=()=>{mem.set("sessao",null);restEnd=0;self.Android?.rest?.(0);self.Android?.workout?.("")},volta=()=>{mem.set("sessao",{...s,ficou:Date.now()});show("treino");sub="musc";renderTreino()};
+  const tudo=feitas&&s.ex.every(e=>e.sets.every(q=>q.ok))&&t.length>0;if(Date.now()-fim<(tudo?TUDOFEITO:ESQUECE))return false;const limpaS=()=>{mem.set("sessao",null);restEnd=0;self.Android?.rest?.(0);self.Android?.workout?.("")},volta=()=>{mem.set("sessao",{...s,ficou:Date.now()});show("treino");sub="musc";renderTreino()};
   if(!feitas){limpaS();renderTreino();toast("Fechei um treino que ficou aberto sem nenhuma série.",volta);return true}
   const ex=s.ex.map(e=>({id:e.id,sets:e.sets.filter(x=>x.ok).map(({kg,reps,e:f})=>({kg,reps,...(f?{e:f}:{})})),...(e.dor?{dor:e.dor}:{})})).filter(e=>e.sets.length),x=tr(),d=iso(new Date(fim));
   x.logs.push({d,h:s.start,name:s.name,min:Math.max(1,Math.round((fim-s.start)/6e4)+1),ex,...(light()?{leve:true}:{})});x.logs.sort((a,b)=>a.h-b.h);x.logs=x.logs.slice(-300);saveTr(x);const D=day(d);if(!D.train){D.train=true;save(d,D)}limpaS();renderTreino();
-  toast(`Você esqueceu o treino aberto. Salvei com fim às ${hora(fim)}.`,()=>{const y=tr();y.logs=y.logs.filter(l=>l.h!==s.start);saveTr(y);volta()});return true;
+  toast(tudo?`${tituloTr(s.name)} finalizado 💪`:`Você esqueceu o treino aberto. Salvei com fim às ${hora(fim)}.`,()=>{const y=tr();y.logs=y.logs.filter(l=>l.h!==s.start);saveTr(y);volta()});return true;
 }
 setInterval(()=>{if(!document.hidden)fechaEsquecido()},6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fechaEsquecido,900)});
 

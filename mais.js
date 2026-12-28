@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:0;right:0;width:13px;height:13px;border:2px solid var(--bg);border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🧹 Revisão geral: textos, botões e telas arrumados no app inteiro","🥣 Comida anotada mais certa: \"sem açúcar\" não soma açúcar, e um terço de pizza é um terço","💬 Se ele não conhecer uma comida, avisa na hora","♾️ Aba Cozinha com mais de 53 mil receitas, todas com foto","🐾 O mascote aparece inteiro no widget e nas imagens"];
+const NEWS=["🏋️ Montar meu treino: um músculo por dia, com 5 exercícios para ele","✅ Acabou o treino? Aparece \"Treino de segunda finalizado\", e o botão de começar some","🏁 Finalizar aparece no alto quando você marca a última série","⏱️ Esqueceu de finalizar? Ele fecha sozinho depois de 5 minutos","🔁 Para trocar o treino de agora: Treino, Mudar meu treino"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};

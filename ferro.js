@@ -9,7 +9,7 @@ function ajustaProxima(e,st){
   return novo===kg?"":novo>kg?`Sobrou força: a próxima vai com ${kgFmt(novo)} kg.`:`Para manter o movimento certo, a próxima vai com ${kgFmt(novo)} kg.`;
 }
 function feitaSerie(s,e,st,ef){
-  const antes=JSON.stringify(s),i=s.ex.indexOf(e);st.ok=true;if(ef)st.e=ef;delete e.ver;s.cur=i;const m=ef?ajustaProxima(e,st):"",r=recordeAgora(s,e,st);mem.set("sessao",s);startRest(restFor(e,st));renderTreino();
+  const antes=JSON.stringify(s),i=s.ex.indexOf(e);st.ok=true;if(ef)st.e=ef;delete e.ver;s.cur=i;const m=ef?ajustaProxima(e,st):"",r=recordeAgora(s,e,st);mem.set("sessao",s);if(curEx(s)?.sets.some(q=>!q.ok))startRest(restFor(e,st));else{restEnd=0;self.Android?.rest?.(0)}renderTreino();
   if(r)festaRecorde(e,st,r);if(m)toast(m,()=>{if(!session())return;mem.set("sessao",JSON.parse(antes));restEnd=0;self.Android?.rest?.(0);renderTreino()});
 }
 
