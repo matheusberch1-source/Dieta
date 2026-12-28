@@ -116,7 +116,7 @@ function sessionView(box,s){
   const sel=node(`<select aria-label="Descanso entre séries"><option value="0">Pausa automática</option>${[45,60,90,120,180].map(v=>`<option value="${v}">Pausa: ${v} s</option>`).join("")}</select>`);
   sel.value=mem.get("descanso")||0;sel.onchange=()=>{mem.set("descanso",+sel.value||null);redo()};const g2=node('<div class="grid2" style="margin-top:10px"></div>');g2.append(sel,button("➕ Exercício",()=>library(id=>{s.ex.push(newEx(id));redo()})));list.append(g2);
   box.append(list,button("🏁 Finalizar treino",finishSession,ok===all.length&&ok?"primary":""),
-    button("Cancelar treino",()=>form("Cancelar o treino? Nada será salvo.",[],()=>{mem.set("sessao",null);restEnd=0;self.Android?.rest?.(0);self.Android?.workout?.("");renderTreino()}),"fraco"));
+    button("Cancelar treino",()=>form("Cancelar o treino? Nada será salvo.",[],()=>{mem.set("sessao",null);restEnd=0;self.Android?.rest?.(0);self.Android?.workout?.("");renderTreino()},"Sim, cancelar"),"fraco"));
 }
 
 /* aparelho ocupado: outros exercícios para o mesmo músculo */
@@ -156,7 +156,7 @@ function plan5k(){
   b.append(node(`<p class="note" style="text-align:left">Semana ${Math.floor(n/3)+1} de 8 · corrida ${n%3+1} de 3<br><b>${runLabel(planoDe(n))}</b><br>Mais 5 min andando antes e depois. Deixe um dia de folga entre as corridas.</p>`));
   if(self.Android?.runPlan)b.append(button("▶ Começar com GPS e voz",()=>{mem.set("fantasma",null);mem.set("saida",null);Android.ghost?.("[]");mem.set("plano5k",n);Android.runPlan(JSON.stringify(runPhases(planoDe(n))));Android.runStart();setTimeout(renderTreino,600)},"primary"));
   else if(self.Android)b.append(node('<p class="note">O guia por voz precisa do APK novo.</p>'));
-  b.append(button("✅ Já fiz (esteira)",()=>form("Marcar esta corrida como feita?",[],()=>{planDone();renderTreino()})));
+  b.append(button("✅ Já fiz (esteira)",()=>form("Marcar esta corrida como feita?",[],()=>{planDone();renderTreino()},"Já fiz")));
   return c;
 }
 
@@ -221,7 +221,7 @@ function musculacao(box){
 .acoes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:12px}.acoes button{font-size:14px;padding:9px 2px;background:none}.acoes .ic{display:block;margin:0 auto 3px}
 .pausaS{text-align:center;border-color:var(--blue)}.pausaS[hidden]{display:none}.pausaS>b{display:block;font-size:64px;line-height:1.05;font-variant-numeric:tabular-nums}.pausaS .bar i{background:var(--blue);transition:width 1s linear}.pausaS button{min-height:50px}
 .filaS .item{display:flex;padding:11px 8px}.filaS .item.sel{background:var(--soft);border-radius:12px}.pts{display:flex;gap:5px}.pts i{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted)}.pts i.ok{background:var(--leaf);border-color:var(--leaf)}.fraco{background:none;border:0;color:var(--muted)}
-.kmz{text-align:center}.kmz b{font-size:68px;line-height:1;font-variant-numeric:tabular-nums}.kmz small{color:var(--muted);margin-left:6px;font-size:18px}.comeca{padding:16px;font-size:18px;margin-bottom:10px}.cargas>summary{cursor:pointer;padding:8px 2px;font-size:14px;list-style:none;color:var(--fg)}.cargas>summary::after{content:"›";margin-left:auto;transform:rotate(90deg)}.cargas>summary{display:flex}.cargas .item{align-items:flex-start}.cargas .item b{flex:none}.outros{background:var(--soft);border:0;margin-top:8px}
+.kmz{text-align:center}.kmz b{font-size:68px;line-height:1;font-variant-numeric:tabular-nums}.kmz small{color:var(--muted);margin-left:6px;font-size:18px}.comeca{padding:16px;font-size:18px;margin-bottom:10px}.cargas .item{flex-wrap:wrap;gap:6px 12px;padding:11px 0}.cargas .item .t{flex:1 1 160px;overflow-wrap:break-word}.cargas>summary{cursor:pointer;padding:8px 2px;font-size:14px;list-style:none;color:var(--fg)}.cargas>summary::after{content:"›";margin-left:auto;transform:rotate(90deg)}.cargas>summary{display:flex}.cargas .item{align-items:flex-start}.cargas .item b{flex:none}.outros{background:var(--soft);border:0;margin-top:8px}
 `;document.head.append(css)})();
 
 /* corrida: rua (GPS, gravado pelo Android) e esteira */
@@ -265,7 +265,7 @@ function saveRun(r){
   if(r.m<50)return toast("Corrida muito curta, não salvei.");
   const x=tr();x.runs.push({d:iso(new Date()),h:Date.now()-r.ms,...r});x.runs=x.runs.slice(-150);
   for(const old of x.runs.slice(0,-20))if(old.points?.length>60)old.points=cleanPath(old.points,60).map(p=>p.slice(0,2)); // as antigas ficam com o traçado resumido
-  saveTr(x);markTrain();const fim=x.runs.at(-1);toast(`Salvo: ${(r.m/1000).toFixed(2)} km em ${clock(r.ms)}`);if(r.m>=1000&&!r.dito&&!mem.get("fantasma"))setTimeout(()=>{if(!$("dlg").open)postar(fim)},900);
+  saveTr(x);markTrain();const fim=x.runs.at(-1);toast(`Salvo: ${kmTxt(r.m)} km em ${clock(r.ms)}`);if(r.m>=1000&&!r.dito&&!mem.get("fantasma"))setTimeout(()=>{if(!$("dlg").open)postar(fim)},900);
 }
 /* gasto na esteira pela fórmula do ACSM (inclui o gasto em repouso) */
 function vo2(kmh,incl){const v=kmh*1000/60,g=incl/100;return kmh>=8?.2*v+.9*v*g+3.5:.1*v+1.8*v*g+3.5}
@@ -304,13 +304,13 @@ function corrida(box){
   }
   const a=node('<div class="card"><h2>🛰️ Correr na rua</h2></div>');
   const gr=bestRun("Rua"),gt=bestRun("Esteira"),go=r=>{mem.set("plano5k",null);mem.set("saida",null);mem.set("fantasma",r&&ghostOf(r));Android.runPlan?.("[]");Android.ghost?.(JSON.stringify(r?[...Array(Math.floor(r.m/1000))].map((_,i)=>Math.round(timeAt(ghostOf(r),(i+1)*1000))):[]));Android.runStart();setTimeout(renderTreino,600)};
-  if(self.Android?.runStart)a.append(button("▶ Iniciar com GPS",()=>go(null),"primary wide"),...(gr?[button(`👻 Contra meu melhor<small>${(gr.m/1000).toFixed(2)} km · ${pace(gr.ms,gr.m)}</small>`,()=>go(gr),"plan wide")]:[]),node('<p class="note">Continua gravando com a tela apagada. Espere o sinal do GPS antes de sair.</p>'));
+  if(self.Android?.runStart)a.append(button("▶ Iniciar com GPS",()=>go(null),"primary wide"),...(gr?[button(`👻 Contra meu melhor<small>${kmTxt(gr.m)} km · ${pace(gr.ms,gr.m)}</small>`,()=>go(gr),"plan wide")]:[]),node('<p class="note">Continua gravando com a tela apagada. Espere o sinal do GPS antes de sair.</p>'));
   else a.append(node('<p class="note">O GPS precisa do app Android novo (APK).</p>'));
   const b=node('<div class="card"><h2>🏃 Correr na esteira</h2><div style="display:grid;gap:8px"></div></div>');
   const begin=(int,gh)=>{mem.set("fantasma",gh?ghostOf(gh):null);mem.set("esteira",{kmh:int?int.fast:6,incl:1,ms:0,m:0,kcal:0,at:Date.now(),paused:false,int});self.Android?.keepOn?.(true);renderTreino()};
   b.lastChild.append(button("▶ Livre",()=>begin(null),"primary"),button("⏱️ Intervalado",()=>form("Intervalado",[["fast","Velocidade forte (km/h)","number",11],["on","Segundos forte","number",60],["slow","Velocidade leve (km/h)","number",6],["off","Segundos leve","number",90],["reps","Repetições","number",8]],
     v=>begin({fast:num(v.fast),slow:num(v.slow),on:Math.max(5,num(v.on)),off:Math.max(5,num(v.off)),reps:Math.max(1,Math.round(num(v.reps))),t:0,n:1,run:true}))));
-  if(gt)b.lastChild.append(button(`👻 Contra meu melhor<small>${(gt.m/1000).toFixed(2)} km · ${pace(gt.ms,gt.m)}</small>`,()=>begin(null,gt),"plan"));
+  if(gt)b.lastChild.append(button(`👻 Contra meu melhor<small>${kmTxt(gt.m)} km · ${pace(gt.ms,gt.m)}</small>`,()=>begin(null,gt),"plan"));
   if(self.Android?.runVoice){const v=button("",()=>{Android.runVoice(!Android.runVoiceOn());lab()},"wide"),lab=()=>{v.textContent=Android.runVoiceOn()?"🔊 Voz a cada km: ligada":"🔇 Voz a cada km: desligada"};v.style.marginTop="8px";lab();a.append(v)}
   box.append(a,b,plan5k());if(self.kmCard)box.append(kmCard());self.runCards?.(box);
 }
@@ -322,12 +322,12 @@ function historico(box){
   const map=bodyMap();box.append(evolutionCard(),map);if(self.muscleCard){const d=node("<details class=\"tabela\"><summary>Ver séries por músculo</summary></details>"),m=muscleCard();m.className="";m.querySelector("h2").remove();d.append(m);map.append(d)}
   const mt=mapaTudo();if(mt)box.append(mt);box.append(node('<h2 style="margin:8px 4px 0">Treinos e corridas</h2>'));
   const all=[...x.logs.map((l,i)=>({d:l.d,i,key:"logs",t:l.name,s:`${l.min} min · ${l.ex.length} exercícios`,more:l.ex.map(e=>`${exName(e.id)}: ${e.sets.map(a=>a.kg+"×"+a.reps).join(", ")}`)})),
-    ...x.runs.map((r,i)=>({d:r.d,i,key:"runs",t:r.tipo==="Rua"?"Corrida na rua":"Esteira",s:`${(r.m/1000).toFixed(2)} km · ${clock(r.ms)} · ${pace(r.ms,r.m)} · ${r.kcal} kcal`,more:[...(r.splits||[]).map((ms,n)=>`km ${n+1}: ${clock(ms)}`),sobeTxt(r),r.cad?`🦶 ${r.cad} passos por minuto. ${cadFrase(r.cad)}`:"",...(self.zoneText?[zoneText(r)]:[])].filter(Boolean),points:r.points,run:r}))].sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i);
+    ...x.runs.map((r,i)=>({d:r.d,i,key:"runs",t:r.tipo==="Rua"?"Corrida na rua":"Esteira",s:`${kmTxt(r.m)} km · ${clock(r.ms)} · ${pace(r.ms,r.m)} · ${r.kcal} kcal`,more:[...(r.splits||[]).map((ms,n)=>`km ${n+1}: ${clock(ms)}`),sobeTxt(r),r.cad?`🦶 ${r.cad} passos por minuto. ${cadFrase(r.cad)}`:"",...(self.zoneText?[zoneText(r)]:[])].filter(Boolean),points:r.points,run:r}))].sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i);
   if(!all.length)box.append(node('<p class="note semNada">Nenhum treino ainda.</p>'));
   for(const it of all.slice(0,logShow)){
     const c=node(`<details class="fold"><summary><span>${br(it.d)} · ${esc(it.t)}<small>${esc(it.s)}</small></span></summary><div class="card">${it.points?.length>1?`<div class="rmapa"></div>`:""}${it.more.map(m=>`<p class="note" style="text-align:left">${esc(m)}</p>`).join("")}</div></details>`);
     if(it.points?.length>1)c.addEventListener("toggle",()=>{const m=c.querySelector(".rmapa");if(c.open&&m&&!m.firstChild)m.append(corridaMapa(it.run))});
-    if(it.run)c.lastChild.append(button("📤 Imagem para postar",()=>postar(it.run),"primary"));if(it.key)c.lastChild.append(button("Apagar",()=>form("Apagar este treino?",[],()=>{const y=tr();y[it.key].splice(it.i,1);saveTr(y);renderTreino()})));
+    if(it.run)c.lastChild.append(button("📤 Imagem para postar",()=>postar(it.run),"primary"));if(it.key)c.lastChild.append(button("Apagar",()=>form("Apagar este treino?",[],()=>{const y=tr();y[it.key].splice(it.i,1);saveTr(y);renderTreino()},"Apagar")));
     box.append(c);
   }
   if(all.length>logShow)box.append(button(`Ver mais ${Math.min(20,all.length-logShow)}`,()=>{logShow+=20;renderTreino()},"wide"));

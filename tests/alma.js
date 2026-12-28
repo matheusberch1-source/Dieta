@@ -11,6 +11,8 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   };
   const treinos = (p, n, cada = 2) => p.evaluate(([n, cada]) => { const m = tr().logs.at(-1); data.treino.logs = [...Array(n)].map((_, i) => ({ ...m, id: 'x' + i, d: dayAt(-(n - 1 - i) * cada) })); data.treino.runs = []; saveXt(x => { x.evoD0 = dayAt(-(n - 1) * cada - 3) }); evoMemo = null; render(); wear() }, [n, cada]);
 
+  /* a fase vem dos dias bem cuidados (zeca_vida.js), não do treino */
+  const cuidados = (p, n) => p.evaluate(n => { for (const k of Object.keys(data)) if (/^\d{4}-/.test(k)) delete data[k]; for (let i = 1; i <= n; i++) { const k = dayAt(-i); data[k] = { water: goals(k).w, items: [{ id: 'c' + i, n: 'Arroz', g: 100, k: goals(k).k, p: goals(k).p, c: 0, l: 0, meal: 'almoco', t: Date.now() - i * 864e5 }] }; } ZecaVida.esquece(); render(); }, n);
   let p = await abre(15);
   const poses = await p.evaluate(() => Object.keys(POSES2).map(id => [id, CAIXA[id]?.length === 2, CAIXA[id]?.flat().every(Number.isFinite)]).filter(q => !q[1] || !q[2]));
   ok(poses.length === 0 && await p.evaluate(() => Object.keys(POSES2).length) === 30, '30 poses novas, todas com o espaço medido', poses);
@@ -22,10 +24,10 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   const come = await p.evaluate(async () => { show('hoje'); await new Promise(r => setTimeout(r, 1500)); table = []; eating = false; const v = []; const o = Puppet.prototype.play; Puppet.prototype.play = function (z, q) { v.push(typeof z === 'string' ? z : z.id); return o.call(this, z, q) }; petEats([{ n: 'Picanha', k: 300, p: 30 }]); for (let i = 0; i < 90 && !v.includes('r_dedos'); i++) await new Promise(r => setTimeout(r, 100)); Puppet.prototype.play = o; return v }); ok(come.includes('c_carne') && come.includes('r_dedos'), 'lambe os dedos depois do churrasco', come); await p.close();
 
   /* idade */
-  p = await abre(15); await treinos(p, 6);
-  const bebe = await p.evaluate(() => ({ f: faseZ(), q: self.idade().quatro, voz: self.evoVoz(), p: self.posesAgora(), tom: self.passoTom() })); await treinos(p, 150);
-  const adulto = await p.evaluate(() => ({ f: faseZ(), q: self.idade().quatro, voz: self.evoVoz(), p: self.posesAgora(), tom: self.passoTom() }));
-  ok(bebe.f === 0 && bebe.q && bebe.voz > 1.25 && adulto.f === 3 && adulto.q === false && adulto.voz < .9 && bebe.p.criancinha > adulto.p.criancinha * 3 && bebe.tom > adulto.tom, 'bebê engatinha e fala fino; adulto anda firme e fala grosso', { bebe: [bebe.voz, bebe.tom], adulto: [adulto.voz, adulto.tom] });
+  p = await abre(15); await cuidados(p, 5);
+  const bebe = await p.evaluate(() => ({ f: faseZ(), q: self.idade().quatro, p: self.posesAgora(), tom: self.passoTom() })); await cuidados(p, 120);
+  const adulto = await p.evaluate(() => ({ f: faseZ(), q: self.idade().quatro, p: self.posesAgora(), tom: self.passoTom() }));
+  ok(bebe.f === 0 && bebe.q && adulto.f === 2 && !adulto.q && bebe.p.criancinha > adulto.p.criancinha * 3 && bebe.tom > adulto.tom, 'bebê engatinha de passo leve; adulto anda firme', { bebe: bebe.tom, adulto: adulto.tom });
   await p.close();
 
   /* som e hora */
@@ -39,8 +41,8 @@ const pasta = process.argv[2]; let falhas = 0; const ok = (c, t, x = '') => { co
   const niver = await d.evaluate(() => { saveXt(x => { x.niver = todayK().slice(5) }); return party_()?.id }); ok(niver === 'niver', 'aniversário vem primeiro', niver);
 
   /* álbum */
-  await treinos(d, 60); await d.evaluate(() => { show('hist'); mostra_.hist = true; enxugaTudo() }); await d.waitForTimeout(900); await d.click('#evoBox .albB'); await d.waitForTimeout(600);
-  const alb = await d.evaluate(() => ({ f: [...document.querySelectorAll('.foto')].map(q => q.textContent), l: albumDe().map(q => q.d || q.falta), d: datasNossas().length })); const ds = alb.l.filter(q => typeof q === 'string'); ok(alb.f.length === 8 && ds.length >= 4 && ds.every((q, i) => !i || ds[i - 1] <= q) && /faltam/.test(alb.f[7]) && alb.d > 3, 'álbum com a data de cada fase', alb);
+  await cuidados(d, 40); await d.evaluate(() => { show('hist'); mostra_.hist = true; enxugaTudo() }); await d.waitForTimeout(900); await d.click('#evoBox .albB'); await d.waitForTimeout(600);
+  const alb = await d.evaluate(() => ({ f: [...document.querySelectorAll('.foto')].map(q => q.textContent), l: albumDe().map(q => q.d || q.falta), d: datasNossas().length })); const ds = alb.l.filter(q => typeof q === 'string'); ok(alb.f.length === 7 && ds.length >= 4 && ds.length < 7 && ds.every((q, i) => !i || ds[i - 1] <= q) && /faltam/.test(alb.f[6]) && alb.d > 3, 'álbum com a data de cada fase', alb);
   if (pasta) { await d.screenshot({ path: pasta + '/album.png' }); await d.evaluate(() => { $('album_').scrollTop = 9999 }); await d.waitForTimeout(200); await d.screenshot({ path: pasta + '/album2.png' }) }
   await d.close();
   if (pasta) for (const [t, k] of [['hoje', 1], ['treino'], ['hist'], ['fin'], ['meta', 1]]) { const q = await abre(15, k); await q.evaluate(t => show(t), t); await q.waitForTimeout(3500); await q.screenshot({ path: pasta + '/' + t + '.png' }); await q.evaluate(() => scrollTo(0, 620)); await q.waitForTimeout(4200); await q.screenshot({ path: pasta + '/' + t + '2.png' }); await q.close() }

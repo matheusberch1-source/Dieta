@@ -36,7 +36,7 @@ if(!$("fundo")){const f=el("div");f.id="fundo";f.setAttribute("aria-hidden","tru
 document.head.append(Object.assign(document.createElement("style"),{textContent:`
 #fundo{position:fixed;inset:0;z-index:-2;pointer-events:none;transform:translateZ(0)}
 /* formas, para todos os temas */
-main,.view{gap:14px}.view{animation:none}.card,.fold{border-radius:28px}main .card:not(details){padding:18px}#reg.card{padding:14px}#v-hoje>#streak.card{padding:0}:is(.fold,.g3) .card:not(details){padding:0 16px 16px}main .card.umaL{padding:12px 12px 12px 20px}
+:root:not([data-theme=light]) :is(input,select,textarea){color-scheme:dark}#water .top>*{white-space:nowrap}main,.view{gap:14px}.view{animation:none}.card,.fold{border-radius:28px}main .card:not(details){padding:18px}#reg.card{padding:14px}#v-hoje>#streak.card{padding:0}:is(.fold,.g3) .card:not(details){padding:16px}.fold .fold>summary+.card:not(details){padding-top:2px}main .card.umaL{padding:12px 12px 12px 20px}
 #top h1{font-size:31px;font-weight:900;letter-spacing:-1px}#g3_gastos{border-radius:28px 28px 0 0}#g3_guardF{border-radius:0 0 28px 28px}#v-fin{gap:14px}#g3_contasF,#g3_guardF{margin-top:-14px}
 .wide:not(.plan),#quick button,#treinoTabs button,.refe select{border-radius:99px}.doDia .comeca{border-radius:26px;text-align:center;padding:28px 18px;font-size:25px}.finH>b{font-weight:900;letter-spacing:-2px}#water .top b{font-weight:900}
 nav b{height:36px;width:62px}.dia4 b{font-weight:800}dialog{border-radius:28px}

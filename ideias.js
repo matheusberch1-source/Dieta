@@ -139,7 +139,7 @@ function forecast(b){
 }
 function weightCard(box){
   const b=realBurn(),x=xt();box.replaceChildren(el("p",null,esc(forecast(b))));
-  if(b.ok){const n=newGoal(b);box.append(el("p","note",`Seu gasto real estimado: ${b.burn} kcal por dia (pelo que você comeu e pela balança).`));
+  if(b.ok){const n=newGoal(b);box.append(el("p","note",`Seu gasto real estimado: ${pt(b.burn)} kcal por dia (pelo que você comeu e pela balança).`));
     if(Math.abs(n.step)>=50)box.append(button(`Ajustar meta para ${n.k} kcal`,()=>applyGoal(b),"primary wide"))}
   const g=el("div","grid2");g.style.marginTop="8px";
   g.append(button("🎯 Peso desejado"+(x.goalKg?": "+x.goalKg+" kg":""),()=>form("Peso desejado",[["g","Peso (kg)","number",x.goalKg||""]],v=>{const n=num(v.g);if(n<35||n>300)return toast("Confira o peso.");saveXt(y=>{y.goalKg=n})})),button(x.auto?"✅ Ajuste automático":"Ajuste automático: desligado",()=>{saveXt(y=>{y.auto=!y.auto});autoGoal()}));

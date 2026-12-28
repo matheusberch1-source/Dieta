@@ -23,21 +23,14 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(seq.join('>') === 'treino>fin>treino>treino>treino>hoje>hoje', 'arrastar troca de aba (' + seq.join('>') + ')');
   await $e(() => $('semZeca').remove());
   ok(await $e(() => TABS.every(t => !$('v-' + t[0]).style.transform && !$('v-' + t[0]).style.position) && $('t-hoje').getAttribute('aria-selected') === 'true'), 'abas voltam ao normal depois de arrastar');
-  // tocar em cada parte, no ateliê
-  await $e(() => { self.homePet = () => $('studio')?.querySelector('.pet')?.puppet; });
-  await $e(() => { scrollTo(0, 0); studio(); homePet().fixo = [.6, .4, 0]; }); await wait(1500);
-  const at = (x, y) => $e(([x, y]) => { const q = $('studio').querySelector('.pet'), l = q.puppet.root.getBoundingClientRect(), f = q.puppet.fig, m = f.medida(); return [l.left + (512 + x * m.h) / 1024 * l.width, l.top + (960 + f.pescY + y * m.h) / 1024 * l.height]; }, [x, y]);
-  const zones = {nariz: [0, -228], olho: [-95, -270], boca: [16, -160], orelha: [-290, -230], carinho: [40, -455], barriga: [0, 110]}, got = [];
-  for (const [z, c] of Object.entries(zones)) { await $e(() => { homePet().now && homePet().finish(); homePet().sp.x.v = homePet().sp.y.v = 0; }); await wait(700); const [x, y] = await at(...c); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); got.push(await $e(() => homePet().now?.group) === z ? '' : z + ':' + await $e(() => homePet().now?.id)); await wait(420); }
-  ok(!got.join(''), 'cada parte do corpo reage de um jeito ' + got.join(' '));
-  // carinho, colo e queda
-  const path_ = async (pts, before) => { await p.mouse.move(...pts[0]); await p.mouse.down(); for (const q of pts.slice(1)) { await p.mouse.move(...q, {steps: 4}); await wait(15); } const r = before && await $e(before); await p.mouse.up(); return r; };
-  const [hx, hy] = await at(40, -440), rub = [[hx, hy]]; for (let i = 0; i < 8; i++) rub.push([hx + (i % 2 ? -45 : 45), hy + i % 3]);
-  ok(await path_(rub, () => homePet().hold_?.e === 'fecha' && homePet().aura.length > 0), 'cafuné fecha os olhos e solta corações');
-  await wait(300); await $e(() => { homePet().now && homePet().finish(); }); await wait(800); const [bx, by] = await at(0, 110);
-  ok(await path_([[bx, by], [bx, by - 60], [bx + 10, by - 170], [bx + 10, by - 200]], async () => { await new Promise(r => setTimeout(r, 250)); return homePet().held && homePet().sp.y.v < -150; }), 'dá para pegar no colo');
-  await wait(1500); ok(await $e(() => !homePet().held && Math.abs(homePet().sp.y.v) < 12), 'ele cai e volta para o lugar');
-  await $e(() => onBack());
+  // tocar, fazer cafuné e jogar para cima, no palco do Hoje
+  await $e(() => { show('hoje'); scrollTo(0, 0); self.dele = () => [...ZECA_DUO.palcos].find(q => q.cv.isConnected && q.cv.closest('#streak .spot')); }); await wait(600);
+  const cx = await $e(() => { const r = dele().cv.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .6]; }), livre = () => $e(() => { const s = dele().st; s.act = null; s.combo = 0; s.comboT = 0; }), atos = [];
+  for (let i = 0; i < 4; i++) { await livre(); await p.mouse.move(...cx); await p.mouse.down(); await p.mouse.up(); await wait(60); atos.push(await $e(() => dele().st.act)); await wait(1200); }
+  ok(new Set(atos).size === 4 && atos.every(Boolean), 'cada toque tem uma reação diferente ' + atos);
+  await livre(); await p.mouse.move(...cx); await p.mouse.down(); for (let i = 0; i < 8; i++) { await p.mouse.move(cx[0] + (i % 2 ? -45 : 45), cx[1], { steps: 4 }); await wait(15); } const caf = await $e(() => dele().st.act); await p.mouse.up(); ok(caf === 'carinho', 'cafuné é carinho ' + caf);
+  await livre(); await p.mouse.move(...cx); await p.mouse.down(); await p.mouse.move(cx[0], cx[1] - 60, { steps: 5 }); await p.mouse.up(); ok(await $e(() => dele().st.act) === 'festa', 'jogar para cima vira festa');
+  await wait(6500); ok(await $e(() => { const s = dele().st; return s.act !== 'festa' && s.act !== 'carinho'; }), 'e ele volta ao normal');
   // voltar do Android
   ok(await $e(() => { animList(); const a = onBack() && !$('dlg').open; studio(); const c = onBack() && !$('studio'); const d = !$('t-zeca') && !$('den'); zecaBox(); const z = $('dlg').textContent; if (!/cenário/.test(z) || /Banho|Horta|Decorar/i.test(z)) return false; onBack(); show('meta'); const e = onBack() && !$('v-hoje').hidden; return a && c && d && e && onBack() === false; }), 'botão voltar fecha uma coisa de cada vez');
   const r = await $e(async () => {

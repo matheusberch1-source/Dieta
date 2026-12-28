@@ -166,7 +166,7 @@ button.item{width:100%;text-align:left;background:none;border:0;border-top:1px s
 <details class="fold"><summary>💰 Proteína mais barata</summary><div class="card"><button class="wide" id="addPrice">➕ Comparar alimento</button><div id="prices"></div></div></details>
 <details class="fold"><summary>💾 Backup</summary><div class="card"><div class="grid2"><button id="export">Copiar backup</button><button id="import">Restaurar</button></div><textarea id="backup" rows="3" style="width:100%;margin-top:8px;font:12px monospace;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:12px" placeholder="Guarde este texto em um lugar seguro. Para restaurar, cole aqui."></textarea></div></details>
 <div class="card" id="aiCard" hidden><h2>📸 Leitura de fotos de prato</h2><button class="wide" id="aiKey"></button><p class="note">Print de pedido já funciona sem isto. Para foto de prato, ligue uma vez, em 3 passos. É grátis. Ela fica só neste celular. No plano grátis, o Google pode usar o que você envia para melhorar os produtos dele.</p></div>
-  <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10 s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
+  <div class="card" id="creCfg" hidden><h2>💊 Lembrete de creatina</h2><label>Horário<input id="creTime" type="time"></label><div class="grid2" style="margin-top:8px"><button id="creOn"></button><button id="creTest">Testar em 10&nbsp;s</button></div><p class="note">Toca como ligação e volta a cada 10 min, até de madrugada, enquanto você não tocar em “Já tomei”.</p></div>
   <div class="card" id="solid" hidden></div>
   <div class="card" id="upd" hidden><button class="primary wide" id="update">🔄 Atualizar app</button><p class="note" id="updMsg">Versão 48</p></div>
 </div>
@@ -199,7 +199,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=80;
+const TACO=591, VERSAO=81;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -352,9 +352,13 @@ function confirmItems(list,key){
     addItems(list.map((i,n)=>{const g=num(d.querySelector(`[data-g="${n}"]`).value),o=num(i.g),f=o?g/o:g?1:0;return f?{...i,g,k:num(i.k)*f,p:num(i.p)*f,c:num(i.c)*f,l:num(i.l)*f,...nut(i,f)}:null}).filter(Boolean),key);d.close()};
   d.showModal();
 }
-function form(title,fields,onOk){
+/* textos: "1 dia", "2 dias" e "3,25 km" */
+const nDe=(n,um,varios=um+"s")=>`${n} ${n===1?um:varios}`,kmTxt=m=>(m/1000).toFixed(2).replace(".",",");
+/* gasto dos passos: a mesma conta em toda tela */
+const stepKcal=n=>Math.round(n*bodyKg()*.00035);
+function form(title,fields,onOk,ok="Salvar"){
   const d=$("dlg");
-  d.innerHTML=`<form><h2>${esc(title)}</h2>${fields.map(f=>f[2]==="select"?`<label>${esc(f[1])}<select name="${f[0]}">${f[3].map(o=>`<option value="${esc(o[1])}">${esc(o[0])}</option>`).join("")}</select></label>`:`<label>${esc(f[1])}<input name="${f[0]}" type="${f[2]||"number"}" ${f[2]==="text"?"required maxlength=60":"min=0 step=any required"} value="${esc(f[3]??"")}"></label>`).join("")}<div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">Salvar</button></div></form>`;
+  d.innerHTML=`<form><h2>${esc(title)}</h2>${fields.map(f=>f[2]==="select"?`<label>${esc(f[1])}<select name="${f[0]}">${f[3].map(o=>`<option value="${esc(o[1])}">${esc(o[0])}</option>`).join("")}</select></label>`:`<label>${esc(f[1])}<input name="${f[0]}" type="${f[2]||"number"}" ${f[2]==="text"?"required maxlength=60":"min=0 step=any required"} value="${esc(f[3]??"")}"></label>`).join("")}<div class="grid2" style="margin-top:14px"><button type="button">Cancelar</button><button class="primary">${ok}</button></div></form>`;
   d.querySelector("button[type=button]").onclick=()=>d.close();
   d.querySelector("form").onsubmit=e=>{e.preventDefault();onOk(Object.fromEntries(new FormData(e.target)));d.close()};
   d.showModal();
@@ -418,7 +422,7 @@ function render(){
   const sum=(x,f)=>x.items.reduce((s,i)=>s+i[f],0);
   const meter=(v,goal,unit,name,color)=>`<div class="med"><small>${name}</small><b>${Math.round(v)}</b><span>/ ${goal} ${unit}</span><div class="bar"><i style="width:${Math.min(100,v/goal*100)}%;background:var(${color})"></i></div><span>${v<=goal?"faltam "+Math.round(goal-v):"passou "+Math.round(v-goal)} ${unit}</span></div>`;
   $("meters").innerHTML=`<div class="meds">${meter(sum(d,"k"),g.k,"kcal","Calorias",sum(d,"k")>g.k?"--red":"--brand")+meter(sum(d,"p"),g.p,"g","Proteína","--leaf")}</div>`;
-  $("water").innerHTML=`<div class="top"><div>💧 <b style="font-size:24px">${d.water}</b> <span>/ ${g.w} ml</span></div><span>${d.water<g.w?"faltam "+(g.w-d.water)+" ml":"meta batida 🎉"}</span></div><div class="bar"><i style="width:${Math.min(100,d.water/g.w*100)}%;background:var(--blue)"></i></div><div class="water"></div>`;
+  $("water").innerHTML=`<div class="top"><div>💧 <b style="font-size:24px">${pt(d.water)}</b> <span>/ ${pt(g.w)} ml</span></div><span>${d.water<g.w?"faltam "+pt(g.w-d.water)+" ml":"meta batida 🎉"}</span></div><div class="bar"><i style="width:${Math.min(100,d.water/g.w*100)}%;background:var(--blue)"></i></div><div class="water"></div>`;
   for(const v of[250,500,-250]){const b=btn(v>0?"+"+v:"−250",(v>0?"Somar ":"Tirar ")+Math.abs(v)+" ml de água",()=>{const x=day(t);x.water=Math.max(0,x.water+v);save(t,x)});if(v>0)b.className="b";$("water").querySelector(".water").append(b)}
   if(d.items.length){const m=el("details","nutr",`<summary>Carboidrato ${Math.round(sum(d,"c"))} g · Gordura ${Math.round(sum(d,"l"))} g</summary>${self.nutCard?.(d)||""}`);m.open=pref("nutr")==="1";m.ontoggle=()=>pref("nutr",m.open?"1":"0");$("meters").append(m)}
   mealCards($("meals"),t);
@@ -452,11 +456,11 @@ function renderMore(){
   const days=lastDays(365);let streak=0;for(let i=ok(days[0])?0:1;i<days.length&&ok(days[i]);i++)streak++;
   const wk=days.slice(0,7).filter(x=>x.items.length),avg=f=>wk.length?Math.round(wk.reduce((s,x)=>s+total(x,f),0)/wk.length):0;
   const tips=!wk.length?"Registre alguns dias para ver o resumo.":[avg("p")<g.p*.9?`Falta proteína: média ${g.p-avg("p")} g abaixo da meta.`:"Proteína em dia.",avg("k")>g.base*1.05?`Calorias ${avg("k")-g.base} acima da meta.`:"Calorias dentro da meta.",days.slice(0,7).filter(x=>x.water>=g.w).length<4?"Beba mais água.":"Água em dia."].join(" ");
-  $("week").innerHTML=`<h2>📅 Semana · 🎯 ${streak} dia(s) na meta</h2><b>${avg("k")} kcal · ${avg("p")} g prot · ${avg("c")} g carb · ${avg("l")} g gord</b><p class="note">${esc(tips)}</p>`;
+  $("week").innerHTML=`<h2>📅 Semana · 🎯 ${streak} ${streak===1?"dia":"dias"} na meta</h2><b>${pt(avg("k"))} kcal · ${avg("p")} g prot · ${avg("c")} g carb · ${avg("l")} g gord</b><p class="note">${esc(tips)}</p>`;
   $("train").textContent=d.train?"✅ Hoje é dia de treino":"Hoje é descanso (toque se for treinar)";$("train").className="wide"+(d.train?" primary":"");
-  listRows($("works"),d.workouts.map(w=>[w.n,w.m+" min"]).concat(d.steps?[["Passos",`${d.steps} · ~${Math.round(d.steps*.045)} kcal`]]:[]),"Nada registrado hoje.",null,i=>{const x=day(t);if(i<x.workouts.length)x.workouts.splice(i,1);else x.steps=0;save(t,x)});
+  listRows($("works"),d.workouts.map(w=>[w.n,w.m+" min"]).concat(d.steps?[["Passos",`${d.steps} · ~${stepKcal(d.steps)} kcal`]]:[]),"Nada registrado hoje.",null,i=>{const x=day(t);if(i<x.workouts.length)x.workouts.splice(i,1);else x.steps=0;save(t,x)});
   const log=data.corpo?.log||[];
-  listRows($("body"),[...log].reverse().map(e=>[`${br(e.d)} · ${e.peso} kg`,[e.cintura&&`cintura ${e.cintura} cm`,e.braco&&`braço ${e.braco} cm`].filter(Boolean).join(" · ")]),"Sem registros.",null,i=>{const x=[...log];x.splice(log.length-1-i,1);save("corpo",{log:x})});
+  listRows($("body"),[...log].reverse().map(e=>[`${br(e.d)} · ${kgText(e.peso)} kg`,[e.cintura&&`cintura ${kgText(e.cintura)} cm`,e.braco&&`braço ${kgText(e.braco)} cm`].filter(Boolean).join(" · ")]),"Sem registros.",null,i=>{const x=[...log];x.splice(log.length-1-i,1);save("corpo",{log:x})});
   if(log.length>1){const w=log.map(e=>num(e.peso)),a=Math.min(...w),b=Math.max(...w);$("body").prepend(el("div",null,`<svg viewBox="-2 -4 304 68" width="100%" aria-label="Gráfico de peso"><polyline fill="none" stroke="var(--leaf)" stroke-width="3" points="${w.map((v,i)=>`${i*300/(w.length-1)},${60-(b===a?30:(v-a)/(b-a)*60)}`).join(" ")}"/></svg>`))}
   listRows($("shop"),l.shop.map(s=>[(s.ok?"✅ ":"⬜ ")+s.n,s.ok?"comprado":"a comprar"]),"Lista vazia.",i=>{const x=lib();x.shop[i].ok=!x.shop[i].ok;save("lib",x)},i=>delFrom("shop",i));
   $("shop").querySelectorAll('[aria-label^="Adicionar"]').forEach(b=>b.textContent="✔");
@@ -538,7 +542,8 @@ function show(id){
 for(const[id,icon,name]of TABS){const b=el("button",null,`<b data-emoji>${self.icon?self.icon(NAV_ICON[id],ICONS_FILL):icon}</b>${name}`);b.id="t-"+id;b.addEventListener("click",()=>show(id));if(id==="meta"){/* Ajustes fica no alto, à direita, em todas as abas */b.textContent=icon;b.setAttribute("aria-label",name);$("top").append(b)}else $("nav").append(b)}
 for(const[k,v]of Object.entries(MEALS))$("meal").add(new Option(v,k));
 $("meal").value=mealNow();
-$("say").onsubmit=e=>{e.preventDefault();understand($("text").value)};
+/* não entendeu: avisa num lugar que a pessoa vê, e o texto fica no campo para arrumar */
+$("say").onsubmit=async e=>{e.preventDefault();const r=await understand($("text").value),t=$("msg").textContent;if(/^Não reconheci/.test(t)||r!=="ok"&&/^(Não|A chave|Sem)/.test(t)){if(r!=="ok")$("toast").hidden=true;toast(t)}};
 $("profile").onsubmit=e=>{
   e.preventDefault();if(!ready)return;
   const p=Object.fromEntries(["peso","altura","idade","sexo","ativ","obj"].map(k=>[k,$(k).value]));

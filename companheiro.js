@@ -50,7 +50,7 @@ const biteOf=e=>BITES.find(b=>b[0].includes(e))||["","c_prato",["Comidinha de ve
 let bites=Math.floor(Math.random()*3);
 function petEats(items){
   const l=items.slice(-4),p=Math.round(items.reduce((s,i)=>s+i.p,0)),last=l.length-1;
-  serve(l.map((i,n)=>{const e=foodIcon(i.n),b=self.reacao?.(i.n)||biteOf(e),x=i.n.split(",")[0],z=ZECA.find(q=>q.id===b[1]),wet=/c_c(afe|opo)/.test(b[1]);return{play:b[1],food:e,fly:e,sound:wet?"agua":"comer",ms:z.ms,text:n===last&&p>=20?`${x}: ${p} g de proteína!`:l.length>1?`Nham! ${x}`:b[2][bites++%b[2].length].replace("{x}",x)}}));
+  serve(l.map((i,n)=>{const e=foodIcon(i.n),b=self.reacao?.(i.n)||biteOf(e),x=i.n.split(",")[0],z=ZECA.find(q=>q.id===b[1]),wet=/c_c(afe|opo)/.test(b[1]);return{play:b[1],food:e,fly:e,sound:wet?"agua":"comer",ms:z.ms,text:n===last&&p>=20?`${l.length>1?"Prato completo":x}: ${p} g de proteína!`:l.length>1?`Nham! ${x}`:b[2][bites++%b[2].length].replace("{x}",x)}}));
   const f=vida().fome,dep=l.map(i=>self.reacao?.(i.n)?.[3]).filter(Boolean).at(-1);if(dep)serve([{play:dep[0],food:foodIcon(l[last].n),ms:ZECA.find(q=>q.id===dep[0]).ms,text:dep[1],sound:0}]);else serve([{play:f>.75?"barrigudo":"delicia",food:foodIcon(l[last].n),ms:2200,text:f>.75?"Ufa, enchi a barriga!":f<.45?"Ainda cabe mais um pouco…":"Tava bom!"}]);
 }
 Z("c_banana","Comer banana","comer",2300,{a:"- barriga2 peito2 boca boca2 boca2 -",b:"- meio meio meio - - -",m:"sorrisinho sorrisinho aberta mastiga mastiga ri",e:"normal brilho feliz feliz",hy:"0 10 8 0 6 0",p:"🍌 mao some"});

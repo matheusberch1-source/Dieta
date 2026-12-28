@@ -28,7 +28,7 @@ function nutCard(d){
   if(!d.items.length)return"";
   const lim={fi:25,na:2000,su:Math.round(goals().k*.1/4)},name={fi:["Fibra","g"],na:["Sódio","mg"],su:["Açúcar adic.","g"]};
   const miss=d.items.filter(i=>NUT.some(k=>i[k]==null)).length;
-  return`<div class="nuts">${NUT.map(k=>{const v=d.items.reduce((s,i)=>s+(i[k]||0),0),over=k!=="fi"&&v>lim[k];return`<div>${name[k][0]}<b>${pt(v)}${over?" ⚠️":""}</b>${k==="fi"?"meta":"até"} ${pt(lim[k])} ${name[k][1]}<div class="bar"><i style="width:${Math.min(100,v/lim[k]*100)}%;background:var(${over?"--red":k==="fi"?"--leaf":"--blue"})"></i></div></div>`}).join("")}</div>${miss?`<p class="note">Soma parcial: ${miss} alimento(s) sem todos esses dados.</p>`:""}`;
+  return`<div class="nuts">${NUT.map(k=>{const v=d.items.reduce((s,i)=>s+(i[k]||0),0),over=k!=="fi"&&v>lim[k];return`<div>${name[k][0]}<b>${pt(v)}${over?" ⚠️":""}</b>${k==="fi"?"meta":"até"} ${pt(lim[k])} ${name[k][1]}<div class="bar"><i style="width:${Math.min(100,v/lim[k]*100)}%;background:var(${over?"--red":k==="fi"?"--leaf":"--blue"})"></i></div></div>`}).join("")}</div>${miss?`<p class="note">Soma parcial: ${nDe(miss,"alimento")} sem todos esses dados.</p>`:""}`;
 }
 
 /* meta por refeição */
@@ -84,7 +84,7 @@ const addSpend=(v,n)=>{if(v>0)saveXt(x=>{(x.gasto??=[]).push({d:todayK(),v:Math.
 self.onOrder=addSpend;
 function spendCard(box){
   const all=xt().gasto||[],now=todayK().slice(0,7),d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const old=iso(d).slice(0,7),of=m=>all.filter(g=>g.d.startsWith(m)),sum=l=>l.reduce((s,g)=>s+g.v,0),a=of(now),b=of(old);
-  box.innerHTML=`<div class="top"><b>${money(sum(a))}</b><span>${a.length} pedido(s) no mês</span></div><p class="note">${a.length?`Média de ${money(sum(a)/a.length)} por pedido. `:""}Mês passado: ${money(sum(b))}.</p><div></div>`;
+  box.innerHTML=`<div class="top"><b>${money(sum(a))}</b><span>${nDe(a.length,"pedido")} no mês</span></div><p class="note">${a.length?`Média de ${money(sum(a)/a.length)} por pedido. `:""}Mês passado: ${money(sum(b))}.</p><div></div>`;
   listRows(box.lastChild,a.slice(-8).reverse().map(g=>[g.n,`${br(g.d)} · ${money(g.v)}`]),"Ao ler um print do iFood, o valor entra aqui.",null,i=>{const g=a.slice(-8).reverse()[i];saveXt(x=>{const n=x.gasto.findIndex(y=>y.d===g.d&&y.v===g.v&&y.n===g.n);x.gasto.splice(n,1)})});
   box.append(button("➕ Registrar pedido",()=>form("Pedido de delivery",[["n","O que pediu","text","iFood"],["v","Valor pago (R$)","number",""]],v=>addSpend(num(v.v),v.n)),"wide"));
 }
@@ -282,12 +282,12 @@ const ghostOf=r=>({m:r.m,ms:r.ms,splits:r.splits||[]});
 function legs(r){const l=[];let m=0,t=0;for(const s of r.splits||[]){if(m+1000>r.m||t+s>r.ms)break;l.push([m,t,1000,s]);m+=1000;t+=s}if(r.m>m)l.push([m,t,r.m-m,Math.max(1,r.ms-t)]);return l}
 const timeAt=(r,m)=>{if(m>=r.m)return r.ms;const l=legs(r).findLast(x=>m>=x[0]);return l?l[1]+(m-l[0])/l[2]*l[3]:0};
 const distAt=(r,ms)=>{if(ms>=r.ms)return r.m;const l=legs(r).findLast(x=>ms>=x[1]);return l?l[0]+(ms-l[1])/l[3]*l[2]:0};
-function ghostLine(ms,m){const g=mem.get("fantasma");if(!g)return"";const d=Math.round(m-distAt(g,ms));return ms>=g.ms&&m<g.m?`👻 O fantasma já terminou os ${(g.m/1000).toFixed(2)} km`:d>=0?`👻 Você está ${d} m na frente`:`👻 Você está ${-d} m atrás`}
+function ghostLine(ms,m){const g=mem.get("fantasma");if(!g)return"";const d=Math.round(m-distAt(g,ms));return ms>=g.ms&&m<g.m?`👻 O fantasma já terminou os ${kmTxt(g.m)} km`:d>=0?`👻 Você está ${d} m na frente`:`👻 Você está ${-d} m atrás`}
 function ghostEnd(run){
   const g=mem.get("fantasma");mem.set("fantasma",null);self.Android?.ghost?.("[]");if(!g)return;
   if(run.m<g.m-5)return void setTimeout(()=>dialog("👻 O fantasma escapou",`<p>Faltaram ${pt(g.m-run.m)} m para completar a distância dele.</p>`).closeBtn(),300);
   const t=timeAt(run,g.m),win=t<g.ms;if(win)saveXt(x=>{x.fantVit=(x.fantVit||0)+1;x.bonus+=5});
-  setTimeout(()=>dialog(win?"👻 Você venceu!":"👻 Quase!",`<p>${clock(Math.abs(g.ms-t))} ${win?"mais rápido que":"atrás d"+"o"} seu melhor em ${(g.m/1000).toFixed(2)} km.${win?" +5 ❤️":""}</p>`).closeBtn(),300);
+  setTimeout(()=>dialog(win?"👻 Você venceu!":"👻 Quase!",`<p>${clock(Math.abs(g.ms-t))} ${win?"mais rápido que":"atrás d"+"o"} seu melhor em ${kmTxt(g.m)} km.${win?" +5 ❤️":""}</p>`).closeBtn(),300);
 }
 
 /* montagem */

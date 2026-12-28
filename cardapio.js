@@ -435,6 +435,7 @@ const MEDIDA=[[/^colher(?:es)? (?:(?:de |das? )?servir|de arroz(?= de )|grandes?
 const PADRAO={colher:20,servir:45,cha:6,concha:100,xicara:150,copo:240,caneca:300,taca:150,lata:350,latao:473,garrafa:500,caixa:200,fatia:30,pedaco:50,peca:25,rodela:15,posta:120,folha:10,prato:300,porcao:150,pegador:90,scoop:30,dose:30,punhado:30,pacote:80,pote:170,tigela:300,bola:60,cacho:150,sache:7,barra:90,quadradinho:6,ponta:5,fio:5,jarra:1000,balde:100};
 /* números por extenso viram algarismos: "duzentos e cinquenta gramas", "uma e meia" */
 function algarismos(t){
+  t=t.replace(/\b(?:um|1) terco\b/g,"0.33").replace(/\b(?:dois|2) tercos\b/g,"0.67").replace(/\b(?:um|1) quarto (?=d[eao]\b)/g,"0.25 ").replace(/\b(?:tres|3) quartos (?=d[eao]\b)/g,"0.75 ");
   return t.replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>+b?Math.round(a/b*100)/100:a).replace(/(\d),(\d)/g,"$1.$2").replace(/\b(cento|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|\w+[cz]ent[oa]s|quinhent[oa]s) e (?=(\w+))(?:(um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)\b)/g,(m,a,_,b)=>NUMS[a]>NUMS[b]?String(NUMS[a]+NUMS[b]):m)
     .replace(/\b(\d+|uma?|dois|duas|tres|quatro|cinco|seis) ([a-z]+(?: de (?:sopa|cha|servir))?) e mei[oa]\b/g,(_,a,b)=>((NUMS[a]??+a)+.5)+" "+b)
     .replace(/\b(\d+|um|uma|dois|duas|tres|quatro|cinco|seis) e mei[oa]\b/g,(_,a)=>String((NUMS[a]??+a)+.5));
@@ -545,7 +546,7 @@ function entende(texto){
     else antes=r.p?{cabeca:norm(r.p.n).split(/[ -]/)[0]==="x"?"x":norm(r.p.n).split(" ")[0],u:r.por&&["fatia","pedaco"].includes(r.por.u)?r.por.u:"",contada:!!r.por&&!(r.por.u==="un"&&r.por.n===1&&!sabor),pao:/^(Pão|Tapioca|Croissant)/.test(r.p.n)&&["un","fatia"].includes(r.por?.u)?r.por.n:0}:null;
     out.push({...r.it,...(meal?{meal}:{}),...(r.aprox?{mm:1}:{}),_p:r.p,_por:r.por,_raw:s});
     /* o que sobrou na mesma fala e também é comida entra na conta: nada do que a pessoa disse some calado */
-    if(r.resto?.length&&!LEVA_.test(norm(s).split(" ")[0]))for(const w of r.resto){if(new RegExp(`\\b(?:de|da|do|com|sabor|ao|a) ${w}`).test(s))continue;if(ix.m.has(w)){const x=umItem(w);if(x.it){out.push({...x.it,...(meal?{meal}:{}),_p:x.p,_por:null,_raw:w});if(r.resto.length===1)delete out.at(-2).mm}}}
+    if(r.resto?.length&&!LEVA_.test(norm(s).split(" ")[0]))for(const w of r.resto){if(new RegExp(`\\b(?:de|da|do|com|sem|sabor|ao|a) ${w}`).test(s))continue;if(ix.m.has(w)){const x=umItem(w);if(x.it){out.push({...x.it,...(meal?{meal}:{}),_p:x.p,_por:null,_raw:w});if(r.resto.length===1)delete out.at(-2).mm}}}
   }
   if(out.some(i=>/^(X-|Hambúrguer|Lanche|Big Mac|Nuggets|Sanduíche, Hamb)/.test(i.n)))for(const i of out)if(i.n==="Batata cozida"){const p=PRATOS.find(p=>p.n==="Batata frita");Object.assign(i,scale(valores(p),i._por?.u==="un"?i._por.n*p.g:i.g),{n:p.n,_p:p})}
   return{out,miss,certo:certo&&out.length>0};

@@ -44,21 +44,21 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   });
   ok(s.n === 9, 'um protetor salva um dia perdido depois de 7 seguidos (' + s.n + ')');
   const blank = await p.evaluate(async () => {
-    const pet = document.querySelector('#zeca .pet');
+    show('hoje'); scrollTo(0, 0); await new Promise(r => setTimeout(r, 500));
+    const d = [...ZECA_DUO.palcos].find(q => q.cv.isConnected && q.cv.closest('#streak .spot'));
     let empty = 0, frames = 0, on = true;
     const look = () => {
-      const drawn = [...pet.querySelectorAll('.layer')].some(l => getComputedStyle(l).visibility !== 'hidden' && ([...l.querySelectorAll('path')].some(x => x.getBoundingClientRect().width > 1) || (l.querySelector('canvas.fogo')?.width > 1 && (l.puppetOk ??= 1) && !!pet.puppet?.fig?.s)));
-      frames++; if (!drawn) empty++;
+      const q = d.cv, x = q.getContext('2d'), v = x.getImageData(Math.round(q.width * .4), Math.round(q.height * .3), Math.round(q.width * .2), Math.round(q.height * .5)).data, cores = new Set();
+      for (let i = 0; i < v.length; i += 4 * 97) cores.add(v[i] >> 4 << 8 | v[i + 1] >> 4 << 4 | v[i + 2] >> 4);
+      frames++; if (cores.size < 5) empty++;
       if (on) requestAnimationFrame(look);
     };
     look();
-    for (const name of ['macaco', 'gorila', 'orango', 'boca', 'macaco']) { anim(pet, name); await new Promise(r => setTimeout(r, 300)); }
-    for (const id of ['estrelinha', 'mortal', 'morder']) { pet.puppet.play(id); await new Promise(r => setTimeout(r, 1900)); }
-    for (let i = 0; i < 8; i++) { tapPet(); await new Promise(r => setTimeout(r, 150)); }
+    for (const a of ['festa', 'danca', 'comer', 'sacudir', 'dormir', 'latir']) { ZECA_DUO.triggerAct(d.st, a); await new Promise(r => setTimeout(r, 700)); }
     on = false;
     return {empty, frames};
   });
-  ok(blank.frames > 60 && blank.empty === 0, `macaco não pisca (${blank.empty} de ${blank.frames} quadros vazios)`);
+  ok(blank.frames > 60 && blank.empty === 0, `mascote não pisca (${blank.empty} de ${blank.frames} quadros vazios)`);
   await p.waitForFunction(() => !eating); await p.evaluate(() => $('party')?.remove());
   for (const t of ['treino', 'hist', 'meta']) await p.click('#t-' + t);
   await p.click('#t-treino');

@@ -329,8 +329,6 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
 
   document.addEventListener("click", e => {
     const btn = e.target.closest("button"); if (!btn) return;
-    if (btn.closest("#water")) { mostra("agua", "", "dir", 3800); return; }
-    if (btn.id === "send") { mostra("comida", "", "esq", 3800); return; }
     if (btn.id === "rcpRegDieta") { mostra("festa", "Receita registrada na dieta! Chef aprova 👨‍🍳🔥", "dir", 4400); return; }
     if (btn.matches(".doDia .comeca")) { mostra("treino", "Bora destruir esse treino! 💪🔥", "dir", 4000); return; }
     if (btn.closest("#treinoTabs") && /corrida/i.test(btn.textContent || "")) { mostra("corrida", "", "dir", 3600); return; }
@@ -354,7 +352,11 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
   function foto(que, em, size, ov = {}) {
     const c = document.createElement("canvas"), st = newState(), o = { semSombra: true, foto: true, ...ov }, modo = "oi"; c.width = c.height = size; st.seed = 0; st.rep = C.CICLO[cena(que)] ? que : null; st.lastNow = 0; st.nextAuto = 1e9;
     if (!st.rep) triggerAct(st, que); let P; for (let i = 0, n = Math.max(1, Math.round(em * 60)); i <= n; i++) P = anda(st, modo, i * 1000 / 60, o);
-    P.w = 1; P.pinta(c.getContext("2d"), size, size, opcoes(o, P.a.fase)); return c;
+    P.w = 1;
+    /* braço, rabo ou coração no limite do quadro: afasta um pouco até caber inteiro */
+    const x = c.getContext("2d", { willReadFrequently: size < 400 }), corta = () => [[0, 0, size, 1], [0, 0, 1, size], [size - 1, 0, 1, size]].some(r => { const d = x.getImageData(...r).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) return true; return false; });
+    for (let z = 1, n = 0; n < 6; n++, z *= .95) { c.width = size; P.pinta(x, size, size, opcoes({ ...o, zoom: (o.zoom || 1) * z }, P.a.fase)); if (!corta()) break; }
+    return c;
   }
   const CENA_FOTO = [[/^(beber)/, "beber", 2], [/^(correr)/, "correr", .5], [/^(sorrisao|confete|trofeu|comemorar|festa)/, "festa", 4], [/^(oi|joinha)/, "oi", 1.3], [/^(fome|morder)/, "comer", 1.2], [/^(rosca|supino|polichinelo)/, "treinar", 5.5], [/^cochilo/, "dormir", 2.6], [/^facepalm/, "triste", 3], [/^(beijinho|coracaozinho)/, "carinho", 1.4], [/^careta/, "toque", .6], [/^olha/, "pensar", 1.4], [/^rei/, "latir", 1.7]];
   petSnap = async (z, u = 0, { size = 1080, breath, cara, faz, traje, seg = 0 } = {}) => {

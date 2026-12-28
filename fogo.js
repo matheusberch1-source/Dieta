@@ -128,7 +128,7 @@ const formaFogo=Puppet.prototype.forma_;Puppet.prototype.forma_=function(){retur
 
 /* ---- créditos, e as opções que eram só do desenho antigo saem ---- */
 (()=>{const css=document.createElement("style");css.textContent=`
-#zeca .fire,.stage>.fire,.pet~.mama{display:none!important}.canto{grid-template-columns:128px minmax(0,1fr)!important}.canto.d{grid-template-columns:minmax(0,1fr) 128px!important}.canto .spot{height:104px!important}#v-treino>.canto{margin-bottom:-4px}
+#zeca .fire,.stage>.fire,.pet~.mama{display:none!important}.canto{grid-template-columns:128px minmax(0,1fr)!important}.canto.d{grid-template-columns:minmax(0,1fr) 128px!important}.canto .spot{height:104px!important}.canto.d .spot{justify-self:end}#v-treino>.canto{margin-bottom:-4px}
 `;document.head.append(css)})();
 /* quem estava com outro amigo conhece o Zeca novo uma vez; depois pode trocar de novo */
 if(!pref("fogo")){pref("fogo","1");if(pref("bicho")&&pref("bicho")!=="macaco")pref("bicho","macaco")}

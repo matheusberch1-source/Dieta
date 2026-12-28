@@ -49,11 +49,11 @@ const faseZ=()=>ready?evo().fase:2,NO_CHAO=["sentado","criancinha","brucos","bru
 /* bebê fica mais no chão; adulto larga as poses de criança */
 self.posesAgora=()=>{
   if(zecaMode()==="sono")return{brucos:1,deitado:1,soneca:1.4,bolinha:1.2,esticado:.9,sentado:.4,espia:.3};
-  const f=faseZ(),P={...jeitoAgora().poses};if(f===0){P.criancinha=1.5;for(const k in P)if(!NO_CHAO.includes(k))P[k]*=.75}else if(f===3){for(const k of["criancinha","quatro","bolinha"])if(P[k])P[k]*=.25}
+  const f=faseZ(),P={...jeitoAgora().poses};if(f===0){P.criancinha=1.5;for(const k in P)if(!NO_CHAO.includes(k))P[k]*=.75}else if(f===2){for(const k of["criancinha","quatro","bolinha"])if(P[k])P[k]*=.25}
   return P;
 };
 /* ---- muda com a idade: bebê engatinha bambo, criança corre, adulto pisa firme ---- */
-const IDADE=[{quatro:true,ritmo:.7,bamba:3.4,tom:1.5},{ritmo:1.14,tom:1.2},{ritmo:1,tom:1},{quatro:false,ritmo:.82,tom:.76}];
+const IDADE=[{quatro:true,ritmo:.7,bamba:3.4,tom:1.5},{ritmo:1.14,tom:1.2},{quatro:false,ritmo:.82,tom:.76}];
 self.idade=()=>IDADE[faseZ()];self.passoTom=()=>IDADE[faseZ()].tom;
 Z("plof","Cair sentado","parado2",1900,{y:"0 -26 0 -6 0",sy:"1 1.05 .86 1.04 1",e:"grande grande manhoso feliz",m:"o o bico ri",t:"0 -20 26 -10 0"});
 Z("chupadedo","Chupar o dedo","parado2",3000,{a:"- boca boca boca boca -",e:"normal meia meia manhoso normal",m:"bico",h:"0 5 5 7 0"});

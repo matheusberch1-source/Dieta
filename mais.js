@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:0;right:0;width:13px;height:13px;border:2px solid var(--bg);border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🍳 A aba Recipy agora se chama Cozinha","♾️ Receitas sem fim: mais de 53 mil pratos, todos com foto, medidas e preparo","🔎 Filtros por tempo, proteína, calorias, preço e pelo que você tem em casa","🛒 Cardápio e trocas com muito mais opções, e 15 alimentos novos na lista","📸 Receita que você cria também ganha foto"];
+const NEWS=["🧹 Revisão geral: textos, botões e telas arrumados no app inteiro","🥣 Comida anotada mais certa: \"sem açúcar\" não soma açúcar, e um terço de pizza é um terço","💬 Se ele não conhecer uma comida, avisa na hora","♾️ Aba Cozinha com mais de 53 mil receitas, todas com foto","🐾 O mascote aparece inteiro no widget e nas imagens"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -37,7 +37,7 @@ function party_(k=todayK()){
   const md=k.slice(5),y=+k.slice(0,4),off=Math.round((new Date(k+"T12:00:00")-easter(y))/864e5);
   if(xt().niver===md)return{id:"niver",extra:"bolo",hat:"cartola",say:"Parabéns pra você! 🎂",anim:"parabens"};
   if(md>="12-30"||md==="01-01")return{id:"ano",extra:"festa",hat:"cartola",say:"Feliz ano novo! 🎉",anim:"fogos"};
-  if(md>="12-08"&&md<="12-29"||md<="01-06")return{id:"natal",extra:"natal",neck:"cachecol",say:"Ho ho ho! Feliz Natal 🎄",anim:"natal"};
+  if(md>="12-08"&&md<="12-26")return{id:"natal",extra:"natal",neck:"cachecol",say:"Ho ho ho! Feliz Natal 🎄",anim:"natal"};
   if(off>=-51&&off<=-46)return{id:"carnaval",extra:"mascara",say:"É carnaval! Bora sambar 🎭",anim:"carnaval"};
   if(off>=-7&&off<=0)return{id:"pascoa",extra:"coelho",say:"Feliz Páscoa! Chocolate com moderação 🐰",anim:"guloso"};
   if(md>="06-10"&&md<="06-30")return{id:"junina",extra:"milho",hat:"palha",say:"Olha a cobra! É mentira 🌽",anim:"danca3"};
@@ -53,8 +53,8 @@ const waiting=()=>store("readonly",s=>s.getAll()).catch(()=>[]);
 self.queueLater=async o=>{try{await store("readwrite",s=>s.add({day:todayK(),meal:$("meal").value,...o,at:Date.now()}));msg("📶 Sem internet. Guardei e leio quando a conexão voltar.")}catch{msg("Sem internet, e não consegui guardar. Tente de novo mais tarde.")}queueCard()};
 async function queueCard(){
   const l=await waiting(),b=$("queueBox");if(!b)return;b.hidden=!l.length;if(!l.length)return;
-  const n=k=>l.filter(x=>x.kind===k).length;b.innerHTML=`<p style="margin:0 0 8px">📶 Na fila: ${[n("foto")&&n("foto")+" foto(s)",n("fala")&&n("fala")+" relato(s)"].filter(Boolean).join(" e ")}</p><div class="grid2"></div>`;
-  b.lastChild.append(button("Ler agora",()=>drain(true),"primary"),button("Apagar fila",()=>form("Apagar o que está na fila?",[],async()=>{await store("readwrite",s=>s.clear());queueCard()})));
+  const n=k=>l.filter(x=>x.kind===k).length;b.innerHTML=`<p style="margin:0 0 8px">📶 Na fila: ${[n("foto")&&nDe(n("foto"),"foto"),n("fala")&&nDe(n("fala"),"relato")].filter(Boolean).join(" e ")}</p><div class="grid2"></div>`;
+  b.lastChild.append(button("Ler agora",()=>drain(true),"primary"),button("Apagar fila",()=>form("Apagar o que está na fila?",[],async()=>{await store("readwrite",s=>s.clear());queueCard()},"Apagar")));
 }
 let draining=false;
 async function drain(asked){
@@ -157,7 +157,7 @@ function loadForecast(id,goal){
 const evoBefore=exEvolution;
 exEvolution=function(id){
   const b=evoBefore(id),g=xt().cargas?.[id],p=loadPoints(id),now=p.length?Math.max(...p.map(x=>x.y)):0;
-  if(g)b.append(node(`<div><b>🎯 Meta: ${g} kg</b><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,now/g*100)}%"></i></div><p class="note" style="text-align:left">${esc(loadForecast(id,g))}</p></div>`));
+  if(g)b.append(node(`<div><b>🎯 Meta: ${kgText(g)} kg</b><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,now/g*100)}%"></i></div><p class="note" style="text-align:left">${esc(loadForecast(id,g))}</p></div>`));
   b.append(button(g?"Mudar meta de carga":"🎯 Definir meta de carga",()=>form("Meta em "+exName(id),[["g","Carga (kg). 0 = tirar a meta","number",g||now||""]],v=>{saveXt(x=>{x.cargas={...x.cargas};num(v.g)?x.cargas[id]=num(v.g):delete x.cargas[id]});renderTreino()}),"wide"));return b;
 };
 
@@ -271,15 +271,15 @@ function answer(a){
   const de=/^\d{4}-\d\d-\d\d$/.test(a?.de)?a.de:"0000-00-00",ate=/^\d{4}-\d\d-\d\d$/.test(a?.ate)?a.ate:todayK(),M=Object.hasOwn(METRICS,a?.q||"")?METRICS[a.q]:null;if(!M)return"Não entendi. Pergunte sobre comida, água, treino, corrida, sono, peso ou gasto.";
   const inn=k=>k>=de&&k<=ate,when=a.de?(de===ate?" em "+br(de):` de ${br(de)} a ${br(ate)}`):" desde o começo",days=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&inn(k)).map(k=>({k,...day(k)})),v1=(n,d=1)=>n.toLocaleString("pt-BR",{maximumFractionDigits:d});
   const sum=(l,f)=>l.reduce((s,x)=>s+f(x),0);
-  if(["p","k","c","l",...NUT].includes(a.q)){const l=days.filter(d=>d.items.length);if(!l.length)return"Nenhuma comida registrada"+when+".";const v=l.map(d=>[d.k,sum(d.items,i=>i[a.q]||0)]),t=sum(v,x=>x[1]),mx=v.reduce((m,x)=>x[1]>m[1]?x:m);return de===ate?`${v1(t)} ${M[1]} de ${M[0]}${when}.`:`Média de ${v1(t/l.length)} ${M[1]} de ${M[0]} por dia${when}. Total: ${v1(t,0)} ${M[1]} em ${l.length} dia(s) registrados. Maior: ${br(mx[0])}, com ${v1(mx[1])} ${M[1]}.`}
+  if(["p","k","c","l",...NUT].includes(a.q)){const l=days.filter(d=>d.items.length);if(!l.length)return"Nenhuma comida registrada"+when+".";const v=l.map(d=>[d.k,sum(d.items,i=>i[a.q]||0)]),t=sum(v,x=>x[1]),mx=v.reduce((m,x)=>x[1]>m[1]?x:m);return de===ate?`${v1(t)} ${M[1]} de ${M[0]}${when}.`:`Média de ${v1(t/l.length)} ${M[1]} de ${M[0]} por dia${when}. Total: ${v1(t,0)} ${M[1]} em ${nDe(l.length,"dia registrado","dias registrados")}. Maior: ${br(mx[0])}, com ${v1(mx[1])} ${M[1]}.`}
   if(a.q==="agua"){const l=days.filter(d=>d.water);if(!l.length)return"Nenhuma água registrada"+when+".";const t=sum(l,d=>d.water);return`${v1(t/1000)} litros${when}, média de ${v1(t/l.length,0)} ml por dia.`}
   if(a.q==="treinos"){const l=tr().logs.filter(x=>inn(x.d));return`${l.length} treino(s)${when}${l.length?`, com ${pt(sum(l,volume))} kg levantados`:""}.`}
   if(a.q==="km"){const l=tr().runs.filter(x=>inn(x.d));return`${v1(sum(l,x=>x.m)/1000)} km em ${l.length} corrida(s)${when}.`}
-  if(a.q==="gasto"){const l=(xt().gasto||[]).filter(x=>inn(x.d));return`${money(sum(l,x=>x.v))} em ${l.length} pedido(s)${when}.`}
+  if(a.q==="gasto"){const l=(xt().gasto||[]).filter(x=>inn(x.d));return`${money(sum(l,x=>x.v))} em ${nDe(l.length,"pedido")}${when}.`}
   if(a.q==="sono"){const l=Object.entries(xt().sleep).filter(([k])=>inn(k));return l.length?`Média de ${v1(sum(l,x=>x[1])/l.length)} h por noite${when} (${l.length} noites).`:"Nenhum sono registrado"+when+"."}
   if(a.q==="peso"){const l=(data.corpo?.log||[]).filter(e=>inn(e.d)&&num(e.peso)>0).sort((x,y)=>x.d.localeCompare(y.d));return l.length?`De ${v1(l[0].peso)} kg (${br(l[0].d)}) para ${v1(l.at(-1).peso)} kg (${br(l.at(-1).d)}).`:"Nenhum peso registrado"+when+"."}
   const w=norm(String(a.x||"")).split(/\W+/).filter(Boolean).map(z=>z.length>3?z.replace(/s$/,""):z);if(!w.length)return"Diga o nome da comida.";
-  const hit=days.flatMap(d=>d.items.filter(i=>{const n=norm(i.n);return w.every(z=>n.includes(z))}).map(i=>({...i,d:d.k})));return hit.length?`${hit.length} vez(es)${when}: ${v1(sum(hit,i=>i.k),0)} kcal somadas. Última: ${br(hit.map(h=>h.d).sort().at(-1))}.`:`Não achei “${a.x}”${when}.`;
+  const hit=days.flatMap(d=>d.items.filter(i=>{const n=norm(i.n);return w.every(z=>n.includes(z))}).map(i=>({...i,d:d.k})));return hit.length?`${nDe(hit.length,"vez","vezes")}${when}: ${v1(sum(hit,i=>i.k),0)} kcal somadas. Última: ${br(hit.map(h=>h.d).sort().at(-1))}.`:`Não achei “${a.x}”${when}.`;
 }
 function askData(){
   const a=dialog("Perguntar aos meus dados",'<form class="row" id="adF"><input id="adI" placeholder="Quanto comi de proteína em novembro?" autocomplete="off"><button class="primary">OK</button></form><p id="adR" role="status"></p>');

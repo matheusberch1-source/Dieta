@@ -43,7 +43,7 @@ function renewIdeas(){
 }
 function renewBox(){
   const l=renewIdeas(),a=dialog("Renovar o treino",`<p class="note">Os exercícios principais ficam, para você continuar subindo carga. Marque o que quer trocar.</p>${l.map((o,i)=>`<label class="row" style="gap:10px;font-weight:600"><input type="checkbox" data-r="${i}" checked style="width:24px;height:24px;flex:none"><span>${esc(PLANS[o.d][1].split(" · ")[1]||PLANS[o.d][1])}: ${esc(exName(o.from))} → <b>${esc(exName(o.to))}</b></span></label>`).join("")||"<p>Não achei trocas novas agora.</p>"}`);
-  if(l.length)a.append(button("Trocar os marcados",()=>{const pick=l.filter((_,i)=>document.querySelector(`[data-r="${i}"]`).checked);if(!pick.length)return toast("Marque pelo menos um.");const old=xt().troca||{};saveXt(x=>{x.troca={...x.troca};for(const o of pick)x.troca[o.base]=o.to;x.renov=todayK()});$("dlg").close();renderTreino();toast(`${pick.length} exercício(s) novos no treino.`,()=>{saveXt(x=>{x.troca=old});renderTreino()})},"primary"));
+  if(l.length)a.append(button("Trocar os marcados",()=>{const pick=l.filter((_,i)=>document.querySelector(`[data-r="${i}"]`).checked);if(!pick.length)return toast("Marque pelo menos um.");const old=xt().troca||{};saveXt(x=>{x.troca={...x.troca};for(const o of pick)x.troca[o.base]=o.to;x.renov=todayK()});$("dlg").close();renderTreino();toast(`${nDe(pick.length,"exercício novo","exercícios novos")} no treino.`,()=>{saveXt(x=>{x.troca=old});renderTreino()})},"primary"));
   if(Object.keys(xt().troca||{}).length)a.append(button("↩️ Voltar ao treino original",()=>{saveXt(x=>{x.troca={};x.renov=todayK()});$("dlg").close();renderTreino()}));
   a.append(button("Lembrar daqui a 8 semanas",()=>{saveXt(x=>{x.renov=todayK()});$("dlg").close();renderTreino()}));a.closeBtn();
 }
@@ -153,7 +153,7 @@ function challengeCard(box){
   box.append(node(`<div><p><b>${q.def[1]} ${q.def[3]}</b><br>${q.ok} de ${NEED} dias cumpridos · pode falhar ${30-NEED}, falhou ${q.miss}</p><div class="trinta">${q.days.map((d,i)=>`<i class="${d.ok?"ok":d.past?"nao":d.k===todayK()?"hoje":""}" title="${br(d.k)}">${i+1}</i>`).join("")}</div></div>`));
   if(q.won)box.append(button("🎁 Receber o prêmio",()=>{let got=false;saveXt(x=>{if(!x.desafio)return;got=true;x.bonus+=50;delete x.desafio;x.desafios=(x.desafios||0)+1});if(!got)return;sfx("achievement");act(`Desafio completo! Ganhei 50 corações!`,"premio","festa");toast("🏁 50 corações para trocar por cenários.")},"primary wide"));
   else if(q.lost)box.append(el("p","note","Passou do limite de falhas. Tudo bem: recomece hoje."),button("Recomeçar",()=>saveXt(x=>{x.desafio={id:q.c.id,ini:todayK()}}),"primary wide"));
-  if(!q.won)box.append(button("Desistir",()=>form("Desistir deste desafio?",[],()=>saveXt(x=>{delete x.desafio})),"wide"));
+  if(!q.won)box.append(button("Desistir",()=>form("Desistir deste desafio?",[],()=>saveXt(x=>{delete x.desafio}),"Desistir"),"wide"));
 }
 (()=>{const css=document.createElement("style");css.textContent=`
 #anH,#anB{flex-wrap:wrap}.barra{display:flex;align-items:center;height:112px;margin:10px 0;overflow-x:auto}.barra s{flex:none;width:58px;height:12px;background:#9aa4ab;border-radius:6px 0 0 6px}.barra b{flex:none;width:9px;height:30px;background:#c4ccd1;border-radius:3px}.barra i{flex:none;display:grid;place-items:center;min-width:25px;margin-right:2px;border-radius:6px;font:800 11px Nunito,sans-serif;writing-mode:vertical-rl;border:1px solid #0004}.barra .pt{width:40px;border-radius:0 6px 6px 0}

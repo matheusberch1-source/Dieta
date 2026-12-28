@@ -40,7 +40,7 @@ function wakeCard(box){
   const s=wakeState();box.replaceChildren();if(!s)return box.append(el("p","note",self.Android?"O despertador precisa do APK novo.":"O despertador funciona no app do celular."));
   const t=el("input"),days=el("div","dias"),set=(on,h=s.h,m=s.m,w=s.w)=>{Android.wakeSet(on,h,m,w,JSON.stringify(WAKE_SAY));setTimeout(()=>wakeCard(box),250)};t.type="time";t.value=hm(s.h*60+s.m);t.setAttribute("aria-label","Horário do despertador");t.onchange=()=>{const[h,m]=t.value.split(":").map(Number);if(!isNaN(h))set(s.on,h,m)};
   DOW1.forEach((d,i)=>{const on=s.w>>i&1,b=button(d,()=>{const w=s.w^1<<i;if(!w)return toast("Deixe pelo menos um dia.");set(s.on,s.h,s.m,w)},on?"primary":"");b.setAttribute("aria-label",["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][i]);b.setAttribute("aria-pressed",!!on);days.append(b)});
-  const g=el("div","grid2");g.append(button(s.on?"✅ Ligado":"⏰ Ligar",()=>set(!s.on),s.on?"":"primary"),button("Testar em 10 s",()=>{Android.wakeTest();toast("Apague a tela e espere 10 segundos.")}));
+  const g=el("div","grid2");g.append(button(s.on?"✅ Ligado":"⏰ Ligar",()=>set(!s.on),s.on?"":"primary"),button("Testar em 10\u00a0s",()=>{Android.wakeTest();toast("Apague a tela e espere 10 segundos.")}));
   box.append(t,days,g,el("p","note",`${s.on&&s.next?`Próximo toque: ${esc(s.next)}. `:""}O ${esc(zName())} aparece pulando e fala com você. Soneca de 5 minutos. Se não responder, ele chama de novo até 6 vezes.`));
 }
 

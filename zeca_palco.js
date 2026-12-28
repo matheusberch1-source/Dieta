@@ -159,7 +159,7 @@ body:has(#v-hoje:not([hidden])) main,body:has(#v-hoje:not([hidden])) #ceu{paddin
   /* comeu ou bebeu: quem está no palco faz junto */
   const naVista = () => { if (!spot?.isConnected || nx("v-hoje")?.hidden) return false; const r = spot.getBoundingClientRect(); return r.bottom > 110 && r.top < innerHeight * .7; };
   const junto = cena => { const q = ator(); if (q && q.st.act !== cena && naVista()) faz(cena); };
-  if (typeof petDrinks === "function") { const f = petDrinks; petDrinks = (...x) => { junto("beber"); return f(...x); }; }
-  if (typeof petEats === "function") { const f = petEats; petEats = (...x) => { junto("comer"); return f(...x); }; }
+  if (typeof petDrinks === "function") { const f = petDrinks; petDrinks = (...x) => { naVista() ? junto("beber") : nx("v-hoje")?.hidden === false && self.ZECA_DUO?.mostra("agua", "", "dir", 3800); return f(...x); }; }
+  if (typeof petEats === "function") { const f = petEats; petEats = (...x) => { naVista() ? junto("comer") : nx("v-hoje")?.hidden === false && self.ZECA_DUO?.mostra("comida", "", "esq", 3800); return f(...x); }; }
   self.ZECA_PALCO = { diz, faz, naVista, monta, pinta, abre: (n = 1, perto = 0) => vai(n, perto), get aberto() { return alvoA > .5; } };
 })();
