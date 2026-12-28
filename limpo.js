@@ -135,7 +135,7 @@ function montaTem(t,meal){const r=leTem(t)||leTem(`tem ${t} de janta`),q=r?.txt|
 const mostra_={},USA={
   treino:c=>c.matches(".remonta,.treinoS,#ferrTre")||!!c.querySelector(".plan,.sess,.serie")||/^Seu treino/.test(c.querySelector("h2")?.textContent||""),
   hist:c=>["notaBox","mesBox","grafBox","calendar","summary","histMeals"].includes(c.id)||c.matches(".canto"),
-  meta:c=>c.id==="upd"||c.id==="ajMetas"||c.matches(".canto")||/^\W*(?:Usar sem internet|Avisos e despertador|Aparência)/u.test(c.querySelector("summary")?.textContent.trim()||""),
+  meta:c=>c.id==="upd"||c.id==="ajMetas"||c.id==="ajRelogio"||c.matches(".canto")||/^\W*(?:Usar sem internet|Avisos e despertador|Aparência)/u.test(c.querySelector("summary")?.textContent.trim()||""),
   fin:c=>c.matches(".canto")||c.id==="finBox"||!c.querySelector("#finMeses")};
 const MAIS_T={treino:"Mais do treino",hist:"Ver mais do progresso",meta:"Mais ajustes",fin:"Mais de finanças"};
 function enxuga(v,caixa){

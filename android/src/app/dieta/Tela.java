@@ -152,6 +152,7 @@ public class Tela extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = callback;
+                if (params.isCaptureEnabled() && camera()) return true;
                 try {
                     Intent pick = params.createIntent();
                     if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
@@ -301,7 +302,7 @@ public class Tela extends Activity {
             }
             @JavascriptInterface public void helperOpen() { runOnUiThread(new Runnable() { public void run() { Intent i = getPackageManager().getLaunchIntentForPackage("app.dieta.avisos"); if (i != null) startActivity(i); }}); }
             /** só as páginas do serviço dos bancos abrem no navegador */
-            @JavascriptInterface public void site(String url) { if (url.matches("https://(meu|passport)\\.pluggy\\.ai(/[\\w/-]*)?")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { /* sem navegador */ } }
+            @JavascriptInterface public void site(String url) { if (url.matches("https://(meu|passport)\\.pluggy\\.ai(/[\\w/-]*)?|https://aistudio\\.google\\.com/apikey")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { /* sem navegador */ } }
             @JavascriptInterface public String backupState() { return Tela.this.backupState(""); }
             @JavascriptInterface public void backupWrite(String json) { writeBackup(json); }
             @JavascriptInterface public void backupChoose() {
@@ -352,6 +353,13 @@ public class Tela extends Activity {
                     else if (asked) requestPermissions(Health.PERMISSIONS, 14);
                 }});
             }
+            /** falta liberar algum dado do relógio? */
+            @JavascriptInterface public boolean healthAll() { return android.os.Build.VERSION.SDK_INT >= 34 && Health.all(Tela.this); }
+            @JavascriptInterface public void healthAsk() { if (android.os.Build.VERSION.SDK_INT >= 34) runOnUiThread(new Runnable() { public void run() { requestPermissions(Health.PERMISSIONS, 14); }}); }
+            /** abre a tela do Android onde se liberam os dados */
+            @JavascriptInterface public void healthOpen() { runOnUiThread(new Runnable() { public void run() { openHealth(); }}); }
+            /** o texto copiado, só quando a pessoa toca em Colar */
+            @JavascriptInterface public String clip() { return clipText(); }
             @JavascriptInterface public void runPause(boolean p) { RunService.pause(p); }
             @JavascriptInterface public String runSaved() { return RunService.saved(Tela.this); }
             @JavascriptInterface public void runForget() { RunService.forget(Tela.this); }
@@ -591,6 +599,22 @@ public class Tela extends Activity {
     }
 
     /** uma ou várias imagens escolhidas na galeria */
+    private Uri shotUri;
+    /** abre a câmera do celular; a foto fica na galeria, na pasta Zeca */
+    private boolean camera() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return false;
+        try {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put("_display_name", "comida-" + System.currentTimeMillis() + ".jpg"); v.put("mime_type", "image/jpeg"); v.put("relative_path", "Pictures/Zeca");
+            shotUri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            startActivityForResult(new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, shotUri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION), 16);
+            return true;
+        } catch (Exception e) {
+            if (shotUri != null) try { getContentResolver().delete(shotUri, null, null); } catch (Exception x) { /* nada */ }
+            shotUri = null; return false;
+        }
+    }
+
     private static Uri[] chosen(int res, Intent data) {
         ClipData c = data == null ? null : data.getClipData();
         if (res != RESULT_OK || c == null || c.getItemCount() < 2) return WebChromeClient.FileChooserParams.parseResult(res, data);
@@ -683,6 +707,26 @@ public class Tela extends Activity {
         catch (android.content.ActivityNotFoundException e) { Toast.makeText(this, "Não achei o WhatsApp neste celular.", Toast.LENGTH_LONG).show(); }
     }
 
+    private void openHealth() {
+        Intent[] l = {new Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName()), new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"), new Intent(android.provider.Settings.ACTION_SETTINGS)};
+        for (Intent i : l) try { startActivity(i); return; } catch (Exception e) { /* tenta a próxima */ }
+    }
+
+    private String clipText() {
+        final String[] r = {""};
+        final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+        runOnUiThread(new Runnable() { public void run() {
+            try {
+                android.content.ClipData d = ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).getPrimaryClip();
+                CharSequence t = d == null || d.getItemCount() == 0 ? null : d.getItemAt(0).getText();
+                if (t != null && t.length() < 400) r[0] = t.toString();
+            } catch (Exception e) { /* nada copiado */ }
+            l.countDown();
+        }});
+        try { l.await(2, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { /* vazio */ }
+        return r[0];
+    }
+
     private void readHealth(boolean asked) {
         Health.read(this, asked, new Health.Done() { public void result(final String json) {
             runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript("self.onHealth&&onHealth(" + json + ")", null); }});
@@ -698,7 +742,7 @@ public class Tela extends Activity {
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         if (code == 14) {
             if (Health.any(this)) readHealth(true);
-            else Toast.makeText(this, "Sem permissão. Libere em Configurações → Health Connect → Permissões de apps → Zeca.", Toast.LENGTH_LONG).show();
+            web.evaluateJavascript("self.onHealthAsk&&onHealthAsk(" + Health.any(this) + ")", null);
             return;
         }
         if (code == 15) {
@@ -760,6 +804,12 @@ public class Tela extends Activity {
             getSharedPreferences("app", 0).edit().putString("bkUri", uri.toString()).putString("bkLast", "").apply();
             web.evaluateJavascript("self.onBackupChosen&&onBackupChosen()", null);
             return;
+        }
+        if (req == 16) {
+            Uri u = shotUri; shotUri = null;
+            if (res != RESULT_OK && u != null) { try { getContentResolver().delete(u, null, null); } catch (Exception e) { /* já saiu */ } u = null; }
+            if (picker != null) picker.onReceiveValue(u == null ? null : new Uri[]{u});
+            picker = null; return;
         }
         if (req == 3) { if (picker != null) picker.onReceiveValue(chosen(res, data)); picker = null; return; }
         if (req != 1) return;

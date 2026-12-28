@@ -7,7 +7,22 @@
   const SEXO = [["m", "🙋‍♂️", "Homem", ""], ["f", "🙋‍♀️", "Mulher", ""]];
   const OBJ = [["-500", "correr", .5, "Perder gordura", "Secar sem perder força"], ["300", "treinar", 5.5, "Ganhar massa", "Crescer com comida de verdade"], ["0", "alongar", 1.6, "Ficar em forma", "Mais disposição no dia a dia"]];
   const TREINO = [["1.2", "dormir", 2.6, "Ainda não treino", "Vou começar agora"], ["1.375", "oi", 1.3, "1 a 2 vezes", "por semana"], ["1.55", "treinar", 5.5, "3 a 5 vezes", "por semana"], ["1.725", "festa", 4, "Quase todo dia", "6 ou 7 vezes"]];
-  const REAGE = { m: ["latir", "Prazer! Bora junto."], f: ["latir", "Prazer! Bora junto."], "-500": ["correr", "Secar com saúde, sem passar fome!"], "300": ["treinar", "Eu cresço junto com você!"], "0": ["festa", "Constância vence tudo."], "1.2": ["carinho", "Todo mundo começa do zero. Eu também!"], "1.375": ["oi", "Já é um bom começo!"], "1.55": ["treinar", "Aí sim! Gostei de ver."], "1.725": ["festa", "Uau! Só não esquece de descansar."] };
+  /* perguntas curtas: cada resposta muda o plano, o treino ou as sugestões */
+  const DOR = [["fome", "🍫", "Fome e vontade de doce", ""], ["tempo", "⏰", "Falta de tempo", ""], ["foco", "🔥", "Começo e paro", ""], ["saber", "🤔", "Não sei o que comer", ""], ["bolso", "💸", "Comer bem sai caro", ""]];
+  const JEITO = { fome: ["Vontade de doce não vai te parar", "Quando bater, abra <b>Bateu vontade</b>. Eu mostro uma troca que mata a vontade e cabe no dia."], tempo: ["Dez segundos por refeição", "Fale, escreva ou mande uma foto. Eu faço as contas e já deixo a semana de comida pronta."], foco: ["Desta vez você tem companhia", "Dois dias ruins não estragam nada. Eu te espero, e um dia bom já me anima."], saber: ["Eu te digo o que comer", "Na hora de cada refeição aparecem três ideias que cabem no seu dia, com o passo a passo."], bolso: ["Comida simples resolve", "Ovo, arroz, feijão e frango dão conta. A lista de compras da semana sai pronta."] };
+  const VEZES = [["v0", "🌱", "É a primeira vez", ""], ["v1", "🔁", "Já tentei e parei", ""], ["v2", "✅", "Já deu certo antes", ""]];
+  const RITMO = () => +S.obj < 0 ? [["leve", "🐢", "Com calma", "Mais fácil de manter"], ["normal", "🏃", "No ritmo certo", "Cerca de meio quilo por semana"]] : [["leve", "🐢", "Com calma", "Ganha menos gordura junto"], ["normal", "💪", "No ritmo certo", "Mais comida e mais força"]];
+  const NIVEL = [["n0", "🐣", "Nunca treinei", ""], ["n1", "🔄", "Estou voltando", "Parei faz um tempo"], ["n2", "🏋️", "Há alguns meses", ""], ["n3", "🏆", "Há mais de um ano", ""]];
+  const LUGAR = [["acad", "🏋️", "Na academia", ""], ["halt", "🏠", "Em casa, com halteres", ""], ["nada", "🤸", "Em casa, sem nada", ""]];
+  const NAO = [["ovo", "🥚", "Ovo"], ["leite", "🥛", "Leite"], ["queijo", "🧀", "Queijo"], ["carne", "🥩", "Carne"], ["frango", "🍗", "Frango"], ["peixe", "🐟", "Peixe"], ["amendoim", "🥜", "Amendoim"], ["pão", "🍞", "Pão"]];
+  const NAO_MAIS = { leite: ["leite", "iogurte", "whey"], queijo: ["queijo", "cottage", "mussarela"], carne: ["carne", "patinho"], peixe: ["peixe", "tilápia", "atum"], "pão": ["pão"] };
+  const AGUA = [["a0", "🏜️", "Quase nada", "Um ou dois copos"], ["a1", "🥤", "Mais ou menos", "Três a cinco copos"], ["a2", "💧", "Bastante", "Seis copos ou mais"]];
+  const SONO = [["s0", "😵", "Menos de 6 horas", ""], ["s1", "😪", "6 a 7 horas", ""], ["s2", "😴", "7 a 9 horas", ""], ["s3", "🛌", "Mais de 9 horas", ""]];
+  const RELO = [["r1", "⌚", "Tenho", "Quero ligar no Zeca"], ["r0", "📱", "Não tenho", "O celular já conta os passos"]];
+  const REAGE = { fome: ["comer", "Eu também adoro um petisco."], tempo: ["correr", "Então vamos ser rápidos!"], foco: ["carinho", "Acontece com todo mundo."], saber: ["pensar", "Deixa comigo."], bolso: ["oi", "Dá para comer bem gastando pouco."],
+    v0: ["festa", "Que bom que você veio!"], v1: ["carinho", "Agora são dois contra a preguiça."], v2: ["festa", "Então você sabe o caminho!"], leve: ["oi", "Devagar também chega."], normal: ["correr", "Bora!"], n0: ["oi", "A gente aprende junto."], n1: ["alongar", "Voltar já é metade."], n2: ["treinar", "Boa base!"], n3: ["treinar", "Respeito!"], acad: ["treinar", "Partiu academia!"], halt: ["treinar", "Halter resolve muito."], nada: ["alongar", "Seu corpo já é o peso."],
+    a0: ["beber", "Vou te lembrar. Começamos com uma meta menor."], a1: ["beber", "Falta pouco!"], a2: ["beber", "Hidratação nota dez!"], s0: ["dormir", "Dormir mais vai te dar força."], s1: ["dormir", "Mais meia horinha ajuda."], s2: ["dormir", "Perfeito para crescer."], s3: ["dormir", "Igual a mim!"], r1: ["latir", "Já já eu te mostro como ligar."], r0: ["correr", "Sem problema nenhum."],
+     m: ["latir", "Prazer! Bora junto."], f: ["latir", "Prazer! Bora junto."], "-500": ["correr", "Secar com saúde, sem passar fome!"], "300": ["treinar", "Eu cresço junto com você!"], "0": ["festa", "Constância vence tudo."], "1.2": ["carinho", "Todo mundo começa do zero. Eu também!"], "1.375": ["oi", "Já é um bom começo!"], "1.55": ["treinar", "Aí sim! Gostei de ver."], "1.725": ["festa", "Uau! Só não esquece de descansar."] };
 
   const css = document.createElement("style"); css.textContent = `
 #zecaOnboard{position:fixed;inset:0;z-index:9999;background:#fff;color:#2b1a1f;font-family:Nunito,system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden}
@@ -32,23 +47,33 @@
 .zob-pe{flex:none;display:grid;gap:4px;padding:10px 20px 0}.zob-pri{width:100%;min-height:62px;border-radius:99px;border:0;background:#2b1a1f;color:#fff;font-size:20px;font-weight:900;box-shadow:none}.zob-pri:disabled{background:#efeae6;color:#8d8084;opacity:1}
 .zob-sec{width:100%;min-height:46px;border:0;background:none;color:#6b5d61;font-size:16px;font-weight:800;box-shadow:none}
 .zob-pontos{display:flex;gap:9px;justify-content:center;padding:16px}.zob-pontos i{width:14px;height:14px;border-radius:50%;background:#2fc26e;animation:zobPulo .7s infinite alternate}.zob-pontos i:nth-child(2){animation-delay:.18s}.zob-pontos i:nth-child(3){animation-delay:.36s}@keyframes zobPulo{to{transform:translateY(-12px);opacity:.5}}
-@media(max-height:700px){.zob-tit{font-size:28px}.zob-palco.q{height:19vh;min-height:104px}.zob-op{min-height:70px}.zob-op>img,.zob-op>span{width:52px;height:52px}.zob-val b{font-size:60px}}
+.zob-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.zob-g2 .zob-op{min-height:64px;padding:6px 10px;gap:9px}.zob-g2 .zob-op>span{width:40px;height:40px;font-size:29px}.zob-g2 .zob-op b{font-size:17px}
+#zecaOnboard .zob-gr{font-size:20px;line-height:1.4;padding:4px 10px 14px;color:#4a3a3f;font-weight:700}.zob-gr b{color:#2b1a1f;font-weight:900}
+.zob-curva{padding:16px 18px 12px;border-radius:24px;background:#f3efec}.zob-curva b{display:block;font-size:19px;font-weight:900;letter-spacing:-.3px}.zob-curva svg{display:block;width:100%;margin:6px 0 2px}.zob-curva .ln{stroke-dasharray:1;animation:zobLn 1.3s .3s backwards ease-out}@keyframes zobLn{from{stroke-dashoffset:1}}.zob-curva small{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;color:#6b5d61}
+@media(max-height:700px){.zob-g2 .zob-op{min-height:56px}.zob-op{min-height:62px!important}.zob-tit{font-size:28px}.zob-palco.q{height:19vh;min-height:104px}.zob-op{min-height:70px}.zob-op>img,.zob-op>span{width:52px;height:52px}.zob-val b{font-size:60px}}
 @media(prefers-reduced-motion:reduce){#zecaOnboard *{animation:none!important;transition:none!important}}`;
   document.head.append(css);
 
   let raiz = null, passo = 0, S = null, P = null, laco = 0, espera = 0, so = false, abriu = 0;
   const q = s => raiz.querySelector(s), faz = c => { self.ZecaSom?.corta(); P.faz(c, C.CICLO[c] ? null : "parado"); }, diz = t => { q(".zob-fala").textContent = t; }, titulo = t => { const h = q(".zob-tit"); if (h.textContent === t) return; h.textContent = t; h.classList.remove("vem"); void h.offsetWidth; h.classList.add("vem"); };
-  const inicio = () => { const c = D().loadCfg(); let p = {}; try { p = data.perfil || {}; } catch {} return { nome: c.nome || "Caramelo", obj: null, ativ: null, sexo: p.sexo || null, idade: +p.idade || 22, altura: +p.altura || 170, peso: +p.peso || 70 }; };
+  const inicio = () => { const c = D().loadCfg(); let p = {}; try { p = data.perfil || {}; } catch {} return { dor: null, vezes: null, ritmo: null, nivel: null, lugar: null, nao: [], agua: null, sono: null, relo: null, meta: 0, nome: c.nome || "Caramelo", obj: null, ativ: null, sexo: p.sexo || null, idade: +p.idade || 22, altura: +p.altura || 170, peso: +p.peso || 70 }; };
 
   /* a conta: quem tem menos de 18 anos ou já está abaixo do peso não recebe corte de calorias */
   function plano(s) {
-    const jovem = s.idade < 18, magro = s.peso / (s.altura / 100) ** 2 < 18.5, corta = +s.obj < 0, obj = corta && (jovem || magro) ? 0 : +s.obj;
+    const jovem = s.idade < 18, magro = s.peso / (s.altura / 100) ** 2 < 18.5, corta = +s.obj < 0, base = corta && (jovem || magro) ? 0 : +s.obj, obj = s.ritmo === "leve" ? base < 0 ? -300 : base > 0 ? 200 : 0 : base;
     const gasto = 10 * s.peso + 6.25 * s.altura - 5 * s.idade + (s.sexo === "m" ? 5 : -161), piso = s.sexo === "m" ? 1500 : 1200;
-    return { obj, k: Math.max(piso, Math.round((gasto * s.ativ + obj) / 50) * 50), p: Math.round(s.peso * (jovem ? 1.6 : 2)), w: Math.min(4000, Math.max(1500, Math.round(s.peso * 35 / 50) * 50)),
+    return { obj: base, muda: obj, k: Math.max(piso, Math.round((gasto * s.ativ + obj) / 50) * 50), p: Math.round(s.peso * (jovem ? 1.6 : 2)), w: Math.min(4000, Math.max(1500, Math.round(s.peso * (s.agua === "a0" ? 28 : 35) / 50) * 50)),
       nota: corta && jovem ? "Você ainda está crescendo, então seu plano não corta comida: ele foca em treino e comida boa. Para perder peso, fale com um médico ou nutricionista." : corta && magro ? "Seu peso já está baixo para a sua altura. Por isso, seu plano não corta comida. Se quiser emagrecer, fale com um médico ou nutricionista." : "" };
   }
 
   const fotos = {}, foto = (c, t) => fotos[c + t] ||= D().foto(c, t, 160, { corpo: { fase: .5, seco: 0 }, zoom: .84 }).toDataURL();
+  /* várias respostas ao mesmo tempo */
+  const varias = l => `<div class="zob-g2">${l.map(([v, i, t]) => `<button type="button" class="zob-op${S.nao.includes(v) ? " on" : ""}" aria-pressed="${S.nao.includes(v)}" data-v="${v}"><span>${i}</span><div><b>${t}</b></div></button>`).join("")}</div>`;
+  const ligaVarias = () => { for (const b of raiz.querySelectorAll(".zob-op")) b.onclick = () => { const v = b.dataset.v, tem = S.nao.includes(v); S.nao = tem ? S.nao.filter(x => x !== v) : [...S.nao, v]; b.classList.toggle("on", !tem); b.setAttribute("aria-pressed", String(!tem)); soa("bolha", { vol: .5, tom: tem ? .9 : 1.15 }); vibra(); if (!tem) { faz("pensar"); diz("Anotado, não vou sugerir."); } q(".zob-pri").textContent = S.nao.length ? "Continuar" : "Como de tudo"; }; };
+  /* quanto a pessoa quer pesar: sempre dentro do que é saudável para a altura */
+  const m2 = () => (S.altura / 100) ** 2, querMeta = () => S.idade >= 18 && +S.obj !== 0 && !(+S.obj < 0 && S.peso / m2() < 19.5), lim = () => { const a = Math.ceil(18.5 * m2()), p = Math.round(S.peso); return +S.obj < 0 ? [Math.min(a, p - 1), p - 1] : [p + 1, Math.min(p + 30, Math.max(p + 5, Math.floor(27 * m2())))]; };
+  const semanas = (s, g) => { const d = Math.abs(s.meta - s.peso), r = Math.abs(g.muda) * 7 / 7700; return s.meta && r ? Math.max(1, Math.round(d / r)) : 0; }, tempo = n => n < 9 ? `${n} ${n > 1 ? "semanas" : "semana"}` : n < 48 ? `${Math.round(n / 4.35)} meses` : "cerca de " + (n < 70 ? "1 ano" : Math.round(n / 52) + " anos");
+  const pergunta = (t, fala, cena, l, k, pula) => ({ t, q: 1, cena, fala: () => fala, botao: "Continuar", falta: () => S[k] == null, pula, html: () => opcoes(typeof l === "function" ? l() : l, k), liga: () => escolhe(k) });
   const pode = () => { q(".zob-pri").disabled = !!TELAS[passo].falta?.(); };
   const opcoes = (l, k) => l.map(o => { const [v, i] = o, [t, d] = o.slice(-2); return `<button type="button" class="zob-op${S[k] === v ? " on" : ""}" aria-pressed="${S[k] === v}" data-v="${v}">${o.length > 4 ? `<img src="${foto(i, o[2])}" alt="">` : `<span>${i}</span>`}<div><b>${t}</b>${d ? `<small>${d}</small>` : ""}</div></button>`; }).join("");
   const escolhe = k => { for (const b of raiz.querySelectorAll(".zob-op")) b.onclick = () => { S[k] = b.dataset.v; for (const x of raiz.querySelectorAll(".zob-op")) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); } const [c, t] = REAGE[S[k]]; faz(c); soa("bolha", { vol: .6 }); diz(t); vibra(); pode(); }; };
@@ -71,15 +96,29 @@
       liga() { const i = q(".zob-nome"); let n = Math.floor(Math.random() * NOMES.length); i.oninput = () => { S.nome = i.value.trim() || "Caramelo"; }; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; q(".zob-dado").onclick = () => { S.nome = i.value = NOMES[n++ % NOMES.length]; vibra(); faz(["latir", "festa", "sacudir"][n % 3]); }; } },
     { t: "Quem vai treinar comigo?", q: 1, cena: "oi", fala: () => `Oi! Eu sou ${S.nome}. E você?`, botao: "Continuar", falta: () => !S.sexo, html: () => opcoes(SEXO, "sexo"), liga: () => escolhe("sexo") },
     { t: "O que você quer conquistar?", q: 1, cena: "pensar", fala: () => "Escolhe um. Dá para mudar depois.", botao: "Continuar", falta: () => S.obj == null, html: () => opcoes(OBJ, "obj"), liga: () => escolhe("obj") },
+    pergunta("O que mais te atrapalha?", "Todo mundo tem um. Qual é o seu?", "pensar", DOR, "dor"),
+    { get t() { return JEITO[S.dor || "foco"][0]; }, cena: "festa", botao: "Gostei", html: () => `<p class="zob-gr">${JEITO[S.dor || "foco"][1]}</p>` },
+    pergunta("Você já tentou antes?", "Não tem resposta errada.", "oi", VEZES, "vezes"),
     { t: "Quantas vezes você treina?", q: 1, cena: "alongar", fala: () => "Pode falar a verdade, eu não julgo.", botao: "Continuar", falta: () => S.ativ == null, html: () => opcoes(TREINO, "ativ"), liga: () => escolhe("ativ") },
+    pergunta("Você já fez musculação?", "Assim eu acerto o seu treino.", "treinar", NIVEL, "nivel"),
+    pergunta("Onde você treina?", "Vale até na sala.", "treinar", LUGAR, "lugar"),
     mede("Quantos anos você tem?", "Eu sou só um filhote!", "latir", "idade", "Idade", "anos", 14, 90, 1, 5),
     mede("Qual é a sua altura?", "Eu ainda vou crescer muito.", "alongar", "altura", "Altura", "cm", 130, 215, 1, 10),
     mede("E o seu peso?", "É só para fazer a conta certa.", "anotar", "peso", "Peso", "kg", 35, 200, .5, 10),
-    { t: "Montando o seu plano", cena: "anotar", html: () => `<div class="zob-pontos"><i></i><i></i><i></i></div>`, liga() { espera = setTimeout(() => vai(passo + 1), quieto() ? 300 : 2600); } },
-    { t: "Seu dia ideal ficou pronto!", q: 1, cheio: 1, cena: "festa", fala: () => "Se você se cuidar, em uns 3 meses eu fico adulto e forte!", botao: "Começar meu dia 1", html() { const g = plano(S), av = !!self.Android?.reminders; return `<div class="zob-plano"><div><b>${pt(g.k)}</b><small>calorias por dia</small></div><div><b>${g.p} g</b><small>de proteína</small></div><div><b>${(g.w / 1000).toFixed(1).replace(".", ",")} L</b><small>de água</small></div></div>${g.nota ? `<p class="zob-nota">${g.nota}</p>` : ""}${av ? '<button type="button" class="zob-op" id="zobAviso"><span>🔔</span><div><b>Me lembre todo dia</b><small>Água e refeições, das 8h às 22h</small></div></button>' : ""}<p>Dá para mudar tudo em Ajustes.</p>`; },
+    { t: "Quanto você quer pesar?", q: 1, cena: "pensar", fala: () => "Só vou até onde é saudável para a sua altura.", botao: "Continuar", pula: () => !querMeta(), html: () => (alvo = regua("meta", "Peso que você quer", "kg", ...lim(), 1, 5)).html(), liga: () => { const [a, b] = lim(); if (!S.meta || S.meta < a || S.meta > b) S.meta = +S.obj < 0 ? Math.max(a, b - 5) : Math.min(b, a + 4); alvo.liga(); } },
+    pergunta("Em que ritmo?", "Os dois funcionam.", "correr", RITMO, "ritmo", () => +S.obj === 0 || +S.obj < 0 && !querMeta()),
+    { t: "Tem algo que você não come?", q: 1, cena: "comer", fala: () => "Pode marcar mais de um.", get botao() { return S.nao.length ? "Continuar" : "Como de tudo"; }, html: () => varias(NAO), liga: ligaVarias },
+    pergunta("Quanta água você bebe?", "Num dia normal.", "beber", AGUA, "agua"),
+    pergunta("Quanto você dorme?", "O músculo cresce dormindo.", "dormir", SONO, "sono"),
+    pergunta("Você tem relógio ou pulseira?", "Ele me conta seus passos e seu sono.", "latir", RELO, "relo", () => !self.Android?.healthState),
+    { t: "Montando o seu plano", cena: "anotar", html: () => `<div class="zob-pontos"><i></i><i></i><i></i></div>`, liga() { espera = setTimeout(() => vai(FIM), quieto() ? 300 : 2600); } },
+    { t: "Seu dia ideal ficou pronto!", q: 1, cheio: 1, cena: "festa", fala: () => "Se você se cuidar, em uns 3 meses eu fico adulto e forte!", botao: "Começar meu dia 1", html() { const g = plano(S), sm = querMeta() ? semanas(S, g) : 0, av = !!self.Android?.reminders; return `<div class="zob-plano"><div><b>${pt(g.k)}</b><small>calorias por dia</small></div><div><b>${g.p} g</b><small>de proteína</small></div><div><b>${(g.w / 1000).toFixed(1).replace(".", ",")} L</b><small>de água</small></div></div>${S.meta && sm && g.muda ? curva(sm) : ""}${g.nota ? `<p class="zob-nota">${g.nota}</p>` : ""}${av ? '<button type="button" class="zob-op" id="zobAviso"><span>🔔</span><div><b>Me lembre todo dia</b><small>Água e refeições, das 8h às 22h</small></div></button>' : ""}<p>Dá para mudar tudo em Ajustes.</p>`; },
       liga() { const b = q("#zobAviso"); if (b) b.onclick = () => { S.aviso = !S.aviso; b.classList.toggle("on", S.aviso); b.setAttribute("aria-pressed", String(S.aviso)); vibra(); }; } }
   ];
-  const FIM = TELAS.length - 1;
+  const FIM = TELAS.length - 1; let alvo = null;
+  /* a linha até o peso que a pessoa quer */
+  const curva = sm => { const c = S.meta < S.peso, y = c ? [22, 74] : [74, 22]; return `<div class="zob-curva"><b>${S.meta} kg em mais ou menos ${tempo(sm)}</b><svg viewBox="0 0 320 104" aria-hidden="true"><path d="M20 ${y[0]}C110 ${y[0]} 150 ${y[1]} 300 ${y[1]}V104H20Z" fill="#2fc26e22"/><path class="ln" pathLength="1" d="M20 ${y[0]}C110 ${y[0]} 150 ${y[1]} 300 ${y[1]}" fill="none" stroke="#2fc26e" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="${y[0]}" r="9" fill="#2b1a1f"/><circle cx="298" cy="${y[1]}" r="11" fill="#2fc26e" stroke="#fff" stroke-width="4"/></svg><small><span>Hoje, ${pt(S.peso)} kg</span><span>Estimativa, não promessa</span></small></div>`; };
+  const anda1 = (n, d) => { n += d; while (n > 1 && n < FIM && TELAS[n].pula?.()) n += d; return n; };
 
   function vai(n) {
     clearTimeout(espera); passo = n; const t = TELAS[n], c = q(".zob-corpo");
@@ -94,13 +133,14 @@
   function termina() {
     const g = plano(S); guardaNome();
     save("perfil", { peso: String(S.peso), altura: String(S.altura), idade: String(S.idade), sexo: S.sexo, ativ: S.ativ, obj: String(g.obj) }); save("metas", { k: g.k, p: g.p, w: g.w }); self.ZecaVida.guardaIdade(); D().corpoNovo(); fillForms(); render();
+    const nao = [...new Set(S.nao.flatMap(n => NAO_MAIS[n] || [n]))]; saveXt(x => { x.quiz = { dor: S.dor, vezes: S.vezes, nivel: +String(S.nivel).slice(1), lugar: S.lugar, sono: S.sono, agua: S.agua, ritmo: S.ritmo, meta: querMeta() ? S.meta : 0, de: S.peso, em: todayK() }; if (nao.length) x.nao = [...new Set([...(x.nao || []), ...nao])]; }); render();
     if (S.aviso) try { Android.reminders(true); } catch {}
-    fecha(); show("hoje"); scrollTo(0, 0); self.ZECA_PALCO?.pinta(); setTimeout(() => D().mostra("festa", "Dia 1! Me conta o que você comeu hoje."), 500);
+    fecha(); show("hoje"); scrollTo(0, 0); self.ZECA_PALCO?.pinta(); setTimeout(() => D().mostra("festa", "Dia 1! Me conta o que você comeu hoje."), 500); if (S.relo === "r1") setTimeout(() => self.RELOGIO?.abre(), 1800);
   }
   function segue() {
     vibra(); if (passo === 0) return abreBolsa(); soa("bolha", { vol: .5 });
     if (passo === 1 && so) { guardaNome(); fecha(); streakKey = ""; render(); show("hoje"); scrollTo(0, 0); return void setTimeout(() => D().mostra("oi", `Oi! Eu sou ${S.nome}. Agora eu cresço com você.`), 500); }
-    passo === FIM ? termina() : vai(passo + 1);
+    passo === FIM ? termina() : vai(anda1(passo, 1));
   }
   function abre(forca = false) {
     const li = k => { try { return localStorage.getItem(k) === "1"; } catch { return false; } }; if (!forca && li(FEITO) && li(CHEGOU)) return;
@@ -112,7 +152,7 @@
       raiz = document.createElement("div"); raiz.id = "zecaOnboard"; raiz.dataset.mudo = ""; raiz.setAttribute("role", "dialog"); raiz.setAttribute("aria-label", "Vamos começar");
       raiz.innerHTML = `<div class="zob-in"><div class="zob-bar"><button type="button" id="zobBack" aria-label="Voltar">‹</button><i><u></u></i><i><u></u></i><i><u></u></i></div><h1 class="zob-tit" aria-live="polite"></h1><div class="zob-palco"><canvas></canvas><div class="zob-fala" aria-live="polite"></div></div><div class="zob-corpo"></div><div class="zob-pe"><button type="button" class="zob-pri" id="zobNext"></button><button type="button" class="zob-sec" id="zobSkip">Já tenho um backup</button></div></div>`;
       document.body.append(raiz);
-      q("#zobNext").onclick = segue; q("#zobBack").onclick = () => { soa("bolha", { vol: .4, tom: .8 }); vai(passo - 1); }; q(".zob-palco canvas").onclick = () => { if (passo === 0) abreBolsa(); else faz(["carinho", "toque", "latir"][Math.floor(Math.random() * 3)]); };
+      q("#zobNext").onclick = segue; q("#zobBack").onclick = () => { soa("bolha", { vol: .4, tom: .8 }); vai(anda1(passo, -1)); }; q(".zob-palco canvas").onclick = () => { if (passo === 0) abreBolsa(); else faz(["carinho", "toque", "latir"][Math.floor(Math.random() * 3)]); };
       q("#zobSkip").onclick = () => { fecha(); show("meta"); try { mostra_.meta = true; enxugaTudo(); } catch {} const b = document.getElementById("backup"); for (let n = b; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true; b?.scrollIntoView({ block: "center" }); };
     }
     raiz.hidden = false; vai(0); const cv = q(".zob-palco canvas"); let ult = performance.now();
@@ -124,7 +164,7 @@
     }; cancelAnimationFrame(laco); laco = requestAnimationFrame(anda);
   }
   /* o botão voltar do celular volta uma pergunta */
-  const antes = self.onBack; self.onBack = () => { if (raiz && !raiz.hidden) { if (passo > 2 && passo < FIM - 1) { vai(passo - 1); return true; } return passo >= FIM - 1; } return antes ? antes() : false; };
+  const antes = self.onBack; self.onBack = () => { if (raiz && !raiz.hidden) { if (passo > 2 && passo < FIM - 1) { vai(anda1(passo, -1)); return true; } return passo >= FIM - 1; } return antes ? antes() : false; };
   self.ZECA_ONBOARD = { open: abre, plano, chaves: [FEITO, CHEGOU] };
   if (document.readyState !== "loading") abre(); else document.addEventListener("DOMContentLoaded", () => abre());
 })();

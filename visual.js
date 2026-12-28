@@ -40,7 +40,7 @@ main,.view{gap:14px}.view{animation:none}.card,.fold{border-radius:28px}main .ca
 #top h1{font-size:31px;font-weight:900;letter-spacing:-1px}#g3_gastos{border-radius:28px 28px 0 0}#g3_guardF{border-radius:0 0 28px 28px}#v-fin{gap:14px}#g3_contasF,#g3_guardF{margin-top:-14px}
 .wide:not(.plan),#quick button,#treinoTabs button,.refe select{border-radius:99px}.doDia .comeca{border-radius:26px;text-align:center;padding:28px 18px;font-size:25px}.finH>b{font-weight:900;letter-spacing:-2px}#water .top b{font-weight:900}
 nav b{height:36px;width:62px}.dia4 b{font-weight:800}dialog{border-radius:28px}
-button{transition:transform .5s var(--mola)}button:not(#mao):not(.view button[disabled]):active{transform:scale(.93);transition:transform .07s}summary{transition:transform .5s var(--mola)}summary:active{transform:scale(.98);transition:transform .07s}.bar>i{transform-origin:0 50%}
+.bar>i{transform-origin:0 50%}
 ${P} #ceu:not(.cena){display:none}${P} body{background:var(--bg)}
 
 /* cores da versão 75: branco quente, tinta escura e cartões chapados */

@@ -7,13 +7,14 @@ async function caso(b, base, android) {
   let leitor = 0, cai = false, ia = 0;
   await c.route(/^https:/, r => { const u = r.request().url();
     if (/leitor\.bin/.test(u)) { if (cai) return r.abort(); leitor++; return r.fulfill({ path: R + '/offline/leitor.bin', headers: { 'access-control-allow-origin': '*' } }); }
+    if (/generativelanguage.*models\?/.test(u)) return r.fulfill({ status: /ruim/.test(r.request().headers()['x-goog-api-key'] || '') ? 400 : 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, contentType: 'application/json', body: '{}' });
     if (/generativelanguage/.test(u)) { ia++; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'prato', total: 0, itens: [{ n: 'Arroz branco', unidade: 'porção', qtd: 1, g: 150, k: 190, p: 4, c: 42, l: 0 }] }) }] } }] }) }); }
     return r.abort(); });
   await p.addInitScript(a => { try { [localStorage.setItem('zeca_onboard_v66', '1'),localStorage.setItem('caramelo_v75','1')]; } catch {} if (a) { let k = ''; self.__s = ''; self.Android = { runState: () => '{"on":false}', slots() {}, slotsDone() {}, rest() {}, booted() {}, shared: () => { const s = self.__s; self.__s = ''; return s; }, secretGet: () => k, secretSet: v => { k = v; return true; } }; } }, android);
   await p.goto(base + '/app.html'); await p.waitForFunction(() => ready); await p.waitForTimeout(900);
   const limpa = () => p.evaluate(() => { if ($('dlg').open) $('dlg').close(); $('party')?.remove(); $('tour')?.remove(); data[todayK()] = { water: 0, items: [] }; render(); });
   await limpa();
-  const escolhe = async f => { const [fc] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.evaluate(() => $('photo').click())]); await fc.setFiles(f); };
+  const escolhe = async f => { const [fc] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.evaluate(() => { $('photo').click(); [...document.querySelectorAll('.env-2 button')].find(b => /Galeria/.test(b.textContent))?.click(); })]); await fc.setFiles(f); };
   ok(await p.evaluate(() => { show('hoje'); $('photo').scrollIntoView({ block: 'center' }); return !$('photo').hidden && $('photo').checkVisibility(); }), nome + 'o botão de foto aparece');
   if (fotos) await p.screenshot({ path: `${fotos}/e${+android}-botao.png` });
   // sem internet para baixar o leitor: avisa e deixa tentar de novo
@@ -28,7 +29,7 @@ async function caso(b, base, android) {
   // foto sem texto: oferece ligar, e segue sozinha depois da chave
   const foto = Buffer.from((await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 400; const x = c.getContext('2d'); x.fillStyle = '#a63'; x.fillRect(0, 0, 400, 400); return c.toDataURL('image/png'); })).split(',')[1], 'base64');
   await escolhe({ name: 'prato.png', mimeType: 'image/png', buffer: foto }); await p.click('#dlg button:has-text("Ligar a leitura")'); if (fotos) await p.screenshot({ path: `${fotos}/e${+android}-chave.png` });
-  await p.fill('#keyIn', 'teste'); await p.click('#dlg button:has-text("Salvar")'); await p.waitForFunction(() => /Arroz/.test(($('prato') || $('dlg')).textContent)); ok(ia === 1, nome + 'foto de prato: liga e lê a mesma foto, sem escolher de novo');
+  await p.fill('#keyIn', 'ruim'); await p.click('#dlg button:has-text("Salvar")'); await p.waitForFunction(() => /não funcionou/.test($('keyMsg').textContent)); ok(true, nome + 'chave errada é avisada na hora, antes de salvar'); await p.fill('#keyIn', 'teste'); await p.click('#dlg button:has-text("Salvar")'); await p.waitForFunction(() => /Arroz/.test(($('prato') || $('dlg')).textContent)); ok(ia === 1, nome + 'foto de prato: liga e lê a mesma foto, sem escolher de novo');
   await limpa(); await p.evaluate(() => { $('prato') && closeLayer($('prato')); show('meta'); }); ok(await p.evaluate(() => !$('aiCard').hidden && /salva/.test($('aiKey').textContent)), nome + 'a chave fica em Ajustes');
   await escolhe({ name: 'x.heic', mimeType: 'image/heic', buffer: Buffer.from('nada') }); await p.waitForFunction(() => /Não deu para ler/.test($('dlg').textContent)); ok(true, nome + 'arquivo que não abre dá aviso, não trava'); await limpa();
   await escolhe({ name: 'prato.png', mimeType: 'image/png', buffer: foto }); await p.waitForFunction(() => /Arroz/.test(($('prato') || $('dlg')).textContent)); ok(true, nome + 'depois do erro continua funcionando');

@@ -3,15 +3,25 @@
  * Toda leitura mostra o andamento e termina com o resultado ou com o que fazer agora. */
 (() => {
   const dlg = $("dlg"), abreD = HTMLDialogElement.prototype.showModal; dlg.showModal = () => { if (!dlg.open) abreD.call(dlg); };
-  const css = el("style"); css.textContent = `.env{display:grid;gap:12px;justify-items:center;text-align:center}.env img{max-width:100%;max-height:30vh;border-radius:14px;object-fit:contain}.env p{margin:0}.env ol{margin:0;padding-left:22px;text-align:left;display:grid;gap:8px}.env code{word-break:break-all}`; document.head.append(css);
+  const css = el("style"); css.textContent = `.env{display:grid;gap:12px;justify-items:center;text-align:center}.env img{max-width:100%;max-height:30vh;border-radius:14px;object-fit:contain}.env p{margin:0}.env ol{margin:0;padding-left:22px;text-align:left;display:grid;gap:8px}.env-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.env-2 button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:138px;padding:14px 8px;border:0;border-radius:26px;background:var(--soft);color:var(--fg);box-shadow:none}.env-2 i{font-style:normal;font-size:42px;line-height:1.1}.env-2 b{font-size:18px;font-weight:900}.env-2 small{font-size:14px;font-weight:700;color:var(--muted)}.lg-t{margin:0 0 12px;font-weight:700;color:var(--muted)}.lg{list-style:none;counter-reset:l;margin:0 0 12px;padding:0;display:grid;gap:16px;text-align:left}.lg li{counter-increment:l;position:relative;padding-left:46px}.lg li::before{content:counter(l);position:absolute;left:0;top:0;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:var(--papel);font-weight:900}.lg b{display:block;font-size:17px;font-weight:900;line-height:1.3;padding-top:4px}.lg span{display:block;font-size:15px;color:var(--muted);font-weight:600}.lg :is(.lg-b,.lg-c){margin-top:9px;display:flex;gap:8px}.lg .lg-b :is(a,button){flex:1;display:grid;place-items:center;min-height:50px;border:0;border-radius:99px;background:var(--soft);color:var(--fg);font-weight:900;text-decoration:none;font-size:16px}.lg .lg-c input{flex:1;min-width:0;min-height:50px}.lg .lg-c button{width:auto;min-height:50px;padding:0 20px;border-radius:99px;border:0;background:var(--soft);color:var(--fg);font-weight:900}`; document.head.append(css);
 
-  /* pedir a chave só quando faz falta, com o passo a passo; depois de salvar, segue de onde parou */
-  const SITE = "https://aistudio.google.com/apikey";
+  /* ligar a leitura de prato: três passos, a chave é conferida na hora e a foto que estava esperando segue sozinha */
+  const SITE = "https://aistudio.google.com/apikey", abreSite = () => !!self.Android?.clip;
+  const confere = async k => { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": k }, signal: AbortSignal.timeout(12000) }); return r.ok || r.status === 429 ? "ok" : [400, 401, 403].includes(r.status) ? "ruim" : "talvez"; } catch { return "talvez"; } };
   askKey = depois => {
-    const a = dialog("Ligar a leitura de fotos", `<div class="env"><ol><li>Abra <b>aistudio.google.com/apikey</b> no navegador e entre com sua conta Google.</li><li>Crie uma chave e copie. É grátis.</li><li>Volte aqui e cole.</li></ol></div><input id="keyIn" type="password" autocomplete="off" placeholder="cole a chave" aria-label="Chave" style="margin-top:12px">`), i = $("keyIn");
-    if (self.Android) a.append(button("Copiar o endereço", () => { const t = el("textarea"); t.value = SITE; dlg.append(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} t.remove(); toast(ok ? "Copiado. Cole no navegador." : "Digite o endereço no navegador."); }));
-    else { const l = el("a", "", "Abrir o site da chave"); l.href = SITE; l.target = "_blank"; l.rel = "noopener"; l.style.cssText = "display:grid;place-items:center;min-height:48px;color:var(--ink);font-weight:800"; a.append(l); }
-    a.append(button("Salvar", () => { const v = i.value.trim(); if (!v) return toast("Cole a chave primeiro."); setKey(v); dlg.close(); useKey(); if (typeof depois === "function") depois(); else toast("Pronto. Já pode mandar foto de prato."); }, "primary"), button("Agora não", () => dlg.close()));
+    const a = dialog("Ligar a foto de prato", `<p class="lg-t">É grátis e só precisa uma vez.</p><ol class="lg"><li><b>Abra o site do Google</b><span>Entre com a sua conta.</span><div class="lg-b"></div></li><li><b>Toque em Criar chave e copie</b><span>Em inglês, aparece como Create API key.</span></li><li><b>Volte aqui e cole</b><div class="lg-c"><input id="keyIn" type="password" autocomplete="off" placeholder="Sua chave" aria-label="Chave"></div></li></ol><p class="note" id="keyMsg" role="status">A chave fica só neste celular. No plano grátis, o Google pode usar as fotos para melhorar os produtos dele.</p>`), i = $("keyIn"), diz = t => { $("keyMsg").textContent = t; };
+    const passo1 = dlg.querySelector(".lg-b");
+    if (self.Android && !abreSite()) passo1.append(button("Copiar o endereço", () => { const t = el("textarea"); t.value = SITE; dlg.append(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} t.remove(); toast(ok ? "Copiado. Cole no navegador." : "Digite aistudio.google.com/apikey no navegador."); }));
+    else if (self.Android) passo1.append(button("Abrir o site", () => Android.site(SITE)));
+    else { const l = el("a", "", "Abrir o site"); l.href = SITE; l.target = "_blank"; l.rel = "noopener"; passo1.append(l); }
+    if (abreSite() || navigator.clipboard?.readText) dlg.querySelector(".lg-c").append(button("Colar", async () => { let t = ""; try { t = abreSite() ? Android.clip() : await navigator.clipboard.readText(); } catch {} t = String(t || "").trim(); if (!/^[\w.-]{20,120}$/.test(t)) return diz("Não achei uma chave copiada. Copie no site e toque em Colar de novo."); i.value = t; salva(); }));
+    let indo = false; const b = button("Salvar", () => salva(), "primary");
+    const salva = async () => {
+      const v = i.value.trim(); if (!v) return diz("Cole a chave primeiro."); if (indo) return; indo = true; b.disabled = true; b.textContent = "Conferindo…"; const r = await confere(v); indo = false; b.disabled = false; b.textContent = "Salvar"; if (!i.isConnected || !dlg.open) return;
+      if (r === "ruim") return diz("Essa chave não funcionou. Copie de novo no site, inteira, e cole aqui.");
+      setKey(v); dlg.close(); useKey(); self.ZecaSom?.toca("coracao"); if (typeof depois === "function") depois(); else toast(r === "ok" ? "Pronto! Já pode mandar foto de prato." : "Salvei. Sem internet, confiro na primeira foto.");
+    };
+    a.append(b, button("Agora não", () => dlg.close()));
   };
 
   /* andamento e fim de cada leitura */
@@ -37,14 +47,21 @@
     if (dentro) return toast("Ainda estou lendo a outra imagem."); dentro = 1;
     try { return await mostra(img[0], () => varios(img)); } finally { dentro = 0; }
   };
-  const escolhe = () => { const f = $("file"); f.value = ""; f.click(); };   // vazio antes: escolher a mesma imagem de novo também vale
+  const galeria = () => { const f = $("file"); f.value = ""; f.click(); };   // vazio antes: escolher a mesma imagem de novo também vale
+  const camera = el("input"); Object.assign(camera, { type: "file", accept: "image/*", hidden: true, id: "fileCam" }); camera.setAttribute("capture", "environment"); camera.onchange = () => { const f = camera.files[0]; if (f) lerVarios([f]); }; document.body.append(camera);
+  const temCamera = () => self.Android ? !!Android.healthOpen : matchMedia("(pointer:coarse)").matches;
+  const escolhe = () => {
+    if (!temCamera()) return galeria(); const a = dialog("Mandar uma imagem", `<div class="env-2"></div>`), g = dlg.querySelector(".env-2");
+    g.append(button("<i>📷</i><b>Tirar foto</b><small>do prato, de cima</small>", () => { dlg.close(); camera.value = ""; camera.click(); }), button("<i>🖼️</i><b>Galeria</b><small>foto ou print do pedido</small>", () => { dlg.close(); galeria(); }));
+    if (!sample) a.append(button("Ligar a leitura de foto de prato", () => askKey(), "wide")); a.closeBtn();
+  };
 
   /* imagem compartilhada de outro app: lê direto, sem pedir chave */
   checkShared = () => {
     const s = self.Android?.shared?.(); if (s) pending = s.split("\n").filter(Boolean).slice(0, 6).map(b => new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: "image/jpeg" }));
     if (!pending || !ready) return; const f = [].concat(pending); pending = null; show("hoje"); lerVarios(f);
   };
-  const liga = () => { $("photo").hidden = false; $("photo").onclick = escolhe; $("file").multiple = true; $("file").onchange = e => lerVarios(e.target.files); $("aiCard").hidden = false; $("aiKey").onclick = () => askKey(); if (!sample) useKey(); if (self.Android) self.checkShared = checkShared; };
+  const liga = () => { $("photo").hidden = false; $("photo").onclick = escolhe; $("file").multiple = true; $("file").onchange = e => lerVarios(e.target.files); $("aiCard").hidden = false; $("aiKey").onclick = () => askKey(); $("aiKey").classList.toggle("primary", !sample); if (!sample) useKey(); if (self.Android) self.checkShared = checkShared; };
   const antes = self.afterReady; self.afterReady = () => { antes?.(); liga(); if (pending) checkShared(); }; liga();
-  self.ENVIA = { escolhe };
+  self.ENVIA = { escolhe, galeria };
 })();

@@ -291,7 +291,7 @@ function buildIdeias(){
   $("streak").after(fold("🎯 Missões de hoje","missBox"));
   const s=$("suggest");s.textContent="Ver pratos que cabem";s.onclick=showDishes;
   $("addShop").after(button("🧾 Montar lista da semana",weekShop,"wide"));
-  const w=fold("🔮 Previsão e meta automática","weightBox"),z=fold("😴 Sono","sleepBox"),h=fold("⌚ Relógio (Health Connect)","healthBox");
+  const w=fold("🔮 Previsão e meta automática","weightBox"),z=fold("😴 Sono","sleepBox"),h=fold("⌚ Meu relógio","healthBox");
   $("v-hist").append(w,z,h);
 }
 function renderIdeias(){

@@ -109,6 +109,13 @@ public class BodyTest {
         ok(Vez.de(900, "", "Peito", false, 900, 2000, 60, 150, 1500, 2500, 0, 8000).equals("🍽️ Cabem 1.100 kcal") && Vez.de(1000, "", "Peito", false, 900, 2000, 60, 150, 1500, 2500, 0, 8000).equals("💪 Hoje tem Peito"), "à tarde, a comida e depois o treino");
         ok(Vez.de(1170, "", "Peito", true, 1300, 2000, 90, 150, 2300, 2500, 7000, 8000).equals("🍽️ Na janta: 60 g de proteína") && Vez.de(1200, "", "", false, 1950, 2000, 150, 150, 2400, 2500, 7000, 8000).equals("👟 Faltam 1.000 passos"), "à noite, a janta e os passos");
         ok(Vez.de(1380, "", "", false, 1950, 2000, 150, 150, 2400, 2500, 7000, 8000).equals("😴 Hora de descansar") && Vez.linhas(140) == 2 && Vez.linhas(180) == 3 && Vez.linhas(0) == 4, "tarde, descanso; e o widget menor mostra menos linhas");
+        // widget: há quanto tempo não come
+        long ag = 1800000000000L, mi = 60000L;
+        ok(Fome.de(ag, 15, 0, 0, 0).titulo.equals("Oi! Me conta") && Fome.de(ag, 15, ag - 3 * mi, 0, 0).numero.equals("Acabei de comer"), "widget: começo e logo depois de comer");
+        ok(Fome.de(ag, 15, ag - 60 * mi, 0, 0).numero.equals("1 hora") && Fome.de(ag, 15, ag - 60 * mi, 0, 0).cara == Fome.BEM && Fome.de(ag, 15, ag - 240 * mi, 0, 0).cara == Fome.ESPERA && Fome.de(ag, 15, ag - 480 * mi, 0, 0).cara == Fome.TRISTE, "widget: contente, com fome e triste");
+        ok(Fome.de(ag, 23, ag - 480 * mi, 0, 0).cara == Fome.NOITE && Fome.de(ag, 8, ag - 700 * mi, 0, 0).cara == Fome.ESPERA, "widget: dorme de noite e acorda com fome, sem tristeza");
+        ok(Fome.de(ag, 15, ag - 1440L * 90 * mi, 0, 0).numero.equals("Volta?") && Fome.de(ag, 15, ag - 2880 * mi, 0, 0).numero.equals("2 dias"), "widget: dias sem abrir, nunca um número absurdo");
+        ok(Fome.de(ag, 15, ag - 480 * mi, ag - 120 * mi, 14).numero.equals("12 horas") && Fome.de(ag, 15, ag - 480 * mi, ag - 900 * mi, 14).titulo.equals("Jejum completo!"), "widget: jejum");
         if (bad > 0) System.exit(1);
     }
 

@@ -256,11 +256,12 @@ self.FERR = (() => {
     ["dia", "📋", "Semana pronta", "7 dias e lista de compras", "comida", dia], ["troca", "🔄", "Trocar alimento", "Quanto de um vale o outro", "comida", troca], ["vontade", "🍫", "Bateu vontade", "Uma opção mais leve por vez", "comida", vontade],
     ["desafio", "🏆", "Desafio de 30 dias", "Um por mês, com jaqueta exclusiva", "mascote", desafio], ["missao", "🎯", "Missões do dia", "Três por dia e um prêmio", "mascote", missao], ["presenca", "🎁", "Presente do dia", "Abre quando você se cuida", "mascote", presenca], ["titulo", "🏷️", "Título do mascote", "Cada um por um feito", "mascote", titulo], ["sons", "🔊", "Sons deles", "Toque para ouvir", "mascote", sons],
     ["habitos", "✅", "Meus hábitos", "Até seis, com sequência", "vida", habitos], ["sem", "🚫", "Dias sem", "Refrigerante, cigarro, doce", "vida", sem], ["foco", "🧠", "Foco", "Estudo e trabalho", "vida", foco], ["duelo", "⚔️", "Eu contra eu", "Agora e antes", "vida", duelo], ["amanha", "🌙", "Preparar amanhã", "Decida hoje", "vida", amanha],
+    ["relogio", "⌚", "Meu relógio", "Passos, sono e batimentos", "treino", () => self.RELOGIO?.abre()],
     /* estas aparecem sozinhas na hora certa; aqui só para a busca e para abrir por inteiro */
     ["pre", "⚡", "Antes e depois do treino", "O que comer e quando", "", pre], ["proteina", "🍗", "Fechar a proteína", "O que falta hoje", "", proteina]
   ];
   const fecha = () => { const n = document.getElementById("ferr_"); if (n) closeLayer(n); };
-  function abre(id) { const t = T.find(q => q[0] === id); if (!t) return central(id); const o = folha("ferrT_", t[2]); o.classList.add("fr"); try { t[5](o); } catch (e) { console.error(e); o.append(cartao("<p>Não abriu. Feche e tente de novo.</p>")); } }
+  function abre(id) { const t = T.find(q => q[0] === id); if (!t) return central(id); if (id === "relogio") return void t[5](); const o = folha("ferrT_", t[2]); o.classList.add("fr"); try { t[5](o); } catch (e) { console.error(e); o.append(cartao("<p>Não abriu. Feche e tente de novo.</p>")); } }
   function central(grupo = "treino") {
     const o = folha("ferr_", "Ferramentas"), g = el("div", "fr-g"), ver = k => { g.replaceChildren(); for (const [id, i, n, d] of T.filter(q => q[4] === k)) g.append(button(`<i>${i}</i><b>${n}</b><small>${d}</small>`, () => abre(id))); }; o.classList.add("fr"); const c = opcoes(GRUPOS.map(([n, k]) => [k, n]), GRUPOS.some(q => q[1] === grupo) ? grupo : "treino", ver, "Grupo"); c.classList.add("fr-abas"); o.append(c, g); ver(GRUPOS.some(q => q[1] === grupo) ? grupo : "treino");
   }

@@ -57,7 +57,9 @@ self.MONTADOR = (() => {
 
   /* ---- perguntas ---- */
   let R = null, passo = 0, aberto = false, dia = 0, musc = null;
-  const comeca = () => { const m = meu(); R = m ? JSON.parse(JSON.stringify({ foco: m.foco, nivel: m.nivel, lugar: m.lugar, dias: m.dias, hora: m.hora, min: m.min })) : { foco: null, nivel: null, lugar: null, dias: [1, 3, 5], hora: "19:00", min: 60 }; R.sem = null; passo = 0; dia = 0; musc = null; };
+  const comeca = () => { const m = meu(); R = m ? JSON.parse(JSON.stringify({ foco: m.foco, nivel: m.nivel, lugar: m.lugar, dias: m.dias, hora: m.hora, min: m.min })) : { foco: null, nivel: null, lugar: null, dias: [1, 3, 5], hora: "19:00", min: 60 }; const z = xt().quiz; if (!m && z && LISTA[z.lugar === "acad" ? "novo" : z.lugar] && z.nivel >= 0) { R.nivel = z.nivel; R.lugar = z.lugar; } R.sem = null; passo = 0; dia = 0; musc = null; };
+  /* o que já foi respondido na entrada não se pergunta de novo */
+  const jaSei = () => !meu() && !!xt().quiz && R.nivel != null && !!R.lugar;
   const abre = () => { comeca(); aberto = true; if (tabNow() !== 1) show("treino"); sub = "musc"; renderTreino(); topo(); };
   const edita = () => { comeca(); const m = meu(); R.sem = m.plans.map(p => ({ d: p[0], n: chaveO(p[1]).replace(/ [A-G]$/, ""), ids: p[2].map(x => [...par(x)]) })); R.auto = m.auto; passo = 6; aberto = true; renderTreino(); topo(); };
   const op = (t, s, on, f) => { const b = button(`<b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}`, f, "mOp" + (on ? " on" : "")); b.setAttribute("aria-pressed", !!on); return b; };
@@ -68,7 +70,7 @@ self.MONTADOR = (() => {
   function tela() {
     const c = node('<div class="card monta"></div>'), T = [
       ["Qual músculo você quer focar?", "Escolha até 2. O resto do corpo também entra."], ["Você já treinou musculação?", "O treino começa no seu nível."], ["Onde você vai treinar?", ""],
-      ["Quais dias você pode treinar?", "Toque nos dias livres."], ["Que horas e por quanto tempo?", "Eu te lembro meia hora antes."], ["Quem escolhe os exercícios?", "Dá para mudar tudo depois."], ["", ""]][passo], g = el("div", "mGr"), ir = button("Continuar", () => vai(passo + 1), "primary wide"); let pode = true;
+      ["Quais dias você pode treinar?", "Toque nos dias livres."], ["Que horas e por quanto tempo?", "Eu te lembro meia hora antes."], ["Quem escolhe os exercícios?", "Dá para mudar tudo depois."], ["", ""]][passo], g = el("div", "mGr"), ir = button("Continuar", () => vai(passo === 0 && jaSei() ? 3 : passo + 1), "primary wide"); let pode = true;
     if (passo < 6) { c.append(node(`<div class="mBar" role="img" aria-label="Pergunta ${passo + 1} de 6"><i style="width:${(passo + 1) / 6 * 100}%"></i></div>`), el("h2", "", esc(T[0]))); if (T[1]) c.append(el("p", "mTx", esc(T[1]))); }
     if (passo === 0) {
       for (const [k, t, s] of FOCO) g.append(op(t, s, k ? R.foco?.includes(k) : R.foco && !R.foco.length, () => { if (!k) R.foco = []; else { let f = R.foco || []; f = f.includes(k) ? f.filter(q => q !== k) : [...f, k].slice(-2); R.foco = f.length ? f : null; } pinta(); })); g.classList.add("dois"); pode = !!R.foco;
@@ -83,7 +85,7 @@ self.MONTADOR = (() => {
     } else if (passo === 5) {
       g.append(op("Monta para mim", "treino pronto com base nas suas respostas", 0, () => { R.auto = true; R.sem = semanaPronta(R); dia = 0; musc = null; vai(6); }), op("Eu quero escolher", "você toca nos músculos e nos exercícios de cada dia", 0, () => { R.auto = false; R.sem = semana(R.dias).map(d => ({ d, n: "", ids: [] })); dia = 0; musc = null; vai(6); }));
     } else return editor(c);
-    c.append(g); const p = el("div", "mPe"); if (passo) p.append(button("Voltar", () => vai(passo - 1))); if (passo < 5) { ir.disabled = !pode; p.append(ir); } c.append(p);
+    c.append(g); const p = el("div", "mPe"); if (passo) p.append(button("Voltar", () => vai(passo === 3 && jaSei() ? 0 : passo - 1))); if (passo < 5) { ir.disabled = !pode; p.append(ir); } c.append(p);
     if (!passo) c.append(button(meu() ? "Cancelar" : "Agora não, usar um treino padrão", () => { aberto = false; if (!meu()) pref("montou", "0"); renderTreino(); }, "fraco wide")); return c;
   }
 
