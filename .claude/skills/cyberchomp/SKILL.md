@@ -78,13 +78,19 @@ Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
 `PASTA` fica fora do repositório.
 
 - **Musculação de cada um (versão 73):** `montador.js` pergunta foco, nível, lugar, dias e horário na primeira visita; `data.treino.meu.plans` troca o conteúdo de `PLANS` (`aplica`). Exercício sugerido entra em `LISTA`, por lugar. Teste: `tests/montador.js`.
-- **Logo (versão 73, escolhido pela pessoa):** Z feito de barras com um raio, amarelo no verde; laranja com fome, azul dormindo. O boneco não é mais o ícone.
+- **Capa do app (versão 83, pedido da pessoa):** o Caramelo fazendo careta, com fome e dormindo (`mascote/icone/icone.js` e `monta.py`). Substitui o Z de barras da versão 73.
 
 - **Cozinha e receitas sem fim (versão 80):** a aba se chama Cozinha (a pessoa não quer mais "Recipy"; por dentro o arquivo, `RECIPY` e as chaves `zeca_recipy_*` ficam, para não perder dados). `receitas_infinitas.js` monta mais de 53 mil receitas por família (`FAM`); o código `g.familia.escolhas` é guardado em favoritas e cardápio: nunca renomeie o `k` de uma opção. Toda receita precisa de foto: opção nova pede peça nova em `mascote/pratos/camadas.py` (`python camadas.py PASTA id`, depois `--junta PASTA camadas_fotos.js`). `<foto-prato>` em `fotos.js` empilha as peças. Mudou a conta: acerte `TOTAL`. Teste: `tests/infinitas.js`.
 
 - **Revisão geral (versão 81):** `tests/perfeito.js` passa por todas as abas procurando número com ponto, "dia(s)", palavra partida (320 e 360 px) e texto quebrado. Use `nDe(n,"dia")`, `kmTxt(m)`, `stepKcal(n)`, `kgText` e `pt` nos textos novos, e `form(título, [], fn, "Apagar")` para confirmar com o verbo certo. O mascote só come ou bebe quando algo foi registrado (`petEats`, `petDrinks` em `zeca_palco.js`), nunca no toque do botão. Os testes olham o mascote de agora por `ZECA_DUO.palcos`; `#zeca .pet` é o boneco antigo, escondido. Nos testes que reabrem o app, chame `context.storageState()` antes de recarregar: sob carga o navegador de teste perde o `localStorage`, até em página vazia.
 
 - **Treino por músculo e treino finalizado (versão 82):** `montador.js` monta um músculo por dia com 5 exercícios (`DIV`, `COMFOCO`, `SEMPESO`: cada letra é um exercício), a pedido da pessoa; só tira exercício quando passa do tempo escolhido. Treino já feito no dia vira o cartão `.comeca.feito` ("Treino de segunda finalizado", `feitoBtn` em `treino.js`), na aba Treino e em Hoje. Com todas as séries marcadas, `pista.js` finaliza sozinho em 5 minutos. Testes: `tests/montador.js` e `tests/finalizado.js`.
+
+- **Fotos de comida (versão 83):** a pessoa achou feias as fotos montadas em camadas; agora são fotos reais. `mascote/fotos/monta.py` recorta e escreve `comida_fotos.js` (cada linha: código, tipos de prato, o que aparece, recorte); `foto_certa.js` escolhe a mais parecida com a receita. Foto nova: licença livre para uso no app, uma linha na tabela e olhar a folha antes de publicar. Cada uma pesa uns 25 KB, então a mesma foto serve a muitas receitas. `mascote/pratos/` ficou só como histórico.
+
+- **Widgets (versão 83):** a cara e o fundo vêm de `Fome.java` (`de`, `agua`, `fogo`, `treino`) e `Humor.java`; `Humor.marca` agenda o próximo desenho com `Fome.muda`, porque o Android sozinho demorava e o Caramelo não ficava triste na hora. Todo widget novo entra em `Widget.refresh`. Para ver: `node mascote/widgets/previa.js FOLHA.png`; `--previas` refaz as imagens da lista do celular.
+
+- **Barras e abertura (versão 83):** `barras.js` manda `Android.barras(cima, baixo)`: em cima a cor do céu do Caramelo, embaixo a da página. `voltaInicio()` leva para Hoje quando a pessoa toca no ícone ou volta depois de 5 minutos, menos com treino, corrida ou tela aberta. Teste: `tests/abertura.js`.
 
 ## Lançar uma versão
 

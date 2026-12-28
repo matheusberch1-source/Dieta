@@ -5,4 +5,7 @@
   <color name="selva">#0b1511</color>
   <color name="noite">#285826</color>
   <color name="laranja">#6B9C09</color>
+  <color name="icone">#1fb36b</color>
+  <color name="icone_fome">#ff9f1c</color>
+  <color name="icone_dorme">#27408b</color>
 </resources>

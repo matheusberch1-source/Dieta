@@ -337,7 +337,7 @@ class Palco{
     else{X.save();if(u<3.7){X.beginPath();X.rect(-400,-1000,800,980);X.clip()}caramelo(this.a.pose(),f);X.restore()}
     em(0,cai,0,()=>bolsa(1,ab,sx,sy,g));}
 }
-return{Palco,Ator,A,CICLO,PELES,RUA,lugar,pc,get lugarJa(){return LUG},
+return{Palco,Ator,A,CICLO,PELES,RUA,lugar,pc,get lugarJa(){return LUG},corTopo:no=>(FUNDO[no]||FUNDO.parado)[0],
  /* só um objeto (maçã, garrafa…) ou só o cenário, para ícones e prévias */
  solto(ctx,f){X=ctx;f(pc)},cenario(ctx,q,w,h){X=ctx;const a=LUG;lugar(q,12);const no='parado';fundo(no,2,w,h,h*.8,Math.max(w/385,h/520),0);LUG=a;(RUA[a]).forEach((c,i)=>FUNDO.parado[i]=c)}};
 })();

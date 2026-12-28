@@ -14,6 +14,11 @@ public class Widget extends AppWidgetProvider {
     static void refresh(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         draw(c, m, m.getAppWidgetIds(new ComponentName(c, Widget.class)));
+        WidgetAgua.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetAgua.class)));
+        WidgetTreino.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetTreino.class)));
+        WidgetFogo.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetFogo.class)));
+        WidgetMoney.refresh(c);
+        Humor.marca(c);
         WidgetFome.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetFome.class)));
         WidgetZeca.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetZeca.class)));
         WidgetDay.draw(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetDay.class)));
@@ -81,6 +86,7 @@ public class Widget extends AppWidgetProvider {
     }
 
     static void draw(Context c, AppWidgetManager m, int[] ids) {
+        if (ids.length == 0) return;
         SharedPreferences s = prefs(c);
         boolean current = today().equals(s.getString("wd", ""));
         int saved = s.getInt("ml", -1), ml = (current ? Math.max(0, saved) : 0) + water(c).optInt(today());
@@ -88,8 +94,9 @@ public class Widget extends AppWidgetProvider {
         if (saved >= 0 || ml > 0) line += (line.isEmpty() ? "" : " · ") + ml + " ml";
         String numbers = current ? s.getString("w1", "") : "";
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-        v.setImageViewBitmap(R.id.monkey, Look.mood(c));
-        v.setViewVisibility(R.id.streak, 8); // o foguinho foi para a linha de baixo
+        int cara = Humor.fome(c).cara;
+        Humor.veste(c, v, R.id.wAll, R.id.monkey, cara);
+        v.setTextColor(R.id.line1, Humor.cor(cara)); v.setTextColor(R.id.line2, Humor.cor(cara));
         v.setTextViewText(R.id.line1, now(c, s.getString("wDia", "").isEmpty() ? current ? numbers : "Toque para registrar" : ""));
         v.setTextViewText(R.id.line2, line.isEmpty() ? "🔥 " + s.getInt("mkDays", 0) + " · nada hoje" : "🔥 " + s.getInt("mkDays", 0) + " · " + numbers.replaceFirst(" / .*", " kcal") + " · " + line.replaceFirst(" / \\d+ g prot", " g"));
         v.setTextViewText(R.id.wPill, Creatina.taken(c) ? "💊 ✓" : "💊");
@@ -106,5 +113,5 @@ public class Widget extends AppWidgetProvider {
         super.onReceive(c, i);
     }
 
-    public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c, m, ids); }
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) { refresh(c); }
 }

@@ -234,6 +234,11 @@ public class Tela extends Activity {
                 getSharedPreferences("app", 0).edit().putBoolean("lock", on).commit();
                 runOnUiThread(new Runnable() { public void run() { hideRecents(); }});
             }
+            /** a cor de cada barra do celular, para o cenário subir até o alto da tela */
+            @JavascriptInterface public void barras(final String top, final String base) { runOnUiThread(new Runnable() { public void run() {
+                try { barTop = android.graphics.Color.parseColor(top); barColor = String.format("#%06x", android.graphics.Color.parseColor(base) & 0xffffff); } catch (IllegalArgumentException e) { return; }
+                Tela.this.bars();
+            }}); }
             @JavascriptInterface public void bars(final String color) { runOnUiThread(new Runnable() { public void run() { barColor = color; try { web.setBackgroundColor(android.graphics.Color.parseColor(color)); } catch (IllegalArgumentException e) { return; } Tela.this.bars(); }}); }
             @JavascriptInterface public void ouveTem() { runOnUiThread(new Runnable() { public void run() { Ear.check(Tela.this, new Ear.Out() { public void now(String s, String t) { js("self.onOuveTem&&onOuveTem('" + s + "')"); }}); }}); }
             @JavascriptInterface public void ouveBaixa() { runOnUiThread(new Runnable() { public void run() { if (!Ear.fetch(Tela.this)) js("self.onOuveTem&&onOuveTem('nao')"); }}); }
@@ -408,6 +413,7 @@ public class Tela extends Activity {
     private Abre cover;
     private boolean party, oldLock;
     private String barColor;
+    private Integer barTop;
     private void hello() {
         if (cover != null && !cover.leaving()) return;
         if (cover != null) all.removeView(cover);
@@ -431,12 +437,14 @@ public class Tela extends Activity {
     }
     private void bars() {
         if (barColor == null || cover != null) return;
-        try { int k = android.graphics.Color.parseColor(barColor); web.setBackgroundColor(k); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(k)); paint(k); }
+        try { int k = android.graphics.Color.parseColor(barColor); web.setBackgroundColor(k); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(k)); paint(barTop == null ? k : barTop, k); }
         catch (IllegalArgumentException e) { /* cor inválida */ }
     }
-    private void paint(int k) {
-        getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k);
-        if (android.os.Build.VERSION.SDK_INT >= 26) getWindow().getDecorView().setSystemUiVisibility(android.graphics.Color.luminance(k) > .5f ? 0x2010 : 0);
+    private void paint(int k) { paint(k, k); }
+    private void paint(int top, int base) {
+        getWindow().setStatusBarColor(top); getWindow().setNavigationBarColor(base);
+        // ícones escuros na barra clara e claros na escura, cada barra por si
+        if (android.os.Build.VERSION.SDK_INT >= 26) getWindow().getDecorView().setSystemUiVisibility((android.graphics.Color.luminance(top) > .4f ? 0x2000 : 0) | (android.graphics.Color.luminance(base) > .4f ? 0x10 : 0));
     }
 
     /** pede ao celular os quadros por segundo mais altos que a tela dele tem (90, 120, 144, 180…), na mesma resolução */
@@ -532,10 +540,13 @@ public class Tela extends Activity {
     private boolean lockOn() { return getSharedPreferences("app", 0).getBoolean("lock", false); }
     private void hideRecents() { if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!lockOn()); }
 
-    protected void onStop() { super.onStop(); if (!isChangingConfigurations()) swapIcon(); if (!locked) leftAt = android.os.SystemClock.elapsedRealtime(); }
+    protected void onStop() { super.onStop(); if (!isChangingConfigurations()) swapIcon(); if (!locked) leftAt = goneAt = android.os.SystemClock.elapsedRealtime(); }
 
+    /** o app ficou parado lá atrás: volta pela tela principal */
+    private long goneAt;
     protected void onStart() {
         super.onStart();
+        if (goneAt > 0 && android.os.SystemClock.elapsedRealtime() - goneAt > 5 * 60000) js("self.voltaInicio&&voltaInicio()");
         if (!locked && leftAt > 0 && lockOn() && keyguard().isDeviceSecure() && android.os.SystemClock.elapsedRealtime() - leftAt > LOCK_AFTER) {
             locked = true;
             web.setVisibility(android.view.View.INVISIBLE);
@@ -575,7 +586,7 @@ public class Tela extends Activity {
         if (booted) opened(); else if (cover != null) late();
         if (held != null) { Intent i = held; held = null; receive(i); }
     }
-    protected void onNewIntent(Intent i) { super.onNewIntent(i); receive(i); }
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); if (Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_LAUNCHER)) js("self.voltaInicio&&voltaInicio(1)"); receive(i); }
 
     // imagem recebida pelo "Compartilhar": reduz e entrega para a página buscar
     private void receive(Intent i) {

@@ -1,15 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/zwAll" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:background="@drawable/painel">
-  <ViewFlipper android:layout_width="76dp" android:layout_height="76dp" android:autoStart="true" android:flipInterval="560">
-    <ImageView android:id="@+id/zp0" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_0"/>
-    <ImageView android:id="@+id/zp1" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_1"/>
-    <ImageView android:id="@+id/zp2" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_2"/>
-    <ImageView android:id="@+id/zp3" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_3"/>
-    <ImageView android:id="@+id/zp4" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_4"/>
-    <ImageView android:id="@+id/zp5" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zp_5"/>
-  </ViewFlipper>
-  <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="8dp">
-    <TextView android:id="@+id/zwFire" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#ffa033" android:textSize="20sp" android:textStyle="bold"/>
-    <TextView android:id="@+id/zwSay" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="3" android:ellipsize="end" android:textColor="#e8f4ec" android:textSize="13sp"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/zwAll" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="10dp" android:paddingRight="10dp" android:background="@drawable/wf_bem" android:clipToOutline="true">
+  <ImageView android:id="@+id/zwPet" android:layout_width="92dp" android:layout_height="match_parent" android:adjustViewBounds="true" android:scaleType="fitEnd" android:src="@drawable/hw_bem"/>
+  <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:orientation="vertical" android:paddingLeft="13dp" android:paddingRight="13dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:background="@drawable/painel">
+    <TextView android:id="@+id/zwFire" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#2B1A1F" android:textSize="21sp" android:textStyle="bold" android:fontFamily="sans-serif-black" android:text="🔥 12" />
+    <TextView android:id="@+id/zwSay" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="3" android:ellipsize="end" android:textColor="#6B5A60" android:textSize="14sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:text="Bom dia! O que vamos comer hoje?" />
   </LinearLayout>
 </LinearLayout>

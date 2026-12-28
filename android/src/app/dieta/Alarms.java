@@ -103,7 +103,7 @@ public class Alarms extends BroadcastReceiver {
 
     public void onReceive(Context c, Intent i) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Creatina.resume(c); Wake.resume(c); Body.resume(c); RunService.offer(c); return; }
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) { schedule(c); Widget.refresh(c); Creatina.resume(c); Wake.resume(c); Body.resume(c); RunService.offer(c); return; }
         Body.resume(c); // se o sistema tiver fechado o contador, volta aqui
         if ("tomei".equals(i.getAction())) { answered(c, i.getStringExtra("id"), i.getLongExtra("mostrou", 0)); took(c, i.getStringExtra("id")); nm.cancel(i.getIntExtra("nota", 0)); return; }
         if ("bebi".equals(i.getAction())) { answered(c, i.getStringExtra("id"), i.getLongExtra("mostrou", 0)); Widget.drink(c, 250); nm.cancel(i.getIntExtra("nota", 0)); return; }

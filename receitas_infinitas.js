@@ -1,5 +1,5 @@
 /* ---------- receitas sem fim: cada família combina ingredientes que ficam bem juntos ----------
- * Nada é sorteado à toa: a receita sai com medidas, calorias (tabela dos ingredientes), preparo e foto montada com as peças de camadas_fotos.js.
+ * Nada é sorteado à toa: a receita sai com medidas, calorias (tabela dos ingredientes), preparo e foto de um prato parecido (foto_certa.js).
  * O código da receita é feito dos nomes das escolhas (g.prato.arroz.feijao…), então favorita e cardápio guardados continuam valendo.
  * Opção: { k: código, it: {ingrediente: g}, n: nome, f: [peças da foto], p: passo, m: minutos }. Peça: "id" ou ["id", x, y, tamanho] em um quadro de 288. */
 (() => {
@@ -50,16 +50,14 @@
   };
   function cozidos(r) { const t = r.l.map(o => o.k); return t.includes("frango") && t.includes("carne") ? "Cozinhe e desfie o frango e doure a carne moída com alho." : t.includes("frango") ? "Cozinhe o frango em água com sal por 20 min e desfie." : t.includes("carne") ? "Doure a carne moída com alho e sal." : t.some(k => /brocolis|cenoura|abobrinha/.test(k)) ? "Refogue os legumes picados por 4 min, para amaciar." : ""; }
 
-  /* na pilha da foto: base, creme, carnes, legumes e por fim queijo e cheiro-verde */
-  const altura = k => ({ x: 1, v: 2, q: 3 })[[].concat(k)[0][0]] || 0, sobe = f => /^(b_|t_)/.test(f.find(k => /^(b_|t_)/.test(k)) || "") ? [...f].sort((a, b) => altura(a) - altura(b)) : f;
   /* monta uma receita a partir das escolhas; ingrediente repetido se soma */
   const FOTOS = new Map(), chave = t => norm(String(t)).trim();
   function monta(fam, q) {
     const F = FAM[fam]; if (F.serve && !F.serve(q)) return null; const z = F.faz(q), it = soma(z.it || {}, ...q.map(o => o.it)), c = h => Object.entries(it).reduce((s, [i, g]) => s + R.mac(i)[h] * g / 100, 0);
     const extra = /^(omelete|pizza|dobra)$/.test(fam) && /frango/.test(q.map(o => o.k)) ? 18 : 0;
-    return { id: "g." + fam + "." + q.map(o => o.k).join("."), nome: Up(z.nome), ref: F.ref, it, ap: z.ap, min: z.min + extra, passos: z.passos.filter(Boolean), kcal: Math.round(c(0)), prot: Math.round(c(1)), carb: Math.round(c(2)), gord: Math.round(c(3)), foto: sobe(z.f), nova: 1 };
+    return { id: "g." + fam + "." + q.map(o => o.k).join("."), nome: Up(z.nome), ref: F.ref, it, ap: z.ap, min: z.min + extra, passos: z.passos.filter(Boolean), kcal: Math.round(c(0)), prot: Math.round(c(1)), carb: Math.round(c(2)), gord: Math.round(c(3)), nova: 1 };
   }
-  const guarda = r => { if (r?.nova) FOTOS.set(chave(r.nome), r.foto); return r; };
+  const guarda = r => { if (r?.nova) FOTOS.set(chave(r.nome), r.id); return r; };
   const por0 = R.por, feitas = new Map();
   R.por = id => { const v = por0(id); if (v || !/^g\./.test(id)) return v; if (feitas.has(id)) return feitas.get(id); const [, fam, ...k] = id.split("."), F = FAM[fam]; if (!F || k.length !== F.dims.length) return; const q = F.dims.map((d, i) => coisa(d, k[i])); if (q.some(o => !o)) return; const r = guarda(monta(fam, q)); if (r) { if (feitas.size > 600) feitas.clear(); feitas.set(id, r); } return r || undefined; };
 
@@ -74,15 +72,5 @@
     }
   }
   const algumas = (n, o) => { const l = []; if (n > 0) for (const r of fila(o)) { if (r) l.push(r); if (l.length >= n) break; } return l; };
-  /* foto parecida para prato sem foto própria (receita criada pela pessoa) */
-  const tipo = [[/bolo|brownie|muffin/, "Bolo de Caneca Fit de Cacau"], [/mousse|pudim|gelatina/, "Mousse Fit de Maracujá Proteico"], [/hamb/, "Hambúrguer caseiro"], [/\bpizza/, ["prato", "b_pizza", "v_tomate", "q_salsa"]], [/sandu|misto|lanche natural/, "Misto quente com ovo"], [/pao de queijo/, "Pão de queijo caseiro"], [/wrap|burrito|rap ?10/, "Wrap de frango"], [/escondid|gratin|lasanha/, "Escondidinho de frango"], [/estrogon|strogon/, "Estrogonofe leve de frango"]];
-  function parecida(t) {
-    t = chave(t); const T = tipo.find(q => q[0].test(t)); if (T) return T[1]; const ha = (L, z = o => o.n) => L.filter(o => [].concat(z(o)).some(n => chave(n).split(" ")[0].length > 2 && t.includes(chave(n).split(" ")[0]))), fr = ha(FRU);
-    if (/suco|vitamina|smoothie|shake/.test(t)) { const f = fr[0]?.k || "banana"; return ["k_" + f, ["e_f_" + f, 82, 16, .62]]; }
-    if (/panqueca/.test(t)) return ["prato", "n_banana", ["e_f_" + (fr[0]?.k || "banana"), 66, -4, .84]]; if (/tapioca|crepioca|crepe/.test(t)) return ["prato", "d_tapioca", "l_frango", "r_mussarela"]; if (/omelete|ovos? mexido/.test(t)) return ["prato", "b_omelete", "v_tomate", "q_salsa"]; if (/torrada|\bpao\b/.test(t)) return ["prato", "b_torrada", "u_requeijao", "w_tomate"];
-    const x = ha(XP)[0], v = ha(VEG).slice(0, 2).flatMap(o => o.f); if (/sopa|caldo|creme de/.test(t)) return ["t_legumes", ...[...v, ...(x?.f || ["v_cenoura"]), "q_salsa"].map(k => [k, 13, 18, .9])]; if (/iogurte|mingau|aveia|granola/.test(t) || fr.length && !x) return ["t_iogurte", "g_aveia", "e_f_" + (fr[0]?.k || "banana"), "d_f_" + (fr[1] || fr[0])?.k || "d_f_morango"].filter(k => !/undefined/.test(k));
-    if (/macarr|massa|espaguete|nhoque/.test(t)) return ["prato", "b_macarrao", "m_tomate", ...v, ...(x?.f || []), "q_salsa"]; if (/salada/.test(t)) return ["prato", "b_folhas", ...(v.length ? v : ["v_tomate"]), ...(x?.f || [])];
-    const c = ha(CARB)[0] || CARB[0], l = ha(LADO)[0] || LADO[0], p = /peixe|tilapia|salmao/.test(t) ? coisa(PROT, "tilapia") : /porco|lombo/.test(t) ? coisa(PROT, "lombo") : /moida|patinho/.test(t) ? coisa(PROT, "patinho") : /carne|bife|file/.test(t) ? coisa(PROT, "bife") : ha(PROT, o => o.k)[0] || PROT[0]; return ["prato", ...c.f, ...l.f, "f_alftom", ...p.f];
-  }
-  Object.assign(R, { fila, algumas, FAM, parecida, fotoDe: n => FOTOS.get(chave(n)), TOTAL: 53 });   // TOTAL: em milhares, conferido em tests/infinitas.js
+  Object.assign(R, { fila, algumas, FAM, fotoDe: n => FOTOS.get(chave(n)), TOTAL: 53 });   // TOTAL: em milhares, conferido em tests/infinitas.js
 })();

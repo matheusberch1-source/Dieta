@@ -198,7 +198,7 @@ const readyFin=self.afterReady;self.afterReady=()=>{readyFin();if(self.Android?.
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready){finMapa=null;if(self.Android?.heard)self.takeHeard();finDesenha();finSozinho()}});
 (()=>{const S=":root:not([data-tema=oceano]):not([data-tema=poente])",css=document.createElement("style");css.textContent=`
 :root{--entrou:#26ab93;--saiu:#dc7a30}:root[data-theme=light]{--entrou:#0f9e86;--saiu:#d96a1a}
-${S}[data-aba=fin]{--brand:#54dcc3;--ink:#00291f;--glow:#54dcc31c}${S}[data-theme=light][data-aba=fin]{--brand:#4accb4}
+${S}[data-aba=fin]{--brand:#54dcc3;--ink:#00291f;--glow:#54dcc31c}${S}:not([data-theme=light])[data-aba=fin]{--brand:#54dcc3}${S}[data-theme=light][data-aba=fin]{--brand:#4accb4}
 nav button{padding:8px 0}
 .finH{position:relative}.finH small{display:block;color:var(--muted);font-weight:700;font-size:15px}.finH>b,.finH small+b{display:block;font-size:38px;line-height:1.15;letter-spacing:-1px;font-weight:900;font-variant-numeric:tabular-nums}.finH .neg{color:var(--red)}.finH p{margin:4px 0 0;color:var(--muted)}.finH p b{color:var(--fg)}.finH .primary{margin-top:12px}
 .olho{position:absolute;top:10px;right:10px;width:48px;height:48px;padding:0;border:0;background:none;display:grid;place-items:center}.olho .ic{margin:0;width:26px;height:26px}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wfAll" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wf_treino" android:clipToOutline="true">
+  <ImageView android:id="@+id/wfCeu" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:src="@drawable/wf_gotas" android:visibility="gone"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="12dp">
+    <TextView android:id="@+id/wfTit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingLeft="10dp" android:paddingRight="10dp" android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFF" android:text="Hoje é dia de"/>
+    <TextView android:id="@+id/wfNum" android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center" android:paddingLeft="10dp" android:paddingRight="10dp" android:maxLines="1" android:textSize="26sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="28sp" android:textStyle="bold" android:fontFamily="sans-serif-black" android:textColor="#FFFFFF" android:text="Peito"/>
+    <ImageView android:id="@+id/wfPet" android:layout_width="wrap_content" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="2dp" android:adjustViewBounds="true" android:scaleType="fitEnd" android:src="@drawable/hw_bem"/>
+  </LinearLayout>
+</FrameLayout>

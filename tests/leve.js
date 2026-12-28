@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 let ruim = 0; const ok = (c, n, d) => { console.log((c ? 'ok    ' : 'FALHA ') + n + (c || d === undefined ? '' : ' ' + JSON.stringify(d))); if (!c) ruim = 1; };
 (async () => {
-  const arq = path.join(__dirname, '../app.html'), t = fs.readFileSync(arq, 'utf8'); ok(t.length < 6.6e6 && !/id="d-z3/.test(t), 'app abaixo de 6,6 MB (cozinha 3D, 60 pratos e 175 peças das receitas sem fim) e sem o boneco antigo', t.length);
+  const arq = path.join(__dirname, '../app.html'), t = fs.readFileSync(arq, 'utf8'); ok(t.length < 9.2e6 && !/id="d-z3/.test(t), 'app abaixo de 9,2 MB (cozinha 3D e 141 fotos de comida de verdade) e sem o boneco antigo', t.length);
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 393, height: 851 }, isMobile: true, hasTouch: true }), err = []; p.on('pageerror', e => err.push(e.message)); await p.route(/^https?:/, r => r.abort()); await p.addInitScript(() => [localStorage.setItem('zeca_onboard_v66', '1'),localStorage.setItem('caramelo_v75','1')]);
   await p.goto('file://' + arq); await p.waitForFunction(() => typeof ready !== 'undefined' && ready && document.getElementById('zpaPainel')); await p.waitForTimeout(1500); const e = f => p.evaluate(f);
   await e(() => { for (let i = 0; i < 20; i++) { const k = dayAt(-i); data[k] = { water: 2000, items: [{ id: 'a' + i, n: 'Arroz', k: 500, p: 20, t: 1, meal: 'almoco' }] }; } render(); }); await p.waitForTimeout(400);

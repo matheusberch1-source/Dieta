@@ -184,7 +184,7 @@ setInterval(()=>{if(ready&&!document.hidden&&!$("v-hoje").hidden)ordena()},60000
 (()=>{const css=document.createElement("style");const S=":root:not([data-tema=oceano]):not([data-tema=poente])";css.textContent=`
 :root{--kcal:#ffd23f}:root[data-theme=light]{--kcal:#c08400}
 ${S}[data-aba=treino]{--brand:#ff9d5c;--ink:#331300;--glow:#ff9d5c1c}${S}[data-aba=hist]{--brand:#7cc4ff;--ink:#00223d;--glow:#7cc4ff1c}${S}[data-aba=meta]{--brand:#8fdc7a;--ink:#0b2a05;--glow:#8fdc7a1c}
-${S}[data-theme=light][data-aba=treino]{--brand:#ff9a4d}${S}[data-theme=light][data-aba=hist]{--brand:#6fbdf7}${S}[data-theme=light][data-aba=meta]{--brand:#84d46c}
+${S}:not([data-theme=light])[data-aba=treino]{--brand:#ff9d5c}${S}:not([data-theme=light])[data-aba=hist]{--brand:#7cc4ff}${S}:not([data-theme=light])[data-aba=meta]{--brand:#8fdc7a}${S}[data-theme=light][data-aba=treino]{--brand:#ff9a4d}${S}[data-theme=light][data-aba=hist]{--brand:#6fbdf7}${S}[data-theme=light][data-aba=meta]{--brand:#84d46c}
 .lchart text{font-family:inherit}.lchart .eixo,.noitesS .eixo{font-size:13.5px;fill:var(--muted)}.eixo.forte{font-weight:800;fill:var(--fg)}.lchart .last{font-size:14px;font-weight:800;fill:var(--fg)}.lchart .halo{paint-order:stroke;stroke:var(--card);stroke-width:4px}
 .lchart.anima .linha{stroke-dasharray:1;animation:risca 1s cubic-bezier(.4,0,.2,1) both}.lchart.anima .area,.lchart.anima .faixa,.lchart.anima .prev,.lchart.anima circle{animation:surge .5s .7s both}.lchart.anima .brs path{transform-box:fill-box;transform-origin:bottom;animation:cresceB .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*14ms)}
 @keyframes risca{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes surge{from{opacity:0}}@keyframes cresceB{from{transform:scaleY(0)}}

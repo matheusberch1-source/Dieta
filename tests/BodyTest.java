@@ -116,6 +116,13 @@ public class BodyTest {
         ok(Fome.de(ag, 23, ag - 480 * mi, 0, 0).cara == Fome.NOITE && Fome.de(ag, 8, ag - 700 * mi, 0, 0).cara == Fome.ESPERA, "widget: dorme de noite e acorda com fome, sem tristeza");
         ok(Fome.de(ag, 15, ag - 1440L * 90 * mi, 0, 0).numero.equals("Volta?") && Fome.de(ag, 15, ag - 2880 * mi, 0, 0).numero.equals("2 dias"), "widget: dias sem abrir, nunca um número absurdo");
         ok(Fome.de(ag, 15, ag - 480 * mi, ag - 120 * mi, 14).numero.equals("12 horas") && Fome.de(ag, 15, ag - 480 * mi, ag - 900 * mi, 14).titulo.equals("Jejum completo!"), "widget: jejum");
+        // widget: a cara muda na hora certa, sem abrir o app
+        ok(Fome.muda(ag, 15 * 60, ag - 170 * mi, 0, 0) == 10 && Fome.muda(ag, 15 * 60 + 50, ag - 125 * mi, 0, 0) == 10, "widget: redesenha quando a fome chega ou na hora cheia");
+        ok(Fome.muda(ag, 600, ag - 10 * mi, 0, 0) == 5 && Fome.muda(ag, 600, 0, 0, 0) == 60 && Fome.muda(ag, 600, ag - 60 * mi, ag - 13 * 60 * mi - 55 * mi, 14) == 5, "widget: logo depois de comer, sem registro e fim do jejum");
+        for (int h = 0; h < 1440; h++) for (long fo = 0; fo < 1500; fo += 7) if (Fome.muda(ag, h, ag - fo * mi, 0, 0) < 1 || Fome.muda(ag, h, ag - fo * mi, 0, 0) > 60) { ok(false, "widget: espera fora do limite"); h = 1440; break; }
+        ok(Fome.agua(16, 300, 2500) == Fome.TRISTE && Fome.agua(16, 800, 2500) == Fome.ESPERA && Fome.agua(16, 1500, 2500) == Fome.BEM && Fome.agua(8, 0, 2500) == Fome.TRISTE == false && Fome.agua(23, 0, 2500) == Fome.NOITE, "widget da água: triste só quando está bem atrasado");
+        ok(Fome.fogo(10, false) == Fome.BEM && Fome.fogo(16, false) == Fome.ESPERA && Fome.fogo(20, false) == Fome.TRISTE && Fome.fogo(20, true) == Fome.BEM, "widget do foguinho: preocupa quando o dia vai acabando");
+        ok(Fome.treino(12, true, false) == Fome.BEM && Fome.treino(21, true, false) == Fome.TRISTE && Fome.treino(21, true, true) == Fome.BEM && Fome.treino(21, false, false) == Fome.BEM, "widget do treino: fica feliz quando foi feito ou é descanso");
         if (bad > 0) System.exit(1);
     }
 

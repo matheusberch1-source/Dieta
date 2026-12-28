@@ -17,7 +17,9 @@ public class WidgetDay extends AppWidgetProvider {
         int k = now ? o.optInt("k") : 0, p = now ? o.optInt("p") : 0, gk = Math.max(1, o.optInt("gk", 2000)), gp = Math.max(1, o.optInt("gp", 120)), gw = Math.max(1, o.optInt("gw", 2500)),
             w = Widget.waterToday(c), n = Math.max(Body.today(c), now ? s.getInt("wPassos", 0) : 0), gn = Math.max(1, s.getInt("passosMeta", 8000));
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_dia);
-        v.setImageViewBitmap(R.id.gdPet, Look.mood(c));
+        int cara = Humor.fome(c).cara;
+        Humor.veste(c, v, R.id.gdAll, R.id.gdPet, cara);
+        v.setTextColor(R.id.gdFire, Humor.cor(cara));
         v.setTextViewText(R.id.gdFire, "🔥 " + s.getInt("mkDays", 0));
         v.setTextViewText(R.id.gdTrain, Widget.now(c, ""));
         line(v, R.id.gdK, R.id.gdKb, k, gk, " kcal");
@@ -40,5 +42,5 @@ public class WidgetDay extends AppWidgetProvider {
     }
     private static void show(RemoteViews v, int text, int bar, boolean yes) { v.setViewVisibility(text, yes ? 0 : 8); v.setViewVisibility(bar, yes ? 0 : 8); }
     public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle b) { draw(c, m, new int[]{id}); }
-    public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c, m, ids); }
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) { Widget.refresh(c); }
 }

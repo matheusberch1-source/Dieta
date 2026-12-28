@@ -14,9 +14,9 @@ public class WidgetMoney extends AppWidgetProvider {
         boolean day = Widget.today().equals(t.optString("dia")), month = Widget.today().startsWith(t.optString("mes", "-")), hide = c.getSharedPreferences("app", 0).getBoolean("escondeDin", false), left = day && t.has("resta");
         double r = t.optDouble("resta", 0), spent = day ? t.optDouble("hoje", 0) : 0;
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_dinheiro);
-        v.setImageViewBitmap(R.id.wdPet, Look.face(c, "nt_cofre"));
+        Humor.veste(c, v, R.id.wdAll, R.id.wdPet, left && r < 0 && Humor.hora() < 22 && Humor.hora() >= 6 ? Fome.TRISTE : Humor.fome(c).cara);
         v.setTextViewText(R.id.wdBig, hide ? "R$ ••••" : Money.money(left ? Math.abs(r) : spent));
-        v.setTextColor(R.id.wdBig, left && r < 0 && !hide ? 0xFFFF9B8A : 0xFFFFD23F);
+        v.setTextColor(R.id.wdBig, left && r < 0 && !hide ? 0xFFC8321E : 0xFF2B1A1F);
         v.setTextViewText(R.id.wdSub, left ? (r < 0 ? "acima do que dava para hoje" : "dá para gastar hoje") : "gasto hoje");
         v.setTextViewText(R.id.wdRow, hide ? "Hoje •••• · mês ••••" : (left ? "Hoje " + Money.money(spent) + " · " : "") + "mês " + Money.money(month ? t.optDouble("noMes", 0) : 0));
         v.setTextViewText(R.id.wdEye, hide ? "🙈" : "👁️");
