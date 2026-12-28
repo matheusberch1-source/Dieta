@@ -16,19 +16,6 @@ function olhar(){
 }
 const ordenaPerto=ordena;ordena=()=>{ordenaPerto();olhar()};
 
-/* ---- abre na hora: a última tela aparece enquanto o app acorda. Só a aba Hoje, só do dia, sem dinheiro ---- */
-const CAPA="zeca-capa";
-function guardaCapa(){
-  try{
-    if(self.Android?.runEasy)return void localStorage.removeItem(CAPA); // a abertura do celular já cobre
-    if(!ready||tabNow()!==0||scrollY>40||document.querySelector("body>.jogao,body>.rx-tela,#party,#tour")||$("dlg").open)return;
-    const c=node(`<div>${$("top").outerHTML}${$("v-hoje").outerHTML}</div>`);c.querySelectorAll(".pet,script,#maisHoje,#comiBox,.guarda,#papo,[hidden]:not(.view)").forEach(n=>n.remove());for(const i of c.querySelectorAll("input"))i.removeAttribute("value");
-    const h=c.innerHTML;if(/R\$/.test(c.textContent)||h.length>9e4)return void localStorage.removeItem(CAPA);
-    const s=getComputedStyle(document.documentElement),vars=["--bg","--card","--soft","--line","--fg","--muted","--brand","--ink","--kcal","--blue","--orange","--leaf","--glow"].map(k=>`${k}:${s.getPropertyValue(k)}`).join(";");
-    localStorage.setItem(CAPA,JSON.stringify({d:todayK(),h,nav:$("nav").innerHTML,vars,tema:document.documentElement.dataset.theme||"",css:[...document.querySelectorAll("head style")].slice(1).map(q=>q.textContent).join("\n")}));
-  }catch{/* sem espaço: só perde a abertura rápida */}
-}
-document.addEventListener("visibilitychange",()=>{if(document.hidden)guardaCapa()});
 /* ao abrir, o que é de outra aba espera a aba ser aberta */
 let abrindo=true;const evoPerto=evoCard;evoCard=()=>{if(abrindo&&$("v-hist").hidden)return;evoPerto()};
 

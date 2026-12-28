@@ -25,7 +25,7 @@ public class Tela extends Activity {
     private ValueCallback<Uri[]> picker;
     private volatile String shared = "";
 
-    // uma cópia por versão do APK: instalar um APK novo descarta as atualizações antigas
+    // a página baixada pelo botão Atualizar. Instalar um APK igual ou mais novo que ela descarta a cópia (ver sobra)
     private File saved() { return new File(getFilesDir(), "app-24.html"); }
     private File previous() { return new File(getFilesDir(), "app-24.anterior.html"); }
     private volatile boolean booted;
@@ -46,6 +46,13 @@ public class Tela extends Activity {
         return out.toByteArray();
     }
 
+    /** a página guardada é da mesma versão do APK ou mais velha? Então vale a que veio nele */
+    private boolean sobra(String html) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("VERSAO=(\\d{1,6})\\b").matcher(html);
+        try { return !m.find() || Integer.parseInt(m.group(1)) <= getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
+        catch (Exception e) { return false; }
+    }
+
     private void open() {
         booted = false;
         if (saved().exists()) {
@@ -54,6 +61,7 @@ public class Tela extends Activity {
             new Thread(new Runnable() { public void run() {
                 String page = null;
                 try { page = new String(bytes(new FileInputStream(saved())), "UTF-8"); } catch (IOException e) { saved().delete(); }
+                if (page != null && sobra(page)) { saved().delete(); previous().delete(); page = null; }
                 final String html = page;
                 runOnUiThread(new Runnable() { public void run() {
                     if (turn != opening || isDestroyed()) return;
