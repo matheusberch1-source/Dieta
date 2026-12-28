@@ -9,7 +9,7 @@
   </LinearLayout>
   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="7dp">
     <TextView android:id="@+id/wWater" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginLeft="0dp" android:gravity="center" android:background="@drawable/botao" android:textColor="#2B1A1F" android:textSize="15sp" android:textStyle="bold" android:text="💧 +250" android:contentDescription="Somar 250 ml de água"/>
-    <TextView android:id="@+id/wVoice" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginLeft="7dp" android:gravity="center" android:background="@drawable/botao" android:textColor="#2B1A1F" android:textSize="15sp" android:textStyle="bold" android:text="🎤" android:contentDescription="Falar o que comi"/>
+    <TextView android:id="@+id/wFoto" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginLeft="7dp" android:gravity="center" android:background="@drawable/botao" android:textColor="#2B1A1F" android:textSize="15sp" android:textStyle="bold" android:text="📸" android:contentDescription="Mandar foto ou print do que comi"/>
     <TextView android:id="@+id/wPill" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginLeft="7dp" android:gravity="center" android:background="@drawable/botao" android:textColor="#2B1A1F" android:textSize="15sp" android:textStyle="bold" android:text="💊" android:contentDescription="Já tomei a creatina"/>
   </LinearLayout>
 </LinearLayout>

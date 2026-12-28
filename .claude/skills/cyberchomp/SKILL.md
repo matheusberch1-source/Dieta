@@ -92,6 +92,8 @@ Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
 
 - **Barras e abertura (versão 83):** `barras.js` manda `Android.barras(cima, baixo)`: em cima a cor do céu do Caramelo, embaixo a da página. `voltaInicio()` leva para Hoje quando a pessoa toca no ícone ou volta depois de 5 minutos, menos com treino, corrida ou tela aberta. Teste: `tests/abertura.js`.
 
+- **Comida sem áudio (versão 84, pedido da pessoa):** comida entra só por escrito, foto ou print; não ponha microfone de comida de volta em tela, widget, atalho ou painel rápido. `escreve.js`: `escreveComi()` abre o campo com teclado e `fotoDoTem` monta a janta pela foto. A voz ficou só em gastos, carga do treino, diário e conversa. Teste: `tests/escrito.js`. A pessoa também pediu para não usar mais o Adobe.
+
 ## Lançar uma versão
 
 **Toda atualização chega por dentro do app** (pedido da pessoa, versão 73): `atualiza.js` mostra em Ajustes "Tem nova versão disponível" com o botão **Atualizar**, no Android e no navegador, lendo `versao.json` (número e `NEWS`, feitos pelo `build.py`). Nunca troque a versão sem o toque. No navegador a página vem do GitHub Pages; se a nova não abrir, `#rumo` no `index.html` volta para a anterior. Só o que mexe em `android/` ainda pede APK: avise. Testes: `tests/atualiza.js` e `tests/iphone.js`.

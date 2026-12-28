@@ -112,7 +112,7 @@ function teachEdit(it,v){const m=String(it.n).match(/\((\d+(?:\.\d+)?) ([^)]+)\)
 /* ---- barra de registro ---- */
 const multi=t=>/,|\d+.*\s(e|mais)\s|\s(e|mais|com)\s+(\d|um|uma|dois|duas|meio|meia|tres)/.test(norm(t));
 function hints(){
-  const box=$("achados"),t=$("text").value.trim();$("say").classList.toggle("tem",!!t);$("say").classList.toggle("voz",!$("mic").hidden);$("quick").hidden=!!t;box.replaceChildren();
+  const box=$("achados"),t=$("text").value.trim();$("say").classList.toggle("tem",!!t);$("quick").hidden=!!t;box.replaceChildren();
   if(t.length<2||!ready||multi(t)||/^(bebi|tomei|comi|e se|quant|troca|tira|apaga)\b/.test(norm(t))||waterIn(t))return;
   const m=norm(t).match(/^(\d+(?:[.,]\d+)?|uma?|dois|duas|tres|quatro|cinco|seis)?\s*(g\b|gramas?\b|ml\b)?\s*(?:de\s+)?(.*)$/),q=m[1]?WNUM[m[1]]??+m[1].replace(",","."):0;
   for(const f of search(m[3],5)){
@@ -127,7 +127,7 @@ function quickRow(){
 (()=>{const css=document.createElement("style");css.textContent=`
 #reg{padding:12px}#say.reg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px;align-items:center}#say.reg #text{height:56px;border-radius:99px;padding:0 58px 0 20px;font-size:16px}
 #say.reg button{padding:0;display:grid;place-items:center}#say.reg button[hidden]{display:none}#say.reg .ic{margin:0;width:26px;height:26px}#say.reg #photo{position:absolute;right:68px;top:4px;width:48px;height:48px;background:none;border:0;color:var(--muted)}
-#v-hoje #say.reg #mic,#say.reg #send{width:56px;height:56px;margin:0;border-radius:50%;border:0;color:var(--ink);background:var(--brand);font-size:22px}#say.reg.tem #mic,#say.reg.voz:not(.tem) #send{display:none}
+#say.reg #send{width:56px;height:56px;margin:0;border-radius:50%;border:0;color:var(--ink);background:var(--brand);font-size:22px}
 #quick{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}#quick[hidden]{display:none}#quick::-webkit-scrollbar{display:none}#quick button{flex:none;padding:8px 14px;border-radius:99px;font-size:14px;white-space:nowrap}#quick small{color:var(--muted);margin-left:6px}
 .achado{display:grid;grid-template-columns:1fr 46px;align-items:center;border-top:1px solid var(--line)}.achado:first-child{margin-top:8px}.achado .item{border:0;padding:10px 4px}.achado>button:last-child{padding:9px 0}
 .refe{display:flex;gap:10px;align-items:center;margin-top:8px}.refe select{width:auto;flex:none;padding:7px 10px;font-size:14px;border-radius:99px}.refe .note{margin:0;text-align:left}#msg:empty{display:none}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="at_voz">Falar o que comi</string>
+  <string name="at_escrever">Escrever o que comi</string>
   <string name="at_foto">Ler foto ou print</string>
   <string name="at_treino">Treino</string>
   <string name="at_corrida">Corrida</string>

@@ -96,7 +96,7 @@ function fechaMao(){$("maoM")?.remove();const b=$("mao");if(b){b.classList.remov
 function abreMao(){
   fechaMao();const m=el("div"),g=el("div","maoL");m.id="maoM";m.onclick=e=>{if(e.target===m||e.target===g)fechaMao()};const vai=f=>()=>{fechaMao();f()};if(pref("mao")==="e")m.classList.add("esq");
   g.append(button("🔎 Achar",vai(acharTudo)),button("💧 Bebi 250 ml",vai(()=>drink(250))));if(!$("photo").hidden)g.append(button("📸 Foto ou print",vai(()=>{show("hoje");$("photo").click()})));
-  g.append($("mic").hidden?button("✏️ Escrever o que comi",vai(()=>{show("hoje");$("text").focus()}),"primary"):button("🎤 Falar o que comi",vai(()=>{show("hoje");$("mic").click()}),"primary"));m.append(g);document.body.append(m);$("mao").classList.add("on");$("mao").setAttribute("aria-expanded","true");g.lastChild.focus({preventScroll:true});
+  g.append(button("✏️ Escrever o que comi",vai(()=>{show("hoje");$("text").focus()}),"primary"));m.append(g);document.body.append(m);$("mao").classList.add("on");$("mao").setAttribute("aria-expanded","true");g.lastChild.focus({preventScroll:true});
 }
 const voltaPerto=self.onBack;self.onBack=()=>{if($("maoM")){fechaMao();return true}return voltaPerto()};
 /* letra: o próprio Android aumenta o texto, sem mexer no resto */

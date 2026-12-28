@@ -193,7 +193,7 @@ const falaFin=zecaResponde;zecaResponde=async t=>{const f=ready&&respondeFin(t);
 self.gastoComida=(v,n)=>{if(v>0&&ready){finLe();if(!fin.tx.some(t=>t.d===todayK()&&Math.abs(t.v-v)<.005&&t.s==="-"))anota({v:cent(v),s:"-",n:lojaNome(n||"Pedido"),d:todayK(),c:"entrega"})}};
 /* aviso na véspera da conta */
 const slotsFin=self.moreSlots;self.moreSlots=()=>{const s=slotsFin();if(!self.Android?.moneyTable||!fin)return s;const v=vencendo(6).find(x=>diaN(x.d)>diaN(todayK()));if(v){const k=iso(new Date(Date.parse(v.d+"T12:00:00")-864e5));s.push({id:"conta",t:1080,w:[String(new Date(k+"T12:00:00").getDay())],txt:`Amanhã vence: ${v.n}`})}return s};
-const startFin=takeStart;takeStart=()=>{const A=self.Android;if(A?.start&&A.bankGet){const a=A.start();if(a==="fin"){show("fin");return}if(a==="treino"){sub="musc";show("treino")}else if(a==="corrida"){sub="run";show("treino")}return}startFin()};
+const startFin=takeStart;takeStart=()=>{const A=self.Android;if(A?.start&&A.bankGet){const a=A.start();if(a==="fin"){show("fin");return}if(a==="treino"){sub="musc";show("treino")}else if(a==="corrida"){sub="run";show("treino")}else if(a==="escrever")escreveComi();return}startFin()};
 const readyFin=self.afterReady;self.afterReady=()=>{readyFin();if(self.Android?.moneyTable||self.Android?.heard){finLe();self.takeHeard();finTabela();setTimeout(finSozinho,4000)}cantos();finDesenha()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready){finMapa=null;if(self.Android?.heard)self.takeHeard();finDesenha();finSozinho()}});
 (()=>{const S=":root:not([data-tema=oceano]):not([data-tema=poente])",css=document.createElement("style");css.textContent=`

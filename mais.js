@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:0;right:0;width:13px;height:13px;border:2px solid var(--bg);border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["🍽️ Fotos de comida de verdade em todas as receitas","🐶 O Caramelo fazendo careta é a nova capa do app","📱 Widgets novos: água, treino do dia e foguinho. Todos mudam de cara sozinhos, até quando ele fica triste","🎨 Acabaram as tarjas claras em cima e embaixo ao abrir","🏠 O app sempre volta pela tela principal"];
+const NEWS=["✏️ Comida agora é só escrita, foto ou print. O áudio saiu","📸 Diga o que tem para a janta por foto também: eu monto o prato","📱 Nos widgets e atalhos, o microfone virou Escrever e Foto"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -302,7 +302,7 @@ function lookCard(box){
 }
 function news(){if(document.querySelector("#zecaOnboard:not([hidden])"))return void setTimeout(news,1500);/* nunca por cima da entrada */const a=dialog("Novidades da versão "+VERSAO,NEWS.map(n=>`<p style="margin:8px 0">${esc(n)}</p>`).join(""));a.append(button("🧭 Fazer o tour",()=>{$("dlg").close();tour()}));a.closeBtn()}
 function checkVersion(){self.ATUALIZA?.procura(false)}
-const TOUR=[["hoje","#streak","Oi! Eu sou o Caramelo. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#corpoz","Eu sinto fome e sede com você. Quando você registra, eu como e bebo junto."],["hoje","#say","Fale ou digite o que comeu ou bebeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#mesBox","Seu mês em números, com gráficos logo abaixo."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
+const TOUR=[["hoje","#streak","Oi! Eu sou o Caramelo. Registre todo dia para manter o fogo aceso. Toque em mim!"],["hoje","#corpoz","Eu sinto fome e sede com você. Quando você registra, eu como e bebo junto."],["hoje","#say","Escreva o que comeu ou bebeu. Eu faço as contas."],["hoje","#photo","Print do iFood ou foto do prato? É aqui."],["hoje","#meters","Aqui você vê o que falta de calorias e proteína."],["treino","#treinoTabs","Musculação, corrida e histórico ficam aqui."],["hist","#mesBox","Seu mês em números, com gráficos logo abaixo."],["meta","#upd","Atualize o app sempre por aqui. Pronto!"]];
 function tour(){
   $("tour")?.remove();const o=overlay("tour"),hole=el("div","hole"),tip=el("div","tip"),st=stage(myPet(streakInfo().best),false),txt=el("div"),g=el("div","grid2");o.append(hole,tip);tip.append(st,txt,g);wear();let i=0;
   const end=()=>{closeLayer(o);pref("tour","1");$("tourBox").hidden=true;show("hoje")};
@@ -317,7 +317,7 @@ self.widgetSay=()=>phrase(streakInfo())[0];
 /* ---- atalhos do ícone ---- */
 function takeStart(){
   const a=self.Android?.start?.();if(!a)return;
-  if(a==="treino"){sub="musc";show("treino")}else if(a==="corrida"){sub="run";show("treino")}
+  if(a==="treino"){sub="musc";show("treino")}else if(a==="corrida"){sub="run";show("treino")}else if(a==="escrever")escreveComi()
 }
 
 /* ---- montagem ---- */

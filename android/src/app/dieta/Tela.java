@@ -228,6 +228,10 @@ public class Tela extends Activity {
                 runOnUiThread(new Runnable() { public void run() { if (heard != null) { String t = heard; heard = null; speech(t); } }});
             }
             @JavascriptInterface public void panel(final String json) { runOnUiThread(new Runnable() { public void run() { Widget.panel(Tela.this, json); }}); }
+            /** abre o teclado para o campo que a página focou */
+            @JavascriptInterface public void teclado() { runOnUiThread(new Runnable() { public void run() {
+                web.requestFocus(); ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(web, 0);
+            }}); }
             @JavascriptInterface public String start() { String s = startAt; startAt = ""; return s; }
             @JavascriptInterface public String lockState() { return !keyguard().isDeviceSecure() ? "sem" : lockOn() ? "on" : "off"; }
             @JavascriptInterface public void lockSet(boolean on) {
@@ -388,7 +392,7 @@ public class Tela extends Activity {
                 }});
             }
             @JavascriptInterface public void speak() {
-                runOnUiThread(new Runnable() { public void run() { Tela.this.listen("O que você comeu?"); }});
+                runOnUiThread(new Runnable() { public void run() { Tela.this.listen("Pode falar"); }});
             }
         }, "Android");
         now = this;
@@ -594,10 +598,10 @@ public class Tela extends Activity {
         if (locked) { held = i; return; }
         String a = i == null || i.getAction() == null ? "" : i.getAction();
         // botões do widget e atalhos do ícone; reabrir pelos recentes não repete
-        if (a.equals("voz") || a.equals("foto") || a.equals("treino") || a.equals("corrida") || a.equals("fin")) {
+        if (a.equals("voz") || a.equals("escrever") || a.equals("foto") || a.equals("treino") || a.equals("corrida") || a.equals("fin")) {
             if ((i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
-            if (a.equals("voz")) listen("O que você comeu?");
-            else if (a.equals("foto")) {
+            if (a.equals("voz")) a = "escrever"; // widget ou atalho antigo: comida não é mais por áudio
+            if (a.equals("foto")) {
                 try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 5); }
                 catch (Exception e) { Toast.makeText(this, "Não há app de fotos.", Toast.LENGTH_LONG).show(); }
             } else {

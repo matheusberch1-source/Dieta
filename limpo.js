@@ -35,7 +35,7 @@ const SABER_=[
  [/motiv|desanim|preguica|sem vontade|nao quero treinar|desistir/,()=>{const n=tr().logs.length;return`${n>3?`Você já fez ${n} treinos. `:""}Combina comigo: só 10 minutos. Se ainda não quiser depois disso, pode ir embora. Quase ninguém vai.`}],
  [/piada|me faz rir|conta uma/,()=>one(["Por que o cachorro foi para a academia? Para ficar mais au-tlético.","O que o ovo falou para o frango? Relaxa, somos a mesma proteína.","Qual o exercício preferido da batata? Purê e simples: agachamento.","Dieta de segunda-feira é igual banana verde: ninguém sabe quando vai amadurecer."])],
  [/quem (?:e|eh) voce|seu nome|qual (?:o )?teu nome/,()=>`Sou o ${zName()}! Cuido da sua comida, do seu treino e do seu dinheiro. Quanto mais você treina, mais eu cresço.`],
- [/(?:o que|oq|que) (?:mais )?(?:voce|vc) (?:sabe|consegue|pode|faz)|me ajuda|ajuda\b|como (?:eu )?(?:uso|falo)/,()=>"Fale comigo assim: “tem arroz, feijão e frango de janta”, “comi 2 ovos”, “bebi 500 ml”, “gastei 30 no mercado”, “tirei 30 do banco”, “começar treino”, “quanto falta hoje?” ou “como faço supino?”. Tudo isso funciona sem internet."],
+ [/(?:o que|oq|que) (?:mais )?(?:voce|vc) (?:sabe|consegue|pode|faz)|me ajuda|ajuda\b|como (?:eu )?(?:uso|falo)/,()=>"Escreva assim: “tem arroz, feijão e frango de janta”, “comi 2 ovos”, “bebi 500 ml”, “gastei 30 no mercado”, “tirei 30 do banco”, “começar treino”, “quanto falta hoje?” ou “como faço supino?”. Tudo isso funciona sem internet."],
  [/^(?:tudo bem|tudo bom|como (?:vai|voce esta|vc ta|ce ta)|beleza|blz)/,()=>{const s=streakInfo().streak;return`Tudo ótimo! ${s>1?`Já são ${s} dias seguidos juntos. `:""}E você, já comeu?`}],
  [/^(?:tchau|ate (?:mais|logo|amanha)|falou|vou dormir)/,()=>nowMin()>1140?"Boa noite! Dorme bem que o músculo cresce dormindo.":"Até já! Qualquer coisa, me chama."],
 ];
@@ -121,8 +121,8 @@ function temCard(){
   if(!ready)return;let c=$("temBox");if(!c){c=el("div","card");c.id="temBox";$("reg").before(c)}
   const meal=refAgora(),ja=day(todayK()).items.some(i=>i.meal===meal);let v=null;try{v=JSON.parse(pref("temHoje")||"null")}catch{}if(v?.d!==todayK()||v.meal!==meal||ja)v=null;
   const k=[meal,ja,v?.txt||""].join("|");if(c.dataset.k===k)return;if(c.contains(document.activeElement)&&document.activeElement.value)return;c.dataset.k=k;c.replaceChildren();c.classList.toggle("feito",ja);
-  c.append(el("h2",null,`🍽️ O que tem de ${REF_N[meal]}?`));if(!ja)c.append(el("p","note","Fale o que tem e eu monto o prato."));
-  c.append(button(ja?"🎤 Montar outro prato":"🎤 Falar o que tem",()=>pedeTem(refAgora()),(ja?"":"primary ")+"wide falaT"));
+  c.append(el("h2",null,`🍽️ O que tem de ${REF_N[meal]}?`));if(!ja)c.append(el("p","note","Escreva ou mande a foto, e eu monto o prato."));
+  c.append(button(ja?"🍽️ Montar outro prato":"✏️ Dizer o que tem",()=>pedeTem(refAgora()),(ja?"":"primary ")+"wide falaT"));
   if(ja)return;
   const f=el("form","finA temF");f.innerHTML='<input aria-label="Escrever o que tem" placeholder="Ou escreva: arroz, feijão, frango" autocomplete="off" enterkeyhint="go"><button class="primary" type="submit" aria-label="Montar o prato">✅</button>';
   f.onsubmit=e=>{e.preventDefault();const i=f.firstChild,t=i.value.trim();if(!t)return i.focus();i.value="";i.blur();montaTem(t,refAgora());temCard()};c.append(f);

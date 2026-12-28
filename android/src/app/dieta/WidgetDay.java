@@ -29,7 +29,8 @@ public class WidgetDay extends AppWidgetProvider {
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000);
         v.setOnClickPendingIntent(R.id.gdAll, open);
         v.setOnClickPendingIntent(R.id.gdWater, PendingIntent.getBroadcast(c, 300, new Intent(c, Widget.class).setAction("agua"), 0x04000000));
-        v.setOnClickPendingIntent(R.id.gdVoice, PendingIntent.getActivity(c, 301, new Intent(c, Tela.class).setAction("voz"), 0x04000000));
+        v.setOnClickPendingIntent(R.id.gdEscreve, PendingIntent.getActivity(c, 305, new Intent(c, Tela.class).setAction("escrever"), 0x04000000));
+        v.setOnClickPendingIntent(R.id.gdFoto, PendingIntent.getActivity(c, 304, new Intent(c, Tela.class).setAction("foto"), 0x04000000));
         for (int id : ids) { // menor, mostra menos linhas em vez de cortar
             int n4 = Vez.linhas(m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT));
             show(v, R.id.gdW, R.id.gdWb, n4 > 2); show(v, R.id.gdN, R.id.gdNb, n4 > 3);

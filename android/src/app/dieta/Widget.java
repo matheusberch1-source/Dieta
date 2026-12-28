@@ -103,7 +103,7 @@ public class Widget extends AppWidgetProvider {
         v.setContentDescription(R.id.wPill, Creatina.taken(c) ? "Creatina tomada" : "Já tomei a creatina");
         v.setOnClickPendingIntent(R.id.info, PendingIntent.getActivity(c, 0, new Intent(c, Tela.class), 0x04000000));
         v.setOnClickPendingIntent(R.id.wWater, PendingIntent.getBroadcast(c, 300, new Intent(c, Widget.class).setAction("agua"), 0x04000000));
-        v.setOnClickPendingIntent(R.id.wVoice, PendingIntent.getActivity(c, 301, new Intent(c, Tela.class).setAction("voz"), 0x04000000));
+        v.setOnClickPendingIntent(R.id.wFoto, PendingIntent.getActivity(c, 304, new Intent(c, Tela.class).setAction("foto"), 0x04000000));
         v.setOnClickPendingIntent(R.id.wPill, PendingIntent.getBroadcast(c, 302, new Intent(c, Creatina.class).setAction("took"), 0x04000000));
         for (int id : ids) m.updateAppWidget(id, v);
     }
