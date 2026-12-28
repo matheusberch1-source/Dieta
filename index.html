@@ -199,7 +199,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=79;
+const TACO=591, VERSAO=80;
 let data={}, col=null, ready=false, taco=[], sample=null, dict=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -528,7 +528,7 @@ function fillForms(){
 
 /* ---------- eventos ---------- */
 const NAV_ICON={hoje:"house",treino:"barbell",fin:"coins",hist:"chart-bar",rec:"cooking-pot",meta:"gear-six"};
-const TABS=[["hoje","🏠","Hoje"],["treino","🏋️","Treino"],["fin","💰","Finanças"],["hist","📊","Progresso"],["rec","🥘","Recipy"],["meta","⚙️","Ajustes"]];
+const TABS=[["hoje","🏠","Hoje"],["treino","🏋️","Treino"],["fin","💰","Finanças"],["hist","📊","Progresso"],["rec","🥘","Cozinha"],["meta","⚙️","Ajustes"]];
 function show(id){
   for(const[t]of TABS){$("v-"+t).hidden=t!==id;$("t-"+t).setAttribute("aria-selected",t===id)}
   $("title").textContent=TABS.find(x=>x[0]===id)[2];$("topDate").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
@@ -653,6 +653,8 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="melhorias48.js"></script>
 <script src="festa.js"></script>
 <script src="receitas.js"></script>
+<script src="camadas_fotos.js"></script>
+<script src="receitas_infinitas.js"></script>
 <script src="cozinha_fotos.js"></script>
 <script src="cozinha.js"></script>
 <script src="recipy.js"></script>

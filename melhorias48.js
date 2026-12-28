@@ -302,7 +302,7 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
     else if (h >= 23 || h < 5) aura.classList.add("noite");
   }
 
-  /* Barra de 1 linha do Zeca: Patente/Skin, Pose, Pular, Banana, Recipy, +Água */
+  /* Barra de 1 linha do Zeca: Patente/Skin, Pose, Pular, Banana, Receitas, +Água */
   const PATENTE = { bebe: "Novato", crianca: "Focado", jovem: "Atleta", forte: "Monstro", gordo: "Fora de forma" };
   let poseIdx = 0;
   function atualizaPalcoBar() {
@@ -316,7 +316,7 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
         + `<button type="button" class="z48-chip-acao" data-z48-act="pose">🦍 Pose</button>`
         + `<button type="button" class="z48-chip-acao" data-z48-act="pular">🦘 Pular</button>`
         + `<button type="button" class="z48-chip-acao" data-z48-act="banana">🍌 Banana</button>`
-        + `<button type="button" class="z48-chip-acao" data-z48-act="recipy">📖 Recipy</button>`
+        + `<button type="button" class="z48-chip-acao" data-z48-act="recipy">📖 Receitas</button>`
         + `<button type="button" class="z48-chip-acao" data-z48-act="agua">💧 +Água</button>`;
       canto.appendChild(bar);
       bar.addEventListener("click", e => {
@@ -375,7 +375,7 @@ body.z48-privado .finH>b, body.z48-privado #v-fin .val, body.z48-privado #v-fin 
     finH.appendChild(btn);
   }
 
-  /* Atalho Recipy no registro de comida + Selo v51 em Ajustes */
+  /* Atalho de receitas no registro de comida + Selo v51 em Ajustes */
   function ligaExtras() {
     const reg = document.getElementById("reg");
     if (reg && !reg.querySelector(".z48-recipy-btn")) {

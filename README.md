@@ -40,3 +40,5 @@ Ordem dos exercícios: [SortableJS](https://github.com/SortableJS/Sortable) (MIT
 Comparação de trajetos da corrida (Fréchet) adaptada de [curve-matcher](https://github.com/chanind/curve-matcher) (MIT).
 
 Zeca 3D (versão 48): modelo, idades e rosto feitos aqui, na fábrica de personagens (`.claude/skills/fabrica-de-personagens`), a partir de um boneco criado pelo dono do app. Movimentos: [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (animações CC0), [KayKit](https://github.com/KayKit-Game-Assets) (CC0) e poses próprias. Motor: [three.js](https://github.com/mrdoob/three.js) (MIT) e [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT), licenças em `vendor/boneco3d-LICENSE`. O macaco do Noto Emoji ficou no código só como apoio dos gestos.
+
+Receitas sem fim (versão 80): combinações, medidas e preparo de `receitas_infinitas.js` e fotos em camadas (`mascote/pratos/camadas.py`, feitas no Blender) criadas aqui; calorias pela TACO.
