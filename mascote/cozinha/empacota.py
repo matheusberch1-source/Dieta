@@ -1,18 +1,16 @@
-# junta os pratos e a cozinha: python empacota.py PASTA_DAS_IMAGENS REPO
-import base64,io,json,sys
-from PIL import Image
-P,D=sys.argv[1]+'/',sys.argv[2]+'/'
-def w(im,**k): b=io.BytesIO(); im.save(b,'WEBP',**k); return "data:image/webp;base64,"+base64.b64encode(b.getvalue()).decode()
-import re; s=open(D+'fotos_pratos.js').read(); cab=s[:s.index('[')+1]; velhas=re.findall(r'"data:image[^"]*"',s)[:44]; assert len(velhas)==44
-novos=[json.dumps(w(Image.open(P+f'c/{i}.png').convert('RGBA').resize((272,272),Image.LANCZOS),quality=74,alpha_quality=80,method=6)) for i in range(44,60)]
-open(D+'fotos_pratos.js','w').write(cab+'\n'+',\n'.join(velhas+novos)+'\n];\n')
-o={}
-for m,n in(('on','on'),('off','off'),('mapa','map')):
-    r=[]
-    for k in range(11):
-        im=Image.open(P+f'kf/{m}_{k:02d}.png').convert('RGBA')
-        if n=='map':
-            f=Image.new('RGBA',im.size,(0,0,0,255)); f.alpha_composite(im); im=f.convert('L').resize((640,588),Image.NEAREST).point(lambda v:min(8,round(v/28))*28).convert('RGB'); r.append(w(im,lossless=True,quality=100,method=6))
-        else: r.append(w(im.resize((640,588),Image.LANCZOS),quality=68,alpha_quality=70,method=6))
-    o[n]=r; print(n,sum(map(len,r))//1024,'KB')
-open(D+'cozinha_fotos.js','w').write("/* A cozinha da aba Recipy: modelada em 3D para o Zeca (mascote/cozinha), 11 ângulos. on: tudo ligado; off: apagado; map: qual aparelho está em cada ponto */\nself.COZ_FOTO = {\n"+",\n".join(f'"{k}": '+json.dumps(v) for k,v in o.items())+"\n};\n")
+# junta f_on, f_off e f_mapa (frente.py) em cozinha_fotos.js: python empacota.py PASTA SAIDA.js
+import sys, io, base64, json
+import numpy as np
+from PIL import Image, ImageFilter
+P, S = sys.argv[1:3]; IDS = ['fogao', 'forno', 'micro', 'airfryer', 'liquidificador', 'pressao', 'sanduicheira', 'geladeira']
+on, off, mp = (Image.open(f'{P}/f_{m}.png').convert('RGBA') for m in ('on', 'off', 'mapa'))
+x0, y0, x1, y1 = off.getbbox(); W, H = x1 - x0, y1 - y0; on, off, mp = (i.crop((x0, y0, x1, y1)) for i in (on, off, mp)); M = np.rint(np.array(mp)[:, :, 0] / 28).astype(int)
+def uri(i, q): b = io.BytesIO(); i.save(b, 'WEBP', quality=q, method=6, alpha_quality=90); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+pc = {}
+for n, k in enumerate(IDS, 1):
+    # a peça acesa, com 2 px de folga e borda macia para não deixar halo branco; o vizinho não entra
+    m = Image.fromarray(((M == n) * 255).astype('uint8')); g = m.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1)); viz = (M > 0) & (M != n); a = np.array(g); a[viz] = 0; a[np.array(m) > 0] = 255
+    i = on.copy(); i.putalpha(Image.fromarray(np.minimum(a, np.array(on)[:, :, 3]))); b = Image.fromarray(a).getbbox(); c = m.getbbox()
+    pc[k] = {'c': [round(v, 2) for v in (b[0] / W * 100, b[1] / H * 100, (b[2] - b[0]) / W * 100, (b[3] - b[1]) / H * 100)], 't': [round(v, 2) for v in (c[0] / W * 100, c[1] / H * 100, (c[2] - c[0]) / W * 100, (c[3] - c[1]) / H * 100)], 'i': uri(i.crop(b), 86)}
+open(S, 'w').write('/* A cozinha da aba Recipy, modelada em 3D para o Zeca (mascote/cozinha). f: tudo apagado; p: cada aparelho aceso (c: onde fica, t: onde toca, em %) */\nself.COZ_FOTO = ' + json.dumps({'w': W, 'h': H, 'f': uri(off, 84), 'p': pc}, separators=(',', ':')) + ';\n')
+print(W, H, {k: v['t'] for k, v in pc.items()})
