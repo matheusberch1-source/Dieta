@@ -175,7 +175,7 @@ function takePending(){
 }
 
 /* fases do Zeca */
-const PHASES=[["Filhote"],["Jovem"],["Adulto"]];
+const PHASES=[0,1,2].map(i=>({get 0(){return self.ZecaVida.FASES[i][0]}}));
 let phaseEvo=()=>0; /* evolui.js: vem dos treinos */
 const phase=()=>phaseEvo();
 function dressPhase(){

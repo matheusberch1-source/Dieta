@@ -4,7 +4,7 @@
 const EVO={get fases(){return self.ZecaVida.FASES},fim:90};
 function evo(){const V=self.ZecaVida,e=V.estado(),c=V.corpo();return{n:e.cresce,g:c.fase,m:c.fase,f:c.seco,seco:c.seco,par:e.falha,fase:V.faseAgora(e.cresce),ini:diaUm_()}}
 const diaUm_=()=>Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&(data[k].items?.length||data[k].water)).sort()[0]||todayK();
-const evoEstado=e=>e.seco>=.55?"fraco e desidratado":e.seco>=.2?"cansado":e.par>=2?"com saudade":"saudável",diasBons=n=>`${n} ${n===1?"dia bem cuidado":"dias bem cuidados"}`;
+const evoEstado=e=>self.ZecaVida.gen(e.seco>=.55?"fraco e desidratado":e.seco>=.2?"cansado":e.par>=2?"com saudade":"saudável"),diasBons=n=>`${n} ${n===1?"dia bem cuidado":"dias bem cuidados"}`;
 phaseEvo=()=>ready?evo().fase:0;
 /* quando ele fica adulto, no ritmo dos últimos 14 dias */
 function evoQuando(e=evo()){if(e.g>=1)return"";const V=self.ZecaVida;let b=0,n=0;for(let i=1;i<=14;i++){const q=V.nota(dayAt(-i));n++;b+=q>=.7?1:q>=.4?.4:0}if(b<4)return"";const d=new Date();d.setDate(d.getDate()+(EVO.fim-e.n)/(b/n));return`${MES[d.getMonth()]} de ${d.getFullYear()}`}
@@ -14,29 +14,29 @@ const figEvo=(corpo,vivo,cena,em)=>{const s=el("div","stage figE"),c=document.cr
 function evoFrase(e=evo()){
   const pr=EVO.fases[e.fase+1],falta=Math.max(1,Math.ceil((pr?pr[1]:0)-e.n)),l=[];
   if(e.seco>=.2)l.push("Ele está fraco e com sede. Dois dias comendo bem e bebendo água, e ele se recupera.");else if(e.par>=2)l.push(`Faz ${e.par} dias sem cuidado. No terceiro ele começa a enfraquecer.`);else l.push("Cada dia comendo bem e bebendo água faz ele crescer.");
-  l.push(pr?`${falta===1?"Falta":"Faltam"} ${diasBons(falta)} para virar ${pr[0].toLowerCase()}.`:"Ele já é adulto e forte. Agora é manter.");return l;
+  l.push(pr?`${falta===1?"Falta":"Faltam"} ${diasBons(falta)} para ficar ${pr[0].toLowerCase()}.`:"Ele já está fortão. Agora é manter.");return l.map(self.ZecaVida.gen);
 }
 /* a mesma frase, dita por ele */
-const evoEu=t=>t.replace("Ele está fraco","Estou fraco").replace("e ele se recupera","e eu me recupero").replace("No terceiro ele começa","No terceiro eu começo").replace("faz ele crescer","me faz crescer").replace("Ele já é","Já sou").replace("para virar","para eu virar");
-const trilhaE=e=>`<div class="trilhaE" role="img" aria-label="${Math.round(e.g*100)}% do caminho até adulto">${[0,.5].map(a=>`<i><b style="width:${Math.round(clamp((e.g-a)*2,0,1)*100)}%"></b></i>`).join("")}</div>`;
+const evoEu=t=>t.replace(/El[ea] está frac/,"Estou frac").replace(/e el[ea] se recupera/,"e eu me recupero").replace(/No terceiro el[ea] começa/,"No terceiro eu começo").replace(/faz el[ea] crescer/,"me faz crescer").replace(/El[ea] já está/,"Já estou").replace("para ficar","para eu ficar");
+const trilhaE=e=>`<div class="trilhaE" role="img" aria-label="${Math.round(e.g*100)}% do caminho até o corpo forte">${[0,.5].map(a=>`<i><b style="width:${Math.round(clamp((e.g-a)*2,0,1)*100)}%"></b></i>`).join("")}</div>`;
 function evoCard(){
   const b=$("evoBox");if(!b||!ready)return;const e=evo(),k=JSON.stringify([e.n.toFixed(1),e.seco.toFixed(2),e.par,nomeEvo()]);if(b.dataset.k===k)return;b.dataset.k=k;const q=evoQuando(e),[a,c]=evoFrase(e);
-  b.innerHTML=`<h2>${esc(nomeEvo())} cresce com você</h2><div class="evoT"><div class="figsE"></div><div class="evoN"><b>${EVO.fases[e.fase][0]}</b><span>${evoEstado(e)}</span><small>${diasBons(Math.floor(e.n))}</small></div></div>${trilhaE(e)}<p>${esc(a)} ${esc(c)}</p>${q?`<p class="note">No seu ritmo, vira adulto em ${q}.</p>`:""}`;
+  b.innerHTML=`<h2>${esc(nomeEvo())} cresce com você</h2><div class="evoT"><div class="figsE"></div><div class="evoN"><b>${EVO.fases[e.fase][0]}</b><span>${evoEstado(e)}</span><small>${diasBons(Math.floor(e.n))}</small></div></div>${trilhaE(e)}<p>${esc(a)} ${esc(c)}</p>${q?`<p class="note">No seu ritmo, fica fortão em ${q}.</p>`:""}`;
   b.querySelector(".figsE").append(figEvo(evoState(),1));
 }
 const faseN=n=>n,nomeEvo=()=>self.ZECA_DUO?.loadCfg().nome||"Caramelo";
 function evoBox(){
   const e=evo(),o=folha("evo_",nomeEvo()+" está crescendo"),c=el("div","card"),t=el("div","card","<h2>As três fases</h2>"),l=el("div","etapas");c.id="evoBox_";o.append(c,t);t.append(l);
-  c.innerHTML='<div class="atualE"></div>';c.firstChild.append(figEvo(evoState(),1));const[a,d]=evoFrase(e),q=evoQuando(e);c.append(el("div","evoN",`<b>${EVO.fases[e.fase][0]}</b><span>${evoEstado(e)}, ${diasBons(Math.floor(e.n))}</span>`),el("div",null,trilhaE(e)),el("p",null,esc(a+" "+d)));if(q)c.append(el("p","note",`No seu ritmo, vira adulto em ${q}.`));
+  c.innerHTML='<div class="atualE"></div>';c.firstChild.append(figEvo(evoState(),1));const[a,d]=evoFrase(e),q=evoQuando(e);c.append(el("div","evoN",`<b>${EVO.fases[e.fase][0]}</b><span>${evoEstado(e)}, ${diasBons(Math.floor(e.n))}</span>`),el("div",null,trilhaE(e)),el("p",null,esc(a+" "+d)));if(q)c.append(el("p","note",self.ZecaVida.gen(`No seu ritmo, fica fortão em ${q}.`)));
   EVO.fases.forEach(([n,d],i)=>{const x=el("div","etapa"+(e.fase>=i?" ok":""));x.append(figEvo({fase:i/2,seco:0},0),el("b",null,n),el("small",null,i?`${d} dias`:"começo"));l.append(x)});
-  const p=el("div","card","<h2>Se ficar sem cuidado</h2>"),z=el("div","etapas tres");for(const[n,s,f,cena]of[["Cuidado","animado",0,"oi"],["4 dias","cansado",.4,"triste"],["1 semana","fraco e com sede",1,"fraco"]]){const x=el("div","etapa ok");x.append(figEvo({fase:e.g,seco:f},0,cena,1.1),el("b",null,n),el("small",null,s));z.append(x)}p.append(z,el("p","note","Ele nunca volta de fase. Dois dias bem cuidados e ele fica bem de novo."));o.append(p);
+  const p=el("div","card","<h2>Se ficar sem cuidado</h2>"),z=el("div","etapas tres");for(const[n,s,f,cena]of[["Cuidado","animado",0,"oi"],["4 dias",self.ZecaVida.gen("cansado"),.4,"triste"],["1 semana",self.ZecaVida.gen("fraco e com sede"),1,"fraco"]]){const x=el("div","etapa ok");x.append(figEvo({fase:e.g,seco:f},0,cena,1.1),el("b",null,n),el("small",null,s));z.append(x)}p.append(z,el("p","note",self.ZecaVida.gen("Sem cuidado ele emagrece de novo, mas não perde o que já conquistou. Dois dias bem cuidados e ele volta.")));o.append(p);
 }
 /* cresceu ou enfraqueceu desde a última vez: ele conta */
 function evoAvisa(){
   if(!ready||!xt().evoD0)return;const e=evo(),f=e.seco>=.55?2:e.seco>=.2?1:0,af=+(pref("carSeco")||0);if(f!==af){pref("carSeco",f);setTimeout(()=>self.zDiz(f>af?f===2?"Tô sem forças… Me dá um copo de água?":"Tô meio fraquinho. Vamos comer direito hoje?":f?"Já tô melhorando!":"Olha só, tô novinho em folha! 💪"),4200)}
 }
 const topicsEvo=topics;topics=s=>{const t=topicsEvo(s),e=evo(),[a,c]=evoFrase(e);t.push({id:"evo",peso:e.seco>=.2?66:e.par>=2?50:22,say:[e.seco>=.2?"Tô com sede e sem forças. Bora se cuidar hoje?":evoEu(c)]});return t};
-const homeEvo=homeZeca;homeZeca=()=>{homeEvo();const b=$("streak")?.querySelector(".lv");if(!b)return;let c=$("evoChip");if(!c){c=button("",()=>evoBox());c.id="evoChip";b.before(c)}const e=evo(),k=e.fase+"|"+Math.floor(e.n)+"|"+e.seco.toFixed(1);if(c.dataset.k!==k){c.dataset.k=k;const pr=EVO.fases[e.fase+1];c.innerHTML=`<b>${EVO.fases[e.fase][0]}</b><span>${pr?`${pr[0].toLowerCase()} em ${Math.ceil(pr[1]-e.n)} ${Math.ceil(pr[1]-e.n)===1?"dia bom":"dias bons"} ›`:"Adulto e forte"}</span>`}};
+const homeEvo=homeZeca;homeZeca=()=>{homeEvo();const b=$("streak")?.querySelector(".lv");if(!b)return;let c=$("evoChip");if(!c){c=button("",()=>evoBox());c.id="evoChip";b.before(c)}const e=evo(),k=e.fase+"|"+Math.floor(e.n)+"|"+e.seco.toFixed(1);if(c.dataset.k!==k){c.dataset.k=k;const pr=EVO.fases[e.fase+1];c.innerHTML=`<b>${EVO.fases[e.fase][0]}</b><span>${pr?`${pr[0].toLowerCase()} em ${Math.ceil(pr[1]-e.n)} ${Math.ceil(pr[1]-e.n)===1?"dia bom":"dias bons"} ›`:"Corpo no máximo"}</span>`}};
 const renderEvo=self.renderIdeias;self.renderIdeias=()=>{renderEvo();if(!ready)return;evoAvisa();if(!$("v-hist").hidden)evoCard()};
 const showEvo=show;show=(...a)=>{const r=showEvo(...a);if(!$("v-hist").hidden)evoCard();return r};
 /* quem vem das versões antigas tinha outra contagem de fase: acerta sem fazer festa */

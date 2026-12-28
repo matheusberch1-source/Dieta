@@ -23,7 +23,7 @@ self.ZecaSom = (() => {
     ultimo = performance.now();
     const vai = () => {
       if (!buf || mudo()) return; const t = ctx.currentTime + .005 + em, s = ctx.createBufferSource(), g = ctx.createGain();
-      s.buffer = buf; s.playbackRate.value = tom * (.97 + Math.random() * .06) * (BICHOS.test(nome) ? self.ZecaVida?.tom?.() || 1 : 1); g.gain.value = vol * nivel(); s.connect(g).connect(saida); s.start(t, c[0], c[1]);
+      s.buffer = buf; s.playbackRate.value = tom * (.97 + Math.random() * .06) * (BICHOS.test(nome) ? (self.ZecaVida?.tom?.() || 1) * (self.PERSONA?.felino(self.ZECA_DUO?.loadCfg().especie) ? .58 : 1) : 1); g.gain.value = vol * nivel(); s.connect(g).connect(saida); s.start(t, c[0], c[1]);
       vivos.push([s, g]); s.onended = () => { vivos = vivos.filter(v => v[0] !== s); }; if (vivos.length > 14) try { vivos[0][0].stop(); } catch {}
     };
     if (ctx.state !== "running") ctx.resume?.(); const pedido = performance.now(); buf ? vai() : abrindo?.then(() => performance.now() - pedido < 700 && vai()); return true;

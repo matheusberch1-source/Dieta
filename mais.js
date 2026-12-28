@@ -10,7 +10,7 @@
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:0;right:0;width:13px;height:13px;border:2px solid var(--bg);border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["✏️ Comida agora é só escrita, foto ou print. O áudio saiu","📸 Diga o que tem para a janta por foto também: eu monto o prato","📱 Nos widgets e atalhos, o microfone virou Escrever e Foto"];
+const NEWS=["🐾 Quatro personagens: o cachorro, a cachorra, o pantera e a pantera","🍽️ Eles começam magrinhos e tristes, e ficam fortões conforme você se cuida","👕 Para trocar de personagem, toque no coração no alto do Hoje"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};

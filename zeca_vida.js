@@ -49,22 +49,24 @@ self.ZecaVida = (() => {
     return "Chegue perto da meta de comida e de água, e eu fico mais forte.";
   }
 
-  const ela = () => false, gen = t => t;
+  const ela = () => !!self.ZECA_DUO?.ehEla(), GEN = { ele: "ela", dele: "dela", nele: "nela", fraco: "fraca", cansado: "cansada", desidratado: "desidratada", magrinho: "magrinha", "fortão": "fortona", pronto: "pronta", novinho: "novinha", novo: "nova", parceiro: "parceira" };
+  /* textos sobre o personagem no feminino quando é a cachorra ou a pantera */
+  const gen = t => !ela() ? t : String(t).replace(/(?<![\p{L}])(ele|dele|nele|fraco|cansado|desidratado|magrinho|fortão|novinho|parceiro)(?![\p{L}])/giu, m => { const r = GEN[m.toLowerCase()]; return m[0] === m[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r; });
   /* fase do crescimento: 0 filhote, .5 jovem (30 dias bons), 1 adulto (90 dias bons) */
   const faseDe = c => prende(c <= 30 ? c / 60 : .5 + (c - 30) / 120, 0, 1), corpo = () => { const e = estado(); return { fase: faseDe(e.cresce), seco: e.seco }; };
   /* o corpo dele num dia que passou, e o dia em que chegou a cada marca */
   const corpoEm = k => { const e = conta(k); return { fase: faseDe(e.cresce), seco: e.seco }; }, marcas = alvos => { const o = alvos.map(() => null); conta(todayK(), (k, e) => alvos.forEach((a, i) => { if (!o[i] && e.cresce >= a) o[i] = k; })); return o; };
-  const FASES = [["Filhote", 0], ["Jovem", 30], ["Adulto", 90]], faseAgora = (c = estado().cresce) => FASES.findLastIndex(f => c >= f[1]);
+  const FASES = [["Magrinho", 0], ["Saudável", 30], ["Fortão", 90]].map(([n, d]) => ({ get 0() { return gen(n); }, 1: d, length: 2, *[Symbol.iterator]() { yield gen(n); yield d; } })), faseAgora = (c = estado().cresce) => FASES.findLastIndex(f => c >= f[1]);
   const tom = () => 1.16 - .22 * corpo().fase;     // a voz engrossa quando ele cresce
 
   /* ---- conquistas: [lugar, id, nome, ícone, o que conta, quanto] ---- */
   const CONTA = { bons: ["dia bem cuidado", "dias bem cuidados"], dias: ["dia com comida anotada", "dias com comida anotada"], agua: ["meta de água", "metas de água"], prot: ["dia com a proteína em dia", "dias com a proteína em dia"], treinos: ["treino", "treinos"], melhor: ["dia bom seguido", "dias bons seguidos"] };
   const ITENS = [
-    ["roupa", "cachecol", "Bandana"], ["roupa", "nenhum", "Sem nada"], ["roupa", "regata", "Regata", "🎽", "bons", 3], ["roupa", "medalha", "Medalha", "🏅", "treinos", 10], ["roupa", "capa", "Capa", "🦸", "melhor", 14], ["roupa", "plumas", "Boá", "🪶", "bons", 45],
+    ["roupa", "cachecol", "Bandana"], ["roupa", "nenhum", "Sem nada"], ["roupa", "regata", "Lenço branco", "🧣", "bons", 3], ["roupa", "medalha", "Medalha", "🏅", "treinos", 10], ["roupa", "capa", "Capa", "🦸", "melhor", 14], ["roupa", "plumas", "Boá", "🪶", "bons", 45],
     ["cabeca", "topete", "Natural"], ["cabeca", "bone", "Boné", "🧢", "dias", 3], ["cabeca", "faixa", "Faixa", "🎀", "treinos", 3], ["cabeca", "fone", "Fone", "🎧", "agua", 5], ["cabeca", "chef", "Chapéu de chef", "👨‍🍳", "dias", 15], ["cabeca", "coroa", "Coroa", "👑", "melhor", 30],
     ["oculos", "nenhum", "Sem óculos"], ["oculos", "escuro", "Escuro", "🕶️", "bons", 7], ["oculos", "rosa", "Dourado", "😎", "prot", 15], ["oculos", "juliete", "Espelhado", "🥽", "bons", 30],
     ["cenario", "parque", "Parque"], ["cenario", "praia", "Praia", "🏖️", "agua", 7], ["cenario", "academia", "Academia", "🏋️", "treinos", 8], ["cenario", "cidade", "Cidade", "🌆", "bons", 20], ["cenario", "espaco", "Espaço", "🪐", "melhor", 21],
-    ["pele", "duo", "Caramelo"], ["pele", "chocolate", "Chocolate", "🍫", "dias", 5], ["pele", "caramelo", "Mel", "🍯", "bons", 10], ["pele", "verde", "Menta", "🌿", "agua", 15], ["pele", "cesar", "Grafite", "🪨", "treinos", 20], ["pele", "neon", "Lilás", "💜", "bons", 40], ["pele", "lendario", "Dourado", "⚡", "bons", 100],
+    ["pele", "duo", "Natural"], ["pele", "chocolate", "Chocolate", "🍫", "dias", 5], ["pele", "caramelo", "Mel", "🍯", "bons", 10], ["pele", "verde", "Menta", "🌿", "agua", 15], ["pele", "cesar", "Grafite", "🪨", "treinos", 20], ["pele", "neon", "Lilás", "💜", "bons", 40], ["pele", "lendario", "Dourado", "⚡", "bons", 100],
     ["faz", "danca", "Dançar", "🎵", "bons", 1], ["faz", "correr", "Correr", "🐾", "dias", 2], ["faz", "festa", "Comemorar", "🎉", "bons", 2], ["faz", "treinar", "Treinar", "🏋️", "treinos", 1], ["faz", "uivar", "Uivar", "🌙", "bons", 5], ["faz", "mexer", "Cozinhar", "🥣", "dias", 6], ["faz", "pensar", "Pensar", "💡", "agua", 4], ["faz", "dormir", "Dormir", "😴", "dias", 3]
   ];
   const cha = (l, id) => l + ":" + id, acha = (l, id) => ITENS.find(i => i[0] === l && i[1] === id);
@@ -92,7 +94,7 @@ self.ZecaVida = (() => {
     return o;
   }
   /* no Visual entram as jaquetas ganhas e a do mês */
-  const daMes = () => (self.FERR?.MES_N || []).map((n, i) => ["roupa", "mes" + String(i + 1).padStart(2, "0"), "Jaqueta de " + n.toLowerCase(), "🏆"]).filter(i => self.FERR.tenhoMes(i[1]) || i[1] === self.FERR.mesAtual());
+  const daMes = () => (self.FERR?.MES_N || []).map((n, i) => ["roupa", "mes" + String(i + 1).padStart(2, "0"), "Lenço de " + n.toLowerCase(), "🏆"]).filter(i => self.FERR.tenhoMes(i[1]) || i[1] === self.FERR.mesAtual());
   const proximos = (n = 3) => ITENS.filter(i => i[4] && !situacao(i[0], i[1]).ganho).map(i => ({ i, s: situacao(i[0], i[1]) })).sort((a, b) => b.s.pct - a.s.pct || a.s.falta - b.s.falta).slice(0, n);
 
   let confere_ = false;

@@ -64,7 +64,7 @@
     const cx = nx("zpaPainel"); if (!cx) return;
     for (const b of cx.parentElement.querySelectorAll("[data-aba]")) { const s = b.dataset.aba === aba; b.classList.toggle("on", s); b.setAttribute("aria-selected", String(s)); }
     const estado = nx("zpaEstado"), resto = nx("zpaResto"); estado.hidden = aba !== "estado"; resto.hidden = aba === "estado";
-    if (aba === "brincar") resto.innerHTML = botoes([["casa", "Medalhas e álbum", "🏅"], ["papear", "Conversar", "💬"]]) + botoes(D().BRINCA.map(([id, n, i]) => ["faz:" + id, n, i, self.ZecaVida?.situacao("faz", id)]));
+    if (aba === "brincar") resto.innerHTML = botoes([["casa", "Medalhas e álbum", "🏅"], ["papear", "Conversar", "💬"]]) + botoes(D().BRINCA.map(([id, n, i]) => ["faz:" + id, D().nomeB(id, n), i, self.ZecaVida?.situacao("faz", id)]));
     else if (aba === "comida") resto.innerHTML = botoes([["registrar", "Registrar comida", "🍽️"], ["receitas", "Receitas", "📖"], ["fr:dia", "Semana pronta", "📋"], ["fr:troca", "Trocar alimento", "🔄"], ["fr:vontade", "Bateu vontade", "🍫"]]);
     else resto.innerHTML = "";
   }

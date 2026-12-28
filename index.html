@@ -196,7 +196,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=84;
+const TACO=591, VERSAO=85;
 let data={}, col=null, ready=false, taco=[], sample=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -643,6 +643,8 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="cozinha_fotos.js"></script>
 <script src="cozinha.js"></script>
 <script src="recipy.js"></script>
+<script src="personas_arte.js"></script>
+<script src="personas.js"></script>
 <script src="caramelo.js"></script>
 <script src="zeca_sons.js"></script>
 <script src="zeca_som.js"></script>

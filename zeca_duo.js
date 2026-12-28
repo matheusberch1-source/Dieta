@@ -18,7 +18,7 @@
       const raw = localStorage.getItem(KEY_CFG) || localStorage.getItem("zeca_rive_v60") || "{}";
       if (raw !== cfgCru || !cfgLido) {
         const c = Object.assign({}, DEF_CFG, JSON.parse(raw)); cfgCru = raw;
-        if (c.especie !== "caramelo") { c.especie = "caramelo"; c.pele = "duo"; if (NOMES_VELHOS.includes(c.nome)) c.nome = "Caramelo"; delete c.genero; delete c.corpo; }   // veio dos mascotes antigos: nome próprio, roupa e chapéu ficam
+        if (!PERSONA.tem(c.especie)) { c.especie = "caramelo"; c.pele = "duo"; if (NOMES_VELHOS.includes(c.nome)) c.nome = "Caramelo"; delete c.genero; delete c.corpo; }   // veio dos mascotes antigos: nome próprio, roupa e chapéu ficam
         cfgLido = c;
       }
       return { ...cfgLido };
@@ -56,8 +56,8 @@
     P.anda(dt); if (dt > .09) P.w = 1; return P;
   }
   function opcoes(ov, fase) {
-    const v = vida_()?.veste(loadCfg()) || loadCfg(), veste = { roupa: ov.roupa || v.roupa, cabeca: ov.cabeca || v.cabeca, oculos: ov.oculos || v.oculos, pele: ov.pele || v.pele }; C.lugar(ov.cenario || v.cenario);
-    return ov.sceneBg ? { veste, ch: ov.ch ?? .84, zoom: (ov.amplia || 1) * (1.22 - .2 * fase) * (1 + (ov.foco || 0) * .8), foco: ov.foco || 0, zf: 1 + (ov.foco || 0) * .25 } : { veste, ch: ov.ch ?? .955, zoom: (ov.zoom || 1) * (fase < .5 ? 1.56 - .5 * fase : 1.31 - (fase - .5) * .4), fundo: "nao", sombra: !ov.semSombra };
+    const v = vida_()?.veste(loadCfg()) || loadCfg(), veste = { roupa: ov.roupa || v.roupa, cabeca: ov.cabeca || v.cabeca, oculos: ov.oculos || v.oculos, pele: ov.pele || v.pele, quem: ov.quem || v.especie }; C.lugar(ov.cenario || v.cenario);
+    return ov.sceneBg ? { veste, ch: ov.ch ?? .84, zoom: (ov.amplia || 1) * (PERSONA.felino(veste.quem) ? .84 : .92) * (1.22 - .2 * fase) * (1 + (ov.foco || 0) * .8), foco: ov.foco || 0, zf: 1 + (ov.foco || 0) * .25 } : { veste, ch: ov.ch ?? .955, zoom: (ov.zoom || 1) * (fase < .5 ? 1.56 - .5 * fase : 1.31 - (fase - .5) * .4), fundo: "nao", sombra: !ov.semSombra };
   }
 
   /* ---- desenho em cada tela ---- */
@@ -211,7 +211,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
 .zs-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px calc(16px + env(safe-area-inset-bottom)); }
 .zs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .zs-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; min-height: 88px; padding: 10px 5px 8px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); color: var(--fg); font-size: 14.5px; line-height: 1.2; font-weight: 800; cursor: pointer; box-shadow: none; white-space: normal; text-align: center; }
-.zs-btn > img { width: 72px; height: 72px; } .zs-cor { position: absolute; top: 14px; left: 14px; z-index: 3; padding: 9px 15px; border-radius: 99px; background: var(--card); font-size: 16px; font-weight: 900; }
+.zs-btn > img { width: 72px; height: 72px; } .zs-quem { grid-template-columns: repeat(2, minmax(0, 1fr)); } .zs-quem .zs-btn > img { width: 100%; height: 130px; object-fit: contain; } .zs-cor { position: absolute; top: 14px; left: 14px; z-index: 3; padding: 9px 15px; border-radius: 99px; background: var(--card); font-size: 16px; font-weight: 900; }
 .zs-aviso .zs-troca { min-height: 44px; margin: 0 0 0 10px; padding: 8px 16px; border: 0; border-radius: 99px; background: var(--tinta, #2b1a1f); color: var(--papel, #fff); font-size: 15px; font-weight: 900; box-shadow: none; white-space: nowrap; } .zs-aviso .zs-troca:disabled { opacity: .45; } .zs-aviso small { display: block; font-size: 13.5px; margin-top: 3px; }
 .zs-btn > span { font-size: 28px; line-height: 1.15; } .zs-btn small { font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--muted); }
 .zs-btn.on { border-color: #1fb36b; background: color-mix(in srgb, #1fb36b 16%, var(--card)); }
@@ -278,13 +278,19 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
 
   /* ---- a loja dele: ele fica fixo em cima e só a lista rola. Tudo dá para experimentar; o que falta se ganha cuidando ou se troca por corações ---- */
   const BRINCA = [["latir", "Latir", "🐶"], ["carinho", "Carinho", "💛"], ["toque", "Cócegas", "🤭"], ["alongar", "Esticar", "🥱"], ["danca", "Dançar", "🎵"], ["sacudir", "Sacudir", "💦"], ["correr", "Correr", "🐾"], ["uivar", "Uivar", "🌙"], ["treinar", "Treinar", "🏋️"], ["festa", "Comemorar", "🎉"], ["mexer", "Cozinhar", "🥣"], ["pensar", "Pensar", "💡"], ["dormir", "Dormir", "😴"], ["anotar", "Anotar", "📝"]];
-  const ABAS = [["roupa", "Roupas"], ["cabeca", "Cabeça"], ["oculos", "Óculos"], ["cenario", "Cenários"], ["pele", "Cores"], ["faz", "Brincar"]], PERTO = { roupa: .05, cabeca: .55, oculos: .8 };
+  const ABAS = [["quem", "Personagem"], ["roupa", "Roupas"], ["cabeca", "Cabeça"], ["oculos", "Óculos"], ["cenario", "Cenários"], ["pele", "Cores"], ["faz", "Brincar"]], PERTO = { roupa: .05, cabeca: .55, oculos: .8 };
+  /* troca de personagem: tudo o que a pessoa conquistou continua; o nome só muda se ela não tinha escolhido outro */
+  function trocaQuem(q, nome_) {
+    const c = loadCfg(), padrao = nomePadrao(c.nome) || PERSONA.NOMES.includes(c.nome); c.especie = q; c.nome = nome_ || (padrao ? PERSONA.nome(q) : c.nome); saveCfg(c); corpoNovo(); for (const k in miniaturas) delete miniaturas[k];
+    try { streakKey = ""; render(); self.looksNovos && lookSoon?.(); } catch {} const t = document.querySelector(".zpa-topo b"); if (t) t.textContent = c.nome;
+  }
+  const nomeB = (id, n) => id === "latir" && PERSONA.felino(loadCfg().especie) ? "Rugir" : id === "uivar" && PERSONA.felino(loadCfg().especie) ? "Rugir para a lua" : n;
   let dlg = null, dSt = null, aba = "roupa", prova = null, provaT = 0, foco = 0, focoAlvo = 0, dP = null;
   const coracoes = () => { try { return progress().bananas; } catch { return 0; } };
-  const miniaturas = {}, mini = (l, id) => miniaturas[l + id] ||= (() => {
+  const miniaturas = {}, mini = (l, id) => miniaturas[loadCfg().especie + l + id] ||= (() => {
     const c = document.createElement("canvas"); c.width = c.height = 144; const x = c.getContext("2d");
     if (l === "cenario") { x.save(); x.beginPath(); x.roundRect(6, 14, 132, 116, 26); x.clip(); C.cenario(x, id === "parque" ? "dia" : id, 144, 144); x.restore(); }
-    else { const P = new C.Palco(.5); P.anda(.05); P.pinta(x, 144, 144, { fundo: "nao", sombra: false, zoom: l === "roupa" ? 1.55 : 1.5, ch: l === "roupa" ? 1 : 1.32, veste: { [l]: id } }); }
+    else { const P = new C.Palco(.5); P.anda(.05); P.pinta(x, 144, 144, { fundo: "nao", sombra: false, ...(l === "cabeca" || l === "oculos" ? { zoom: 2.7, ch: .58 - PERSONA.cabeca(loadCfg().especie, .5) * .884 / 144 } : l === "roupa" ? { zoom: 1.9, ch: .5 - PERSONA.cabeca(loadCfg().especie, .5) * .47 / 144 } : { zoom: 1.35, ch: .96 }), veste: { quem: loadCfg().especie, [l]: id } }); }
     return c.toDataURL();
   })();
   function abreStudio(qual) {
@@ -303,10 +309,10 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
       for (const b of dlg.querySelectorAll("[data-aba-z]")) { const on = b.dataset.abaZ === aba; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }
       const bloco = (attr, on, s, icone, n) => `<button type="button" class="zs-btn${on ? " on" : ""}${s.livre ? "" : " fora"}" ${attr} aria-pressed="${on}">${icone}${n}${s.livre ? "" : `<small>${s.texto}</small>`}</button>`;
       const itens = V().ITENS.filter(i => i[0] === aba).concat(aba === "roupa" ? V().daMes() : []);
-      dlg.querySelector(".zs-body").innerHTML = `<div class="zs-grid">${aba === "faz" ? BRINCA.map(([id, n, i]) => bloco(`data-act="${id}"`, false, livre("faz", id), `<span>${i}</span>`, n)).join("") : itens.map(i => { const s = livre(i[0], i[1]); return bloco(`data-k="${i[0]}" data-v="${i[1]}"`, c[i[0]] === i[1] && s.livre, s, `<img src="${mini(i[0], i[1])}" alt="" width="72" height="72">`, i[2]); }).join("")}</div>`;
+      dlg.querySelector(".zs-body").innerHTML = `<div class="zs-grid${aba === "quem" ? " zs-quem" : ""}">${aba === "quem" ? PERSONA.LISTA.map(([id, , n, d]) => bloco(`data-quem="${id}"`, c.especie === id, { livre: true }, `<img src="${PERSONA.retrato(id)}" alt="">`, n + `<small>${d}</small>`)).join("") : aba === "faz" ? BRINCA.map(([id, n, i]) => bloco(`data-act="${id}"`, false, livre("faz", id), `<span>${i}</span>`, nomeB(id, n))).join("") : itens.map(i => { const s = livre(i[0], i[1]); return bloco(`data-k="${i[0]}" data-v="${i[1]}"`, c[i[0]] === i[1] && s.livre, s, `<img src="${mini(i[0], i[1])}" alt="" width="72" height="72">`, i[2]); }).join("")}</div>`;
     };
     dlg.querySelector(".zs-body").onclick = e => {
-      const b = e.target.closest("button"); if (!b) return; const d = b.dataset, c = loadCfg(); clearTimeout(provaT); prova = null; avisa(""); const [l, id] = d.act ? ["faz", d.act] : [d.k, d.v], s = livre(l, id); vibra(14);
+      const b = e.target.closest("button"); if (!b) return; const d = b.dataset, c = loadCfg(); clearTimeout(provaT); prova = null; avisa(""); if (d.quem) { vibra(14); trocaQuem(d.quem); PERSONA.carrega(d.quem).then(() => { lista(); triggerAct(dSt, "festa"); }); return; } const [l, id] = d.act ? ["faz", d.act] : [d.k, d.v], s = livre(l, id); vibra(14);
       if (l === "faz") { if (s.livre) triggerAct(dSt, id); else { soa("tranca", { vol: .6 }); avisa(s.texto + (s.guardado ? "" : " · ou"), s.guardado ? null : [l, id]); } return; }
       if (s.livre) { c[l] = id; saveCfg(c); lista(); soa(id === "coroa" ? "sino" : id === "medalha" || l === "oculos" ? "ferro2" : l === "cenario" ? "vup2" : l === "pele" ? "bolha" : "pano2", { vol: .9 }); soa("brilho", { vol: .6, em: .16 }); if (!dSt.act) triggerAct(dSt, l === "cenario" ? "oi" : l === "pele" ? "sacudir" : "latir"); }
       else { prova = { [l]: id }; soa("pano", { vol: .8 }); avisa(s.guardado || s.premio ? "Experimentando · " + s.texto : s.texto + " · ou", s.guardado || s.premio ? null : [l, id]); provaT = setTimeout(() => { prova = null; avisa(""); }, 9000); }
@@ -314,7 +320,7 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     const troca = a => { aba = a; focoAlvo = PERTO[a] || 0; prova = null; clearTimeout(provaT); avisa(""); lista(); dlg.querySelector(".zs-body").scrollTop = 0; }, abas = dlg.querySelector(".zs-abas");
     abas.innerHTML = ABAS.map(([k, n]) => `<button type="button" role="tab" data-aba-z="${k}">${n}</button>`).join("");
     abas.onclick = e => { const b = e.target.closest("[data-aba-z]"); if (b) { vibra(10); troca(b.dataset.abaZ); b.scrollIntoView({ block: "nearest", inline: "center", behavior: calmo() ? "auto" : "smooth" }); } };
-    troca(ABAS.some(a => a[0] === qual) ? qual : "roupa"); if (!dlg.open) { dlg.showModal(); soa("ziper", { vol: .5 }); } palcos.add(dP); dP.vis = undefined; iniciaLoop();
+    troca(ABAS.some(a => a[0] === qual) ? qual : "quem"); if (!dlg.open) { dlg.showModal(); soa("ziper", { vol: .5 }); } palcos.add(dP); dP.vis = undefined; iniciaLoop();
   }
 
   function limpaESubstitui() {
@@ -374,5 +380,5 @@ canvas.z60-rive { width: 154px; height: 162px; display: block !important; cursor
     };
     const faz0 = Puppet.prototype.play; Puppet.prototype.play = function (z, o) { const s = this.root?.closest?.(".stage"), c = gesto(z); if (s) { const st = vivos_.get(s); if (!st) s._gesto = c; else if (st.act !== c || st.actT >= 1) triggerAct(st, c); } return faz0.call(this, z, o); };
   }
-  self.ZECA_DUO = { poeEm, corpoNovo, som, foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META, BRINCA, nomePadrao, ehEla: () => false };
+  self.ZECA_DUO = { poeEm, corpoNovo, som, foto, mostra, passaCipo, abreStudio, loadCfg, saveCfg, renderZeca, newState, palcos, iniciaLoop, triggerAct, SPECIES_META, BRINCA, nomePadrao, trocaQuem, nomeB, ehEla: () => PERSONA.ela(loadCfg().especie) };
 })();

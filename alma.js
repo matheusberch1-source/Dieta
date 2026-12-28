@@ -167,7 +167,7 @@ const topicsAlma=topics;topics=s=>{const t=topicsAlma(s),n=tr().logs.length,a=MA
   const v=xt().niver;if(v){const h=new Date(todayK()+"T12:00:00"),d=new Date(h.getFullYear()+"-"+v+"T12:00:00");if(d<h)d.setFullYear(d.getFullYear()+1);const q=Math.round((d-h)/864e5);if(q>0&&q<=7)t.push({id:"niver",peso:48,say:[q===1?"Amanhã é seu aniversário! Já separei a cartola.":`Faltam ${q} dias para o seu aniversário!`]})}return t};
 
 /* ---- álbum do crescimento: um retrato de cada fase, com a data ---- */
-const FOTOS=[["Saiu da bolsa",0,"oi",1.2],["Primeira semana",7,"latir",1.7],["Quase jovem",18,"beber",2],["Virou jovem",30,"festa",4],["Forte e feliz",50,"treinar",5.5],["Quase adulto",70,"correr",.5],["Virou adulto",90,"festa",.9]];
+const FOTOS=[["Saiu da bolsa",0,"oi",1.2],["Primeira semana",7,"latir",1.7],["Quase saudável",18,"beber",2],["Ficou saudável",30,"festa",4],["Forte e feliz",50,"treinar",5.5],["Quase no topo",70,"correr",.5],["Corpo forte",90,"festa",.9]];
 function albumDe(){const V=self.ZecaVida,e=evo(),m=V.marcas(FOTOS.map(f=>f[1]||.01));return FOTOS.map(([n,g,cena,em],i)=>g&&!m[i]?{n,cena,em,fase:V.faseDe(g),falta:Math.max(1,Math.ceil(g-e.n))}:{n,cena,em,fase:V.faseDe(g),d:m[i]||e.ini})}
 const dataTxt=k=>new Date(k+"T12:00:00").toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,"").replace(/ de /g," ");
 function albumBox(){

@@ -199,9 +199,12 @@ class Ator{
     p.lx=cl(p.lx+(this.ox||0),-1,1);p.ly=cl(p.ly+(this.oy||0),-1,1);p.vira=cl(p.vira+(this.ox||0)*.45*(1-p.toc),-1,1);p.am=cl(p.am,-.22,.3);p.abre=cl(p.abre,0,1.05);p.fecha=cl(p.fecha);const u=p.u,m=this.no==='comer'&&((u>2&&u<3)||(u>3.4&&u<4.05));this.ms=(this.ms||0)+((m?1:0)-(this.ms||0))*.2;p.mast=this.ms>.4;return p}
 }
 
-let semS=false;const PADRAO={roupa:'cachecol',cabeca:'topete',oculos:'nenhum',pele:'duo'};
+let semS=false;const PADRAO={roupa:'cachecol',cabeca:'topete',oculos:'nenhum',pele:'duo',quem:''};
+/* os personagens novos (personas.js) usam as mesmas poses, objetos e acessórios */
+const ACESS={pc:null,semS:false,oculos:v=>oculos(v),chapeu(p){const c=VS.cabeca;if(c==='faixa')faixa(p);if(c==='bone')bone(0);if(c==='chef'){chefe(0);chefe(1)}if(c==='coroa'){coroa(0);coroa(1)}if(c==='fone')fone()},
+ pescoco(C,p,q,s){const r=VS.roupa,J=JAQ[r];if(r!=='medalha'&&r!=='plumas'&&r!=='regata'&&!J)return;X.save();X.translate(q[0],q[1]);X.scale(s,s);F={...F,pesc:-124,bn:1};X.translate(0,124);if(r==='medalha')medalha(p);else if(r==='plumas')boa(p);else{const w=S(p.t*2.1-.9)*1.5,n=pt(`M-40 -131C-22 -117 22 -117 40 -131C45 -122 42 -114 36 -110C32 -100 18 -84 ${5+w} -78C-8 -86 -26 -100 -34 -110C-42 -114 -45 -122 -40 -131Z`),c=J||['#ffffff',VD];fi(n,c[0]);clip(n,()=>{fi(pt('M50 -120C30 -100 16 -90 5 -76L60 -80Z'),c[1]);st(pt('M-34 -119C-16 -106 16 -106 35 -119'),4.5,c[1])});fi(pt('M7 -104L-3 -92H4L1 -82L12 -95H5Z'),J?'#ffd43b':VD)}X.restore()}};
 function caramelo(p,fs){
-  F=fase(fs,p.seco);pele(p.seco);const ax=1+p.am*.8,ay=1-p.am,t=p.t,no=p.no,oy=F.oy,U=p.u;
+  F=fase(fs,p.seco);if(VS.quem&&self.PERSONA){ACESS.pc=pc;ACESS.semS=semS;if(PERSONA.desenha(X,p,fs,VS,ACESS))return}pele(p.seco);const ax=1+p.am*.8,ay=1-p.am,t=p.t,no=p.no,oy=F.oy,U=p.u;
   X.save();X.scale(F.e,F.e);if(!semS){const a=cl(1+p.y/190,.4);X.globalAlpha=.15*a;fi(el(p.qx*.4,3,(78+F.mus*22)*a,12*a),'#3a1c10');X.globalAlpha=1}
   X.translate(0,p.y);
   /* quadril desloca, pés ficam; o tronco inclina junto */
@@ -261,7 +264,7 @@ function capa(p){const n=F.pesc,b=F.ox+14,v=S(p.t*1.7)*5+p.rab*30-p.qx*.6,c=pt(`
 function boa(p){X.translate(0,F.pesc);X.scale(F.bn,F.bn);X.translate(0,120);const q=[];for(let i=0;i<9;i++){const a=PI*(.02+i*.12);q.push([Math.cos(a)*42,-122+S(a)*26,13+(i%2)*3])}for(let i=1;i<4;i++)q.push([-34+S(p.t*2+i)*2.5*i*.5,-106+i*19,12-i]);for(const[x,y,r]of q)st(el(x,y,r,r),O*2-5);q.forEach(([x,y,r],i)=>{fi(el(x,y,r,r),i%2?'#ff8fc0':'#ff74b0');fi(el(x-r*.3,y-r*.35,r*.4,r*.3),'#ffc2dc')})}
 function brilho(x,y,s){if(s>0)em(x,y,0,()=>fi(pt('M0 -17C2 -5 5 -2 17 0C5 2 2 5 0 17C-2 5 -5 2 -17 0C-5 -2 -2 -5 0 -17Z'),'#fff'),s)}
 const CF=['#ff6b57','#ffd43b',VD,'#4db4ff','#b59bff'],GOTA=pt('M0 -13C5 -4 9 1 9 6C9 12 5 15 0 15C-5 15 -9 12 -9 6C-9 1 -5 -4 0 -13Z'),COR=pt('M0 13C-20 0 -18 -15 -8 -15C-3 -15 0 -11 0 -8C0 -11 3 -15 8 -15C18 -15 20 0 0 13Z');
-function efeito(p,fs,antes){const t=p.t,u=p.u,no=p.no;F=fase(fs,p.seco);X.save();X.scale(F.e,F.e);const hy=F.pesc-66*F.hs;
+function efeito(p,fs,antes){const t=p.t,u=p.u,no=p.no;F=fase(fs,p.seco);X.save();X.scale(F.e,F.e);const hy=VS.quem&&self.PERSONA?PERSONA.cabeca(VS.quem,fs)/F.e:F.pesc-66*F.hs;
   if(antes){
     if(no==='festa')for(const t0 of[.8,1.66])if(u>t0)for(let i=0;i<30;i++){const q=u-t0,a=i*2.399+t0,v=150+(i*53%150),x=S(a*1.7)*v*q*1.6/(1+q*.6),y=hy-90-Math.abs(S(a))*200*q/(1+q*.4)+130*q*q;X.globalAlpha=cl(3-q);em(x+S(q*3+i)*8,y,a+q*5,()=>fi(i%3?pt('M-8 -4C-8 -7 8 -7 8 -4V4C8 7 -8 7 -8 4Z'):el(0,0,5,5),CF[i%5]),1,Math.cos(q*7+i))}
     if(no==='treinar'&&u>7.02&&u<7.55)for(const k of[-1,1])for(let i=0;i<4;i++){const q=(u-7.02)/.53;X.globalAlpha=(1-q)*.6;fi(el(k*(112*F.W*.6+50)+S(i*9)*30*q*2,-6-q*22*(i%2+.5),9*(1-q)+4,8*(1-q)+3),'#e6dcff')}
@@ -319,7 +322,7 @@ class Palco{
     this.w=Math.min(1,this.w+dt*2.4);this.z=(this.z??1)+((this.no==='treinar'?.92-.1*this.a.fase:1)-(this.z??1))*Math.min(1,dt*6);this.vr=(this.vr||0)+((this.no==='correr'?260:0)-(this.vr||0))*Math.min(1,dt*4);this.rola+=this.vr*dt}
   abre(){if(this.ent!=null&&this.espera){this.espera=0;this.ent=1.8}}
   /* o: {zoom, ch (onde fica o chão), fundo: 'sim' | 'branco' | 'nao', sombra, veste} */
-  pinta(ctx,w,h,o={}){X=ctx;const zoom=o.zoom||1,branco=o.fundo==='branco',s=Math.min(w/385,h/440)*zoom*(this.z??1),f=this.a.fase,t=this.a.t;const eF=fase(f),ch0=h*(o.ch??.84),ch=o.foco?lerp(ch0,h*.56-(eF.pesc-66*eF.hs)*eF.e*s,o.foco):ch0;Object.assign(VS,PADRAO,o.veste);semS=o.sombra===false;
+  pinta(ctx,w,h,o={}){X=ctx;const zoom=o.zoom||1,branco=o.fundo==='branco',s=Math.min(w/385,h/440)*zoom*(this.z??1),f=this.a.fase,t=this.a.t;const eF=fase(f),ch0=h*(o.ch??.84),ch=o.foco?lerp(ch0,h*.56-(o.veste?.quem&&self.PERSONA?PERSONA.cabeca(o.veste.quem,f):(eF.pesc-66*eF.hs)*eF.e)*s,o.foco):ch0;Object.assign(VS,PADRAO,o.veste);semS=o.sombra===false;
     if(this.ent!=null&&o.fundo!=='nao'||branco){X.fillStyle=o.papel||'#fff';X.fillRect(0,0,w,h)}
     else if(o.fundo!=='nao'){const sf=Math.max(w/385,h/620)*(o.zf||1),pinta=()=>{if(this.w<1&&this.ant)fundo(this.ant,t,w,h,ch,sf,this.rola);X.save();if(this.w<1){X.beginPath();X.arc(w/2,ch-150*s,EZ.io(this.w)*Math.hypot(w,h),0,7);X.clip()}fundo(this.no,t,w,h,ch,sf,this.rola);X.restore()};
       /* o cenário muda devagar: fica guardado e só se refaz algumas vezes por segundo */
