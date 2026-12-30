@@ -7,7 +7,7 @@
 
   /* ligar a leitura de prato: três passos, a chave é conferida na hora e a foto que estava esperando segue sozinha */
   const SITE = "https://aistudio.google.com/apikey", abreSite = () => !!self.Android?.clip;
-  const confere = async k => { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": k }, signal: AbortSignal.timeout(12000) }); return r.ok || r.status === 429 ? "ok" : [400, 401, 403].includes(r.status) ? "ruim" : "talvez"; } catch { return "talvez"; } };
+  const confere = async k => { try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": k }, signal: timeoutSig(12000) }); return r.ok || r.status === 429 ? "ok" : [400, 401, 403].includes(r.status) ? "ruim" : "talvez"; } catch { return "talvez"; } };
   askKey = depois => {
     const a = dialog("Ligar a foto de prato", `<p class="lg-t">É grátis e só precisa uma vez.</p><ol class="lg"><li><b>Abra o site do Google</b><span>Entre com a sua conta.</span><div class="lg-b"></div></li><li><b>Toque em Criar chave e copie</b><span>Em inglês, aparece como Create API key.</span></li><li><b>Volte aqui e cole</b><div class="lg-c"><input id="keyIn" type="password" autocomplete="off" placeholder="Sua chave" aria-label="Chave"></div></li></ol><p class="note" id="keyMsg" role="status">A chave fica só neste celular. No plano grátis, o Google pode usar as fotos para melhorar os produtos dele.</p>`), i = $("keyIn"), diz = t => { $("keyMsg").textContent = t; };
     const passo1 = dlg.querySelector(".lg-b");
@@ -50,15 +50,16 @@
   const galeria = () => { const f = $("file"); f.value = ""; f.click(); };   // vazio antes: escolher a mesma imagem de novo também vale
   const camera = el("input"); Object.assign(camera, { type: "file", accept: "image/*", hidden: true, id: "fileCam" }); camera.setAttribute("capture", "environment"); camera.onchange = () => { const f = camera.files[0]; if (f) lerVarios([f]); }; document.body.append(camera);
   const temCamera = () => self.Android ? !!Android.healthOpen : matchMedia("(pointer:coarse)").matches;
-  /* câmera ou galeria para outra finalidade: entrega o arquivo escolhido */
-  const pega = (titulo, dica, fn) => {
-    const abre = cam => { const i = el("input"); Object.assign(i, { type: "file", accept: "image/*", hidden: true, className: "filePega" }); if (cam) i.setAttribute("capture", "environment"); i.onchange = () => { const f = i.files[0]; i.remove(); if (f) fn(f); }; document.querySelectorAll(".filePega").forEach(x => x.remove()); document.body.append(i); i.click(); };
-    if (!temCamera()) return abre(false); const a = dialog(titulo, `<div class="env-2"></div>`);
-    dlg.querySelector(".env-2").append(button(`<i>📷</i><b>Tirar foto</b><small>${dica}</small>`, () => { dlg.close(); abre(true); }), button("<i>🖼️</i><b>Galeria</b><small>foto que já tirei</small>", () => { dlg.close(); abre(false); })); a.closeBtn();
+  /* câmera ou galeria para outra finalidade: entrega o arquivo escolhido (ou lista se multi) */
+  const pega = (titulo, dica, fn, multi) => {
+    const abre = cam => { const i = el("input"); Object.assign(i, { type: "file", accept: "image/*", hidden: true, className: "filePega" }); if (cam) i.setAttribute("capture", "environment"); else if (multi && (!self.Android || !!Android.imagem)) i.multiple = true; const sai = l => { i.remove(); fn(multi ? l : l[0]); }; i.onchange = () => sai([...i.files]); i.oncancel = () => sai([]); document.querySelectorAll(".filePega").forEach(x => x.remove()); document.body.append(i); i.click(); };
+    if (!temCamera()) return abre(false); let foi = 0; const a = dialog(titulo, `<div class="env-2"></div>`);
+    dlg.querySelector(".env-2").append(button(`<i>📷</i><b>Tirar foto</b><small>${dica}</small>`, () => { foi = 1; dlg.close(); abre(true); }), button("<i>🖼️</i><b>Galeria</b><small>foto que já tirei</small>", () => { foi = 1; dlg.close(); abre(false); })); a.closeBtn();
+    if (multi) dlg.addEventListener("close", () => { if (!foi) fn([]); }, { once: true });
   };
   const escolhe = so => {
     if (so === true && !temCamera()) return galeria(); const a = dialog("Mandar uma imagem", `<div class="env-2"></div>`), g = dlg.querySelector(".env-2");
-    if (temCamera()) g.append(button("<i>📷</i><b>Tirar foto</b><small>do prato, de cima</small>", () => { dlg.close(); camera.value = ""; camera.click(); })); g.append(button("<i>🖼️</i><b>Galeria</b><small>foto ou print do pedido</small>", () => { dlg.close(); galeria(); }));
+    if (temCamera()) g.append(button("<i>📷</i><b>Tirar foto</b><small>prato ou marmita</small>", () => { dlg.close(); camera.value = ""; camera.click(); })); g.append(button("<i>🖼️</i><b>Galeria</b><small>foto, marmita ou print</small>", () => { dlg.close(); galeria(); }));
     if (so !== true) { const t = button("<i>🏷️</i><b>Tabela nutricional</b><small>soma quanto vai dar</small>", () => { dlg.close(); rotuloFoto(); }); if (temCamera()) t.style.gridColumn = "1/-1"; g.append(t); }
     if (!sample) a.append(button("Ligar a leitura de foto de prato", () => askKey(), "wide")); a.closeBtn();
   };

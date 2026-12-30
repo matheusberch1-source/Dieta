@@ -110,7 +110,7 @@ Passos: 1) Liste cada comida separada, inclusive a que aparece por baixo (feijã
 Potes comuns: marmitex redondo nº 8 leva cerca de 700 g; pote retangular de 750 ml, cheio, cerca de 650 g.
 Responda só JSON: {"balanca":gramas lidos no visor ou 0,"itens":[{"n":"nome simples, ex.: arroz branco","g":peso total em gramas,"gmin":menor peso possível,"gmax":maior peso possível,"k":kcal no peso g,"p":proteína g,"c":carboidrato g,"l":gordura g,"fi":fibra g,"na":sódio mg}]}. Sem comida: {"balanca":0,"itens":[]}.`;
 const marmitaItens=r=>(Array.isArray(r?.itens)?r.itens:Array.isArray(r)?r:[]).filter(i=>i&&i.n&&num(i.g)>0).slice(0,15).map(i=>porTabela({...sane(i),n:i.n,gmin:i.gmin,gmax:i.gmax}));
-function pickFotos(max=3){return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.hidden=true;i.onchange=()=>{ok([...i.files].slice(0,max));i.remove()};document.body.append(i);i.click()})}
+function pickFotos(max=3){if(self.ENVIA?.pega)return new Promise(ok=>ENVIA.pega("Foto da marmita","de cima ou de lado",l=>ok((l||[]).slice(0,max)),true));return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=!self.Android||!!Android.imagem;i.hidden=true;i.onchange=()=>{ok([...i.files].slice(0,max));i.remove()};i.oncancel=()=>{ok([]);i.remove()};document.body.append(i);i.click()})}
 
 function marmitaBox(itens=[],o={}){
   $("prato")&&closeLayer($("prato"));
@@ -148,9 +148,9 @@ function marmitaBox(itens=[],o={}){
   const igual=button("🔁 Igual à última marmita",()=>{for(const i of xt().marmita.ult)l.push({...i,g0:i.g,s:i.s??null,med:false});draw()},"plan");
   const foto=button("📷 Foto da marmita<small>uma de cima e uma de lado acertam mais</small>",async()=>{
     if(!sample)return askKey(()=>foto.click());if(semNet())return toast("Sem internet agora. Escreva o que tem na marmita.");
-    const f=await pickFotos();if(!f.length||!box.isConnected)return;foto.disabled=true;sum.innerHTML="<b>Medindo a marmita…</b><small>Costuma levar alguns segundos.</small>";
-    try{const r=await sample.json(marmitaPrompt(f.length),{images:f});await self.fotoVeio?.(f[0],r,1);const novo=marmitaItens(r);if(!novo.length)toast("Não achei comida na foto. Tente de cima, com luz.");else{l.splice(0,l.length,...novo);st.foto=true;if(num(r.balanca)>30){cheia.value=Math.round(num(r.balanca));peso.open=true}pesar()}}
-    catch(e){toast(e?.code==="bad_key"?"A chave do Gemini foi recusada. Troque em Ajustes.":e?.code==="rate_limited"?"Limite grátis atingido. Tente daqui a pouco.":"Não consegui ler agora. Escreva o que tem na marmita.")}finally{foto.disabled=false;draw()}},"plan");
+    const f=await pickFotos();if(!f.length||!box.isConnected)return;foto.disabled=true;step="";const t0=Date.now(),tick=setInterval(()=>{sum.innerHTML=`<b>Medindo a marmita… ${Math.round((Date.now()-t0)/1000)} s</b><small>${esc(step||"Costuma levar alguns segundos.")}</small>`},500);sum.innerHTML="<b>Medindo a marmita…</b><small>Costuma levar alguns segundos.</small>";
+    try{const r=await limit(sample.json(marmitaPrompt(f.length),{images:f}),45000);await self.fotoVeio?.(f[0],r,1);const novo=marmitaItens(r);if(!novo.length)toast("Não achei comida na foto. Tente de cima, com luz.");else{l.splice(0,l.length,...novo);st.foto=true;if(num(r.balanca)>30){cheia.value=Math.round(num(r.balanca));peso.open=true}pesar()}}
+    catch(e){toast(e?.code==="bad_key"?"A chave do Gemini foi recusada. Troque em Ajustes.":e?.code==="rate_limited"?"Limite grátis atingido. Tente daqui a pouco.":"Não consegui ler agora. Escreva o que tem na marmita.")}finally{clearInterval(tick);foto.disabled=false;draw()}},"plan");
   const ok=button("Vou comer",()=>{const d=conta(),it=d.it.filter(i=>i.g>=1).map(({q,...i})=>({...i,meal}));if(!it.length)return toast("Sua parte está vazia.");
     saveMm({com:st.com,parte:st.meu?clamp(d.f,.1,1):st.parte,pote:num(pote.value),ult:l.map(i=>({n:i.n,g:i.g,v:i.v,src:i.src,s:i.s})),on:st.parte<1||st.meu>0});for(const i of l)if(i.med&&i.src==="ia")teach(i.n,{u:"g",g:i.g,k:i.v.k*i.g,p:i.v.p*i.g,c:i.v.c*i.g,l:i.v.l*i.g});
     self.fotoFoi?.(l);closeLayer(box);addItems(it,o.day)},"primary");
@@ -159,12 +159,12 @@ function marmitaBox(itens=[],o={}){
 }
 /* a leitura da foto diz se é pedido, prato ou marmita */
 let ultimaFoto=null;
-const promptBase=photoPrompt;self.promptFoto=()=>promptBase().replace('Responda só JSON: {"total"','Diga também em "tipo" se é "pedido" (print), "prato", "marmita" (foto de comida em pote ou marmitex) ou "rotulo" (tabela nutricional de embalagem; nesse caso deixe itens vazio), e em "balanca" os gramas de uma balança que apareça na foto. Em foto de prato ou marmita, liste cada comida separada com unidade "porção", qtd 1 e o peso total dela.\nResponda só JSON: {"tipo":"pedido","balanca":0,"total"');
+const promptBase=photoPrompt;self.promptFoto=()=>promptBase().replace('Responda só JSON: {"total"','Diga também em "tipo" se é "pedido" (print de pedido ou de comida), "prato" (foto de prato), "marmita" (foto de comida em pote ou marmitex) ou "rotulo" (tabela nutricional de embalagem; nesse caso deixe itens vazio e, se conseguir ler a tabela, preencha "rotulo":{"n":"produto","porcao":g ou ml,"ml":false,"porcoes":0,"total":0,"medida":"","qtdMedida":0,"k":kcal por 100,"p":prot por 100,"c":carbo por 100,"l":gord por 100,"fi":0,"na":0,"su":0}), e em "balanca" os gramas de uma balança que apareça na foto. Em foto de prato ou marmita, liste cada comida separada com unidade "porção", qtd 1 e o peso total dela.\nResponda só JSON: {"tipo":"pedido","balanca":0,"total"');
 const lerBase=lerImagem;lerImagem=async f=>{ultimaFoto=null;return ultimaFoto=await lerBase(f)};
 const escolheBase=choose;choose=(list,paid,q0)=>{
-  const r=ultimaFoto;ultimaFoto=null;const viraM=()=>list.map(i=>porTabela({...i,g:i.g*i.q,k:i.k*i.q,p:i.p*i.q,c:i.c*i.q,l:i.l*i.q,...nut(i,i.q)})),abre=()=>marmitaBox(viraM(),{foto:r?.tipo&&r.tipo!=="pedido",balanca:num(r?.balanca)>30?num(r.balanca):0,meal:q0?.meal,day:q0?.day});
-  if(r?.tipo==="marmita"&&!paid&&(xt().marmita?.on??true))return abre();
-  escolheBase(list,paid,q0);const v=$("verdict"),s=el("p","previa");s.id="sobraV";v.after(s);
+  const r=ultimaFoto;ultimaFoto=null;const viraM=()=>list.map(i=>porTabela({...i,g:i.g*i.q,k:i.k*i.q,p:i.p*i.q,c:i.c*i.q,l:i.l*i.q,...nut(i,i.q)})),abre=p=>marmitaBox(viraM(),{foto:r?.tipo&&r.tipo!=="pedido",balanca:num(r?.balanca)>30?num(r.balanca):0,meal:q0?.meal,day:q0?.day,...(p?{parte:p}:{})});
+  if(r?.tipo==="marmita"&&!paid)return abre(xt().marmita?.on===false?1:0);
+  escolheBase(list,paid,q0);if(r?.tipo==="prato"&&!paid)$("paid")?.closest("label")?.setAttribute("hidden","");const v=$("verdict"),s=el("p","previa");s.id="sobraV";v.after(s);
   const paint=()=>{const k=parseInt((v.querySelector("b")?.textContent||"").replace(/\./g,""))||0;s.innerHTML=k?sobraHtml(k,q0?.meal,q0?.day):""};new MutationObserver(paint).observe(v,{childList:true});paint();
   const b=button("👥 Dividi com alguém",()=>{$("dlg").close();abre()});$("dlg").querySelector(".acts").children[0].after(b);
 };

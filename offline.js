@@ -25,7 +25,7 @@ const temLeitor=()=>!!pac.leitor;
 let pegando=null;
 const pegaLeitor=()=>temLeitor()?Promise.resolve(true):pegando??=(async()=>{
   await abrePacote();if(temLeitor())return true;if(semNet())return false;
-  const[tam,sha]=PACOTE.leitor,r=await fetch(`${PACBASE}leitor.bin?v=${sha.slice(0,12)}`,{signal:AbortSignal.timeout(120000)});if(!r.ok)return false;const l=[],rd=r.body.getReader();let v=0;
+  const[tam,sha]=PACOTE.leitor,r=await fetch(`${PACBASE}leitor.bin?v=${sha.slice(0,12)}`,{signal:timeoutSig(120000)});if(!r.ok)return false;const l=[],rd=r.body.getReader();let v=0;
   for(;;){const{done,value}=await rd.read();if(done)break;l.push(value);v+=value.length;step=`preparando o leitor, só desta vez: ${Math.min(100,Math.round(v/tam*100))}%`}
   const b=new Blob(l);if(await digital(await b.arrayBuffer())!==sha)return false;
   pac.leitor=b;cofre("readwrite",s=>s.put({sha,b},"leitor")).catch(()=>{});offCard();return true;
@@ -98,7 +98,7 @@ function lePedido(texto){
   for(const x of l){if(FIMPED.test(x.t)){fim=linhas.length>0;continue}if(fim||PULA.test(x.t))continue;
     const m=x.t.match(QT),preco=/r\$? ?\d+[.,]\d\d/.test(x.t)||/\d+[.,]\d\d\W*$/.test(x.t),t=x.t.replace(/\(?\+?\s*r\$?\s*\d+(?:[.,]\d+)?\)?/g," ").replace(/\d+[.,]\d\d\W*$/,"").replace(QT,"").replace(/^(?:combo|promocao|promo|kit|oferta)\b[\s:-]*(?:\d+\b)?/,"").trim();
     if(t)linhas.push({t,q:m?(+m[1]||1):null,preco})}
-  const temPreco=linhas.some(x=>x.preco),comQt=linhas.filter(x=>x.q).length>0,itens=[];let pz=null;
+  const temPreco=linhas.some(x=>x.preco),comQt=linhas.filter(x=>x.q).length>1||temPreco&&linhas.some(x=>x.q),itens=[];let pz=null;
   const soSabor=t=>!t.replace(/\bpizza\b/g,"").replace(new RegExp(SABOR.map(s=>s[1].source).join("|"),"g")," ").replace(/\b1\/2\b|\bmeia\b|\bsabor(?:es)?\b|\bborda\b.*|\b(?:de|com|e|a|c)\b/g," ").replace(/[^a-z]+/g,"");
   const fecha=()=>{if(!pz)return;const n=pz.fat*pz.q,s=pz.sab.size?[...pz.sab]:["muçarela"];for(const k of s){const p=indice().m.get(semDe(chave("pizza de "+k))),v=valores(p);itens.push(linha(p,v,"fatia",n/s.length,Math.round(p.m.fatia*(pz.fat===4?.75:1))))}pz=null};
   const linha=(p,v,u,q,g)=>{const i=scale(v,g);return{...i,n:v[0],unidade:u,qtd:r1(q)}};
@@ -123,7 +123,7 @@ async function lerImagem(file){
   const aqui=async()=>{const r=lePedido(await textoDe(file));if(!r.itens.length)throw 0;return{...r,aqui:1}};
   if(!sample||semNet()){try{return await aqui()}catch(e){throw e?.code==="sem_leitor"&&!sample?e:{code:sample?"offline":"sem_chave"}}}
   const ia=sample.json((self.promptFoto||photoPrompt)(),{images:[file]});ia.catch(()=>{});
-  const demora=new Promise(ok=>setTimeout(ok,25000)).then(aqui);
+  const demora=new Promise(ok=>setTimeout(ok,35000)).then(aqui);
   try{return await Promise.race([ia,demora.catch(()=>new Promise(()=>{}))])}
   catch(e){try{return await aqui()}catch{throw e}}
 }

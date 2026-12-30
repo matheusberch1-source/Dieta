@@ -196,7 +196,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=86;
+const TACO=591, VERSAO=87;
 let data={}, col=null, ready=false, taco=[], sample=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -253,11 +253,13 @@ async function abreImg(file){
   const u=URL.createObjectURL(file),i=new Image();i.src=u;try{await i.decode();const c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext("2d").drawImage(i,0,0);c.close=()=>{};return c}catch{throw{detail:"este formato de imagem não abriu"}}finally{URL.revokeObjectURL(u)}
 }
 async function toJpeg(file){
-  const img=await abreImg(file),tall=img.height>img.width*1.5,f=Math.min(1,tall?Math.min(1080/img.width,2400/img.height):1280/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  const img=await abreImg(file);
+  try{const tall=img.height>img.width*1.5,f=Math.min(1,tall?Math.min(1080/img.width,2400/img.height):1280/Math.max(img.width,img.height)),c=document.createElement("canvas");
   c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  return c.toDataURL("image/jpeg",.85).split(",")[1];
+  return c.toDataURL("image/jpeg",.85).split(",")[1]}finally{img.close?.()}
 }
 let step="";
+const timeoutSig=ms=>{if(AbortSignal.timeout)return AbortSignal.timeout(ms);const c=new AbortController();setTimeout(()=>c.abort(Object.assign(new Error("timeout"),{name:"TimeoutError"})),ms);return c.signal};
 const limit=(promise,ms)=>Promise.race([promise,new Promise((_,no)=>setTimeout(()=>no({code:"unavailable"}),ms))]);
 const gemini={json:async(prompt,opts={})=>{
   const parts=[{text:prompt}];
@@ -266,9 +268,9 @@ const gemini={json:async(prompt,opts={})=>{
   const models=opts.images?[GEMINI[1],GEMINI[0],GEMINI[2]]:GEMINI; // imagem começa pelo modelo mais atento
   for(const [n,model] of models.entries()){
     step=`esperando o Gemini, tentativa ${n+1} de ${models.length}${status?" (antes: erro "+status+")":""}`;
-    let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":getKey()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}}),signal:AbortSignal.timeout(25000)})}catch(e){status=e?.name==="TimeoutError"?"tempo esgotado":"sem conexão";if(status==="sem conexão")break;continue}
+    let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":getKey()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",thinkingConfig:{thinkingLevel:"LOW"}}}),signal:timeoutSig(35000)})}catch(e){status=e?.name==="TimeoutError"||e?.name==="AbortError"?"tempo esgotado":"sem conexão";if(status==="sem conexão")break;continue}
     status=r.status;
-    if(r.ok){try{const j=await r.json();return JSON.parse(j.candidates[0].content.parts.map(p=>p.text||"").join("").replace(/^\s*```(?:json)?|```\s*$/g,""))}catch{status="resposta incompleta";continue}}
+    if(r.ok){try{const j=await r.json(),raw=j.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||"").join("").trim().replace(/^```(?:json)?\s*|\s*```$/g,"");return JSON.parse(raw)}catch{status="resposta incompleta";continue}}
     if(status===400&&!/api.?key/i.test(await r.text().catch(()=>"key"))){status="pedido recusado";continue}
     if(![404,429,500,503].includes(status))break;
   }
