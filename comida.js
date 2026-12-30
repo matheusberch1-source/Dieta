@@ -36,7 +36,7 @@ function search(q,max=8){
   return out;
 }
 /* porção de sempre; sem histórico, a unidade comum; senão 100 g */
-const portion=f=>often().get(foodKey(f[0]))?.g||UNITS[norm(f[0]).split(/\W/)[0].replace(/s$/,"")]?.[0]||100;
+const portion=f=>often().get(foodKey(f[0]))?.g||undDe(f[0])?.g||UNITS[norm(f[0]).split(/\W/)[0].replace(/s$/,"")]?.[0]||100;
 
 /* "bebi 2 copos de água", "meio litro de água" */
 const WNUM={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,meio:.5,meia:.5},WUNIT={copo:250,garrafa:500,garrafinha:500,litro:1000,l:1000,ml:1,gole:50,caneca:300};
@@ -62,7 +62,7 @@ function adjustItems(ids,key=todayK()){
   const list=day(key).items.filter(i=>ids.has(i.id));if(!list.length)return;
   const a=dialog("Ajustar",list.map((i,n)=>`<div class="ped" data-i="${n}"><b>${esc(i.n)}</b><small></small></div>`).join("")),row=n=>$("dlg").querySelector(`[data-i="${n}"]`),g=list.map(i=>i.g||0),sel=$("meal").cloneNode(true);
   const paint=n=>{const i=list[n],f=i.g?g[n]/i.g:1;row(n).querySelector("small").textContent=g[n]||!i.g?`${Math.round(i.k*f)} kcal · ${Math.round(i.p*f)} g prot`:"vai ser apagado"};
-  list.forEach((i,n)=>{row(n).append(stepper(g[n],i.g>=100?25:10,"g",v=>{g[n]=v;paint(n)}));paint(n)});
+  list.forEach((i,n)=>{const u=i.g&&undDe(i.n),muda=v=>{g[n]=v;paint(n)};row(n).append(u?contaUn(u,g[n],muda):stepper(g[n],i.g>=100?25:10,"g",muda));paint(n)});
   sel.id="";sel.value=list[0].meal;const l=el("label",null,"Refeição");l.append(sel);a.before(l);
   a.append(button("Salvar",()=>{const d=day(key);d.items=d.items.flatMap(x=>{const n=list.findIndex(i=>i.id===x.id);if(n<0)return[x];const i=list[n];if(i.g&&!g[n])return[];const f=i.g?g[n]/i.g:1;return[{...x,g:Math.round(i.g*f),k:Math.round(i.k*f),p:r1(i.p*f),c:r1(i.c*f),l:r1(i.l*f),...nut(i,f),meal:sel.value}]});$("dlg").close();save(key,d)},"primary"));a.closeBtn();
 }
@@ -116,13 +116,13 @@ function hints(){
   if(t.length<2||!ready||multi(t)||/^(bebi|tomei|comi|e se|quant|troca|tira|apaga)\b/.test(norm(t))||waterIn(t))return;
   const m=norm(t).match(/^(\d+(?:[.,]\d+)?|uma?|dois|duas|tres|quatro|cinco|seis)?\s*(g\b|gramas?\b|ml\b)?\s*(?:de\s+)?(.*)$/),q=m[1]?WNUM[m[1]]??+m[1].replace(",","."):0;
   for(const f of search(m[3],5)){
-    const u=UNITS[norm(f[0]).split(/\W/)[0].replace(/s$/,"")]?.[0],g=q?m[2]||q>=20?q:q*(u||portion(f)):portion(f),x=scale(f,g),r=el("div","achado"),b=el("button","item",`<div class="t"><span data-emoji>${foodIcon(f[0])}</span> ${esc(f[0])}<small>${r1(g)} g · ${Math.round(x.k)} kcal · ${Math.round(x.p)} g prot</small></div><b aria-hidden="true">+</b>`),e=button("g",()=>form(f[0].slice(0,60),[["g","Quantos gramas?","number",g]],v=>{done();addItems([scale(f,num(v.g))])}));
-    const done=()=>{$("text").value="";$("text").blur();hints()};b.type=e.type="button";b.onclick=()=>{done();addItems([x])};e.setAttribute("aria-label","Mudar o peso de "+f[0]);r.append(b,e);box.append(r)}
+    const U=undDe(f[0]),u=U?.g||UNITS[norm(f[0]).split(/\W/)[0].replace(/s$/,"")]?.[0],g=q?m[2]||q>=20?q:q*(u||portion(f)):portion(f),x=scale(f,g),r=el("div","achado"),b=el("button","item",`<div class="t"><span data-emoji>${foodIcon(f[0])}</span> ${esc(f[0])}<small>${qtdTxt(f[0],g)} · ${Math.round(x.k)} kcal · ${Math.round(x.p)} g prot</small></div><b aria-hidden="true">+</b>`),e=button(U?"±":"g",()=>U?quantoBox(f,g,v=>{done();addItems([scale(f,v)])}):form(f[0].slice(0,60),[["g","Quantos gramas?","number",g]],v=>{done();addItems([scale(f,num(v.g))])}));
+    const done=()=>{$("text").value="";$("text").blur();hints()};b.type=e.type="button";b.onclick=()=>{done();addItems([x])};e.setAttribute("aria-label",(U?"Mudar a quantidade de ":"Mudar o peso de ")+f[0]);r.append(b,e);box.append(r)}
 }
 /* um toque: favoritas e o que costuma comer nesta refeição */
 function quickRow(){
   const q=$("quick");if(!q)return;const l=usual($("meal").value);
-  q.replaceChildren(...favs().map(m=>button("⭐ "+esc(m.n),()=>favMenu(m))),...l.map(o=>{const b=button(`<span data-emoji>${foodIcon(o.n)}</span> ${esc(o.n.split(",").slice(0,2).join(",").slice(0,26))}<small>${o.g} g</small>`,()=>addItems([scale(o.f,o.g)]));b.setAttribute("aria-label",`Registrar ${o.n}, ${o.g} gramas`);return b}),...(self.locaisChips?.()||[]),button("↩️ Repetir",repeat));
+  q.replaceChildren(...favs().map(m=>button("⭐ "+esc(m.n),()=>favMenu(m))),...l.map(o=>{const b=button(`<span data-emoji>${foodIcon(o.n)}</span> ${esc(o.n.split(",").slice(0,2).join(",").slice(0,26))}<small>${qtdCurta(o.n,o.g)}</small>`,()=>addItems([scale(o.f,o.g)]));b.setAttribute("aria-label",`Registrar ${o.n}, ${qtdCurta(o.n,o.g).replace(/ g$/," gramas")}`);return b}),...(self.locaisChips?.()||[]),button("↩️ Repetir",repeat));
 }
 (()=>{const css=document.createElement("style");css.textContent=`
 #reg{padding:12px}#say.reg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px;align-items:center}#say.reg #text{height:56px;border-radius:99px;padding:0 58px 0 20px;font-size:16px}

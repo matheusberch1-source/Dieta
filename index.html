@@ -196,7 +196,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=84;
+const TACO=591, VERSAO=85;
 let data={}, col=null, ready=false, taco=[], sample=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -388,7 +388,7 @@ function mealCards(box,key){
     const c=el("details","card meal",`<summary><span class="mt"><h2>${title}</h2><small>${esc(list.map(i=>i.n.split(/[,(]/)[0].trim()).join(", "))}</small></span><b>${Math.round(s("k"))}<small>kcal</small></b></summary><div class="mc"><p class="ml">${Math.round(s("k"))} kcal · ${Math.round(s("p"))} g prot${goal?` · meta ${goal} kcal`:""}</p>${goal?`<div class="bar"><i style="width:${Math.min(100,s("k")/Math.max(1,goal)*100)}%;background:var(${s("k")>goal*1.1?"--orange":"--brand"})"></i></div>`:""}</div>`),body=c.lastChild;
     c.open=mealOpen.has(id);c.ontoggle=()=>c.open?mealOpen.add(id):mealOpen.delete(id);
     for(const it of list){
-      const w=el("div","desl",'<i class="e">Corrigir</i><i class="d">Apagar</i>'),row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?it.g+" g · ":""}${it.mm?"≈ ":""}${it.k} kcal · ${it.p} g prot${it.mm?'<em class="mm">mais ou menos</em>':""}</small></div><span aria-hidden="true">⋯</span>`);
+      const w=el("div","desl",'<i class="e">Corrigir</i><i class="d">Apagar</i>'),row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?(self.qtdTxt?qtdTxt(it.n,it.g):it.g+" g")+" · ":""}${it.mm?"≈ ":""}${it.k} kcal · ${it.p} g prot${it.mm?'<em class="mm">mais ou menos</em>':""}</small></div><span aria-hidden="true">⋯</span>`);
       row.onclick=()=>itemMenu(key,it);w.append(row);self.rowTouch?.(w,row,key,it);body.append(w);
     }
     self.mealGrade?.(c,title,list);const n=c.querySelector("summary .notap");if(n)body.querySelector(".ml").append(n);
@@ -600,6 +600,7 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="fora.js"></script>
 <script src="vendor/ufuzzy.min.js"></script>
 <script src="comida.js"></script><script src="cardapio.js"></script>
+<script src="unidades.js"></script>
 <script src="progresso.js"></script><script src="offline.js"></script><script src="passos.js"></script><script src="vida.js"></script><script src="mesa.js"></script><script src="vendor/sortable.min.js"></script><script src="suor.js"></script><script src="livro.js"></script>
 <script src="jeito.js"></script><script src="marmita.js"></script>
 <script src="vivaz.js"></script>

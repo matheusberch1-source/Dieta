@@ -94,6 +94,8 @@ Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
 
 - **Comida sem áudio (versão 84, pedido da pessoa):** comida entra só por escrito, foto ou print; não ponha microfone de comida de volta em tela, widget, atalho ou painel rápido. `escreve.js`: `escreveComi()` abre o campo com teclado e `fotoDoTem` monta a janta pela foto. A voz ficou só em gastos, carga do treino, diário e conversa. Teste: `tests/escrito.js`. A pessoa também pediu para não usar mais o Adobe.
 
+- **Comida contada (versão 85, pedido da pessoa):** ovo, pão, fruta, fatia e afins aparecem por unidade ("2 ovos · 100 g"); o registro continua guardado em gramas. `unidades.js`: `undDe(nome)` diz quanto pesa um e como se chama (lista `CONTA`), `qtdTxt` escreve e `contaUn` é o − 2 + ovos. Tela nova que mostra ou pede peso usa essas três. Quem pesou (150 g de frango) continua vendo gramas. Teste: `tests/unidades.js`.
+
 ## Lançar uma versão
 
 **Toda atualização chega por dentro do app** (pedido da pessoa, versão 73): `atualiza.js` mostra em Ajustes "Tem nova versão disponível" com o botão **Atualizar**, no Android e no navegador, lendo `versao.json` (número e `NEWS`, feitos pelo `build.py`). Nunca troque a versão sem o toque. No navegador a página vem do GitHub Pages; se a nova não abrir, `#rumo` no `index.html` volta para a anterior. Só o que mexe em `android/` ainda pede APK: avise. Testes: `tests/atualiza.js` e `tests/iphone.js`.

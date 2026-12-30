@@ -1605,7 +1605,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=84;
+const TACO=591, VERSAO=85;
 let data={}, col=null, ready=false, taco=[], sample=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -1797,7 +1797,7 @@ function mealCards(box,key){
     const c=el("details","card meal",`<summary><span class="mt"><h2>${title}</h2><small>${esc(list.map(i=>i.n.split(/[,(]/)[0].trim()).join(", "))}</small></span><b>${Math.round(s("k"))}<small>kcal</small></b></summary><div class="mc"><p class="ml">${Math.round(s("k"))} kcal · ${Math.round(s("p"))} g prot${goal?` · meta ${goal} kcal`:""}</p>${goal?`<div class="bar"><i style="width:${Math.min(100,s("k")/Math.max(1,goal)*100)}%;background:var(${s("k")>goal*1.1?"--orange":"--brand"})"></i></div>`:""}</div>`),body=c.lastChild;
     c.open=mealOpen.has(id);c.ontoggle=()=>c.open?mealOpen.add(id):mealOpen.delete(id);
     for(const it of list){
-      const w=el("div","desl",'<i class="e">Corrigir</i><i class="d">Apagar</i>'),row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?it.g+" g · ":""}${it.mm?"≈ ":""}${it.k} kcal · ${it.p} g prot${it.mm?'<em class="mm">mais ou menos</em>':""}</small></div><span aria-hidden="true">⋯</span>`);
+      const w=el("div","desl",'<i class="e">Corrigir</i><i class="d">Apagar</i>'),row=el("button","item",`<div class="t">${esc(it.n)}<small>${it.g?(self.qtdTxt?qtdTxt(it.n,it.g):it.g+" g")+" · ":""}${it.mm?"≈ ":""}${it.k} kcal · ${it.p} g prot${it.mm?'<em class="mm">mais ou menos</em>':""}</small></div><span aria-hidden="true">⋯</span>`);
       row.onclick=()=>itemMenu(key,it);w.append(row);self.rowTouch?.(w,row,key,it);body.append(w);
     }
     self.mealGrade?.(c,title,list);const n=c.querySelector("summary .notap");if(n)body.querySelector(".ml").append(n);
@@ -2673,7 +2673,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)takePendin
 #t-meta{position:relative}#t-meta .dot{position:absolute;top:0;right:0;width:13px;height:13px;border:2px solid var(--bg);border-radius:50%;background:var(--red)}
 #tour{position:fixed;inset:0;z-index:25}#tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px #000c;transition:all .3s;pointer-events:none}#tour .tip{position:absolute;left:14px;right:14px;max-width:452px;margin:auto;background:var(--card);border:1px solid var(--brand);border-radius:20px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}#tour .stage{width:84px}#tour .stage>.scene{display:none}#tour .grid2{grid-column:1/-1}`;document.head.append(css)})();
 
-const NEWS=["✏️ Comida agora é só escrita, foto ou print. O áudio saiu","📸 Diga o que tem para a janta por foto também: eu monto o prato","📱 Nos widgets e atalhos, o microfone virou Escrever e Foto"];
+const NEWS=["🥚 Comida agora também é contada: 1 ovo, 2 ovos, 1 pão, 2 pães, 3 fatias","➕ Toque na comida e use − e + para mudar quantos foram","⚖️ Pesou? É só tocar em gramas"];
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const novoApk=()=>!!self.Android?.lockState; // funções nativas do APK 15
 const bedMin=()=>{const b=toMin(xt().cama||"23:00");return b<720?b+1440:b};
@@ -3495,9 +3495,9 @@ function plateBox(){
   const x=button("✕",()=>closeLayer(o),"sair");x.setAttribute("aria-label","Voltar");bar.append(x,el("b",null,"Montar meu prato"));
   const add=button("Vou comer",()=>{if(!plate.length)return;addItems(plate.map(q=>({...scale(q.f,q.g),n:q.f[0]})));plate=[];closeLayer(o)},"primary");g.append(button("Limpar",()=>{plate=[];draw()}),add);
   const base=()=>["arroz tipo 1 cozido","feijão carioca cozido","frango peito grelhado","ovo inteiro cozido","banana prata","patinho grelhado"].map(q=>search(q,1)[0]).filter(Boolean);
-  const hits=()=>{const q=find.value.trim(),l=q?search(q,7):base();res.replaceChildren(el("small","note",q?(l.length?"Toque para pôr no prato":"Não achei esse alimento."):"Mais comuns"));for(const f of l){const b=el("button","item",`<div class="t"><span data-emoji>${foodIcon(f[0])}</span> ${esc(f[0])}<small>${Math.round(f[1])} kcal · ${r1(f[2])} g prot em 100 g</small></div><b>+</b>`);b.type="button";b.onclick=()=>{const u=/ovo/i.test(f[0])?50:/p[ãa]o/i.test(f[0])?50:100;const old=plate.find(q=>q.f[0]===f[0]);old?old.g+=u:plate.push({f,g:u});find.value="";sfx("pop",{volume:.5});vib(10);draw()};res.append(b)}};
+  const hits=()=>{const q=find.value.trim(),l=q?search(q,7):base();res.replaceChildren(el("small","note",q?(l.length?"Toque para pôr no prato":"Não achei esse alimento."):"Mais comuns"));for(const f of l){const b=el("button","item",`<div class="t"><span data-emoji>${foodIcon(f[0])}</span> ${esc(f[0])}<small>${Math.round(f[1])} kcal · ${r1(f[2])} g prot em 100 g</small></div><b>+</b>`);b.type="button";b.onclick=()=>{const u=undDe(f[0])?.g||100;const old=plate.find(q=>q.f[0]===f[0]);old?old.g+=u:plate.push({f,g:u});find.value="";sfx("pop",{volume:.5});vib(10);draw()};res.append(b)}};
   const draw=()=>{hits();const t=plateSum(plate),d=day(todayK()),m=goals(),lk=m.k-total(d,"k"),lp=m.p-total(d,"p");
-    list.replaceChildren(...plate.map((q,i)=>{const r=el("div","pr"),s=scale(q.f,q.g),v=el("b",null,q.g+" g"),step=n=>()=>{q.g=Math.max(0,q.g+n);if(!q.g)plate.splice(i,1);draw()};r.append(el("span",null,`${esc(q.f[0])}<small>${Math.round(s.k)} kcal · ${Math.round(s.p)} g prot</small>`),button("−",step(-10)),v,button("+",step(10)));r.children[1].setAttribute("aria-label","Menos 10 g");r.children[3].setAttribute("aria-label","Mais 10 g");return r}));
+    list.replaceChildren(...plate.map((q,i)=>{const r=el("div","pr"),s=scale(q.f,q.g),U=undDe(q.f[0]),nu=U&&undQtd(U,q.g),by=nu?U.g:10,v=el("b",null,nu?`${String(nu).replace(".",",")}<small>${undNome(U,nu)}</small>`:q.g+" g"),step=n=>()=>{q.g=Math.max(0,q.g+n);if(!q.g)plate.splice(i,1);draw()};r.append(el("span",null,`${esc(q.f[0])}<small>${nu?q.g+" g · ":""}${Math.round(s.k)} kcal · ${Math.round(s.p)} g prot</small>`),button("−",step(-by)),v,button("+",step(by)));r.children[1].setAttribute("aria-label",nu?"Menos 1 "+U.um:"Menos 10 g");r.children[3].setAttribute("aria-label",nu?"Mais 1 "+U.um:"Mais 10 g");return r}));
     sum.innerHTML=`<b>${t.k} kcal · ${t.p} g de proteína</b><small>${plate.length?t.k<=lk?`✅ Cabe: ainda sobram ${Math.round(lk-t.k)} kcal${t.p>=lp?" e a proteína do dia fecha":` e faltam ${Math.round(lp-t.p)} g de proteína`}.`:`⚠️ Passa ${Math.round(t.k-lk)} kcal da meta de hoje.`:`Hoje ainda cabem ${Math.max(0,Math.round(lk))} kcal e faltam ${Math.max(0,Math.round(lp))} g de proteína.`}</small>`;add.disabled=!plate.length};
   find.oninput=hits;o.append(bar,sum,list,find,res,g);draw();
 }
@@ -3508,7 +3508,7 @@ const plateSum=l=>{const s=l.map(q=>scale(q.f,q.g)),f=k=>Math.round(s.reduce((a,
 .jogao:not(.claro)>.grid2 button:not(.primary),.jogao:not(.claro)>.wide:not(.primary){background:#fff;color:#0b1511;border-color:#fff}
 #fotoz{background:var(--bg);color:var(--fg)}#fotoz img{flex:1 1 0;min-height:0;max-width:100%;object-fit:contain;border-radius:24px}#fotoz .chips{max-width:100%;touch-action:pan-x}#fotoz .grid2,#prato .grid2{width:100%;max-width:480px}
 #prato{background:var(--bg);color:var(--fg);overflow-y:auto;touch-action:pan-y;user-select:auto}#prato>*{width:100%;max-width:480px}#prato .soma{position:sticky;top:0;z-index:2;text-align:center;box-shadow:0 8px 20px #0006}#prato .soma b{font-size:21px;display:block}#prato small{display:block;color:var(--muted);text-align:left}#prato .soma small{text-align:center}#prato .grid2{position:sticky;bottom:0;background:var(--bg);padding-top:8px;margin-top:auto}
-.pr{display:grid;grid-template-columns:1fr 44px 58px 44px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.pr button{padding:9px 0;font-size:20px}.pr b{text-align:center}
+.pr{display:grid;grid-template-columns:1fr 44px 58px 44px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.pr button{padding:9px 0;font-size:20px}.pr b{text-align:center}#prato .pr b small{text-align:center;font-size:11px;font-weight:600;overflow-wrap:anywhere}
 `;document.head.append(css)})();
 </script>
 <script>
@@ -4083,7 +4083,7 @@ function search(q,max=8){
   return out;
 }
 /* porção de sempre; sem histórico, a unidade comum; senão 100 g */
-const portion=f=>often().get(foodKey(f[0]))?.g||UNITS[norm(f[0]).split(/\W/)[0].replace(/s$/,"")]?.[0]||100;
+const portion=f=>often().get(foodKey(f[0]))?.g||undDe(f[0])?.g||UNITS[norm(f[0]).split(/\W/)[0].replace(/s$/,"")]?.[0]||100;
 
 /* "bebi 2 copos de água", "meio litro de água" */
 const WNUM={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,meio:.5,meia:.5},WUNIT={copo:250,garrafa:500,garrafinha:500,litro:1000,l:1000,ml:1,gole:50,caneca:300};
@@ -4109,7 +4109,7 @@ function adjustItems(ids,key=todayK()){
   const list=day(key).items.filter(i=>ids.has(i.id));if(!list.length)return;
   const a=dialog("Ajustar",list.map((i,n)=>`<div class="ped" data-i="${n}"><b>${esc(i.n)}</b><small></small></div>`).join("")),row=n=>$("dlg").querySelector(`[data-i="${n}"]`),g=list.map(i=>i.g||0),sel=$("meal").cloneNode(true);
   const paint=n=>{const i=list[n],f=i.g?g[n]/i.g:1;row(n).querySelector("small").textContent=g[n]||!i.g?`${Math.round(i.k*f)} kcal · ${Math.round(i.p*f)} g prot`:"vai ser apagado"};
-  list.forEach((i,n)=>{row(n).append(stepper(g[n],i.g>=100?25:10,"g",v=>{g[n]=v;paint(n)}));paint(n)});
+  list.forEach((i,n)=>{const u=i.g&&undDe(i.n),muda=v=>{g[n]=v;paint(n)};row(n).append(u?contaUn(u,g[n],muda):stepper(g[n],i.g>=100?25:10,"g",muda));paint(n)});
   sel.id="";sel.value=list[0].meal;const l=el("label",null,"Refeição");l.append(sel);a.before(l);
   a.append(button("Salvar",()=>{const d=day(key);d.items=d.items.flatMap(x=>{const n=list.findIndex(i=>i.id===x.id);if(n<0)return[x];const i=list[n];if(i.g&&!g[n])return[];const f=i.g?g[n]/i.g:1;return[{...x,g:Math.round(i.g*f),k:Math.round(i.k*f),p:r1(i.p*f),c:r1(i.c*f),l:r1(i.l*f),...nut(i,f),meal:sel.value}]});$("dlg").close();save(key,d)},"primary"));a.closeBtn();
 }
@@ -4163,13 +4163,13 @@ function hints(){
   if(t.length<2||!ready||multi(t)||/^(bebi|tomei|comi|e se|quant|troca|tira|apaga)\b/.test(norm(t))||waterIn(t))return;
   const m=norm(t).match(/^(\d+(?:[.,]\d+)?|uma?|dois|duas|tres|quatro|cinco|seis)?\s*(g\b|gramas?\b|ml\b)?\s*(?:de\s+)?(.*)$/),q=m[1]?WNUM[m[1]]??+m[1].replace(",","."):0;
   for(const f of search(m[3],5)){
-    const u=UNITS[norm(f[0]).split(/\W/)[0].replace(/s$/,"")]?.[0],g=q?m[2]||q>=20?q:q*(u||portion(f)):portion(f),x=scale(f,g),r=el("div","achado"),b=el("button","item",`<div class="t"><span data-emoji>${foodIcon(f[0])}</span> ${esc(f[0])}<small>${r1(g)} g · ${Math.round(x.k)} kcal · ${Math.round(x.p)} g prot</small></div><b aria-hidden="true">+</b>`),e=button("g",()=>form(f[0].slice(0,60),[["g","Quantos gramas?","number",g]],v=>{done();addItems([scale(f,num(v.g))])}));
-    const done=()=>{$("text").value="";$("text").blur();hints()};b.type=e.type="button";b.onclick=()=>{done();addItems([x])};e.setAttribute("aria-label","Mudar o peso de "+f[0]);r.append(b,e);box.append(r)}
+    const U=undDe(f[0]),u=U?.g||UNITS[norm(f[0]).split(/\W/)[0].replace(/s$/,"")]?.[0],g=q?m[2]||q>=20?q:q*(u||portion(f)):portion(f),x=scale(f,g),r=el("div","achado"),b=el("button","item",`<div class="t"><span data-emoji>${foodIcon(f[0])}</span> ${esc(f[0])}<small>${qtdTxt(f[0],g)} · ${Math.round(x.k)} kcal · ${Math.round(x.p)} g prot</small></div><b aria-hidden="true">+</b>`),e=button(U?"±":"g",()=>U?quantoBox(f,g,v=>{done();addItems([scale(f,v)])}):form(f[0].slice(0,60),[["g","Quantos gramas?","number",g]],v=>{done();addItems([scale(f,num(v.g))])}));
+    const done=()=>{$("text").value="";$("text").blur();hints()};b.type=e.type="button";b.onclick=()=>{done();addItems([x])};e.setAttribute("aria-label",(U?"Mudar a quantidade de ":"Mudar o peso de ")+f[0]);r.append(b,e);box.append(r)}
 }
 /* um toque: favoritas e o que costuma comer nesta refeição */
 function quickRow(){
   const q=$("quick");if(!q)return;const l=usual($("meal").value);
-  q.replaceChildren(...favs().map(m=>button("⭐ "+esc(m.n),()=>favMenu(m))),...l.map(o=>{const b=button(`<span data-emoji>${foodIcon(o.n)}</span> ${esc(o.n.split(",").slice(0,2).join(",").slice(0,26))}<small>${o.g} g</small>`,()=>addItems([scale(o.f,o.g)]));b.setAttribute("aria-label",`Registrar ${o.n}, ${o.g} gramas`);return b}),...(self.locaisChips?.()||[]),button("↩️ Repetir",repeat));
+  q.replaceChildren(...favs().map(m=>button("⭐ "+esc(m.n),()=>favMenu(m))),...l.map(o=>{const b=button(`<span data-emoji>${foodIcon(o.n)}</span> ${esc(o.n.split(",").slice(0,2).join(",").slice(0,26))}<small>${qtdCurta(o.n,o.g)}</small>`,()=>addItems([scale(o.f,o.g)]));b.setAttribute("aria-label",`Registrar ${o.n}, ${qtdCurta(o.n,o.g).replace(/ g$/," gramas")}`);return b}),...(self.locaisChips?.()||[]),button("↩️ Repetir",repeat));
 }
 (()=>{const css=document.createElement("style");css.textContent=`
 #reg{padding:12px}#say.reg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px;align-items:center}#say.reg #text{height:56px;border-radius:99px;padding:0 58px 0 20px;font-size:16px}
@@ -4743,6 +4743,111 @@ function entende(texto){
 }
 const limpa=l=>l.map(({_p,_por,_raw,...i})=>i);
 parseLocal=t=>{const r=entende(t);return{...r,out:limpa(r.out)}};
+</script>
+<script>
+/* ---------- comida contada: 1 ovo, 2 ovos, 1 pão, 2 pães. As gramas continuam guardadas por trás ---------- */
+{
+/* prato do cardápio ; como se chama um ; como se chamam vários ; f = feminino ; medida usada (un quando vazio) */
+const CONTA=`
+^Ovo de codorna;ovinho;ovinhos
+^Ovo;ovo;ovos
+^Clara de ovo;clara;claras;f
+^Shakshuka;ovo;ovos
+^Pizza;fatia;fatias;f;fatia
+^Pão (?:de forma|integral|australiano);fatia;fatias;f;fatia
+^Pão;pão;pães
+^Bisnaguinha;bisnaguinha;bisnaguinhas;f
+^Croissant;croissant;croissants
+^Torta salgada;fatia;fatias;f;fatia
+^Bolo;fatia;fatias;f;fatia
+^Pudim;fatia;fatias;f;fatia
+^Tapioca;tapioca;tapiocas;f
+^Crepioca;crepioca;crepiocas;f
+^Panqueca;panqueca;panquecas;f
+^Omelete;omelete;omeletes
+^Nuggets;nugget;nuggets
+^Salsicha;salsicha;salsichas;f
+^Linguiça;linguiça;linguiças;f
+^Almôndega;almôndega;almôndegas;f
+^Coxa de frango;coxa;coxas;f
+^Asa de frango;asa;asas;f
+^(?:Peito de frango|Peixe grelhado|Peixe frito|Salmão);filé;filés
+^(?:Bife|Patinho|Alcatra);bife;bifes
+^Bisteca;bisteca;bistecas;f
+^Espetinho;espetinho;espetinhos
+^(?:Presunto|Mortadela|Peito de peru|Salame|Bacon|Queijo muçarela|Queijo minas|Queijo prato);fatia;fatias;f;fatia
+^(?:Sushi|Sashimi);peça;peças;f
+^Temaki;temaki;temakis
+^Coxinha;coxinha;coxinhas;f
+^Pastel;pastel;pastéis
+^Esfiha;esfiha;esfihas;f
+^Quibe;quibe;quibes
+^Empada;empada;empadas;f
+^Enroladinho;enroladinho;enroladinhos
+^(?:X-|Lanche|Big Mac|Sanduíche|Misto|Cachorro|Kebab);lanche;lanches
+^Hambúrguer;hambúrguer;hambúrgueres
+^Taco$;taco;tacos
+^Banana com aveia;porção;porções;f
+^Banana;banana;bananas;f
+^Maçã;maçã;maçãs;f
+^Laranja;laranja;laranjas;f
+^Mexerica;mexerica;mexericas;f
+^Pera;pera;peras;f
+^Kiwi;kiwi;kiwis
+^Goiaba;goiaba;goiabas;f
+^Morango;morango;morangos
+^Uva$;uva;uvas;f
+^Caqui;caqui;caquis
+^Ameixa;ameixa;ameixas;f
+^Pêssego;pêssego;pêssegos
+^Caju$;caju;cajus
+^Limão;limão;limões
+^Manga$;manga;mangas;f
+^Mamão;fatia;fatias;f;fatia
+^Batata assada;batata;batatas;f
+^Tomate;tomate;tomates
+^Azeitona;azeitona;azeitonas;f
+^Castanhas;castanha;castanhas;f
+^Paçoca;paçoca;paçocas;f
+^Bis$;bis;bis
+^Brigadeiro;brigadeiro;brigadeiros
+^Picolé;picolé;picolés
+^Barra de;barra;barras;f
+^Chocolate;quadradinho;quadradinhos;;quadradinho
+^(?:Biscoito|Bolacha);bolacha;bolachas;f
+^(?:Iogurte natural|Iogurte de frutas);pote;potes;;pote
+^Whey;scoop;scoops;;scoop
+^(?:Refrigerante|Guaraná|Cerveja|Energético);lata;latas;f;lata`.trim().split("\n").map(l=>{const[r,um,varios,f,m]=l.split(";");return[new RegExp(r),um,varios,!!f,m||"un"]});
+/* nomes compridos da tabela que são a mesma comida contada */
+const TABELA=[[/^Ovo, (?:de )?codorna, inteiro/,"Ovo de codorna"],[/^Ovo, (?:de )?galinha, inteiro/,"Ovo cozido"],[/^Ovo, (?:de )?galinha, clara, c/,"Clara de ovo"],[/^Banana, (?:da terra|nanica|pacova), crua/,"Banana nanica"],[/^Banana, (?!ouro)[^,]+, (?:crua|in natura)/,"Banana"],[/^Laranja, [^,]+, crua/,"Laranja"],[/^Maçã, [^,]+, com casca, crua/,"Maçã"],[/^Pão, .*forma/,"Pão de forma"]];
+let nomes=null;const guarda=new Map();
+/* de quanto é um: {g, um, varios, f}. null = comida que não se conta (arroz, feijão, carne moída) */
+self.undDe=nome=>{
+  nome=String(nome||"");if(/\(\d+(?:[.,]\d+)? [^)]+\)\s*$/.test(nome))return null;if(guarda.has(nome))return guarda.get(nome);
+  if(!nomes){nomes=new Map();for(const p of PRATOS){nomes.set(p.n,p);if(p.v[0]==="="){const r=p.v.slice(1).split("~")[0];if(!nomes.has(r))nomes.set(r,p)}}}
+  const t=TABELA.find(t=>t[0].test(nome)),p=nomes.get(nome)||(t?nomes.get(t[1]):indice().m.get(semDe(chave(nome.replace(/\([^)]*\)/g," "))))),c=p&&CONTA.find(c=>c[0].test(p.n)),g=c&&p.m[c[4]],u=g?{g,um:c[1],varios:c[2],f:c[3]}:null;
+  if(guarda.size>600)guarda.clear();guarda.set(nome,u);return u};
+self.undNome=(u,q)=>q>=2?u.varios:u.um;
+self.undTxt=(u,q)=>q===.5?`${u.f?"meia":"meio"} ${u.um}`:`${String(r1(q)).replace(".",",")} ${undNome(u,q)}`;
+/* quantos deu: só quando o peso bate com um número redondo; 150 g de frango pesados continuam 150 g */
+self.undQtd=(u,g)=>{const q=Math.round(g/u.g*2)/2;return q>=.5&&Math.abs(q*u.g-g)<=Math.max(1,g*.05)?q:0};
+self.qtdCurta=(n,g)=>{const u=g>0&&undDe(n),q=u&&undQtd(u,g);return q?undTxt(u,q):`${r1(g)} g`};
+self.qtdTxt=(n,g)=>{const c=qtdCurta(n,g);return/ g$/.test(c)?c:`${c} · ${r1(g)} g`};
+/* − 2 + ovos, devolvendo sempre gramas. "em gramas" troca o campo para quem pesou */
+self.contaUn=(u,g,on)=>{
+  const c=el("div","contaU"),q0=undQtd(u,g);let peso=g>0&&!q0;
+  const monta=()=>{const s=peso?stepper(r1(g),10,"g",v=>on(g=v)):stepper(undQtd(u,g)||r1(g/u.g),1,undNome(u,g/u.g),v=>{g=r1(v*u.g);s.querySelector("span").textContent=undNome(u,v);on(g)}),t=button(peso?`contar ${u.varios}`:"em gramas",()=>{peso=!peso;monta()},"trocaU");t.type="button";c.replaceChildren(s,t)};monta();return c};
+/* quantos? para quem ainda não registrou */
+self.quantoBox=(f,g,ok)=>{const u=undDe(f[0]);let v=g;const a=dialog(f[0].split(/[(]/)[0].slice(0,60),'<div class="quantoU"></div><p class="previa"></p>'),d=$("dlg"),ver=()=>{const x=scale(f,v);d.querySelector(".previa").innerHTML=`<b>${pt(x.k)} kcal · ${pt(x.p)} g prot</b>`};
+  d.querySelector(".quantoU").append(contaUn(u,g,x=>{v=x;ver()}));ver();a.append(button("Registrar",()=>{d.close();if(v>0)ok(v)},"primary"));a.closeBtn()};
+/* conferência: o que se conta aparece contado; o campo de gramas fica por trás e a soma continua a mesma */
+const confere=confirmItems;confirmItems=(list,key)=>{confere(list,key);
+  list.forEach((i,n)=>{const u=num(i.g)>0&&undDe(i.n),campo=$("dlg").querySelector(`[data-g="${n}"]`);if(!u||!campo)return;const l=campo.closest("label"),b=el("div","confU",`<span>${esc(i.n)} · ${Math.round(num(i.k))} kcal · ${Math.round(num(i.p))} g prot<br>Quantos? (0 = não comi)</span>`);
+    campo.hidden=true;campo.type="hidden";b.append(campo,contaUn(u,num(i.g),g=>{campo.value=g;campo.dispatchEvent(new Event("input",{bubbles:true}))}));l.replaceWith(b)})};
+document.head.append(Object.assign(document.createElement("style"),{textContent:`
+.contaU{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.contaU .passo{grid-template-columns:44px 56px auto 44px}.contaU .passo span{min-width:40px;color:var(--fg);font-weight:700}.trocaU{background:none!important;border:0!important;color:var(--muted)!important;font-size:14px;padding:10px 6px;text-decoration:underline;width:auto}.confU{margin-top:12px}.confU>span{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}.quantoU{display:flex;justify-content:center}
+.porc .conta{display:grid;grid-template-columns:52px 1fr 52px;align-items:center}.porc .conta>button{height:52px;padding:0;font-size:26px;border-radius:50%}.porc .conta>button[hidden]{display:block;visibility:hidden}.porc .conta input[type=number]{width:auto;min-width:0;max-width:130px}`}));
+}
 </script>
 <script>
 /* ---------- aba Progresso: o mês em números, um gráfico só com seletor e o resto em três grupos ---------- */
@@ -8159,13 +8264,17 @@ document.head.append(Object.assign(document.createElement("style"),{textContent:
 /* ---- porção arrastando: calorias e proteína mudam na hora ---- */
 const parte=n=>String(n).match(/^(.*)\((\d+(?:[.,]\d+)?) ([^)]+)\)\s*$/),um=u=>u.replace(/ões$/,"ão").replace(/s$/,"");
 self.porcao=(key,it)=>{
-  const m=parte(it.n),q0=m?num(m[2]):0,un=q0>0,solto=!un&&!it.g,base=un?q0:solto?1:it.g,d=dialog(m?m[1].trim():it.n.split("(")[0].trim(),'<div class="porc"><label><input type="number" inputmode="decimal" min="0" step="any" aria-label="Quantidade"><span></span></label><small class="casa"></small><input type="range" autofocus aria-label="Arraste para mudar a porção"><div class="pv"><div><b></b><small>kcal</small></div><div><b></b><small>g de proteína</small></div></div></div>'),box=$("dlg").querySelector(".porc"),[n,r]=box.querySelectorAll("input"),[vk,vp]=box.querySelectorAll(".pv b"),step=un||solto?(un&&q0>=1?.5:.25):base>=60?5:1;
+  const m=parte(it.n),q0=m?num(m[2]):0,un=q0>0,solto=!un&&!it.g,base=un?q0:solto?1:it.g,d=dialog(m?m[1].trim():it.n.split("(")[0].trim(),'<div class="porc"><div class="conta"><button type="button" aria-label="Menos um">−</button><label><input type="number" inputmode="decimal" min="0" step="any" aria-label="Quantidade"><span></span></label><button type="button" aria-label="Mais um">+</button></div><small class="casa"></small><input type="range" autofocus aria-label="Arraste para mudar a porção"><div class="pv"><div><b></b><small>kcal</small></div><div><b></b><small>g de proteína</small></div></div></div>'),box=$("dlg").querySelector(".porc"),[n,r]=box.querySelectorAll("input"),[vk,vp]=box.querySelectorAll(".pv b"),passoR=un||solto?(un&&q0>=1?.5:.25):base>=60?5:1,U=!un&&!solto?undDe(it.n):null,[bm,bp]=box.querySelectorAll(".conta button");
+  /* G = gramas de verdade; em unidades, o número na tela é quantos ovos, pães, fatias */
+  let G=it.g,conta=!!U&&undQtd(U,it.g)>0;
   let v=base;const med=!un&&!solto?entende(it.n.split(/[(]/)[0]).out[0]?._p?.m:null;
-  r.min=0;r.step=step;r.max=un?Math.max(4,Math.ceil(q0*2.5)):solto?3:Math.ceil(Math.max(base*2.5,100)/50)*50;n.value=v;r.value=v;
-  const pinta=()=>{const f=v/base;vk.textContent=pt(it.k*f);vp.textContent=pt(it.p*f);box.querySelector("label span").textContent=un?(v===1?um(m[3]):many(um(m[3]),2)):solto?"× a porção":"g";box.querySelector(".casa").textContent=un&&it.g?`${pt(it.g*f)} g`:med&&self.medidaCasa?medidaCasa({n:it.n},v,med):"";r.style.setProperty("--v",clamp(v/+r.max*100,0,100)+"%");ok.textContent=v>0?"Salvar":"Apagar"};
-  let ult=v;r.oninput=()=>{v=+r.value;n.value=v;if(v!==ult){ult=v;vib(3)}pinta()};n.oninput=()=>{v=num(n.value);r.value=v;pinta()};n.onfocus=()=>n.select();
-  const ok=button("Salvar",()=>{$("dlg").close();if(!(v>0))return apaga(key,it);if(v===base)return;const f=v/base,x=day(key),i=x.items.findIndex(q=>q.id===it.id);if(i<0)return;const novo={...x.items[i],...(it.g?reweigh(it,it.g*f):{k:Math.round(it.k*f),p:r1(it.p*f),c:r1(it.c*f),l:r1(it.l*f)}),id:it.id,mm:undefined,n:un?`${m[1].trim()} (${r1(v)} ${v===1?um(m[3]):many(um(m[3]),2)})`:it.n};x.items[i]=novo;save(key,x);toast(`${novo.n.split(/[,(]/)[0].trim()}: ${novo.k} kcal`,()=>{const y=day(key);y.items=y.items.map(q=>q.id===it.id?it:q);save(key,y)})},"primary");
+  const regua=()=>{if(U)v=conta?undQtd(U,G)||r1(G/U.g):r1(G);r.min=0;r.step=conta?U.g<20?1:.5:passoR;r.max=conta?Math.max(4,Math.ceil(v*2.5)):un?Math.max(4,Math.ceil(q0*2.5)):solto?3:Math.ceil(Math.max(base*2.5,100)/50)*50;n.value=v;r.value=v;bm.hidden=bp.hidden=!(conta||un)};regua();
+  const fator=()=>U?G/it.g:v/base,mexe=()=>{if(U)G=conta?r1(v*U.g):v},pinta=()=>{const f=fator();vk.textContent=pt(it.k*f);vp.textContent=pt(it.p*f);box.querySelector("label span").textContent=conta?undNome(U,v):un?(v===1?um(m[3]):many(um(m[3]),2)):solto?"× a porção":"g";box.querySelector(".casa").textContent=conta?`${pt(G)} g`:un&&it.g?`${pt(it.g*f)} g`:med&&self.medidaCasa?medidaCasa({n:it.n},v,med):"";r.style.setProperty("--v",clamp(v/+r.max*100,0,100)+"%");ok.textContent=v>0?"Salvar":"Apagar"};
+  let ult=v;r.oninput=()=>{v=+r.value;n.value=v;if(v!==ult){ult=v;vib(3)}mexe();pinta()};n.oninput=()=>{v=num(n.value);r.value=v;mexe();pinta()};
+  const soma=d=>()=>{v=Math.max(0,r1(v+d));if(v>+r.max)r.max=v;n.value=v;r.value=v;vib(8);mexe();pinta()};bm.onclick=soma(-1);bp.onclick=soma(1);n.onfocus=()=>n.select();
+  const ok=button("Salvar",()=>{$("dlg").close();if(!(v>0))return apaga(key,it);const f=fator();if(f===1)return;const x=day(key),i=x.items.findIndex(q=>q.id===it.id);if(i<0)return;const novo={...x.items[i],...(it.g?reweigh(it,it.g*f):{k:Math.round(it.k*f),p:r1(it.p*f),c:r1(it.c*f),l:r1(it.l*f)}),id:it.id,mm:undefined,n:un?`${m[1].trim()} (${r1(v)} ${v===1?um(m[3]):many(um(m[3]),2)})`:it.n};x.items[i]=novo;save(key,x);toast(`${novo.n.split(/[,(]/)[0].trim()}: ${novo.k} kcal`,()=>{const y=day(key);y.items=y.items.map(q=>q.id===it.id?it:q);save(key,y)})},"primary");
   if(it.mm){box.before(el("p","note","Este valor é aproximado: eu não tinha certeza do que era. Está bom assim?"));d.append(button("👍 Está certo",()=>{$("dlg").close();const x=day(key),i=x.items.find(q=>q.id===it.id);if(i){delete i.mm;save(key,x);toast("Combinado, vale esse valor.")}},"wide"))}
+  if(U){const t=button("",()=>{conta=!conta;regua();t.textContent=conta?"Prefiro em gramas":`Contar em ${U.varios}`;pinta()},"link trocaP");t.textContent=conta?"Prefiro em gramas":`Contar em ${U.varios}`;box.append(t)}
   d.append(ok,button("Mais opções",()=>{$("dlg").close();opcoes(key,it)},"link"));pinta()};
 const apaga=(key,it)=>{const x=day(key),pos=x.items.findIndex(i=>i.id===it.id);if(pos<0)return;x.items.splice(pos,1);save(key,x);toast("Apagado: "+it.n.split(/[,(]/)[0].trim(),()=>{const y=day(key);y.items.splice(pos,0,it);save(key,y)})};
 itemMenu=porcao;

@@ -80,7 +80,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   await p.evaluate(() => understand('um xyzabc')); await p.waitForTimeout(300);
   ok(await p.evaluate(async () => (await waiting()).length === 1 && !$('queueBox').hidden && day(todayK()).items.length === 0), 'sem internet a fala fica na fila');
   await p.evaluate(async () => { const q = (await waiting())[0]; q.day = dayAt(-1); q.meal = 'almoco'; await store('readwrite', s => s.put(q)); });
-  online = true; await p.evaluate(() => drain(true)); await p.waitForSelector('dialog [data-g]'); await p.click('dialog .primary'); await p.waitForTimeout(400);
+  online = true; await p.evaluate(() => drain(true)); await p.waitForSelector('dialog [data-g]', { state: 'attached' }); await p.click('dialog .primary'); await p.waitForTimeout(400);
   ok(await p.evaluate(async () => day(dayAt(-1)).items[0]?.n === 'Banana' && day(todayK()).items.length === 0 && (await waiting()).length === 0), 'com internet, entra no dia em que foi dito');
   // reação ao comer e volta a ficar parado
   await p.evaluate(() => { data[todayK()] = {items: [{n: 'x', k: 1, p: 1, meal: 'cafe'}]}; pref('festa', todayK()); render(); addItems([{n: 'Pizza', g: 100, k: 200, p: 9}]); });

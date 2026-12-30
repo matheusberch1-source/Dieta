@@ -123,7 +123,7 @@ const ok = (cond, name) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); i
   ok(await p.evaluate(() => window.SAID.trim() === 'Pode sim!'), 'macaco responde com a voz dele');
   ok(await p.evaluate(() => { self.zDiz('um comentário solto'); return window.SAID.trim() === 'Pode sim!'; }), 'comentário solto não fala por cima da conversa');
   await p.click('text=Registrar o que comi'); ok(await p.locator('dialog [data-g]').count() === 1, 'comida contada na conversa pede confirmação');
-  await p.click('dialog button[type=button]');
+  await p.click('dialog >> text=Cancelar');
   await p.evaluate(() => shop()); await p.click('#studio .chips >> text=' + await p.evaluate(() => KINDS.scene)); await p.click('#studio .opts >> text=Praia'); await p.click('#studio >> text=Pronto');
   await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!$('ceu').dataset.k), 'cenário aparece no céu');

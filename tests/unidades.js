@@ -1,0 +1,35 @@
+/* comida contada por unidade: 1 ovo, 2 ovos, 1 pão, 2 pães · node tests/unidades.js [pasta das fotos] */
+const { chromium } = require('playwright'), path = require('path'), ex = require('../.claude/skills/cyberchomp/scripts/exemplo.js'); let ruim = 0; const ok = (c, m, x = '') => { console.log(c ? 'ok' : 'FALHA', m, c ? '' : JSON.stringify(x)); if (!c) ruim++; };
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true }), erros = []; p.on('pageerror', e => erros.push(e.message)); p.setDefaultTimeout(8000);
+  await p.route(/^https?:/, r => r.abort()); await p.addInitScript(() => { localStorage.setItem('zeca_onboard_v66', '1'); localStorage.setItem('caramelo_v75', '1'); });
+  await p.goto('file://' + path.resolve(__dirname, '../app.html')); await p.waitForFunction(() => ready); await p.evaluate(ex); await p.waitForTimeout(700);
+  const e = (f, a) => p.evaluate(f, a), foto = async n => { if (!process.argv[2]) return; for (const t of ['light', 'dark']) { await e(t => { document.documentElement.dataset.theme = t; }, t); await p.waitForTimeout(350); await p.screenshot({ path: `${process.argv[2]}/${n}_${t}.png` }); } };
+  await e(() => { $('dlg').open && $('dlg').close(); $('party')?.remove(); show('hoje'); data[todayK()].items = []; });
+  let r = await e(() => ['1 ovo', '2 ovos', '1 pão', '2 pães', '3 fatias de pizza', 'meia banana', '2 fatias de pão de forma', '2 pães de queijo', '150 g de frango', '100 g de arroz'].map(t => { const i = parseLocal(t).out[0]; return qtdTxt(i.n, i.g); }));
+  ok(r.join('|') === '1 ovo · 50 g|2 ovos · 100 g|1 pão · 50 g|2 pães · 100 g|3 fatias · 360 g|meia banana · 40 g|2 fatias · 50 g|2 pães · 80 g|150 g|100 g', 'texto da quantidade', r);
+  r = await e(() => ['Ovo, de galinha, inteiro, cozido/10minutos', 'Pão, trigo, francês', 'Banana, prata, crua', 'Ovo, de galinha, gema, cozida/10minutos', 'Laranja, pêra, suco', 'Arroz, tipo 1, cozido', 'Pizza de calabresa (2 fatias)', 'Macarrão, trigo, cru, com ovos', 'Carne moída', 'Ovo, de codorna, inteiro, cru'].map(n => undDe(n)?.um || '-')); ok(r.join() === 'ovo,pão,banana,-,-,-,-,-,-,ovinho', 'nomes da tabela: conta o que se conta', r);
+  r = await e(() => PRATOS.map(q => [q.n, undDe(q.n)]).filter(([, u]) => u && !(u.g > 0 && u.g < 600)).map(q => q[0])); ok(!r.length, 'todo peso de unidade faz sentido', r);
+  /* conferir */
+  await e(() => confirmItems(parseLocal('2 ovos, 1 pão francês, 100 g de arroz').out.map(i => ({ ...i, meal: 'cafe' })))); await foto('conferir');
+  await p.locator('#dlg .contaU').first().getByLabel('Mais').click(); r = await e(() => [$('dlg').querySelector('[data-g="0"]').value, $('dlg').querySelector('.contaU .passo span').textContent, $('dlg').querySelectorAll('.contaU').length]); ok(r.join() === '150,ovos,2', 'conferir: + vira 3 ovos', r);
+  await p.locator('#dlg .contaU').nth(1).getByLabel('Mais').click(); await e(() => $('dlg').querySelector('form').requestSubmit());
+  r = await e(() => day(todayK()).items.map(i => i.g)); ok(r.join() === '150,100,100', 'salvou 3 ovos, 2 pães e o arroz em gramas', r);
+  await e(() => { mealOpen.add(todayK() + 'cafe'); render(); document.querySelector('#meals details').open = true; }); await p.waitForTimeout(300); await p.locator('#meals details').first().evaluate(n => n.scrollIntoView({ block: 'center' })); await p.waitForTimeout(500); await foto('lista'); r = await e(() => $('meals').textContent); ok(/3 ovos · 150 g/.test(r) && /2 pães · 100 g/.test(r) && !/arroz.*colher/i.test(r), 'a lista do dia mostra ovos e pães', r.slice(0, 300));
+  /* mudar a porção */
+  const k0 = await e(() => day(todayK()).items[0].k); await e(() => itemMenu(todayK(), day(todayK()).items[0])); await p.waitForTimeout(150); await foto('porcao');
+  await p.getByLabel('Menos um').click(); r = await e(() => [$('dlg').querySelector('.porc input').value, $('dlg').querySelector('.porc label span').textContent, $('dlg').querySelector('.casa').textContent]); ok(r.join() === '2,ovos,100 g', 'porção: − volta para 2 ovos', r);
+  await p.getByLabel('Menos um').click(); r = await e(() => $('dlg').querySelector('.porc label span').textContent); ok(r === 'ovo', '1 é ovo, no singular', r);
+  await e(() => $('dlg').querySelector('.trocaP').click()); r = await e(() => [$('dlg').querySelector('.porc input').value, $('dlg').querySelector('.porc label span').textContent]); ok(r.join() === '50,g', 'troca para gramas', r); await e(() => $('dlg').querySelector('.trocaP').click());
+  await e(() => $('dlg').querySelector('.primary').click()); r = await e(() => day(todayK()).items[0]); ok(r.g === 50 && Math.abs(r.k - k0 / 3) <= 1, 'salvou 1 ovo com as calorias certas', [r, k0]);
+  r = await e(() => { const d = day(todayK()), i = d.items[0]; i.g = 52; save(todayK(), d); itemMenu(todayK(), i); $('dlg').querySelector('.primary').click(); return day(todayK()).items[0].g; }); ok(r === 52, 'abrir e salvar sem mexer não muda o peso', r);
+  r = await e(() => { const i = parseLocal('150 g de frango').out[0]; addItems([i]); const x = day(todayK()).items.at(-1); itemMenu(todayK(), x); const o = [$('dlg').querySelector('.porc input').value, $('dlg').querySelector('.porc label span').textContent]; $('dlg').close(); return o; }); ok(r.join() === '150,g', 'quem pesou continua vendo gramas', r);
+  /* busca */
+  await p.fill('#text', '2 ovo'); await p.waitForTimeout(150); await e(() => $('achados').scrollIntoView({ block: 'center' })); await foto('busca'); r = await e(() => $('achados').textContent); ok(/2 ovos · 100 g/.test(r), 'busca com quantidade', r);
+  await e(() => $('achados').querySelector('.achado>button:last-child').click()); await p.waitForTimeout(150); await foto('quantos'); await p.locator('#dlg').getByLabel('Mais').click(); const n = await e(() => day(todayK()).items.length); await e(() => $('dlg').querySelector('.primary').click()); r = await e(() => [day(todayK()).items.length, day(todayK()).items.at(-1).g]); ok(r[0] === n + 1 && r[1] === 150, 'quantos? registra 3', r);
+  /* ajustar e montar prato */
+  await e(() => adjustItems(new Set([day(todayK()).items[1].id]))); await p.locator('#dlg').getByLabel('Mais').click(); await e(() => $('dlg').querySelector('.primary').click()); r = await e(() => day(todayK()).items[1].g); ok(r === 150, 'ajustar: 3 pães', r);
+  await e(() => { plate = []; plateBox(); }); await p.fill('#prato input', 'ovo'); await e(() => $('prato').querySelector('.item').click()); await p.locator('#prato .pr button').last().click(); await p.fill('#prato input', 'arroz'); await e(() => $('prato').querySelector('.item').click()); await foto('prato'); r = await e(() => [plate[0].g, plate[1].g, $('prato').querySelector('.pr').textContent]); ok(r[0] === 100 && r[1] === 100 && /2ovos/.test(r[2]), 'montar prato: + soma 1 ovo', r);
+  r = await e(() => { const d = document.documentElement; return d.scrollWidth <= innerWidth; }); ok(r, 'nada passa da largura da tela');
+  ok(!erros.length, 'sem erro na página', erros); await b.close(); process.exit(ruim ? 1 : 0);
+})();
