@@ -132,9 +132,12 @@ function leRotulo(texto){
   const l=texto.split("\n").map(s=>norm(s).replace(/(\d)[,.](\d)/g,"$1.$2")),num1=(re,lim)=>{for(const s of l){const i=s.search(re);if(i<0)continue;const v=[...s.slice(i).replace(/\(.*?\)/g," ").matchAll(/\d+(?:\.\d+)?/g)].map(m=>+m[0]);if(v.length&&v[0]<=lim)return virgula(v)}return null};
   /* a vírgula some fácil na foto: a coluna da porção mostra se é 8,5 ou 85 */
   const virgula=([a,b])=>{if(!cem||!porcao||!b||a<10||a%1)return a;const r=porcao/100,ok=x=>Math.abs(x*r-b)<=Math.max(.6,b*.08);return!ok(a)&&ok(a/10)?a/10:a};
-  const porcao=+(l.join(" ").match(/porcao[^0-9]{0,25}(\d{1,3})\s*(?:g|ml)/)?.[1]||0),cem=l.some(s=>/\b100 ?(?:g|ml)\b/.test(s)),f=cem||!porcao?1:100/porcao;
+  const porcao=+(l.join(" ").match(/porcao[^0-9]{0,25}(\d{1,3}(?:\.\d+)?)\s*(?:g|ml)/)?.[1]||0),cem=(()=>{
+    /* a relação entre as colunas diz qual é a de 100 g, mesmo quando o cabeçalho não foi lido */
+    let a=0,b=0;if(porcao&&porcao!==100)for(const s of l){if(!/valor energ|energetico|calorias|protein|carboid|gorduras? tota/.test(s))continue;const v=[...s.replace(/\(.*?\)/g," ").matchAll(/\d+(?:\.\d+)?/g)].map(m=>+m[0]);if(v.length<2||v[0]<3||v[1]<3)continue;const r=v[1]/v[0],perto=x=>Math.abs(r-x)<=x*.12;if(perto(porcao/100))a++;else if(perto(100/porcao))b++}
+    return a>b||a===b&&l.some(s=>/\b100 ?(?:g|ml)\b/.test(s))})(),f=cem||!porcao?1:100/porcao;
   const v={k:num1(/valor energ|energetico|calorias/,950),p:num1(/protein/,100),c:num1(/carboid/,100),l:num1(/gorduras? tota/,100),fi:num1(/fibra/,100),na:num1(/sodio/,5000),su:num1(/acucares ad/,100)};
-  if(v.k==null&&v.p==null)return null;if(v.fi>v.c)v.fi/=10;for(const k of["l","p"])if(v.k&&v[k]>=10&&v[k]%1===0&&num(v.p)*4+num(v.c)*4+num(v.l)*9>v.k*1.35)v[k]/=10;const o={n:"",porcao};for(const k in v)if(v[k]!=null)o[k]=r1(v[k]*f);return o;
+  if(v.k==null&&v.p==null||num(v.k)*f>950)return null;if(v.fi>v.c)v.fi/=10;for(const k of["l","p"])if(v.k&&v[k]>=10&&v[k]%1===0&&num(v.p)*4+num(v.c)*4+num(v.l)*9>v.k*1.35)v[k]/=10;const o={n:"",porcao};for(const k in v)if(v[k]!=null)o[k]=r1(v[k]*f);return o;
 }
 /* cardápio: os pratos conhecidos que aparecem nele */
 function leCardapio(texto){

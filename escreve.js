@@ -10,7 +10,7 @@
   const para = () => { espera = null; };
   self.fotoDoTem = fn => {
     if ($("photo").hidden || !self.ENVIA) return; const g = $("dlg").querySelector("form"); if (!g) return;
-    const b = button("📸 Mandar foto ou print", () => { $("dlg").close(); ENVIA.escolhe(); espera = { fn, ate: Date.now() + 5 * 6e4 }; }, "wide fotoTem"); b.type = "button"; b.style.marginTop = "10px"; g.append(b);
+    const b = button("📸 Mandar foto ou print", () => { $("dlg").close(); ENVIA.escolhe(true); espera = { fn, ate: Date.now() + 5 * 6e4 }; }, "wide fotoTem"); b.type = "button"; b.style.marginTop = "10px"; g.append(b);
   };
   const escolhe0 = choose; choose = (list, ...r) => {
     const e = espera; para(); if (!e || Date.now() > e.ate || !list?.length) return escolhe0(list, ...r);

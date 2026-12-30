@@ -159,7 +159,7 @@ function marmitaBox(itens=[],o={}){
 }
 /* a leitura da foto diz se é pedido, prato ou marmita */
 let ultimaFoto=null;
-const promptBase=photoPrompt;self.promptFoto=()=>promptBase().replace('Responda só JSON: {"total"','Diga também em "tipo" se é "pedido" (print), "prato" ou "marmita" (foto de comida em pote ou marmitex), e em "balanca" os gramas de uma balança que apareça na foto. Em foto de prato ou marmita, liste cada comida separada com unidade "porção", qtd 1 e o peso total dela.\nResponda só JSON: {"tipo":"pedido","balanca":0,"total"');
+const promptBase=photoPrompt;self.promptFoto=()=>promptBase().replace('Responda só JSON: {"total"','Diga também em "tipo" se é "pedido" (print), "prato", "marmita" (foto de comida em pote ou marmitex) ou "rotulo" (tabela nutricional de embalagem; nesse caso deixe itens vazio), e em "balanca" os gramas de uma balança que apareça na foto. Em foto de prato ou marmita, liste cada comida separada com unidade "porção", qtd 1 e o peso total dela.\nResponda só JSON: {"tipo":"pedido","balanca":0,"total"');
 const lerBase=lerImagem;lerImagem=async f=>{ultimaFoto=null;return ultimaFoto=await lerBase(f)};
 const escolheBase=choose;choose=(list,paid,q0)=>{
   const r=ultimaFoto;ultimaFoto=null;const viraM=()=>list.map(i=>porTabela({...i,g:i.g*i.q,k:i.k*i.q,p:i.p*i.q,c:i.c*i.q,l:i.l*i.q,...nut(i,i.q)})),abre=()=>marmitaBox(viraM(),{foto:r?.tipo&&r.tipo!=="pedido",balanca:num(r?.balanca)>30?num(r.balanca):0,meal:q0?.meal,day:q0?.day});

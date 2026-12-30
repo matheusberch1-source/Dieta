@@ -94,6 +94,7 @@ Em `scripts/`, ao lado deste arquivo. Rode da raiz do repositório:
 
 - **Comida sem áudio (versão 84, pedido da pessoa):** comida entra só por escrito, foto ou print; não ponha microfone de comida de volta em tela, widget, atalho ou painel rápido. `escreve.js`: `escreveComi()` abre o campo com teclado e `fotoDoTem` monta a janta pela foto. A voz ficou só em gastos, carga do treino, diário e conversa. Teste: `tests/escrito.js`. A pessoa também pediu para não usar mais o Adobe.
 
+- **Tabela nutricional e fotos (versão 86, pedido da pessoa):** `rotulo.js`: `rotuloFoto()` escolhe câmera ou galeria, `rotuloDe(arquivo)` lê (IA com chave; sem chave, `leRotulo` no celular) e `rotuloBox(r)` pergunta tudo, unidades, porções ou peso. Sem o peso do pacote, pergunta; nunca inventa. `leRotulo` confere a coluna de 100 g pela proporção entre as colunas. No Android, `Android.imagem(tamanho)` abre HEIC e foto enorme; sem essa função (APK até 85), `#file` fica sem `multiple`, porque algumas galerias devolvem a foto única só no ClipData. Teste: `tests/rotulo.js`.
 - **Comida contada (versão 85, pedido da pessoa):** ovo, pão, fruta, fatia e afins aparecem por unidade ("2 ovos · 100 g"); o registro continua guardado em gramas. `unidades.js`: `undDe(nome)` diz quanto pesa um e como se chama (lista `CONTA`), `qtdTxt` escreve e `contaUn` é o − 2 + ovos. Tela nova que mostra ou pede peso usa essas três. Quem pesou (150 g de frango) continua vendo gramas. Teste: `tests/unidades.js`.
 
 ## Lançar uma versão

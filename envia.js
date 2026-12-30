@@ -27,7 +27,7 @@
   /* andamento e fim de cada leitura */
   const mostra = async (file, lendo) => {
     if (busy) return void toast("Ainda estou lendo a outra imagem.");
-    const url = URL.createObjectURL(file); dialog("Lendo a imagem", `<div class="env"><img alt="" src="${url}"><p id="envMsg" role="status">Começando…</p></div>`);
+    const url = URL.createObjectURL(file); dialog("Lendo a imagem", `<div class="env"><img alt="" src="${url}" onerror="this.hidden=true"><p id="envMsg" role="status">Começando…</p></div>`);
     const nosso = $("envMsg"), espelho = new MutationObserver(() => { const t = $("msg").textContent; if (t) nosso.textContent = t; }); espelho.observe($("msg"), { childList: true, characterData: true, subtree: true });
     let r; try { r = await lendo(); } finally { espelho.disconnect(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
     if (r === "ok") return r;
@@ -50,9 +50,16 @@
   const galeria = () => { const f = $("file"); f.value = ""; f.click(); };   // vazio antes: escolher a mesma imagem de novo também vale
   const camera = el("input"); Object.assign(camera, { type: "file", accept: "image/*", hidden: true, id: "fileCam" }); camera.setAttribute("capture", "environment"); camera.onchange = () => { const f = camera.files[0]; if (f) lerVarios([f]); }; document.body.append(camera);
   const temCamera = () => self.Android ? !!Android.healthOpen : matchMedia("(pointer:coarse)").matches;
-  const escolhe = () => {
-    if (!temCamera()) return galeria(); const a = dialog("Mandar uma imagem", `<div class="env-2"></div>`), g = dlg.querySelector(".env-2");
-    g.append(button("<i>📷</i><b>Tirar foto</b><small>do prato, de cima</small>", () => { dlg.close(); camera.value = ""; camera.click(); }), button("<i>🖼️</i><b>Galeria</b><small>foto ou print do pedido</small>", () => { dlg.close(); galeria(); }));
+  /* câmera ou galeria para outra finalidade: entrega o arquivo escolhido */
+  const pega = (titulo, dica, fn) => {
+    const abre = cam => { const i = el("input"); Object.assign(i, { type: "file", accept: "image/*", hidden: true, className: "filePega" }); if (cam) i.setAttribute("capture", "environment"); i.onchange = () => { const f = i.files[0]; i.remove(); if (f) fn(f); }; document.querySelectorAll(".filePega").forEach(x => x.remove()); document.body.append(i); i.click(); };
+    if (!temCamera()) return abre(false); const a = dialog(titulo, `<div class="env-2"></div>`);
+    dlg.querySelector(".env-2").append(button(`<i>📷</i><b>Tirar foto</b><small>${dica}</small>`, () => { dlg.close(); abre(true); }), button("<i>🖼️</i><b>Galeria</b><small>foto que já tirei</small>", () => { dlg.close(); abre(false); })); a.closeBtn();
+  };
+  const escolhe = so => {
+    if (so === true && !temCamera()) return galeria(); const a = dialog("Mandar uma imagem", `<div class="env-2"></div>`), g = dlg.querySelector(".env-2");
+    if (temCamera()) g.append(button("<i>📷</i><b>Tirar foto</b><small>do prato, de cima</small>", () => { dlg.close(); camera.value = ""; camera.click(); })); g.append(button("<i>🖼️</i><b>Galeria</b><small>foto ou print do pedido</small>", () => { dlg.close(); galeria(); }));
+    if (so !== true) { const t = button("<i>🏷️</i><b>Tabela nutricional</b><small>soma quanto vai dar</small>", () => { dlg.close(); rotuloFoto(); }); if (temCamera()) t.style.gridColumn = "1/-1"; g.append(t); }
     if (!sample) a.append(button("Ligar a leitura de foto de prato", () => askKey(), "wide")); a.closeBtn();
   };
 
@@ -61,7 +68,7 @@
     const s = self.Android?.shared?.(); if (s) pending = s.split("\n").filter(Boolean).slice(0, 6).map(b => new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: "image/jpeg" }));
     if (!pending || !ready) return; const f = [].concat(pending); pending = null; show("hoje"); lerVarios(f);
   };
-  const liga = () => { $("photo").hidden = false; $("photo").onclick = escolhe; $("file").multiple = true; $("file").onchange = e => lerVarios(e.target.files); $("aiCard").hidden = false; $("aiKey").onclick = () => askKey(); $("aiKey").classList.toggle("primary", !sample); if (!sample) useKey(); if (self.Android) self.checkShared = checkShared; };
+  const liga = () => { $("photo").hidden = false; $("photo").onclick = () => escolhe(); $("file").multiple = !self.Android || !!Android.imagem; /* app antigo: escolher várias fazia a foto única sumir em algumas galerias */ $("file").onchange = e => lerVarios(e.target.files); $("aiCard").hidden = false; $("aiKey").onclick = () => askKey(); $("aiKey").classList.toggle("primary", !sample); if (!sample) useKey(); if (self.Android) self.checkShared = checkShared; };
   const antes = self.afterReady; self.afterReady = () => { antes?.(); liga(); if (pending) checkShared(); }; liga();
-  self.ENVIA = { escolhe, galeria };
+  self.ENVIA = { escolhe, galeria, pega };
 })();

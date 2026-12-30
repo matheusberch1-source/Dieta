@@ -24,6 +24,7 @@ public class Tela extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> picker;
     private volatile String shared = "";
+    private volatile Uri[] picked = {}; // últimas imagens escolhidas, para o Android abrir as que a página não abre
 
     // a página baixada pelo botão Atualizar. Instalar um APK igual ou mais novo que ela descarta a cópia (ver sobra)
     private File saved() { return new File(getFilesDir(), "app-24.html"); }
@@ -159,7 +160,7 @@ public class Tela extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (picker != null) picker.onReceiveValue(null);
-                picker = callback;
+                picker = callback; picked = new Uri[0];
                 if (params.isCaptureEnabled() && camera()) return true;
                 try {
                     Intent pick = params.createIntent();
@@ -172,6 +173,12 @@ public class Tela extends Activity {
         });
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void update() { new Thread(new Runnable() { public void run() { download(); } }).start(); }
+            /** HEIC e fotos enormes: abre a imagem recém-escolhida deste tamanho e devolve em JPEG menor */
+            @JavascriptInterface public String imagem(double size) {
+                Uri[] all = picked;
+                for (Uri u : all) if (all.length == 1 || length(u) == (long) size) { String j = jpeg(u); return j == null ? "" : j; }
+                return "";
+            }
             @JavascriptInterface public String shared() { String s = shared; shared = ""; return s; }
             @JavascriptInterface public boolean remindersOn() { return Alarms.on(Tela.this); }
             @JavascriptInterface public void reminders(final boolean on) {
@@ -630,6 +637,7 @@ public class Tela extends Activity {
             android.content.ContentValues v = new android.content.ContentValues();
             v.put("_display_name", "comida-" + System.currentTimeMillis() + ".jpg"); v.put("mime_type", "image/jpeg"); v.put("relative_path", "Pictures/Zeca");
             shotUri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            getSharedPreferences("app", 0).edit().putString("fotoIda", String.valueOf(shotUri)).commit(); // o Android pode fechar o app com a câmera aberta
             startActivityForResult(new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, shotUri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION), 16);
             return true;
         } catch (Exception e) {
@@ -640,7 +648,8 @@ public class Tela extends Activity {
 
     private static Uri[] chosen(int res, Intent data) {
         ClipData c = data == null ? null : data.getClipData();
-        if (res != RESULT_OK || c == null || c.getItemCount() < 2) return WebChromeClient.FileChooserParams.parseResult(res, data);
+        // uma foto só também pode vir na lista, sem endereço direto: antes ela sumia sem aviso
+        if (res != RESULT_OK || c == null || c.getItemCount() < 1 || c.getItemCount() == 1 && data.getData() != null) return WebChromeClient.FileChooserParams.parseResult(res, data);
         Uri[] all = new Uri[c.getItemCount()];
         for (int n = 0; n < all.length; n++) all[n] = c.getItemAt(n).getUri();
         return all;
@@ -648,6 +657,23 @@ public class Tela extends Activity {
 
     private void photo(Uri uri) { String j = jpeg(uri); if (j != null) share_(j); }
     private void share_(String s) { shared = s; if (web.getUrl() != null) web.evaluateJavascript("self.checkShared&&checkShared()", null); }
+
+    private long length(Uri u) {
+        try { android.content.res.AssetFileDescriptor f = getContentResolver().openAssetFileDescriptor(u, "r"); long n = f.getLength(); f.close(); return n; }
+        catch (Exception e) { return -1; }
+    }
+
+    /** foto tirada de lado: a orientação fica anotada no arquivo */
+    private Bitmap upright(Uri uri, Bitmap b) {
+        try {
+            InputStream in = getContentResolver().openInputStream(uri);
+            int o = new android.media.ExifInterface(in).getAttributeInt("Orientation", 1), turn = o == 6 ? 90 : o == 3 ? 180 : o == 8 ? 270 : 0;
+            in.close();
+            if (turn == 0) return b;
+            android.graphics.Matrix m = new android.graphics.Matrix(); m.postRotate(turn);
+            return Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+        } catch (Exception e) { return b; }
+    }
 
     private String jpeg(Uri uri) {
         // só conteúdo de outros apps, nunca um caminho de arquivo (poderia apontar para dados do próprio app)
@@ -665,9 +691,12 @@ public class Tela extends Activity {
             Bitmap b = BitmapFactory.decodeStream(in, null, o);
             in.close();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            b.compress(Bitmap.CompressFormat.JPEG, 85, out);
+            upright(uri, b).compress(Bitmap.CompressFormat.JPEG, 85, out);
             return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-        } catch (Exception e) { Toast.makeText(this, "Não consegui abrir a imagem", Toast.LENGTH_LONG).show(); return null; }
+        } catch (Exception e) {
+            runOnUiThread(new Runnable() { public void run() { Toast.makeText(Tela.this, "Não consegui abrir a imagem", Toast.LENGTH_LONG).show(); } });
+            return null;
+        }
     }
 
     private void speech(String text) {
@@ -830,11 +859,19 @@ public class Tela extends Activity {
         }
         if (req == 16) {
             Uri u = shotUri; shotUri = null;
+            String ida = getSharedPreferences("app", 0).getString("fotoIda", ""); getSharedPreferences("app", 0).edit().remove("fotoIda").apply();
+            if (u == null && ida.startsWith("content:")) u = Uri.parse(ida);
             if (res != RESULT_OK && u != null) { try { getContentResolver().delete(u, null, null); } catch (Exception e) { /* já saiu */ } u = null; }
-            if (picker != null) picker.onReceiveValue(u == null ? null : new Uri[]{u});
+            if (u != null) picked = new Uri[]{u};
+            if (picker != null) picker.onReceiveValue(u == null ? null : new Uri[]{u}); else if (u != null) photo(u);
             picker = null; return;
         }
-        if (req == 3) { if (picker != null) picker.onReceiveValue(chosen(res, data)); picker = null; return; }
+        if (req == 3) {
+            Uri[] all = chosen(res, data);
+            if (all != null) picked = all; else if (res == RESULT_OK) Toast.makeText(this, "A galeria não entregou a foto. Tente por outro app de fotos.", Toast.LENGTH_LONG).show();
+            if (picker != null) picker.onReceiveValue(all); else if (all != null && all.length > 0) photo(all[0]);
+            picker = null; return;
+        }
         if (req != 1) return;
         if (res != RESULT_OK || data == null) { if (offlineAsk) noVoice(); return; }
         ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);

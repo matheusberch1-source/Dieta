@@ -196,7 +196,7 @@ const NUT=["fi","na","su"], nut=(i,f=1)=>Object.fromEntries(NUT.filter(k=>i[k]!=
 const MEALS={cafe:"☕ Café da manhã",almoco:"🍛 Almoço",lanche:"🥪 Lanche",janta:"🍽️ Jantar"};
 const mealNow=()=>{const h=new Date().getHours();return h<11?"cafe":h<15?"almoco":h<18?"lanche":"janta"};
 
-const TACO=591, VERSAO=85;
+const TACO=591, VERSAO=86;
 let data={}, col=null, ready=false, taco=[], sample=null;
 let month=new Date(), picked=iso(new Date()), today=iso(new Date()), queue=Promise.resolve(), busy=false;
 
@@ -245,7 +245,11 @@ const getKey=()=>{try{
 const setKey=v=>{try{if(self.Android?.secretSet&&Android.secretSet(v))localStorage.removeItem("gkey");else localStorage.setItem("gkey",v)}catch{}};
 /* alguns celulares não abrem certas fotos pelo caminho rápido: tenta o comum */
 async function abreImg(file){
+  /* HEIC e fotos enormes: o próprio Android abre e devolve um JPEG menor */
+  const nativo=async()=>{const b=self.Android?.imagem?.(file.size);if(!b)throw 0;return createImageBitmap(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:"image/jpeg"}))};
+  if(file.size>12e6)try{return await nativo()}catch{}
   try{return await createImageBitmap(file)}catch{}
+  try{return await nativo()}catch{}
   const u=URL.createObjectURL(file),i=new Image();i.src=u;try{await i.decode();const c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext("2d").drawImage(i,0,0);c.close=()=>{};return c}catch{throw{detail:"este formato de imagem não abriu"}}finally{URL.revokeObjectURL(u)}
 }
 async function toJpeg(file){
@@ -264,7 +268,8 @@ const gemini={json:async(prompt,opts={})=>{
     step=`esperando o Gemini, tentativa ${n+1} de ${models.length}${status?" (antes: erro "+status+")":""}`;
     let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":getKey()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}}),signal:AbortSignal.timeout(25000)})}catch(e){status=e?.name==="TimeoutError"?"tempo esgotado":"sem conexão";if(status==="sem conexão")break;continue}
     status=r.status;
-    if(r.ok){const j=await r.json();return JSON.parse(j.candidates[0].content.parts.map(p=>p.text||"").join(""))}
+    if(r.ok){try{const j=await r.json();return JSON.parse(j.candidates[0].content.parts.map(p=>p.text||"").join("").replace(/^\s*```(?:json)?|```\s*$/g,""))}catch{status="resposta incompleta";continue}}
+    if(status===400&&!/api.?key/i.test(await r.text().catch(()=>"key"))){status="pedido recusado";continue}
     if(![404,429,500,503].includes(status))break;
   }
   throw{detail:String(status),code:status==="sem conexão"?"offline":status===429?"rate_limited":[400,401,403].includes(status)?"bad_key":"unavailable"};
@@ -477,7 +482,7 @@ async function readPhoto(file,q){
   const t0=Date.now(),tick=setInterval(()=>msg(`Lendo a imagem… ${Math.round((Date.now()-t0)/1000)} s${step?" · "+step:""}`),1000);
   try{
     const res=await lerImagem(file),list=photoItems(res);
-    clearInterval(tick);
+    clearInterval(tick);if(res?.rotulo){msg("");rotuloBox(res.rotulo);return"ok"}
     if(!list.length){msg("Não achei comida na imagem.");return"vazio"}
     choose(list,num(res.total),q);if(res.aqui)$("verdict").after(el("p","note","Lido no celular, sem a IA. Confira as quantidades."));msg("");return"ok";
   }catch(e){clearInterval(tick);if(e?.code==="offline"&&self.queueLater){if(!q)await queueLater({kind:"foto",blob:file});return"offline"}msg(e?.code==="sem_leitor"?"Não consegui baixar o leitor de prints. Confira a internet e tente de novo. É só na primeira vez.":e?.code==="sem_chave"?"Não achei comida escrita nesta imagem. Print de pedido eu leio direto. Para foto de prato, é preciso ligar a leitura de fotos.":e?.code==="bad_key"?"A chave do Gemini foi recusada. Troque em Ajustes.":e?.code==="rate_limited"?"Limite grátis atingido. Tente daqui a pouco.":e?.code==="not_granted"?"Sem permissão para usar o Claude.":`Não consegui ler a imagem (${e?.detail||e?.name||"erro"}). Tente de novo.`)}
@@ -661,6 +666,7 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",startApp,{on
 <script src="barras.js"></script>
 <script src="escreve.js"></script>
 <script src="envia.js"></script>
+<script src="rotulo.js"></script>
 <script src="atualiza.js"></script>
 <script src="iphone.js"></script>
 <script src="zeca_onboarding.js"></script>
